@@ -1,6 +1,6 @@
 # Appendix B. Every database migration, in order
 
-170 files in `supabase/migrations/`, applied in name order. Each entry is the migration's own opening comment. A migration is never edited once applied; a change is a new file.
+176 files in `supabase/migrations/`, applied in name order. Each entry is the migration's own opening comment. A migration is never edited once applied; a change is a new file.
 
 #### `0001_core_schema.sql`
 
@@ -1499,3 +1499,61 @@ A conversation can say it your way.
 ASKED FOR ON 14 NOVEMBER 2026: the chat read as plain beside the apps young adults already use. Two things here need the database; the rest (an emoji picker, stickers, a look for your own side) is in the app and needs nothing.
 
 1. MORE REACTIONS, STILL FROM A LIST. The six of 1 October stay first; twenty-four more sit behind "More". The column is still not free text: the check and react_to() carry the same list as lib/talk/reactions.ts, and tests/a-conversation-can-reply-react-and-speak.mjs fails if they differ. Everything else about a reaction is unchanged: only the two people in the pairing, one per person per thing, thirty a minute, and taking one back empties the row.
+
+#### `20261116120000_activity_reaches_the_other_person.sql`
+
+*2026-11-16*
+
+What one person does now reaches the other person.
+
+REPORTED 16 NOVEMBER 2026: notifications felt stale. A Guide could post, share, assign a lesson or arrange a meeting, and an Explorer could read a lesson or finish a study, and the other person was told nothing until they happened to open the right screen. Until today the only things that made a notification were prayer, reports, approvals and suspensions.
+
+WHY TRIGGERS. A notification exists because something happened, so it is made next to the data, the way 20260916210000 already pushes every notification row to the person's devices. Each trigger below writes one row; that existing trigger carries it to the phone. Nothing here is callable from a browser: every function is SECURITY DEFINER, owned by the database, and granted to nobody.
+
+#### `20261116130000_a_guide_keeps_their_commitments.sql`
+
+*2026-11-16*
+
+A Guide signs their commitments, and leaders can see who has.
+
+ASKED FOR ON 16 NOVEMBER 2026: Guide compliance, simple to do and serious in intent. A Guide walks with people who may be young or vulnerable, so before the work they read a short list of safeguarding commitments (lib/guide- commitments.ts), tick each one, and sign with their own full name. It is renewed every year, and when the list changes its version changes, so a signature always belongs to the words that were actually shown.
+
+#### `20261116140000_an_appointment_keeps_its_record.sql`
+
+*2026-11-16*
+
+An appointment keeps its record: took place, or did not.
+
+ASKED FOR ON 16 NOVEMBER 2026: a Guide and an Explorer should both have a record of their appointments, so it is known what was called off, what was deleted and what took place.
+
+WHAT WAS ALREADY KEPT. Nothing is deleted: since 20261112150000 every change goes through answer_meeting, which records who answered, when and why; "deleting" an appointment is calling it off; a change of time is the old one called off with a note starting "Moved to". The record screen (lib/meeting-record.ts) reads all of that.
+
+#### `20261117150000_a_deletion_reaches_everyone.sql`
+
+*2026-11-17*
+
+A deletion reaches everyone it was shared with.
+
+REPORTED 17 NOVEMBER 2026: a study, a lesson or a resource a Guide or the Director deleted stayed on their Explorer's screen. Proved against a database built from nothing (supabase/tests/a-deletion-reaches-everyone.sql) before anything here was written. Two of the causes are in the database:
+
+1. NOBODY COULD TAKE A STUDY BACK. lesson_assignments was granted DELETE but had no delete policy, and row-level security with no policy refuses every row silently. So "delete" on somebody else's study only hid it from the person who pressed it, and the Explorer kept it.
+
+#### `20261117170000_leaders_choose_the_apps.sql`
+
+*2026-11-17*
+
+Leaders choose the apps on Discover; everybody in the church sees them.
+
+ASKED FOR ON 17 NOVEMBER 2026: Admins and Executive Directors add the web apps and other technology the church recommends to Discover on Home, from inside the app, rather than a developer editing a deployment setting.
+
+WHO: whoever manages the church (manages_church: its Admin, and the Executive Directors who oversee it) adds, changes and removes; everybody in the church, and those who oversee it, read. Nobody else sees them at all.
+
+#### `20261118120000_the_plan_sets_the_allowance.sql`
+
+*2026-11-18*
+
+The plan a church pays for sets what each person may keep, and leaders can see how full the church is.
+
+WHY. Asked for on 18 November 2026: a local church on Supabase's FREE plan must be able to run Hope Beacon well and at no cost, and a church that PAYS for a bigger plan must get the room it pays for, without a code change.
+
+Until now every allowance was written for the free plan only (500 MB of database and 1 GB of files for the whole church), and a paying church had to write a migration of its own to change two numbers in two functions. And nobody inside the app could see how close the church was to either limit: they found out when an upload was refused, or from Supabase's e-mail.

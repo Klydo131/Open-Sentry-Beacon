@@ -22,11 +22,33 @@ WHY THE SERVER FETCHES IT AND NOT THE PHONE. Asked for plainly. The pocket drew 
 
 *No header comment.*
 
+#### `app/api/keep-awake/route.ts`
+
+The daily wake-up: one tiny read of the church's own database, so a project on Supabase's Free plan is never paused for being quiet.
+
+WHY IT IS IN THE APP. Supabase pauses a Free-plan project after about a week without activity, and a paused project takes the whole app down. A church that meets on the Sabbath can easily go a quiet week. The GitHub job (.github/workflows/keep-awake.yml) needs secrets set by hand, and on a copy that never had them it never ran. This needs nothing: vercel.json asks Vercel to call it once a day (Vercel's free Hobby plan allows that), and the database address it reads is the one the app was built with. Any other host can call it from its own scheduler, or keep the GitHub job.
+
+WHAT IT CAN DO: one read of one row, with the publishable key every browser already holds, against the database this deployment was built for and no other. It takes no input. It answers only whether the database answered; it never returns data, the address or the key.
+
+#### `app/api/updates/picture/route.ts`
+
+A story's picture, fetched by this app's server from the organisation's own site and handed to the phone as this app's own image.
+
+WHY THROUGH THE SERVER. The content policy is `img-src 'self'`, so a phone draws only pictures from this app. Widening it to every church site would let any page of the app load from them; this keeps it shut and means a member's phone never tells another site it opened Home.
+
+WHAT CAN BE ASKED FOR: an organisation and a story's number, never an address. The address is the one in that organisation's own feed, or the og:image on the story's own page, and either must be https on the organisation's own host (ownLink). Redirects are not followed, so a picture cannot be bounced somewhere else. Only JPEG, PNG, WebP, GIF and AVIF are passed on (never SVG, which can carry script), at most 4 MB, with `nosniff` and a policy of its own that runs nothing.
+
 #### `app/api/updates/route.ts`
 
 Church & Mission Updates: an organisation's own news, read by this app's server so a member's phone never talks to another site to draw Home.
 
-Only the addresses in lib/updates/organisations.ts are ever fetched: the caller names an organisation, never an address. A feed that refuses or is not a feed is "no stories", and Home offers the organisation's news page.
+Only the addresses in lib/updates/organisations.ts are ever fetched: the caller names an organisation, never an address (lib/updates/read.ts). A feed that refuses or is not a feed is "no stories", and Home offers the organisation's news page.
+
+EVERY STORY GETS A PICTURE ADDRESS ON THIS APP, never the other site's: a phone loads /api/updates/picture, which fetches the organisation's own photo. So the content policy stays `img-src 'self'` and the member's phone tells no other site that it opened Home.
+
+#### `app/api/updates/sample-photo/route.ts`
+
+One of the sample church's real photographs (lib/updates/sample-photos.ts), fetched from the address written there and handed on as this app's own image. Asked for by name, never by address. Anything that goes wrong sends the browser to the drawing it replaces, so the tutorial never shows a broken picture, offline or on a private network.
 
 #### `app/apps/page.tsx`
 
@@ -169,6 +191,16 @@ What we do with what you tell us.
 WRITTEN TO BE READ, like the safeguarding policy beside it. Almost nobody finishes a privacy notice, which is why almost every one of them is written as though nobody will. This one is short sentences and no clause numbers, because the audience is a church member who has just been invited by somebody they trust and is deciding whether to sign up.
 
 TWO THINGS EVERY CHURCH RUNNING THIS MUST FILL IN: who the controller is, and who the Data Protection Officer is. Since 28 October 2026 they are a setting the church's Director fills in (Settings, Church), read here by components/ChurchLegal.tsx, so no person's name is written into this public source. Until they are filled in the notice says so, visibly: a notice with a plausible-looking wrong name on it is worse than one that admits it is unfinished.
+
+#### `app/privacy/young/page.tsx`
+
+The privacy notice for members under 18.
+
+WHY IT IS ITS OWN PAGE. The National Privacy Commission's Guidelines on Child-Oriented Transparency (No. 2024-03, 17 December 2024) ask for a notice a child can follow, written for the age of the children likely to read it, and say that one notice for adults and children is not enough. This app walks with young people whose parent or guardian has agreed, so they get their own page. Asked for on 19 November 2026.
+
+WHO IT IS WRITTEN FOR: somebody about twelve to seventeen. Short sentences, everyday words, "you" and "we", and no section numbers. Every fact here is also in /privacy, which stays the full notice; if one of them changes, change both (tests/the-law-is-written-plainly.mjs checks that each promise here has its match there).
+
+It is not legal advice.
 
 #### `app/profile/page.tsx`
 
@@ -399,6 +431,10 @@ Asked for on 3 October 2026, with a screenshot of a Guide's home on a wide scree
 THE SAME ROOMS AS THE MENU, FROM THE SAME LIST. railGroupsFor() is what the Menu draws for each role on both halves; drawing it again here means a room added to the Menu arrives in the sidebar without anybody remembering to. What it replaces on a computer, the bar along the bottom, is hidden by app/desktop-layout.css, which also turns the header into the top bar.
 
 THE BAR'S THREE BUTTONS ARE NOT REPEATED HERE, under any look. Menu, People and My Files are how a phone or a pad gets around; on a computer every room is already in this column, My Files and each role's people among them. The Beacon, Study and Focus looks put the three back at the top of it for a day, and the owner (4 October 2026). tests/the-classic-look-stays.mjs holds it.
+
+#### `components/DiscoverRow.tsx`
+
+Discover: a row of app cards on Home, on its own and never inside Church & Mission Updates (lib/discover.ts says where the apps come from and why no news is ever here). Each card opens its app, goes into the Pocket with one tap, or is skipped with × and stays skipped on this device.
 
 #### `components/EpubReader.tsx`
 
@@ -820,6 +856,14 @@ Puts this device's look on <html> before the first frame (lib/look-before-paint.
 
 *No header comment.*
 
+#### `components/MeetingRecord.tsx`
+
+The appointment record, the same for a Guide and an Explorer (lib/meeting-record.ts says what happened to each one).
+
+FOLDED SHUT UNDER ITS COUNTS, because a diary is about what is next: the summary line ("Met 4 times · 2 called off · 1 declined") is the answer most people want, and the list opens when somebody asks.
+
+"DID YOU MEET?" ON AN AGREED TIME THAT HAS PASSED. Either person can say it took place or did not, and it is recorded with their name. Until somebody says, it counts as met, as the app always has.
+
 #### `components/Meetings.tsx`
 
 *No header comment.*
@@ -843,6 +887,12 @@ WHAT IT IS NOW. A textarea that grows as you write, up to a cap, and scrolls ins
 #### `components/MinorBadge.tsx`
 
 *No header comment.*
+
+#### `components/MissionPulse.tsx`
+
+The Mission pulse at the top of the church's numbers. Five views over one set of records: what to act on, how journeys move, what goes with progress (correlations), the raw counts behind it all, and the app's own health. The arithmetic is lib/mission-pulse.ts and lib/mission-analysis.ts; this only draws it, the same for the tutorial's sample church and a live one.
+
+MOVES, BUT ONLY TO SAY SOMETHING. Numbers count up when the period changes, bars grow, a view settles in when chosen. All of it is skipped for somebody who asked for less movement, and every number is plain text first.
 
 #### `components/ModeSwitch.tsx`
 
@@ -954,6 +1004,10 @@ ONE SCREEN, TWO HALVES. ProgressReportView draws a report from whatever it is gi
 
 THE NOTES ARE THE READER'S OWN, kept on this device for each period, the way a Bible worker's monthly report has a space for "other activities and experiences". They go into the Word file and the text, and nowhere else.
 
+#### `components/PulseAlerts.tsx`
+
+The warning system and the automations under the Mission pulse. The rules and what each automation will do are lib/pulse-alerts.ts; this draws them and carries out the four actions a leader is allowed to take.
+
 #### `components/Quest.tsx`
 
 *No header comment.*
@@ -979,6 +1033,10 @@ Reporting somebody, in the moment you decide to.
 The hard part of this is not the form. It is that a person about to use it is upset, unsure whether it "counts", and afraid of what happens next. Every choice here is aimed at that:
 
 * WHAT HAPPENS IS STATED BEFORE THEY TYPE, not after they submit. The facts that decide whether somebody reports at all are who is told and when, so they are the first thing on screen: the other person is not told when it is sent, a Director reads it first and may then bring them into the conversation about it, and the person reporting is told if so (20261027130000_a_report_is_one_conversation; until 27 October 2026 the other person was never told at all, and reports made then stay that way). * THE DETAIL BOX IS OPTIONAL. Requiring an explanation asks the person to write down the thing they are upset about before they are ready, and some will close the dialog instead. * NO "ARE YOU SURE?". A confirmation step reads as the app doubting them. Reporting is reversible in the sense that matters — a Director can close it as nothing to answer — so there is nothing to guard against. * IT CANNOT BE FIRED BY A MIS-TAP. The control that opens it is a plain text link, not a button sitting next to Send.
+
+#### `components/ResetLinkHandover.tsx`
+
+Sends a password-reset link that landed on the wrong page to /new-password (lib/reset-link-handover.ts says why). Rendered in <head> by app/layout.tsx.
 
 #### `components/Reveal.tsx`
 
@@ -1183,6 +1241,10 @@ AND THE FALLBACK IS TAKEN OFF. Even with the path set, Excalidraw adds esm.sh as
 #### `components/live/AdminPage.tsx`
 
 *No header comment.*
+
+#### `components/live/ChurchSpace.tsx`
+
+How full the church is, for its leaders, in Settings → Church. The words live in lib/space.ts; the numbers in public.church_space().
 
 #### `components/live/ConsentStep.tsx`
 
@@ -1418,9 +1480,9 @@ So filing is one quiet button under the title that says where the page is filed 
 
 The things that make the study room look like a study.
 
-ASKED FOR on 20 October 2026. So: a shelf of books over the bookcase, a reading lamp over the desk, and a ribbon bookmark on the open page.
+ASKED FOR on 20 October 2026: a shelf of books over the bookcase, a reading lamp over the desk, and a ribbon bookmark on the open page. On 16 November 2026 the room was asked to look finished rather than drawn, and the shelf and the lamp went; the ribbon on the page you are writing on stays.
 
-DRAWN HERE, INLINE, AND NOTHING ELSE. No image is downloaded (the room must open with no signal), nothing here can be tapped or read aloud (each is aria-hidden and pointer-events: none in study-shell.css), and each is only drawn where there is room for it, so a 360px phone gives every pixel to the writing. The colours are the old bindings of a minister's library: navy, oxblood, forest green and the brand's gold.
+DRAWN HERE, INLINE, AND NOTHING ELSE. No image is downloaded (the room must open with no signal), nothing here can be tapped or read aloud (each is aria-hidden and pointer-events: none in study-shell.css), and each is only drawn where there is room for it, so a 360px phone gives every pixel to the writing.
 
 #### `components/study/StudyInsertBar.tsx`
 
@@ -1471,6 +1533,16 @@ ASKED FOR, WITH A SCREENSHOT OF AFFiNE'S OWN "All docs": a list of documents wit
 WHY A LIST AND NOT THE TABS THIS REPLACED. A strip of chips is fine for three pages and useless for thirty: no preview, no dates, no order, nothing to search, and on a phone the eleventh page is off the side of the screen with nothing to say it exists. The library room in this app already solved the same problem the same way, which is exactly why it was named in the request.
 
 GROUPED BY WHEN, NOT BY NAME. It is how somebody looks for the page they were writing on Tuesday. Alphabetical order helps when you know what a thing is called, and a study room is full of pages nobody has named.
+
+#### `components/study/StudyStart.tsx`
+
+Start studying: four ways in, at the top of the room, in Simple and Advanced.
+
+ASKED FOR ON 16 NOVEMBER 2026: the room read as a prototype -- a list of pages under drawn furniture -- when it should feel like a finished, calm place to study, simple to use, and hands-on for somebody who studies on paper as much as for somebody who studies on a screen.
+
+SO THE FIRST THING IS WHAT YOU CAN DO, not what you already have. Each card makes a page already laid out (lib/study/templates.ts) and opens it, so the first tap is the start of the study rather than a blank page to stare at:
+
+Bible study on screen: read, notice, understand, live it Study on paper pen and paper: the steps for the notebook, then a photo Sermon notes either way, during the sermon Today's journal the day's own page (the room's Journal)
 
 #### `components/study/StudyTags.tsx`
 
@@ -1692,6 +1764,14 @@ Public landmarks only -- a cathedral, a mall, a park -- never a home or a person
 
 *No header comment.*
 
+#### `lib/discover.ts`
+
+Discover: cards on Home for apps and study sites worth opening. Each can be skipped (×) or kept in the person's Pocket.
+
+APPS ONLY, NEVER NEWS (the founder, 17 November 2026). News and stories from the wider church belong to Church & Mission Updates, and only there, so the two never show the same thing twice.
+
+WHERE THE LINKS COME FROM. A study site is a recommendation, and who recommends what is each church's decision, not this project's. So the code ships no list of its own: a deployment names its sites in NEXT_PUBLIC_DISCOVER_LINKS (see .env.example), one per line or separated by semicolons, as `Title | https://address | One line about it`. Every address goes through the same gate as anything typed into the Pocket (tidyUrl, then pocketRefusal), so a setting cannot smuggle in what the Pocket refuses. Unset, Discover shows nothing at all.
+
 #### `lib/drafts.ts`
 
 Unsent messages survive leaving the screen.
@@ -1771,6 +1851,14 @@ The same rules as the live table hold here because the same code builds what is 
 #### `lib/folders.ts`
 
 Folders for the Office's own documents, as plain functions: a folder is a name on an item, and these group by it. components/Folders.tsx draws them.
+
+#### `lib/guide-commitments.ts`
+
+The Guide commitments: what a Guide promises before walking with anyone.
+
+Short on purpose, and firm on purpose. Each line is one thing a Guide does or never does, in words a volunteer cannot misread.
+
+SINCE 16 NOVEMBER 2026 THEY ARE AGREED IN THE INVITATION E-MAIL, which carries a copy (supabase/functions/invite/email.ts, held equal by tests/invite-emails.mjs), and read again in Settings (components/SourceCard.tsx). The app no longer stops a Guide on their desk to sign them.
 
 #### `lib/home-plans.ts`
 
@@ -2064,6 +2152,16 @@ So this runs first, as a script in <head> (components/LookBeforePaint.tsx): it r
 
 WHY <head> AND NOT THE TOP OF <body>, where it was until 6 October 2026. A page can arrive in parts, as it does over a slow network, and the browser draws the part it has while it waits for the rest. Once <body> has begun, that first frame can come before a script further down has run, so a look set in <body> could be a frame late: Classic first, the chosen look after. tests/e2e/the-first-paint.js caught it on GitHub now and then, one look in about every other run; sending the page in two parts, cut after the first script in <body>, made it happen every time (20 of 20 first frames in Classic, the look a quarter of a second later). In <head> it was 0 of 20.
 
+#### `lib/meeting-record.ts`
+
+The appointment record: every appointment a Guide and Explorer ever made, and how it ended.
+
+ASKED FOR ON 16 NOVEMBER 2026: both people should have a record of their appointments, so it is known what was called off, what was deleted and what actually took place.
+
+NOTHING IS ERASED, which is why "deleted" is not a kind of its own here. Since 12 November an appointment is never removed from the database: what the app calls deleting or calling it off is the `cancelled` answer, recorded with who said it and when (answer_meeting), and a change of time is the old one called off with a note that starts "Moved to". "Clear from my list" tidies one person's upcoming list on one device and never touches this.
+
+ONE PLACE DECIDES WHAT HAPPENED, for both halves of the app: the live screen (components/LiveMeetings.tsx) and the sample church (components/Meetings.tsx) pass their rows through `recordRow`, and tests/a-meeting-keeps-its-record.mjs holds the rules.
+
 #### `lib/minor.ts`
 
 Who is under 18, and who checked the letter.
@@ -2071,6 +2169,22 @@ Who is under 18, and who checked the letter.
 DERIVED, NEVER STORED. The badge is computed from the birthday every time it is drawn. A stored "is a minor" flag is correct on the day somebody sets it and silently wrong from the morning of that person's eighteenth birthday, and nothing would ever announce that it had gone stale. A safeguarding mark that quietly becomes false is worse than none, because people trust it.
 
 The database agrees: public.is_minor(date) is STABLE for the same reason, and cannot be a generated column because Postgres only allows IMMUTABLE functions there. Both sides compute; neither remembers.
+
+#### `lib/mission-analysis.ts`
+
+The analysis under the Mission pulse: the raw counts behind every chart, one row per journey, and the few correlations that a church can honestly read.
+
+WHY THESE CORRELATIONS. Each one asks a question the research says matters, using only what the app already records about a journey (no names):
+
+1. Waiting for a Guide vs progress. Follow-up speed is the strongest lead measure churches report: newcomers contacted within a day return far more than those contacted after a week. 2. Meetings held vs progress. Discipleship research finds frequency of meeting together tracks with growth (Lifeway; Baylor on small groups). 3. A Guide's number of journeys vs progress. Whether a Guide is carrying more people than they can walk with well. 4. Digital or in person vs progress. Whether one way is moving faster. 5. Journey age vs stage. A sanity check: older journeys should be further on. If this one is weak, the stages are not being updated.
+
+#### `lib/mission-pulse.ts`
+
+The church's mission pulse: the few numbers a Director or an Executive Director should look at first, worked out from records the app already keeps. Pure functions, no network, so both halves of the app (the tutorial's sample data and a live church) feed the same arithmetic.
+
+ADDED ON 15 NOVEMBER 2026, after research into what leaders and IT administrators should watch (sources in docs/ANALYTICS.md):
+
+LEAD AND LAG, NOT ONE OR THE OTHER. A mission scorecard used in Adventist divisions argues that baptism-style outcome counts are LAG measures: they arrive late and nobody can act on them. The numbers a leader can do something about this week are LEAD measures: who is waiting for a Guide, a request nobody answered, a journey that has not moved in a month. Church management systems say the same in plainer words (follow-up within a day keeps far more newcomers than follow-up within a week). So the pulse puts the things to act on first, and the outcomes beside them.
 
 #### `lib/mode.ts`
 
@@ -2350,6 +2464,14 @@ The header is sticky and the tab bar is fixed, so the page cannot see either of 
 
 WHY THIS IS ONE HOOK, AND WHY IT MEASURES THE WAY IT DOES (4 October 2026). Three components did this, each with its own copy, and each measured with getBoundingClientRect() while React was still putting the new screen in place. That forces the browser to lay out the whole page there and then, in the middle of the update: about 60ms of every page change on a phone-speed processor, spent in the frame where the new screen slides in. Two of the copies also ran after EVERY update of the app's frame, not only when the bar changed size, because their effect had no dependency list.
 
+#### `lib/pulse-alerts.ts`
+
+Warnings and automations for the Executive Director and the Director.
+
+WARNINGS are rules over the Mission pulse (lib/mission-pulse.ts) and its journey rows (lib/mission-analysis.ts). Each has a threshold a leader can change and a switch to turn it off. They are written to cut noise, the way operations teams write alerts: a percentage drop needs a minimum base before it fires, so one quiet week in a small church does not cry wolf.
+
+AUTOMATIONS are things the app can actually do with the leader's own permissions, and nothing more: - a follow-up on the leader's own list (follow_ups is owner-only), - a counts-only message to the Guides' room, at most once a week, - a notification on this device, - a briefing to copy, share or email. Each one says exactly what it will do before it does it. "Ask first" is the default; "Automatic" runs when Analytics opens, and every automatic action is remembered so it never repeats inside its quiet period.
+
 #### `lib/push.ts`
 
 Notifications, both kinds, and the difference matters.
@@ -2381,6 +2503,14 @@ What's new: the release notes people actually read.
 A version number tells you a build changed. It does not tell you what changed, which is the only part anyone cares about. This is the list, newest first, in plain language. No commit hashes, no internal names, nothing a person would have to be a developer to parse.
 
 Add an entry at the TOP whenever a release goes out. `id` must be unique and must never be reused, because it is what the app remembers to work out which notes a person has already seen.
+
+#### `lib/reset-link-handover.ts`
+
+A reset link that lands on the wrong page is handed to the right one.
+
+REPORTED 15 NOVEMBER 2026: a reset link opened the home page, not the page that chooses a new password. The link asks to land on /new-password, but Supabase honours that only if the exact address is on the project's allowed list; otherwise it falls back to the Site URL, the home page, carrying the same signed-in details in the address after the #. Nothing there knew what they were, so the person was left on the sign-in screen.
+
+THIS RUNS IN <head>, BEFORE ANY OTHER SCRIPT, because the sign-in client reads and clears those details as soon as it starts. By the time a page component could look, they would be gone. It moves a recovery link to /new-password, untouched, and does nothing for any other address.
 
 #### `lib/rich-text.ts`
 
@@ -2453,6 +2583,14 @@ THE PROBLEM THIS SOLVES. Being findable was previously refused in three separate
 So it became one switch. Set BEACON_PUBLIC_SITE=1 and all three agree.
 
 THE DEFAULT IS STILL NO, AND THAT IS DELIBERATE. This repository is meant to be forked and deployed by a church. Such a deployment holds real people's names and conversations, and a shared deep link that gets indexed is the cheapest possible leak. Being findable is opted into on purpose; it is never arrived at by forgetting something.
+
+#### `lib/space.ts`
+
+How full the church is, in words a Director can act on.
+
+Supabase's free plan gives a church 500 MB of database and 1 GB of files, and a church that pays gets far more. Asked for on 18 November 2026: a church on the free plan must run well and know where it stands, and a church that pays must be told it is on the bigger allowance. The numbers come from public.church_space() (supabase/migrations/20261118120000), which only a church's leaders may call and which returns totals and nothing else.
+
+Pure functions only, so tests/the-plan-sets-the-allowance.mjs can hold every sentence without a browser or a database.
 
 #### `lib/starter-kit.ts`
 
@@ -2674,6 +2812,12 @@ WHY AN EVENT. The bubble is drawn once, by the shell, and the buttons that open 
 
 Asked for on 30 September 2026. The conversation lives in the bubble now, so a page that is about one person says "Message" and opens it there.
 
+#### `lib/text-sizes.ts`
+
+The four text sizes, shared by Settings (components/ReadingSettings.tsx) and the room drawer (components/RoomRails.tsx). Kept here, apart from either screen, so the drawer on every page does not carry the whole Settings card.
+
+0.9 to 1.3 against an 18px base is 16px to 23px -- a real change for somebody who needs it, and still laid out rather than zoomed, because the root font size is what every `rem` in the app is measured against.
+
 #### `lib/trusted-types.ts`
 
 Trusted Types: the browser refuses to turn a string into HTML or a script address unless this policy says it may.
@@ -2717,6 +2861,22 @@ Pure: no network, so tests/church-and-mission-updates.mjs runs it in Node. What 
 The Adventist organisations whose news Home can show.
 
 Every address here was confirmed as the organisation's own before it was added (12 November 2026). Add one only the same way: a wrong link under an organisation's name is worse than no link.
+
+#### `lib/updates/read.ts`
+
+Reading an organisation's stories, server side, for both the stories API and the picture API (app/api/updates and app/api/updates/picture).
+
+ONLY ADDRESSES WRITTEN IN THE CODE ARE FETCHED. The feed comes from lib/updates/organisations.ts; a story page or a picture is fetched only when it is https on that organisation's own host, as `ownLink` checks. No caller ever names an address.
+
+#### `lib/updates/sample-photos.ts`
+
+Real photographs for the sample church (the tutorial), in place of drawings.
+
+ASKED FOR ON 17 NOVEMBER 2026: the sample looked like a mock-up, and real pictures were wanted.
+
+EVERY ONE IS CC0, dedicated to the public domain by its photographer on Unsplash and kept on Wikimedia Commons, where the dedication is recorded (`page`). CC0 asks for no credit; it is given anyway, here and in public/third-party-notices.txt. None shows a real church member of this app.
+
+THE FILES ARE NOT IN THE REPOSITORY. app/api/updates/sample-photo fetches one of these exact addresses (never one a caller names) and passes the bytes on as this app's own image, so the content policy stays `img-src 'self'`. A copy with no internet, or one that cannot reach Wikimedia, gets the drawing named in `fallback` instead, so a picture is never broken.
 
 #### `lib/url-signal.ts`
 
@@ -2807,6 +2967,14 @@ WHY THIS EXISTS. The starter kit is nineteen links to other people's websites. N
 It could not be written to run where it was written: that sandbox has no route out, so `curl` to any of these hosts fails at the proxy. GitHub Actions does have a route out, which is why this runs there rather than in `npm run verify`.
 
 node scripts/check-links.mjs
+
+#### `scripts/commit-message-teaches.mjs`
+
+Refuses a commit message that does not teach.
+
+What "teaches" means here, and only this (so it is hard to argue with and easy to meet): a subject line, then a body of real sentences, with at least one line that says WHY (the problem, the cause, the reason for the choice). Merge, revert and fixup commits, and Dependabot's, are left alone.
+
+node scripts/commit-message-teaches.mjs <message-file>
 
 #### `scripts/complete-guide-shots.mjs`
 

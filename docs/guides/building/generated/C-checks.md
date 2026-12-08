@@ -1,6 +1,6 @@
 # Appendix C. Every check in the gate
 
-`npm run verify` runs these 206 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
+`npm run verify` runs these 220 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
 
 #### no secrets
 
@@ -11,6 +11,24 @@ Guardrail: this repository is public, so nothing in it may be a secret.
 The live app has its own version of this file because it holds a real church's backend. This one exists for the opposite reason: everything here is meant to be read by strangers, which makes an accidentally committed key worse, not better. A private repo leaks to whoever has access; a public one leaks to a crawler within minutes, and the first thing an automated scanner does with a found key is use it.
 
 node tests/no-secrets.js
+
+#### nothing of the owner's
+
+`tests/nothing-of-the-owners.mjs`
+
+Nothing that belongs to whoever runs a copy is in this repository: not in a file, not in a commit message, not in who a commit says wrote it.
+
+WHY THIS EXISTS. The file checks (tests/no-secrets.js, tests/no-backend.js) read the files. A commit message, an author line and a co-author trailer are just as public and nothing read them. An operator's hosting, database, mail and domain are theirs; this is open source, and none of it belongs here.
+
+TWO LAYERS.
+
+#### a commit message teaches
+
+`tests/a-commit-message-teaches.mjs`
+
+A commit message must teach a developer who was not there.
+
+node tests/a-commit-message-teaches.mjs
 
 #### the supply chain holds
 
@@ -317,6 +335,106 @@ An EPUB opens in the app, and a hostile one cannot do anything.
 An EPUB is a website in a zip, written by someone else. This holds the parts that do not need a browser: the zip reader, the paths inside a book, the limits against a zip that inflates to gigabytes, and the three layers that keep a chapter's code from running (the allowlist, the policy inside the chapter, the sandbox on its frame). The browser half is tests/e2e/a-book-opens-in-the-library.js.
 
 node tests/a-book-opens-safely.mjs
+
+#### the mission pulse adds up
+
+`tests/the-mission-pulse-adds-up.mjs`
+
+The Mission pulse adds up.
+
+The leaders' dashboard opens on lib/mission-pulse.ts: lead measures to act on (waiting for a Guide, unanswered requests, stalled journeys) and outcomes against the period before. Numbers a leader acts on must be right, so this feeds it a made-up church whose answers are known and checks each one, and that no name or id ever comes out.
+
+node tests/the-mission-pulse-adds-up.mjs
+
+#### the mission analysis holds
+
+`tests/the-mission-analysis-holds.mjs`
+
+The analysis under the Mission pulse holds: the statistics are right, they refuse to speak with too little data, and no name or id leaves.
+
+lib/mission-analysis.ts turns each journey into a numbered row and asks five questions of the rows with Spearman's rank correlation. This checks the arithmetic against values worked by hand, a made-up church built with a known link in it, and the refusals (too few journeys, every value equal, meetings a leader may not see).
+
+node tests/the-mission-analysis-holds.mjs
+
+#### the pulse warns and acts
+
+`tests/the-pulse-warns-and-acts.mjs`
+
+The Mission pulse warns, and its automations do only what they say.
+
+lib/pulse-alerts.ts holds the warning rules a leader can tune and the four automations the app can carry out with a leader's own permissions. This checks each rule fires over its line and not under it, that percentage rules stay quiet on a small base, that settings are tidied, that automatic runs respect their quiet period, that follow-ups are never doubled, and that nothing a rule or automation writes carries a name or an id.
+
+node tests/the-pulse-warns-and-acts.mjs
+
+#### a meeting keeps its record
+
+`tests/a-meeting-keeps-its-record.mjs`
+
+The appointment record says how every appointment ended (lib/meeting-record.ts).
+
+Asked for on 16 November 2026: a Guide and an Explorer both keep a record of what was called off, what was deleted, and what took place. This holds the one function both halves of the app use to decide that.
+
+node tests/a-meeting-keeps-its-record.mjs
+
+#### discover cards skip and keep
+
+`tests/discover-cards-skip-and-keep.mjs`
+
+Discover cards on Home: what they show, what they refuse, what a skip does.
+
+A study site is a church's recommendation, so the code ships no list: a deployment names its own in NEXT_PUBLIC_DISCOVER_LINKS, and every address passes the Pocket's gate (tidyUrl, pocketRefusal). This holds those rules, and that keeping a card goes through the same checks as the Pocket's form.
+
+node --experimental-strip-types tests/discover-cards-skip-and-keep.mjs
+
+#### updates show pictures
+
+`tests/updates-show-pictures.mjs`
+
+Church & Mission Updates show each story's own photo, safely.
+
+Members found Home's updates all words and no pictures. Two things had to be fixed: the two original sources answer an automatic reader with a security checkpoint (so there were no stories at all), and a story's photo was never read. Feeds that answer from a server were added, and each story's picture is fetched by this app's server and handed to the phone as this app's own image.
+
+WHAT HAS TO STAY TRUE: * a phone loads pictures only from this app (the content policy stays img-src 'self'), and the screen refuses any other address; * the picture route is asked for an organisation and a story number, never an address, and fetches only https on that organisation's host; * it follows no redirect, passes only raster images (never SVG), caps the size, and runs nothing; * logos, avatars and thumbnails a feed carries are not taken for photos; * the tutorial shows original drawings, never a church's photos.
+
+#### a deletion reaches everyone
+
+`tests/a-deletion-reaches-everyone.mjs`
+
+A deletion reaches everyone, and a refused one never says "deleted".
+
+Reported 17 November 2026: a study, a lesson, a resource or a called-off appointment that a Guide or the Director deleted stayed on the Explorer's screen. The database half is proved in supabase/tests/a-deletion-reaches- everyone.sql against a database built from nothing. This holds the app half:
+
+* a delete asks for its rows back: row-level security answers a refused delete with zero rows and no error, which used to read as success; * the church's leaders delete a study for everybody, not only for themselves; * a Guide putting away somebody else's study or resource takes it back from their Explorers too; * a Guide's copy is what their Explorer is given, and the Explorer's list shows it in place of the original; * whoever calls an appointment off sees it leave their list.
+
+#### a free database stays awake
+
+`tests/a-free-database-stays-awake.mjs`
+
+A free database stays awake by itself.
+
+Supabase pauses a Free-plan project after about a week without activity, and a paused project takes the app down. Asked for on 17 November 2026: the app must stay live for a church on the free plans, with nothing to set up. app/api/keep-awake makes one tiny read, and vercel.json has Vercel call it daily. This runs the route itself and holds what it may and may not do.
+
+node --experimental-strip-types tests/a-free-database-stays-awake.mjs
+
+#### the plan sets the allowance
+
+`tests/the-plan-sets-the-allowance.mjs`
+
+The plan a church pays for sets what each person may keep.
+
+Asked for on 18 November 2026: a church on Supabase's free plan runs well and knows where it stands, and a church that pays gets the bigger room by one switch (HOSTING_PLAN in app_settings). The database's half is proved by supabase/tests/the-plan-sets-the-allowance.sql. This holds the rest: the words leaders read, who sees the card, and the migration's grants.
+
+node --experimental-strip-types tests/the-plan-sets-the-allowance.mjs
+
+#### a reset link finds its page
+
+`tests/a-reset-link-finds-its-page.mjs`
+
+A password-reset link that lands on any page is handed to /new-password.
+
+Reported 15 November 2026: the link opened the home page and the person never reached the page that chooses a new password. The handover script in <head> (lib/reset-link-handover.ts) moves it on, untouched; every other address is left alone.
+
+node tests/a-reset-link-finds-its-page.mjs
 
 #### a share can say why
 
@@ -2089,6 +2207,26 @@ WHY. From 30 October 2026 Supabase creates new tables closed to the data API on 
 The October 2026 security releases stay applied.
 
 WHY. In the week of 14 to 21 October 2026, Next.js shipped an out-of-band fix for two critical remote-code-execution flaws (15.5.28: the image optimiser's SVG path, through sharp), React fixed its server-components packages (19.0.9), DOMPurify fixed sanitiser bypasses (3.4.17), Node.js fixed ten flaws including a Brotli decoder overflow (22.23.4 / 24.22.1), and nodemailer fixed address-parsing bugs (10.1.4). Asked for on 26 October 2026. Every one was applied that day; this holds them, so a revert, a rebase or an old lockfile cannot quietly bring one back.
+
+#### the November 2026 patches hold
+
+`tests/the-november-2026-patches-hold.mjs`
+
+The November 2026 security releases stay applied, and the app stays free of Java and PHP.
+
+WHY. Between 3 and 19 November 2026 Next.js (15.5.29), Node.js (22.23.5), Caddy (2.11.9), PHP and Java all published security fixes, and attacks on Java and PHP applications were in the news. Asked for on 19 November 2026: no church should be exploited through this app. Everything was checked that day (docs/SECURITY.md, "November 2026: the second round of releases"); this holds it, so a revert or an old lockfile cannot quietly undo it.
+
+THE EXAMPLES are small programs in nine languages a church may copy (examples/README.md). They are not part of the app, but they are published from here, so their pinned versions are held too.
+
+#### the law is written plainly
+
+`tests/the-law-is-written-plainly.mjs`
+
+The privacy notice gives what the law asks, young members have one written for them, and all of it is written plainly.
+
+WHY. Asked for on 19 November 2026: the legal pages must meet Philippine and international data privacy law, in words that are well written and do not read like a machine's.
+
+* WHAT THE LAW ASKS A NOTICE TO GIVE: RA 10173 section 16(b) and GDPR Article 13. A check of 19 November found five things missing; each now has a marked place in app/privacy/page.tsx, held below. The full map is the table in docs/DATA-PROTECTION.md, "What the notice gives". * A NOTICE A CHILD CAN FOLLOW: the NPC's Guidelines on Child-Oriented Transparency (No. 2024-03) say one notice for adults and children is not enough. app/privacy/young/page.tsx is that notice, and every promise it makes must also be in the full one. * PLAIN WORDS: the words and habits that make text read as generated (the list is Wikipedia's "Signs of AI writing", WP:AISIGNS) are refused in all three pages, and the young people's notice keeps its sentences short.
 
 #### a new password has its own page
 

@@ -1,6 +1,6 @@
 # Appendix D. Every browser walk
 
-97 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
+102 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
 
 #### `a-book-opens-in-the-library.js`
 
@@ -23,6 +23,14 @@ A link to a card lands on the card even when the smooth scroll is cut short or t
 WHY THIS EXISTS. On WebKit, landing.js followed `/settings#install` to a card that appeared late and finished 2842px away from it (13 October 2026). The scroll was aimed once and nothing looked again. lib/scroll-to-hash.ts now waits for the page to stop moving, checks, and goes the rest of the way.
 
 This makes the two things that defeat a single aimed scroll happen on purpose, so Chromium shows them too:
+
+#### `a-meeting-keeps-its-record.js`
+
+Both people keep the same appointment record (components/MeetingRecord.tsx).
+
+Asked for on 16 November 2026: a Guide and an Explorer should both see what was called off, what was deleted and what took place. The sample church carries one of each; the Explorer marks the agreed one as met, and the Guide sees the same record with that change.
+
+npm run build && node scripts/run-next.mjs start -p 4397 node tests/e2e/a-meeting-keeps-its-record.js 4397
 
 #### `a-new-page-unfolds-into-view.js`
 
@@ -159,6 +167,14 @@ The box you type in is on the screen.
 THE BUG, photographed on an Android phone. A Guide opened the conversation with their Explorer and the screen ended mid-sentence, on the line about photo sizes. The composer and the Send button were below the glass. Dragging did not bring them up, because the thread fills nearly the whole screen and `overscroll-contain` stops a drag inside it from scrolling the page -- which is correct, and left nowhere on the screen to pull.
 
 WHY THIS EXISTS ALONGSIDE tests/live-conversation-mobile.mjs. That file used to assert that certain class names appeared in the source, and it passed every day this was broken, because class names are not geometry. Worse, one of the things it checked for never reached the DOM at all. Only a rectangle can answer this question, so this measures one.
+
+#### `discover-cards-on-home.js`
+
+Discover on Home: apps only, never news, and its own section.
+
+The founder, 17 November 2026: Discover is for applications; news and church updates belong to Church & Mission Updates alone. In the sample church no apps are configured (NEXT_PUBLIC_DISCOVER_LINKS is the deployment's own list), so Discover is not drawn at all, and no story appears anywhere but in the updates. The skip and keep rules are held by tests/discover-cards-skip-and-keep.mjs.
+
+npm run build && node scripts/run-next.mjs start -p 4397 node tests/e2e/discover-cards-on-home.js 4397
 
 #### `drafts.js`
 
@@ -496,6 +512,14 @@ Asked for on 3 October 2026, then, then . So this is Classic on a computer, with
 
 npm run build && node scripts/run-next.mjs start -p 4414 node tests/e2e/the-desktop-layout.js 4414
 
+#### `the-drawer-holds-look-and-text.js`
+
+The right-hand drawer holds the look and the text size, in the asked order.
+
+Asked for on 16 November 2026: in the drawer, Theme comes before the room's colours, and Text size after them and before the study timer. They are the same settings as Settings, General: choosing one here shows there.
+
+npm run build && node scripts/run-next.mjs start -p 4397 node tests/e2e/the-drawer-holds-look-and-text.js 4397
+
 #### `the-editor-stylesheet-stays-in-the-editor.js`
 
 The editor's stylesheet does not redraw the room around it.
@@ -523,6 +547,14 @@ WHY THIS EXISTS, AND WHY IT RUNS ON CHROMIUM. The conversation was unusable on s
 The install prompt never lands on top of something you have to tap.
 
 THE BUG, reported by CI as two unrelated failures on a Mac runner: e2e · mobile-devices timed out tapping a Guide's Explorer row on an iPad Mini, and e2e · panels-fit-portrait timed out clicking the notification bell on a phone held sideways. Playwright names the element that received the touch instead, and in both cases it was the same thing: the install steps list, inside `fixed bottom-4 right-...`. One cause, two symptoms, neither of them about the screen it was reported against.
+
+#### `the-mission-pulse.js`
+
+The Mission pulse opens the leaders' numbers, and it moves.
+
+The Executive Director and the Director open Analytics and find the pulse at the top: what needs attention, the outcomes of the period against the one before with a little chart each, the journey stage by stage with what has stalled, people and engagement, and the app's own health. Choosing another period changes the numbers and is remembered; Refresh works; nothing scrolls sideways on a phone; no script errors. Sample church only.
+
+npm run build && node scripts/run-next.mjs start -p 4395 node tests/e2e/the-mission-pulse.js 4395
 
 #### `the-music-room.js`
 
@@ -608,7 +640,7 @@ The honest answer was no. The room registered nine of AFFiNE's blocks and left o
 
 Advanced has templates: a new page already laid out, for school, office, church and staff.
 
-28 October 2026. Simple and Advanced became the same room., and Advanced was given office tools for teaching and for office and staff work. The owner chose ten pages in four groups (lib/study/templates.ts), shown by components/study/StudyTemplates.tsx.
+28 October 2026. Simple and Advanced became the same room., and Advanced was given office tools for teaching and for office and staff work. The owner chose ten pages in four groups, and an eleventh, Study on paper, came on 16 November 2026 (lib/study/templates.ts), shown by components/study/StudyTemplates.tsx.
 
 Walked as a person would, on a computer and on a phone: Templates is not in Simple; in Advanced it opens on the four groups and ten cards; every card makes a page with the template's name, a heading of its own and the right number of tables; a table cell takes typing and Undo takes it back without taking the template apart; on a phone the page does not move sideways; and the shelf has every page afterwards.
 
@@ -635,6 +667,14 @@ The study room starts Simple, Simple has every feature, Advanced adds the templa
 Asked for on 7 October 2026.
 
 WHAT WAS WRONG, MEASURED. Under Focus and Aero dark the writing on an open page was near-black on a near-black page: 1.01:1, every line of it. The editor's colours are AFFiNE's own and no look reached them. And a new Explorer met, before writing a word, four places, three rows of filters, a star on every page, Markdown in and out, a whiteboard switch, a folder box, tags and ten insert buttons.
+
+#### `the-study-room-starts-studying.js`
+
+The study room opens on four ways to start, on screen and on paper.
+
+Asked for on 16 November 2026: the room should look finished and be simple, with hands-on study for somebody who works on paper as much as on a screen. So Simple (where a new person lands) shows Start studying, each card opens a page already laid out, and the drawn shelf and lamp are gone.
+
+npm run build && node scripts/run-next.mjs start -p 4415 node tests/e2e/the-study-room-starts-studying.js 4415
 
 #### `the-terms-are-agreed.js`
 

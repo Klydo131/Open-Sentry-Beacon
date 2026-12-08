@@ -26,6 +26,7 @@ Each page under `app/`, the address it answers, and who may open it. `allow` is 
 | `/password` | `app/password/page.tsx` | Executive Director, Director, Guide, Explorer |
 | `/policy` | `app/policy/page.tsx` | Anyone (no shell gate on this page) |
 | `/privacy` | `app/privacy/page.tsx` | Anyone (no shell gate on this page) |
+| `/privacy/young` | `app/privacy/young/page.tsx` | Anyone (no shell gate on this page) |
 | `/profile` | `app/profile/page.tsx` | Executive Director, Director, Guide, Explorer |
 | `/publish` | `app/publish/page.tsx` | Anyone (no shell gate on this page) |
 | `/sabbath` | `app/sabbath/page.tsx` | Executive Director, Director, Guide, Explorer |

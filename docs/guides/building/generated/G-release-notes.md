@@ -1,6 +1,83 @@
 # What changed, release by release
 
-The app's own release notes (`lib/release-notes.ts`), newest first: 78 releases, as members read them in Settings, What's new.
+The app's own release notes (`lib/release-notes.ts`), newest first: 88 releases, as members read them in Settings, What's new.
+
+### Deleting now really deletes
+
+*2026-11-17*
+
+- When a Guide or the Director deletes a study, a lesson or a resource, it is gone for their Explorer too.
+- A Guide who puts away a study or resource someone else wrote also takes it back from their Explorers.
+- If something cannot be deleted, the app now says so instead of pretending it was.
+- An appointment you call off leaves your list at once. The other person is told who called it off, and both of you keep it in the Appointment record.
+
+### Church news with pictures
+
+*2026-11-17*
+
+- Church & Mission Updates now opens on Good News: the newest stories with their own photos, one at a time. Tap one to read it on the organisation’s site.
+- Every story card shows its photo too, and Discover cards have pictures.
+- More of the world church to choose from: the South Pacific, Inter-American and Trans-European Divisions, ADRA and Adventist World Radio. Tap Choose to pick yours.
+
+### Discover apps on Home
+
+*2026-11-17*
+
+- Discover shows the apps and study sites your church recommends, in its own place on Home. Church news stays in Church & Mission Updates.
+- Tap Add to Pocket to keep one in your Pocket, or tap × to skip it. A skipped card stays away on this device.
+- Admins and Executive Directors add apps with + Add an app, and can take one off again for everybody.
+
+### An appointment record for both of you
+
+*2026-11-16*
+
+- Under Appointments, the Appointment record lists every appointment you and your Guide or Explorer have made, and how it ended: took place, called off, moved, declined, did not happen or never answered, with who said so, when, and why.
+- Nothing is erased. Deleting an appointment keeps it in the record as called off.
+- Once an agreed time has passed, either of you can tap We met or It did not happen.
+
+### A calmer Study Room, and four ways to start
+
+*2026-11-16*
+
+- The Study Room opens on Start studying: Bible study on screen, Study on paper with your Bible and notebook, Sermon notes, and Today\u2019s journal. Each opens a page already laid out.
+- Study on paper walks you through copying the key verse, underlining and drawing, then adding a photo of your notebook page.
+- Your text size and theme can now be changed from the room drawer on the right, as well as in Settings, and the chosen one is always readable.
+
+### You are told when something happens
+
+*2026-11-16*
+
+- Your bell, and your phone if notifications are on, now tell you when your Guide or Explorer sends a message, shares something, gives or finishes a study, reads a lesson, or arranges, confirms or moves a meeting; when you are paired; when your Guide posts for you; and when the church posts a notice. Guides and leaders hear about the Guides\u2019 room.
+- A busy conversation is one notification until you read it, and the words of a message are never shown on a lock screen.
+
+### Guide commitments, in the invitation
+
+*2026-11-16*
+
+- A Guide\u2019s invitation e-mail lists six safeguarding commitments. Accepting the invitation is agreeing to them, and anyone invited can decline from the same e-mail.
+- Every invitation links the Terms and the Privacy Notice. A Guide can read their commitments again in Settings.
+
+### Reports and the Mission pulse keep up live
+
+*2026-11-16*
+
+- Admin Reports show which reports have new replies and how long one has waited, and say at the top what is waiting.
+- The Mission pulse refreshes itself as things change. Its analysis now says when most journeys sit on the same point instead of reporting a strong link that is not there.
+
+### Warnings and automations for leaders
+
+*2026-11-16*
+
+- Analytics has Alerts: rules that warn when an Explorer waits too long for a Guide, a request goes unanswered, a journey stops, a Guide carries too many, or the numbers fall. Change any line or switch a rule off.
+- Automations can add follow-ups for stalled journeys, ask the Guides for help, tell you on this device, and write a weekly briefing. Each says what it will do first, and runs only when you choose, or by itself if you set it to Automatic.
+
+### The Mission pulse for leaders
+
+*2026-11-15*
+
+- Analytics now opens on the Mission pulse: what needs a leader first (people waiting for a Guide, unanswered requests, journeys that have stopped), then what happened in the last 7, 30 or 90 days or 12 months against the period before.
+- Each number has a small chart and its change, the journey shows every stage with how long people have been there, and a section shows the app\u2019s own health. Counts only, never names.
+- Analysis asks what goes with progress (waiting for a Guide, meetings, a Guide\u2019s number of people, digital or in person) and says plainly when there are too few journeys to tell. Raw data shows the numbers behind every chart, with a CSV to download.
 
 ### Read an EPUB book
 

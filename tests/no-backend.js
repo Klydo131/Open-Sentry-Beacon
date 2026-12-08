@@ -507,6 +507,15 @@ const GUARDRAILS = new Set([
   // gate that passed it ran before the file was committed, and this check
   // reads only committed files.
   'supabase/migrations/20261118120000_the_plan_sets_the_allowance.sql',
+  // Supabase's own agent skills (AGENTS.md 0.1.3, 20 November 2026) name the
+  // service_role key to say it must never reach a browser. Naming only, the
+  // same reason as the guardrail documents above; the credential-shape scan
+  // still runs on them. Listed on 8 December 2026: like the migration above,
+  // they passed a gate run before they were committed.
+  '.claude/skills/supabase/SKILL.md',
+  '.claude/skills/supabase-postgres-best-practices/references/security-rls-performance.md',
+  '.agents/skills/supabase/SKILL.md',
+  '.agents/skills/supabase-postgres-best-practices/references/security-rls-performance.md',
   // Two-step sign-in (13 October 2026). The per-request check now also refuses
   // a password-only session once two-step is set up, and it must still let the
   // server's own role through: PostgREST runs it before every request, the
