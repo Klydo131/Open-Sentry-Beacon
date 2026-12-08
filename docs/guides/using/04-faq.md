@@ -163,6 +163,13 @@ No, and nobody else can change their own either, including the church's most
 senior leaders. A role is chosen by the church when somebody is let in, and the
 database itself refuses anybody who tries to change their own.
 
+### Is there a privacy notice my child can read?
+
+Yes. **/privacy/young** is written for members under 18, in short sentences:
+what is kept, who can see it, and what they can ask for. The full notice is
+for the parent or guardian. *Chapter: Your information, and how it is
+protected.*
+
 ## For Guides
 
 ### How many Explorers can I walk with?
@@ -194,6 +201,18 @@ else; or it is still a draft in your blog. Post it again for **Everyone in the
 church**.
 
 ## For Directors
+
+### Will the app stop working on Supabase's free plan?
+
+No. On Vercel the app wakes its own database every day, so the free plan
+never pauses it. The free plan keeps no backups, so keep your own copy.
+**Settings, Church, Space and plan** shows how close the church is to the
+free plan's limits. *Chapter: What it costs.*
+
+### How do I add an app to Discover?
+
+On Home, under Discover, tap **+ Add an app**. Only Admins and Executive
+Directors can add or remove them. *Chapter: If you are a Director.*
 
 ### What is the most important screen?
 

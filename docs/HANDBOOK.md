@@ -402,6 +402,29 @@ Directors keep the same control over everything, which is what running the churc
 
 ![Write a post, on a phone, after the tap on Home: the cursor in Title, Publish, and Advanced settings under it.](screenshots/walkthrough/34-home-blog.png)
 
+### Church & Mission Updates
+
+**News from the world church, under the church's own rows.** It opens on
+**Good News**: the newest stories, each with its own photo, one at a time.
+Tap a story to read it on the organisation's own site. **Choose** picks which
+organisations you follow, from the General Conference and its divisions to
+ADRA and Adventist World Radio. Nothing about you is sent to them; the app
+fetches their public news and shows it.
+
+### Discover: the apps your church recommends
+
+**Discover is for apps only**: study sites and tools the church recommends,
+each a card with its picture. Church and mission news is never here; that is
+what Church & Mission Updates is for.
+
+- **Add to Pocket** keeps an app in your Pocket, one tap away.
+- **×** skips a card. A skipped card stays away on that phone or computer.
+- **Admins and Executive Directors** add an app with **+ Add an app**: its
+  name, its address and, if you like, a line about it. Only an `https://`
+  address is accepted, and a social media feed is refused. **Take off
+  Discover for everybody**, under a card, removes it. Nobody else can add,
+  change or remove them.
+
 
 ### Keep our Hope Hub running: members' gifts
 
@@ -1530,6 +1553,22 @@ is unlikely to outgrow.
 downloaded again on every view, which is why photos are shrunk before sending
 and why a conversation takes no video.
 
+**Free or paid: one switch.** The app is set up for the free plan, and that
+needs nothing. Each person may keep 200 MB of resources and handouts, and
+200 MB of photos on posts. A church that pays for a bigger Supabase plan runs
+one line in the SQL editor (`HOSTING_PLAN = 'paid'`, in
+[WHAT-IT-COSTS.md](./WHAT-IT-COSTS.md)), and each person's room becomes 2 GB.
+The size of a single file stays the same on both plans.
+
+**Leaders can see how full the church is.** In **Settings, Church**, the
+**Space and plan** card shows the records and the files against the plan's
+limits. It turns amber at 70% and red at 90%, and says what to do. It shows
+totals only, and only Admins and Executive Directors see it.
+
+**Keep your own copy of the data.** Supabase's daily backups on Pro can be
+restored but, on current projects, not downloaded. Before moving to the free
+plan, make a copy with `pg_dump` and keep it somewhere private.
+
 [docs/WHAT-IT-COSTS.md](./WHAT-IT-COSTS.md) has the plans side by side, when
 to upgrade, and the steps to create, budget for and secure your church's own
 copy.
@@ -1584,6 +1623,44 @@ That raises the standard in four ways: consent has to be **express** rather than
 - What members send is read only by the church's Directors and Executive Director, as before.
 - Anything handed on to a developer, a GitHub issue or an AI tool is a reviewer's write-up, built without the member's words, name or contact, and scrubbed of email addresses and phone numbers. Nothing is handed on before somebody has written it up.
 - The member sees the status of what they sent, never the write-up. `docs/FEEDBACK.md` has the whole journey.
+
+### Deleting reaches everyone, 17 November 2026
+
+- **When a Guide or the Director deletes a study, a lesson or a resource, it
+  is gone for their Explorers too.** Before this, a deletion the database
+  refused could look as if it had worked, and the Explorer kept seeing it.
+- **If something cannot be deleted, the app says so.** Every delete now
+  checks that a row really went.
+- **An appointment called off leaves the list at once.** It stays in the
+  Appointment record, with who called it off, for both people.
+
+### The notice, checked against the law, 19 November 2026
+
+The Privacy Notice was checked item by item against what RA 10173 section
+16(b) and the GDPR's Article 13 say a notice must give. Five things were
+missing and are now in it:
+
+- why each thing is kept, and which part of the law allows it;
+- what a person must give (a name and the invited email; everything else is a
+  choice);
+- that no decision about anybody is made by a computer alone;
+- what protects information kept abroad, and that the church stays
+  responsible for it there;
+- two more rights: to have information blocked while a question is settled,
+  and to claim damages for harm (section 16(f)).
+
+**Members under 18 have a notice of their own**, at **/privacy/young**, in
+short sentences and everyday words. The National Privacy Commission's
+Guidelines on Child-Oriented Transparency (No. 2024-03) say one notice for
+adults and children is not enough. Every promise in it is also in the full
+notice, and a check keeps the two saying the same.
+
+**Everybody was asked to agree once more** (version `2026-11-19`), with what
+changed shown first. The Terms of Use now say that a member living outside the
+Philippines keeps the protection their own country's law gives them.
+
+`docs/DATA-PROTECTION.md` has a table: each thing the law asks a notice to
+give, the section that asks for it, and where the notice gives it.
 
 ### Asking for a copy of your own information
 

@@ -18,7 +18,7 @@ const G = 'docs/guides/building/generated';
 // the sample church differs from a church's own app, the line says so.
 const ROOMS = {
   Profile: 'Your own page: your name, your photograph and your details. Everybody has one, and it is the first row of the Menu.',
-  Home: 'The church home, and the first room on every Menu: what the whole church is saying, before anybody turns to their own work.',
+  Home: 'The church home, and the first room on every Menu: what the whole church is saying, before anybody turns to their own work. Under the church’s own notices and blog are Church & Mission Updates, news with photos from the world church, and Discover, the apps the church recommends.',
   'My Journey': 'An Explorer’s own room. It is built around one relationship, the Guide walking with them, and it holds nothing about anybody else.',
   'My Explorers': 'A Guide’s people: everyone they walk with, and what each of them needs this week.',
   Admin: 'The Director’s desk: who is waiting to be let in, who walks with whom, and the church’s safeguarding.',
@@ -66,7 +66,7 @@ const FOLDERS = {
   'Mail/Sent': 'What this person has sent through the app, such as recommending somebody.',
   'Mail/Everyone’s mail': 'For leaders in the sample church: every message the app has sent, to anybody.',
   'Settings/General': 'Installing, alerts, text size, the look, and language.',
-  'Settings/Church': 'For Directors: the church’s name and its data.',
+  'Settings/Church': 'For Admins and Executive Directors: the church’s name, its legal details for the Terms and the Privacy Notice, and, in a church’s own app, Space and plan, which shows how full the church is.',
   'Settings/Help': 'The guided walk, what is new, feedback, and where to find help.',
 };
 

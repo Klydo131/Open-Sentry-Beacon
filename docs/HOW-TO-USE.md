@@ -542,6 +542,15 @@ Notices, your **Blog**, **Announcements**, the prayer wall, and the numbers.
 
 Without that rhythm the numbers are decoration.
 
+### Choosing the apps on Discover
+
+On Home, under **Discover**, tap **+ Add an app**. Give its name, its web
+address (it must start with `https://`) and, if you like, one line about it,
+then tap **Add to Discover**. It appears for everybody in the church at once.
+To remove one, tap **Take off Discover for everybody** under its card. Only Admins and Executive Directors can
+do either. Discover is for apps and study sites; church news belongs in
+Church & Mission Updates.
+
 ### Giving toward the app
 
 Members can help pay for the app the way they give toward anything else in the
@@ -598,6 +607,14 @@ answers privacy questions. Fill them in once, in **Settings, Church, Legal
 details**: the church's legal name, its registered address, and its Data
 Protection Officer's name and email. Until all four are there, both documents
 say plainly that the church has not filled them in yet.
+
+### How full the church is
+
+**Settings, Church, Space and plan** shows how much of the plan your church
+is using: the records, and the files and photos. Green means plenty of room,
+amber means getting full, and red means act now; each says what to do. It
+also says whether your church is on the free plan or a paid one. Only Admins
+and Executive Directors see it.
 
 ---
 
