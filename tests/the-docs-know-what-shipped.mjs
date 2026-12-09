@@ -146,5 +146,54 @@ for (const [file, text] of [['ARCHITECTURE.md', arch], ['docs/BACKENDS.md', back
 ok(fs.existsSync(path.join(root, 'lib/live/feedback-sink.ts')),
    'and that file is really there');
 
+// ---------------------------------------------------------------------------
+// 5. No document counts the migrations, and every count of the functions is right
+// ---------------------------------------------------------------------------
+//
+// On 9 December 2026 three documents were found counting what had since
+// changed: the Handbook said 138 migration files and a guide 141, against 176
+// on disk; SETUP.md listed six files as if they were the whole database; and
+// two places said "three edge functions" when there were five, leaving out the
+// one the privacy notice depends on (erase). A migration is added most weeks,
+// so a written count is wrong within days and nobody is told. The rule: say
+// what to run, never how many there are. The functions change rarely, so a
+// number is allowed there, but it must match the directory.
+const docFiles = [];
+const walk = (dir) => {
+  for (const e of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+    const rel = `${dir}/${e.name}`;
+    if (e.isDirectory()) { if (e.name !== 'generated') walk(rel); }
+    else if (e.name.endsWith('.md')) docFiles.push(rel);
+  }
+};
+walk('docs');
+for (const f of ['README.md', 'ARCHITECTURE.md', 'AGENTS.md', 'CONTRIBUTING.md']) {
+  if (fs.existsSync(path.join(root, f))) docFiles.push(f);
+}
+
+const migrationCount = /\b\d{2,4}\s+(migrations|migration files|files (that build|as of))\b/i;
+const counted = docFiles.filter((f) => migrationCount.test(read(f)));
+ok(counted.length === 0,
+   `no document states how many migrations there are${counted.length ? ` (found in ${counted.join(', ')})` : ''}`);
+
+const functionsOnDisk = fs.readdirSync(path.join(root, 'supabase/functions'), { withFileTypes: true })
+  .filter((e) => e.isDirectory() && !e.name.startsWith('_')).length;
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const wrongFunctions = [];
+for (const f of docFiles) {
+  for (const m of read(f).matchAll(/\b(two|three|four|five|six|seven|eight|nine|ten|\d+)\s+edge functions\b/gi)) {
+    const n = /^\d+$/.test(m[1]) ? Number(m[1]) : WORDS.indexOf(m[1].toLowerCase());
+    if (n !== functionsOnDisk) wrongFunctions.push(`${f}: "${m[0]}"`);
+  }
+}
+ok(wrongFunctions.length === 0,
+   `every "N edge functions" says ${functionsOnDisk}, as many as supabase/functions holds${wrongFunctions.length ? ` (wrong: ${wrongFunctions.join('; ')})` : ''}`);
+
+// And SETUP.md, the four-step page, sends people to the one command and the seed
+// file rather than to a hand-run list and a hand-edited profile.
+const setup = read('docs/SETUP.md');
+ok(setup.includes('npx supabase db push') && setup.includes('01_make_me_the_first_director.sql'),
+   'SETUP.md builds the database with db push and makes the first Director with the seed file');
+
 console.log(bad ? `\n${bad} problem(s).` : '\nRESULT: ALL OK');
 process.exit(bad ? 1 : 0);

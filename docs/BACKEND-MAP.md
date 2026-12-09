@@ -50,7 +50,7 @@ belongs in a migration.
 
 ```
 supabase/migrations/   every table and every rule, in order, one file per change
-supabase/functions/    the three edge functions (invite, notify, places)
+supabase/functions/    the five edge functions (invite, notify, places, photo-check, erase)
 supabase/seed/         one-off scripts, such as making the first Director
 supabase/tests/        SQL checks run against a real database
 lib/live/data.ts       every query the app makes, one function per thing

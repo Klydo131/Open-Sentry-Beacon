@@ -1252,8 +1252,8 @@ Brevo templates are supported as an alternative but not recommended: they put th
 | What | Where it is |
 | --- | --- |
 | Every feature in this handbook, for every role | The code |
-| The whole database: every table, every security rule, the conversation's replies, reactions and voice | `supabase/migrations/`, 138 files that build an empty database from nothing, in order |
-| The server functions: invitations, notifications to phones, place suggestions | `supabase/functions/` |
+| The whole database: every table, every security rule, the conversation's replies, reactions and voice | `supabase/migrations/`, every file of it, which builds an empty database from nothing, in order |
+| The server functions: invitations, notifications to phones, place suggestions, cleaning photos, removing the files of deleted records | `supabase/functions/` |
 | A setup guide that assumes no technical knowledge | `docs/START-HERE.md` |
 | Four ways to run it: on a computer with no accounts, on Vercel and Supabase, on a computer with a real database, and on other hosts, plus moving off Supabase entirely | `docs/DEPLOY-ANYWHERE.md` |
 | A tutorial mode with invented people, which needs no setup and no database at all | Built into the app |
@@ -1306,11 +1306,11 @@ In this order. Each step is checkable, and a step that cannot be checked has not
 
 **Step 1.** **Create the new Supabase project.** Note its URL and its publishable (anon) key from *Project Settings → API*. The anon key is not a secret and ships to every browser by design; the service role key never leaves the server.
 
-**Step 2.** **Run every migration, in filename order**, from `supabase/migrations/`: 138 files as of 1 October 2026. They build on one another, so the order is not optional. `npx supabase db push --db-url "<the connection string>"` runs them all in order and remembers which ran (`docs/START-HERE.md`, Step 3); pasting each into the SQL editor in filename order works too.
+**Step 2.** **Run every migration, in filename order**, from `supabase/migrations/`, more than a hundred files and more with every update. They build on one another, so the order is not optional. `npx supabase db push --db-url "<the connection string>"` runs them all in order and remembers which ran (`docs/START-HERE.md`, Step 3); pasting each into the SQL editor in filename order works too.
 
    *Check:* the `profiles`, `pairings`, `invites` and `app_settings` tables exist, and row level security is on for all of them.
 
-**Step 3.** **Deploy the edge functions.** `supabase/functions/invite` is required: it sends every invitation. `notify` (alerts on a phone when the app is closed) and `places` (place suggestions for a meeting in person) are optional, and each has its step in `docs/START-HERE.md`. `invite` and `notify` run with the service role key, which Supabase hands to every function on the server; it never leaves the server.
+**Step 3.** **Deploy the edge functions.** `supabase/functions/invite` is required: it sends every invitation. `erase` is required before real members join: it removes the stored files of deleted records, which the privacy notice promises (`docs/GOING-LIVE.md`, step 4). `notify` (alerts on a phone when the app is closed), `photo-check` (takes a photo's location out on the server as well as in the browser) and `places` (place suggestions for a meeting in person) are optional, and each has its step in `docs/START-HERE.md`. `invite`, `notify`, `photo-check` and `erase` run with the service role key, which Supabase hands to every function on the server; it never leaves the server.
 
    *Check:* the function appears in *Edge Functions* and its version is the one you just deployed, not an older one that happened to be there.
 
@@ -1758,7 +1758,7 @@ Read this section before making a change. It states what is true, what must stay
 
 ### The shape of it
 
-- Next.js App Router, TypeScript, Tailwind. Supabase for database and authentication. Three edge functions: `invite` and `notify`, which run with the service role key on the server, and `places`, which needs none.
+- Next.js App Router, TypeScript, Tailwind. Supabase for database and authentication. Five edge functions: `invite`, `notify`, `photo-check` and `erase`, which run with the service role key on the server, and `places`, which needs none.
 - The app runs with **no backend at all**, on sample data in the browser. That is not a fallback, it is a supported mode with tests that fail if it breaks. Never write code that requires the database to exist.
 - The security model lives in `supabase/migrations/`. Contracts evolve by adding a migration, never by editing one that has already been applied. **New files are named `YYYYMMDDHHMMSS_`; the `00NN_` series is closed at 0049 and a new number in it would sort first and run before the tables it needs.**
 - Anything privileged is a `security definer` function in the `private` schema doing its own check, with a thin `public` wrapper, every grant revoked from `anon`, and the table itself carrying row-level security **and** no grants at all. The function is the only way in.
