@@ -44,6 +44,13 @@ ok(allAtLeast('next', '15.5.29'), `Next.js is 15.5.29 or later (${copies('next')
 const rsc = ['react-server-dom-webpack', 'react-server-dom-turbopack', 'react-server-dom-parcel'].flatMap(copies);
 ok(rsc.every((v) => atLeast(v, '19.0.9')), `no separate React server-components package older than 19.0.9 (${rsc.join(', ') || 'none installed; Next.js carries its own'})`);
 
+// DECEMBER (9 December 2026): DOMPurify's template-mode bypasses, cross-spawn's
+// Windows command injection, terser's source leak, and ws's pong flood.
+ok(allAtLeast('dompurify', '3.5.1'), `DOMPurify is 3.5.1 or later in every copy (${copies('dompurify').join(', ')})`);
+ok(allAtLeast('cross-spawn', '7.1.2') && allAtLeast('terser', '5.51.4'), `cross-spawn and terser carry their November fixes (${copies('cross-spawn').join(', ')} / ${copies('terser').join(', ')})`);
+const editionLock = JSON.parse(read('selfhost/server/package-lock.json')).packages;
+ok(atLeast(editionLock['node_modules/ws']?.version, '8.23.1'), `the edition's ws is 8.23.1 or later (${editionLock['node_modules/ws']?.version}): its live updates cannot be flooded with pings`);
+
 // THE POSTGRES EDITION.
 const NODE_22_23_5 = 'node:22.23.5-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee';
 ok(['selfhost/app.Dockerfile', 'selfhost/server/Dockerfile'].every((f) => {

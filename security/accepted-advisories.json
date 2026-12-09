@@ -27,6 +27,15 @@
       "why": "A pattern built to amplify can make minimatch slow. The editor's only use is @blocksuite/store's schema check, matching one block type name against another from its own registered schema (affine:paragraph against affine:*); no member writes a pattern, and the worst case is one person's own editor slowing. Fixed only in minimatch 11.0.1, a major version the editor does not take, and npm's offered fix is a downgrade of the editor to 0.19.5. Review when the editor is updated.",
       "accepted_on": "2026-11-03",
       "review_by": "2027-01-31"
+    },
+    {
+      "id": "GHSA-c859-jr93-m5j4",
+      "package": "minimatch",
+      "severity": "moderate",
+      "where": "the Study Room's editor (@blocksuite/* 0.22.4), in the reader's own browser",
+      "why": "minimatch.escape() can return a pattern that matches more or less than the literal text. The editor never calls escape(): its only use is @blocksuite/store matching a block type name against its own registered schema, and no member writes a pattern. The fix is in minimatch 11, a major version the editor does not take; npm's offered fix is a downgrade of the editor to 0.19.5. Same path as GHSA-g3hv-75wg-m249 above; review together when the editor is updated.",
+      "accepted_on": "2026-12-09",
+      "review_by": "2027-01-31"
     }
   ]
 }
