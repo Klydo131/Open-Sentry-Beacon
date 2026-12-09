@@ -39,8 +39,11 @@ function findChrome() {
   try {
     for (const entry of fs.readdirSync(root)) {
       if (!entry.startsWith('chromium-')) continue;
-      const candidate = `${root}/${entry}/chrome-linux/chrome`;
-      if (fs.existsSync(candidate)) return candidate;
+      // Playwright's newer builds unpack to chrome-linux64, older ones to chrome-linux.
+      for (const dir of ['chrome-linux64', 'chrome-linux']) {
+        const candidate = `${root}/${entry}/${dir}/chrome`;
+        if (fs.existsSync(candidate)) return candidate;
+      }
     }
   } catch { /* fall through to Playwright's own copy */ }
   return undefined;

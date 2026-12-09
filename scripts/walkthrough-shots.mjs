@@ -619,6 +619,7 @@ const executablePath = (() => {
   for (const entry of fs.readdirSync(rootDir)) {
     if (!entry.startsWith('chromium-')) continue;
     for (const rel of [
+      ['chrome-linux64', 'chrome'],
       ['chrome-linux', 'chrome'],
       ['chrome-mac', 'Chromium.app', 'Contents', 'MacOS', 'Chromium'],
     ]) {
