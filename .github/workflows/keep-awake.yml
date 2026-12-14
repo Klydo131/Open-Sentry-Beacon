@@ -40,10 +40,9 @@
 name: keep-awake
 
 on:
-  schedule:
-    # 21:00 UTC daily — around 05:00 in Manila, so a failure is visible at the
-    # start of the working day rather than discovered a week later.
-    - cron: '0 21 * * *'
+  # The daily schedule is off: every run failed because the SUPABASE_URL secret
+  # does not resolve, and The-Foundation-OS's beacon-keep-awake already pings
+  # this Supabase project daily.
   # So it can be run by hand after a deploy, or to test the setup.
   workflow_dispatch:
 
