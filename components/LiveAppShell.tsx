@@ -18,6 +18,7 @@ import { LiveDesk } from '@/components/LiveDesk';
 import { useLookPalette, useRoom } from '@/lib/room-theme';
 import { LiveBell } from '@/components/LiveBell';
 import { TalkDock } from '@/components/live/TalkDock';
+import dynamic from 'next/dynamic';
 import { PowerGlyph } from '@/components/Glyph';
 import { useScrollToHash } from '@/lib/scroll-to-hash';
 import { useUrlKey } from '@/lib/url-signal';
@@ -28,6 +29,13 @@ import { agreedToEarlier, canRecordAgreement, hasAgreedToCurrent } from '@/lib/l
 import { TwoStepGate } from '@/components/live/TwoStep';
 import { usePhrases } from '@/lib/i18n';
 import { FRAME_WORDS } from '@/lib/words/frame';
+
+// CALLS ARRIVE AFTER THE PAGE (docs/VIDEO-CALLS.md). The call host, its screen
+// and the connection code are fetched once the page is drawn, so no page
+// behind the door carries them in its first load (tests/the-door-is-light.mjs).
+// A call that rings in the second before it arrives is heard on arrival: it
+// asks the database what is ringing as soon as it starts.
+const CallHost = dynamic(() => import('@/components/live/CallHost').then((m) => m.CallHost), { ssr: false });
 
 // THE HEADER CARRIES NO LIST OF ROOMS ANY MORE (30 September 2026).
 //
@@ -320,6 +328,12 @@ export function LiveAppShell({
             screen somebody added later. It draws nothing on a phone, nothing
             for a Director, and nothing on /talk itself. */}
         <TalkDock />
+
+        {/* CALLS, the same way: one host for the whole app, so a call rings on
+            whatever screen the person is on and there is only ever one camera
+            open (docs/VIDEO-CALLS.md). It draws nothing until a call rings or
+            somebody presses Call. */}
+        <CallHost />
 
         {room.prefs.rightRail && (
           // A DRAWER BELOW 1280px, the column beside the page above it.

@@ -21,6 +21,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useDemo } from '@/lib/demo/store';
 import { Chat } from '@/components/Chat';
 import { ReportDialog } from '@/components/ReportDialog';
+import { DemoCall } from '@/components/talk/DemoCall';
 import {
   TalkBubble, TalkHeader, TalkSheet, TalkView, ThreadList, useTalkDock, type TalkThread,
 } from '@/components/talk/Dock';
@@ -31,6 +32,8 @@ export function DemoTalkDock() {
   const [active, setActive] = useState('');
   const [direction, setDirection] = useState<'forward' | 'back'>('forward');
   const [reporting, setReporting] = useState(false);
+  // The tutorial's call: nothing rings, no camera is asked for.
+  const [calling, setCalling] = useState<{ name: string; video: boolean } | null>(null);
 
   const me = db.profiles.find((p) => p.id === userId);
   const role = me?.role;
@@ -105,8 +108,10 @@ export function DemoTalkDock() {
           // header, in words, never beside Send.
           onReport={current ? () => { setDirection(reporting ? 'back' : 'forward'); setReporting((was) => !was); } : undefined}
           reporting={reporting}
+          onCall={current ? (video) => setCalling({ name: current.other_name, video }) : undefined}
           onClose={close}
         />
+        {calling && <DemoCall otherName={calling.name} video={calling.video} onClose={() => setCalling(null)} />}
         {!active || !current ? (
           <TalkView view="list" direction={direction} scroll>
             <ThreadList threads={threads} onOpen={openThread} compact />

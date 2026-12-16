@@ -10,6 +10,25 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 16 December 2026: video and voice calls in the chat
+
+- **Nothing changes for members until a leader switches calls on,** in
+  Settings → Church → Calls. They are off for every church as the update
+  comes. See `docs/VIDEO-CALLS.md` for who may call whom.
+- **Members under 18** are never in a call unless a Director has recorded
+  their guardian's consent **and** the church has separately switched calls on
+  for minors. Read your own safeguarding policy before you do.
+- **Database update:** `20261216120000_a_call_stays_inside_the_lines.sql`.
+  Until it runs, the app offers no call buttons.
+- **Optional relay** for phones that cannot reach each other directly: deploy
+  `supabase/functions/call-credentials` and set `TURN_URLS`,
+  `TURN_SHARED_SECRET` and, if you like, `STUN_URLS` on it. Without these,
+  calls connect only where the two phones can reach each other.
+- **The camera is allowed for this site only** (`Permissions-Policy:
+  camera=(self)`), as the microphone already was.
+- **Before switching calls on, update your Privacy Notice** to mention the
+  call log (`docs/DATA-PROTECTION.md` lists what is kept).
+
 ## 19 November 2026: privacy notice for young people, and November's security releases
 
 - **Everybody is asked to agree again,** once, because the Privacy Notice and

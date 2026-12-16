@@ -13,7 +13,7 @@ says where to put your finger.
 | `app/` | Every address in the app: one folder per room, each with a `page.tsx`. Also the service worker (`app/sw.js/route.ts`), the looks (`app/themes/*.css`), and the page skeleton (`app/layout.tsx`) | 27 pages |
 | `components/` | The screens and their parts. `Live*.tsx` and `components/live/` are the live half; the rest serve the sample half or both. Feature folders: `talk/` (the conversation), `music/`, `study/`, `draw/` | about 130 files |
 | `lib/` | Everything that is not drawing: data, rules, formats, storage. `lib/demo/` is the sample church, `lib/live/` the live half's data, `lib/music/` the Music room's arithmetic | about 120 files |
-| `supabase/` | The database: `migrations/` (every table and every rule, in order), `functions/` (the five edge functions), `seed/`, and SQL `tests/` | more than a hundred migrations |
+| `supabase/` | The database: `migrations/` (every table and every rule, in order), `functions/` (the six edge functions), `seed/`, and SQL `tests/` | more than a hundred migrations |
 | `tests/` | The gate's static checks, one file each, named as the sentence they hold true; `tests/e2e/` holds the browser walks | 178 checks, 74 walks |
 | `scripts/` | The gate itself (`verify.mjs`), the Next.js launcher, build stamping, screenshots, icons | |
 | `docs/` | Every guide, including this one, and the screenshots they use | |
@@ -147,7 +147,7 @@ the day it was named.
 ## Server-side code, and why there is so little
 
 The pages are static and the browser does the work, with the person's own
-sign-in. Five edge functions in `supabase/functions/` are the exceptions, each
+sign-in. Six edge functions in `supabase/functions/` are the exceptions, each
 because it needs something a browser must never hold:
 
 - **`invite`** creates an account for somebody else and sends the invitation.
@@ -165,6 +165,9 @@ because it needs something a browser must never hold:
 - **`erase`** removes the stored files of records that were deleted. The
   database cannot delete a stored file itself, so it calls this, with the
   service key.
+- **`call-credentials`** makes a short-lived relay password for somebody in a
+  call, so the relay's shared secret never reaches a browser. It checks that
+  the person is in that call, and keeps nothing.
 
 Each checks who is asking before doing anything. Each one's file opens with the
 reasons in full.

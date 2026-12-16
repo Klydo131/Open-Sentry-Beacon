@@ -181,6 +181,14 @@ psql -U "$su" -d postgres -v ON_ERROR_STOP=1 -q \
 psql -U "$su" -d postgres -v ON_ERROR_STOP=1 -q \
   -f "$here/supabase/tests/leaders-choose-the-apps.sql"
 
+# A CALL STAYS INSIDE THE LINES: off until a leader switches calls on; a
+# Guide and their own Explorer call each other; a leader calls a Guide and a
+# Guide only asks; minors need consent AND the church's switch; connection
+# details are the two people's only and gone when the call ends; the log is
+# never rewritten and outlives an account. Invented people, rolled back.
+psql -U "$su" -d postgres -v ON_ERROR_STOP=1 -q \
+  -f "$here/supabase/tests/a-call-stays-inside-the-lines.sql"
+
 # A POST CARRIES ITS OWN PHOTOS: a writer's photos and clip reach exactly the
 # people who may read the post, and nobody adds to somebody else's.
 psql -U "$su" -d postgres -v ON_ERROR_STOP=1 -q \

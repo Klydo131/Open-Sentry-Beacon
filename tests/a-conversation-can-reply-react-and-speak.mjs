@@ -117,8 +117,10 @@ const data = stripTs(read('lib/live/data.ts'));
 // ---- 4. The microphone -------------------------------------------------------
 {
   const config = read('next.config.mjs');
-  ok(/'Permissions-Policy', value: 'camera=\(\), microphone=\(self\), geolocation=\(\)'/.test(config),
-     'the microphone is allowed for this site only; camera and location stay off');
+  // The camera joined the microphone for calls (docs/VIDEO-CALLS.md): both are
+  // for this site only, never for a frame, and location stays off.
+  ok(/'Permissions-Policy', value: 'camera=\(self\), microphone=\(self\), geolocation=\(\)'/.test(config),
+     'the microphone is allowed for this site only, as the camera is for calls; location stays off');
   const voice = stripTs(read('lib/talk/voice.ts'));
   const start = voice.slice(voice.indexOf('const start = useCallback'), voice.indexOf('const finish = useCallback'));
   ok(/getUserMedia/.test(start) && (voice.match(/getUserMedia\(/g) ?? []).length === 1,

@@ -22,9 +22,10 @@ These come from the app as it already was, not from the Music room:
   from this site and does not allow WebAssembly to be compiled
   (`wasm-unsafe-eval`) or code to be evaluated (`unsafe-eval`). Anything that
   needs either is out unless the founder decides the policy should change.
-- **The camera stays off.** `Permissions-Policy` says `camera=()`. The
-  microphone is allowed for this site only (`microphone=(self)`), which the
-  voice messages already needed.
+- **The Music room never uses the camera.** `Permissions-Policy` allows the
+  camera and the microphone for this site only (`camera=(self)`,
+  `microphone=(self)`), which calls and voice messages need; no embedded frame
+  can ask for either.
 - **Nothing is sent anywhere.** The room never talks to the church's database or
   any other server. Everything is worked out on the phone.
 - **Every dependency is pinned, MIT or similar, runs nothing on install, and is

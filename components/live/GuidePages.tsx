@@ -24,8 +24,12 @@ import { Notice, errorText } from '@/components/live/shared';
 import { MessageButton, ProfileButton } from '@/components/talk/MessageButton';
 import { useFaces, faceOf } from '@/components/live/Face';
 import { LiveAnnouncements } from '@/components/LiveAnnouncements';
+import dynamic from 'next/dynamic';
 import { RoomTabs, useRoom, type Room } from '@/components/Rooms';
 import { MemberProfile } from '@/components/live/MemberProfile';
+
+// Fetched after the page is drawn, not with it.
+const AskForACall = dynamic(() => import('@/components/live/CallSettings').then((m) => m.AskForACall), { ssr: false });
 
 // SPLIT OUT OF components/LiveCorePages.tsx, which had grown to three thousand
 // lines holding nineteen components: the signed-out door, the Director's whole
@@ -148,6 +152,11 @@ export function LiveGuidePage() {
           notices to the people they walk with. It draws nothing when there is
           nothing pinned, so an ordinary day costs them no space. */}
       <div className="mt-6"><LiveAnnouncements hideWhenEmpty /></div>
+
+      {/* A GUIDE ASKS, A LEADER CALLS. Guides do not call their leaders; they
+          ask here and every leader of the church is told (docs/VIDEO-CALLS.md).
+          Nothing is drawn until the church has switched calls on. */}
+      {room === 'people' && <AskForACall />}
 
       {/* THE EXPLORER'S SCREEN NOW SHOWS YOUR FACE, so it matters that there
           is one. An Explorer is handed a stranger's name by an app and has to

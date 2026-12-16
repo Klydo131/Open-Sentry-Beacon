@@ -31,7 +31,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/ui';
-import { ChatGlyph, ChevronLeftGlyph, CloseGlyph, FlagGlyph } from '@/components/Glyph';
+import { ChatGlyph, ChevronLeftGlyph, CloseGlyph, FlagGlyph, PhoneGlyph, VideoGlyph } from '@/components/Glyph';
 import { TALK_CLOSE_EVENT, TALK_OPEN_EVENT, type TalkOpenDetail } from '@/lib/talk-open';
 import { MOTION } from '@/lib/motion';
 
@@ -229,6 +229,7 @@ export function TalkHeader({
   onBack,
   onReport,
   reporting = false,
+  onCall,
   onFull,
   onClose,
 }: {
@@ -240,6 +241,11 @@ export function TalkHeader({
   /** Present while a conversation is open. */
   onReport?: () => void;
   reporting?: boolean;
+  /**
+   * Call this person: present only where calls are switched on and this
+   * conversation is one a call may be made in (docs/VIDEO-CALLS.md).
+   */
+  onCall?: (video: boolean) => void;
   /** "Open full", on a desktop only, where a page is bigger than the panel. */
   onFull?: () => void;
   onClose?: () => void;
@@ -260,6 +266,30 @@ export function TalkHeader({
       <p className="min-w-0 flex-1 truncate px-1 text-base font-extrabold text-navy" data-talk-title>
         {title}
       </p>
+      {onCall && !reporting && (
+        <>
+          <button
+            type="button"
+            onClick={() => onCall(false)}
+            data-talk-call="voice"
+            aria-label={`Voice call ${title}`}
+            title="Voice call"
+            className="tap-sm grid shrink-0 place-items-center rounded-full text-navy hover:bg-black/[0.04]"
+          >
+            <PhoneGlyph size={19} />
+          </button>
+          <button
+            type="button"
+            onClick={() => onCall(true)}
+            data-talk-call="video"
+            aria-label={`Video call ${title}`}
+            title="Video call"
+            className="tap-sm grid shrink-0 place-items-center rounded-full text-navy hover:bg-black/[0.04]"
+          >
+            <VideoGlyph size={21} />
+          </button>
+        </>
+      )}
       {onReport && (
         <button
           type="button"

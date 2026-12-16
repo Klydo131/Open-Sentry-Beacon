@@ -37,6 +37,8 @@ import { Conversation, Notice, errorText } from '@/components/live/shared';
 import { LiveReportForm } from '@/components/LiveSafeguarding';
 import { BeaconSpinner } from '@/components/BeaconLoader';
 import { TalkHeader, TalkView, ThreadList } from '@/components/talk/Dock';
+import { myCallSettings } from '@/lib/live/calls';
+import { askToCall } from '@/lib/live/call-bus';
 
 // The list, the header and the sliding between them are drawn by
 // components/talk/Dock.tsx, which the sample app's bubble draws too.
@@ -124,6 +126,17 @@ export function TalkSurface({
     } catch (cause) {
       setError(errorText(cause));
     }
+  }, []);
+
+  // CALLS, where the church has switched them on (docs/VIDEO-CALLS.md). Read
+  // once; a database without calls yet simply offers none. Whether THIS call
+  // is allowed -- a minor's consent, a suspension -- is the database's to say
+  // when the button is pressed.
+  const [callsOn, setCallsOn] = useState(false);
+  useEffect(() => {
+    let live_ = true;
+    void myCallSettings().then((s) => { if (live_) setCallsOn(s.available && s.on); });
+    return () => { live_ = false; };
   }, []);
 
   useEffect(() => { void loadThreads(); }, [loadThreads]);
@@ -221,6 +234,9 @@ export function TalkSurface({
         // words, at every size: the part of a chat furthest from Send.
         onReport={current ? () => { setDirection(reporting ? 'back' : 'forward'); setReporting((was) => !was); } : undefined}
         reporting={reporting}
+        onCall={current && callsOn
+          ? (video) => askToCall({ otherId: current.other_id, otherName: current.other_name, video, pairingId: current.pairing_id })
+          : undefined}
         onFull={onFull}
         onClose={onExit}
       />

@@ -160,8 +160,13 @@ const securityHeaders = [
   // THE MICROPHONE FOR THIS SITE ONLY, for voice messages (1 October 2026,
   // lib/talk/voice.ts). `(self)`, not `*`: no embedded frame -- the YouTube and
   // Facebook players frame-src allows -- can ask for it. It is requested on the
-  // tap that starts a recording and released when it stops. Camera and
-  // location stay off: nothing in the app uses them.
+  // tap that starts a recording and released when it stops. Location stays
+  // off: nothing in the app uses it.
+  //
+  // THE CAMERA FOR THIS SITE ONLY, for calls (16 December 2026,
+  // docs/VIDEO-CALLS.md). `(self)` for the same reason as the microphone: no
+  // embedded player can ask for it. It is requested when somebody presses
+  // Call or Answer, and every track is stopped when the call ends.
   //
   // EVERYTHING ELSE NOTHING HERE USES IS OFF TOO (9 November 2026). A browser
   // feature that is never needed is one an injected script, or a frame, cannot
@@ -169,7 +174,7 @@ const securityHeaders = [
   // screen capture, idle detection and the browser's advertising topics.
   // Features the video players ask for (autoplay, fullscreen, the motion
   // sensors) are left to the players' own allow= lists.
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=()'
+  { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=()'
       + ', payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=()'
       + ', display-capture=(), idle-detection=(), browsing-topics=()' },
   // THIS SITE'S FILES ARE FOR THIS SITE (9 November 2026). Without it, any

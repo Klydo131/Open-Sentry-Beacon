@@ -9,6 +9,10 @@ import { useKeepUp, KEEP_UP_ROSTER } from '@/lib/live/keep-up';
 import { roleNoun, stageInfo, APP_SHORT_NAME } from '@/lib/brand';
 import { useLiveSession } from '@/lib/live/session';
 import * as live from '@/lib/live/data';
+import dynamic from 'next/dynamic';
+import { myCallSettings } from '@/lib/live/calls';
+import { askToCall } from '@/lib/live/call-bus';
+import { PhoneGlyph } from '@/components/Glyph';
 
 /** A short date for the pairing record; the year only when it is not this year. */
 function onDay(iso: string | null | undefined): string {
@@ -44,6 +48,9 @@ import { LiveAnnouncements } from '@/components/LiveAnnouncements';
 import { MemberProfile } from '@/components/live/MemberProfile';
 import { useFaces, faceOf } from '@/components/live/Face';
 
+// Fetched when the Church room opens, not with the page.
+const LiveCallSettings = dynamic(() => import('@/components/live/CallSettings').then((m) => m.LiveCallSettings), { ssr: false });
+
 // The Director's and Executive Director's admin screen.
 
 export function LiveAdminPage() {
@@ -53,6 +60,9 @@ export function LiveAdminPage() {
   const faces = useFaces(members.map((m) => m.photo_path));
   const [pairings, setPairings] = useState<live.PairingView[]>([]);
   const [church, setChurch] = useState<live.Church | null>(null);
+  // Whether a leader may call a Guide from the list (docs/VIDEO-CALLS.md).
+  const [callsOn, setCallsOn] = useState(false);
+  useEffect(() => { void myCallSettings().then((c) => setCallsOn(c.available && c.on)); }, []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -569,6 +579,11 @@ export function LiveAdminPage() {
             pairings={pairings}
             cap={church?.guide_cap ?? 100}
             onOpen={openProfile}
+            // A leader calls Guides, never Explorers; the database holds the
+            // same line whatever a screen offers.
+            onCall={room === 'guides' && callsOn
+              ? (person) => askToCall({ otherId: person.id, otherName: person.full_name || 'Guide', video: true })
+              : undefined}
           />
         )}
 
@@ -593,6 +608,7 @@ export function LiveAdminPage() {
 
         {room === 'church' && profile && <LiveGuilds me={profile} />}
         {room === 'church' && <LiveChurchPulse />}
+        {room === 'church' && <LiveCallSettings />}
 
         {/* Directors can stock the library too; no pairings means no per-person sharing. */}
         {room === 'lessons' && <LiveLibraryForGuide pairings={[]} />}
@@ -1252,6 +1268,7 @@ function PeopleRoom({
   pairings,
   cap,
   onOpen,
+  onCall,
 }: {
   people: Profile[];
   kind: 'guides' | 'explorers' | 'directors';
@@ -1260,6 +1277,8 @@ function PeopleRoom({
   pairings: live.PairingView[];
   /** This church's own limit, read from the church rather than assumed. */
   cap: number;
+  /** Call a Guide. Present only in the Guides room, where calls are on. */
+  onCall?: (person: Profile) => void;
 }) {
   const active = pairings.filter((p) => p.status === 'active');
   const loadOf = (guideId: string) => active.filter((p) => p.dm_id === guideId).length;
@@ -1329,6 +1348,18 @@ function PeopleRoom({
                   >
                     {load}/{cap}
                   </span>
+                )}
+                {onCall && (
+                  <button
+                    type="button"
+                    onClick={() => onCall(person)}
+                    data-call-guide
+                    aria-label={`Call ${person.full_name || 'this Guide'}`}
+                    className="tap-sm flex shrink-0 items-center gap-1 rounded-full bg-white px-3 text-xs font-bold text-navy ring-1 ring-navy/15 hover:bg-gray-100"
+                  >
+                    <PhoneGlyph size={14} />
+                    Call
+                  </button>
                 )}
                 {/* Say that the row opens the profile. */}
                 <button

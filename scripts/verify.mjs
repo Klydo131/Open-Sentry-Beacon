@@ -179,6 +179,7 @@ const staticChecks = [
   ['discover cards skip and keep', 'tests/discover-cards-skip-and-keep.mjs'],
   ['updates show pictures', 'tests/updates-show-pictures.mjs'],
   ['a deletion reaches everyone', 'tests/a-deletion-reaches-everyone.mjs'],
+  ['a call stays inside the lines', 'tests/a-call-stays-inside-the-lines.mjs'],
   ['a free database stays awake', 'tests/a-free-database-stays-awake.mjs'],
   ['the plan sets the allowance', 'tests/the-plan-sets-the-allowance.mjs'],
   ['a reset link finds its page', 'tests/a-reset-link-finds-its-page.mjs'],

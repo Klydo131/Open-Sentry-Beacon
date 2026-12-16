@@ -435,7 +435,10 @@ function zip(files) {
   }
 
   const headers = read('next.config.mjs');
-  ok(/microphone=\(self\)/.test(headers) && /camera=\(\)/.test(headers), 'the site still allows only its own microphone, and no camera (the scanner uses the photo picker)');
+  // The camera is this site's own since calls (docs/VIDEO-CALLS.md); the Music
+  // room still never asks for it, which the scanner check below holds.
+  ok(/microphone=\(self\)/.test(headers) && /camera=\(self\)/.test(headers) && !/camera=\*/.test(headers),
+     'the site allows only its own microphone and camera, never a frame\'s (the scanner uses the photo picker)');
   ok(!/wasm-unsafe-eval/.test(headers.replace(/\/\/[^\n]*/g, '')), 'the Music room needed no WebAssembly: the security policy is unchanged');
 
   const pkg = JSON.parse(read('package.json'));

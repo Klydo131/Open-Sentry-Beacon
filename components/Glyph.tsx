@@ -608,3 +608,60 @@ export function MusicGlyph(props: GlyphProps) {
     </Svg>
   );
 }
+
+/** A video camera: a video call. */
+export function VideoGlyph(props: GlyphProps) {
+  return (
+    <Svg {...props}>
+      <rect x="2.5" y="6.5" width="13" height="11" rx="2" />
+      <path d="M15.5 10.5 21 7.5v9l-5.5-3" />
+    </Svg>
+  );
+}
+
+/** A video camera, struck through: the camera is off. */
+export function VideoOffGlyph(props: GlyphProps) {
+  return (
+    <Svg {...props}>
+      <path d="M15.5 13v2.5a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h2M10 6.5h3.5a2 2 0 0 1 2 2v2L21 7.5v9" />
+      <path d="M3 3l18 18" />
+    </Svg>
+  );
+}
+
+/** A telephone handset: a voice call. */
+export function PhoneGlyph(props: GlyphProps) {
+  return (
+    <Svg {...props}>
+      <path d="M5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 7.5 7.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2Z" />
+    </Svg>
+  );
+}
+
+/** The handset turned down: hang up. */
+export function HangUpGlyph(props: GlyphProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3 14.5v-2a2 2 0 0 1 1.2-1.8 19 19 0 0 1 15.6 0 2 2 0 0 1 1.2 1.8v2l-4 1-1-3a12 12 0 0 0-8 0l-1 3Z" />
+    </Svg>
+  );
+}
+
+/** A microphone, struck through: muted. */
+export function MicOffGlyph(props: GlyphProps) {
+  return (
+    <Svg {...props}>
+      <path d="M9 9V6a3 3 0 0 1 6 0v5a3 3 0 0 1-.5 1.7M5.5 11a6.5 6.5 0 0 0 10.4 5.2M18.5 11a6.5 6.5 0 0 1-.4 2.2M12 17.5V21M8.5 21h7" />
+      <path d="M3 3l18 18" />
+    </Svg>
+  );
+}
+
+/** Two arrows chasing each other: switch to the other camera. */
+export function FlipGlyph(props: GlyphProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5" />
+    </Svg>
+  );
+}

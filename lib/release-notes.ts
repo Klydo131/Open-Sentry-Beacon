@@ -18,6 +18,17 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-16-calls-in-the-chat',
+    date: '2026-12-16',
+    title: 'Video and voice calls in the chat',
+    items: [
+      'Once your church switches calls on, a Guide and their Explorer can call each other from the conversation.',
+      'Leaders can call a Guide. A Guide can ask the leaders to call them.',
+      'Calls are never recorded. Only the time and length are kept.',
+      'Every call screen has a Report button at the top, away from hang-up.',
+    ],
+  },
+  {
     id: '2026-11-17-deleting-reaches-everyone',
     date: '2026-11-17',
     title: 'Deleting now really deletes',

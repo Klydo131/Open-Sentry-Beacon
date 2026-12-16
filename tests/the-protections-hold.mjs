@@ -22,7 +22,7 @@ ok(/Strict-Transport-Security[^}]*max-age=63072000/.test(headers) && !/includeSu
 for (const [h, v] of [['X-Frame-Options', 'DENY'], ['X-Content-Type-Options', 'nosniff'], ['Referrer-Policy', 'strict-origin-when-cross-origin']]) {
   ok(new RegExp(`'${h}',\\s*value:\\s*'${v}'`).test(config), `${h} is ${v}`);
 }
-ok(/camera=\(\), microphone=\(self\), geolocation=\(\)/.test(config), 'Permissions-Policy has camera and location off and the microphone for this site only');
+ok(/camera=\(self\), microphone=\(self\), geolocation=\(\)/.test(config), 'Permissions-Policy has location off and the camera and microphone for this site only, never for a frame (calls, docs/VIDEO-CALLS.md)');
 for (const feature of ['payment', 'usb', 'serial', 'hid', 'bluetooth', 'midi', 'display-capture', 'idle-detection', 'browsing-topics']) {
   ok(new RegExp(`\\b${feature}=\\(\\)`).test(headers), `Permissions-Policy turns ${feature} off: nothing here uses it, so nothing may borrow it`);
 }

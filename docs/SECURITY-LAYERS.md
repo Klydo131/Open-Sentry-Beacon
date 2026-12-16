@@ -367,6 +367,30 @@ The zip is untrusted as well: every part is inflated through our own byte count
 one is stopped. Nothing is fetched; the app's own policy is unchanged. Held by
 `tests/a-book-opens-safely.mjs` and a hostile-book walk.
 
+## A call between two phones (16 December 2026)
+
+A call is two people reaching each other live, with a camera, so it gets the
+same three things every such room has, and a few of its own
+(`docs/VIDEO-CALLS.md`):
+
+1. **The database decides who may call whom.** Off until a church's leader
+   switches calls on; a Guide and their own Explorer, or a leader calling a
+   Guide, and nobody else; a minor only with recorded guardian consent and the
+   church's separate switch. Every call goes through one function that checks
+   all of it (`supabase/migrations/20261216120000_a_call_stays_inside_the_lines.sql`).
+2. **Nothing is recorded, and the network addresses do not outlive the call.**
+   Video and voice go phone to phone. The connection details, which carry
+   addresses, are readable by the two people only and are deleted when the
+   call ends. The log keeps who, when and how long, and nobody can delete it.
+3. **The relay secret never reaches a browser.** A server function makes a
+   password that lasts a few hours for somebody who is in the call, and keeps
+   nothing (`supabase/functions/call-credentials/index.ts`).
+4. **The camera is for this site only** (`camera=(self)`), asked for on the
+   tap, and every track is stopped when the call ends.
+
+Held by `supabase/tests/a-call-stays-inside-the-lines.sql`, run against a
+database built from nothing, and `tests/a-call-stays-inside-the-lines.mjs`.
+
 ## Keeping it current: the routine
 
 | When | What | Who |

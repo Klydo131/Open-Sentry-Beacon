@@ -1758,7 +1758,7 @@ Read this section before making a change. It states what is true, what must stay
 
 ### The shape of it
 
-- Next.js App Router, TypeScript, Tailwind. Supabase for database and authentication. Five edge functions: `invite`, `notify`, `photo-check` and `erase`, which run with the service role key on the server, and `places`, which needs none.
+- Next.js App Router, TypeScript, Tailwind. Supabase for database and authentication. Six edge functions: `invite`, `notify`, `photo-check` and `erase`, which run with the service role key on the server, and `places` and `call-credentials`, which need none.
 - The app runs with **no backend at all**, on sample data in the browser. That is not a fallback, it is a supported mode with tests that fail if it breaks. Never write code that requires the database to exist.
 - The security model lives in `supabase/migrations/`. Contracts evolve by adding a migration, never by editing one that has already been applied. **New files are named `YYYYMMDDHHMMSS_`; the `00NN_` series is closed at 0049 and a new number in it would sort first and run before the tables it needs.**
 - Anything privileged is a `security definer` function in the `private` schema doing its own check, with a thin `public` wrapper, every grant revoked from `anon`, and the table itself carrying row-level security **and** no grants at all. The function is the only way in.
