@@ -1,22 +1,10 @@
 'use client';
 
-// The one place a real call runs (docs/VIDEO-CALLS.md).
-//
-// ---------------------------------------------------------------------------
-// Drawn once, in the signed-in shell, beside the Talk dock. It listens for a
-// call ringing for this person, and for a button anywhere asking to call
-// somebody (lib/live/call-bus.ts), and owns the camera, the connection and the
-// call screen while a call lasts. One host means one camera open at a time.
-//
-// THE ORDER MATTERS. The camera and microphone are asked for BEFORE the call
-// is started in the database, so a blocked camera never rings the other
-// person for nothing. Hanging up stops every track first and tells the
-// database second, so the camera light goes out even when the network has
-// gone.
-//
-// Every rule about who may call whom is the database's. When it says no, its
-// own sentence is what the person reads.
-// ---------------------------------------------------------------------------
+// Runs a real call: the ring, the camera, the connection and the call screen.
+// Mounted once above the routes (components/live/LiveCalls.tsx), so a call
+// survives moving between pages, and there is never a second camera open.
+// The database decides who may call whom; its own sentence is what a refused
+// person reads.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLiveSession } from '@/lib/live/session';
@@ -25,15 +13,16 @@ import * as calls from '@/lib/live/calls';
 import { onAskToCall, type CallAsk } from '@/lib/live/call-bus';
 import {
   addMedia, callClock, canCall, makeAnswer, makeOffer, mediaProblem, newConnection,
-  openMedia, setSending, stopMedia, switchCamera, takeAnswer, type Facing,
+  openMedia, setSending, stopMedia, switchCamera, takeAnswer,
+  type Connection, type Facing, type SideState,
 } from '@/lib/talk/call-engine';
 import { CallScreen, IncomingCallCard } from '@/components/talk/CallScreen';
 import { LiveReportForm } from '@/components/LiveSafeguarding';
 import { errorText } from '@/components/live/shared';
 
-type Phase = 'starting' | 'calling' | 'connecting' | 'live' | 'ended';
+type Phase = 'starting' | 'calling' | 'connecting' | 'live' | 'reconnecting' | 'ended';
 
-interface Current {
+interface Call {
   id: string;
   role: 'caller' | 'callee';
   otherId: string;
@@ -41,17 +30,32 @@ interface Current {
   video: boolean;
   pairingId?: string;
   minor: boolean;
+  phase: Phase;
+  /** Why it ended, once it has. */
+  ending: string;
+  problem: string;
+  liveSince: number;
 }
+
+type Ringing = calls.CallRow & { name: string };
+
+const SOMEBODY = 'Somebody from your church';
+const PHASE_WORDS: Record<Exclude<Phase, 'live' | 'ended'>, string> = {
+  starting: 'Starting',
+  calling: 'Calling',
+  connecting: 'Connecting',
+  reconnecting: 'Reconnecting',
+};
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function nameOf(id: string | null): Promise<string> {
-  if (!id) return 'Somebody from your church';
+  if (!id) return SOMEBODY;
   try {
     const { data } = await db().from('profiles').select('full_name').eq('id', id).maybeSingle();
-    return (data?.full_name as string | undefined) || 'Somebody from your church';
+    return (data?.full_name as string | undefined) || SOMEBODY;
   } catch {
-    return 'Somebody from your church';
+    return SOMEBODY;
   }
 }
 
@@ -59,315 +63,317 @@ export function CallHost() {
   const { profile } = useLiveSession();
   const me = profile?.id ?? '';
 
-  const [incoming, setIncoming] = useState<(calls.CallRow & { name: string }) | null>(null);
-  const [current, setCurrent] = useState<Current | null>(null);
-  const [phase, setPhase] = useState<Phase>('starting');
-  const [status, setStatus] = useState('');
-  const [problem, setProblem] = useState('');
+  const [ringing, setRinging] = useState<Ringing | null>(null);
+  const [call, setCall] = useState<Call | null>(null);
   const [local, setLocal] = useState<MediaStream | null>(null);
   const [remote, setRemote] = useState<MediaStream | null>(null);
-  const [muted, setMuted] = useState(false);
-  const [cameraOff, setCameraOff] = useState(false);
+  const [theirs, setTheirs] = useState<SideState>({ camera: true, mic: true });
+  const [mine, setMine] = useState<SideState>({ camera: true, mic: true });
   const [facing, setFacing] = useState<Facing>('user');
   const [reporting, setReporting] = useState(false);
-  const [liveSince, setLiveSince] = useState(0);
   const [, tick] = useState(0);
 
-  const pc = useRef<RTCPeerConnection | null>(null);
-  const localRef = useRef<MediaStream | null>(null);
-  const currentRef = useRef<Current | null>(null);
-  const finished = useRef(false);
+  const callRef = useRef<Call | null>(null);
+  const conn = useRef<Connection | null>(null);
+  const media = useRef<MediaStream | null>(null);
+  // Every call gets a number; an async step from an older call checks it and stops.
+  const generation = useRef(0);
 
-  // ------------------------------------------------------------------ ending
-  const finish = useCallback((words: string) => {
-    if (finished.current) return;
-    finished.current = true;
-    stopMedia(localRef.current);
-    localRef.current = null;
-    try { pc.current?.close(); } catch { /* already closed */ }
-    pc.current = null;
-    setLocal(null);
-    setRemote(null);
-    setPhase('ended');
-    setStatus(words);
-    setReporting(false);
-    // The screen stays long enough to read why, then goes.
-    setTimeout(() => {
-      currentRef.current = null;
-      setCurrent(null);
-      setProblem('');
-    }, 1800);
+  const update = useCallback((change: Partial<Call>) => {
+    if (!callRef.current) return;
+    callRef.current = { ...callRef.current, ...change };
+    setCall(callRef.current);
   }, []);
 
+  const still = (g: number) => generation.current === g && callRef.current?.phase !== 'ended';
+
+  const release = useCallback(() => {
+    stopMedia(media.current);
+    media.current = null;
+    try { conn.current?.pc.close(); } catch { /* already closed */ }
+    conn.current = null;
+    setLocal(null);
+    setRemote(null);
+  }, []);
+
+  const finish = useCallback((ending: string, problem?: string) => {
+    const was = callRef.current;
+    if (!was || was.phase === 'ended') return;
+    release();
+    update({ phase: 'ended', ending, ...(problem ? { problem } : {}) });
+    setReporting(false);
+    const g = generation.current;
+    setTimeout(() => {
+      if (generation.current !== g) return;
+      callRef.current = null;
+      setCall(null);
+    }, 1800);
+  }, [release, update]);
+
   const hangUp = useCallback(() => {
-    const call = currentRef.current;
+    const id = callRef.current?.id;
     finish('Call ended');
-    if (call?.id) void calls.endCall(call.id);
+    if (id) void calls.endCall(id);
   }, [finish]);
 
-  // ------------------------------------------------------------ the connection
-  const connect = useCallback(async (call: Current, stream: MediaStream): Promise<RTCPeerConnection> => {
-    const connection = newConnection(await calls.iceServers(call.id));
-    pc.current = connection;
-    addMedia(connection, stream);
-    connection.ontrack = (event) => {
-      setRemote(event.streams[0] ?? new MediaStream([event.track]));
-    };
-    connection.onconnectionstatechange = () => {
-      const state = connection.connectionState;
-      if (state === 'connected') {
-        setPhase('live');
-        setLiveSince((was) => was || Date.now());
-        setProblem('');
-      } else if (state === 'failed') {
-        setProblem('The call could not connect. One of you may be on a network that blocks calls.');
-        const id = currentRef.current?.id;
-        finish('Could not connect');
-        if (id) void calls.endCall(id);
-      }
-    };
-    return connection;
-  }, [finish]);
-
-  const begin = (call: Current) => {
-    finished.current = false;
-    currentRef.current = call;
-    setCurrent(call);
-    setProblem('');
-    setMuted(false);
-    setCameraOff(false);
+  const begin = (start: Omit<Call, 'phase' | 'ending' | 'problem' | 'liveSince'>, phase: Phase): number => {
+    generation.current += 1;
+    callRef.current = { ...start, phase, ending: '', problem: '', liveSince: 0 };
+    setCall(callRef.current);
+    setMine({ camera: true, mic: true });
+    setTheirs({ camera: true, mic: true });
     setFacing('user');
     setReporting(false);
-    setLiveSince(0);
+    return generation.current;
   };
 
-  // ------------------------------------------------------------- calling out
-  const callOut = useCallback(async (ask: CallAsk) => {
-    if (currentRef.current) return;
-    begin({ id: '', role: 'caller', otherId: ask.otherId, otherName: ask.otherName, video: ask.video, pairingId: ask.pairingId, minor: false });
-    setPhase('starting');
-    setStatus('Starting');
-    if (!canCall()) { setProblem('This browser cannot make calls. Try an up-to-date Chrome, Safari, Firefox or Edge.'); finish('Not started'); return; }
+  const connect = useCallback(async (g: number, id: string, stream: MediaStream): Promise<RTCPeerConnection | null> => {
+    const servers = await calls.iceServers(id);
+    if (!still(g)) return null;
+    const c = newConnection(servers, (state) => { if (generation.current === g) setTheirs(state); });
+    conn.current = c;
+    addMedia(c.pc, stream);
+    c.pc.ontrack = (event) => {
+      if (generation.current === g) setRemote(event.streams[0] ?? new MediaStream([event.track]));
+    };
+    c.pc.onconnectionstatechange = () => {
+      if (!still(g)) return;
+      const state = c.pc.connectionState;
+      if (state === 'connected') {
+        update({ phase: 'live', problem: '', liveSince: callRef.current?.liveSince || Date.now() });
+      } else if (state === 'disconnected') {
+        update({ phase: 'reconnecting' });
+      } else if (state === 'failed') {
+        finish('Could not connect', 'The call could not connect. One of you may be on a network that blocks calls.');
+        void calls.endCall(id);
+      }
+    };
+    return c.pc;
+  }, [finish, update]);
 
+  const callOut = useCallback(async (ask: CallAsk) => {
+    if (callRef.current && callRef.current.phase !== 'ended') return;
+    const g = begin({ id: '', role: 'caller', otherId: ask.otherId, otherName: ask.otherName, video: ask.video, pairingId: ask.pairingId, minor: false }, 'starting');
+    if (!canCall()) { finish('Not started', 'This browser cannot make calls. Try an up-to-date Chrome, Safari, Firefox or Edge.'); return; }
+
+    // The camera first: a blocked camera never rings the other person for nothing.
     let stream: MediaStream;
     try {
       stream = await openMedia(ask.video);
     } catch (cause) {
-      setProblem(mediaProblem(cause));
-      finish('Not started');
+      finish('Not started', mediaProblem(cause));
       return;
     }
-    localRef.current = stream;
+    if (!still(g)) { stopMedia(stream); return; }
+    media.current = stream;
     setLocal(stream);
 
-    let id = '';
+    let id: string;
     try {
       id = await calls.startCall(ask.otherId, ask.video);
     } catch (cause) {
-      setProblem(errorText(cause));
-      finish('Not started');
+      finish('Not started', errorText(cause));
       return;
     }
-    // Hung up while the call was being set up: the ring is called off too.
-    if (finished.current || !currentRef.current) { void calls.endCall(id); return; }
+    if (!still(g)) { void calls.endCall(id); return; }
     const row = await calls.readCall(id);
-    const before = currentRef.current as Current | null;
-    if (finished.current || !before) { void calls.endCall(id); return; }
-    const call: Current = { ...before, id, minor: Boolean(row?.minor_involved) };
-    currentRef.current = call;
-    setCurrent(call);
-    setPhase('calling');
-    setStatus('Calling');
+    if (!still(g)) { void calls.endCall(id); return; }
+    update({ id, phase: 'calling', minor: Boolean(row?.minor_involved) });
 
     try {
-      const connection = await connect(call, stream);
-      const offer = await makeOffer(connection, ask.video);
-      if (finished.current) return;
+      const pc = await connect(g, id, stream);
+      if (!pc) return;
+      const offer = await makeOffer(pc, ask.video);
+      if (!still(g)) return;
       await calls.sendSignal(id, 'offer', offer);
     } catch (cause) {
-      setProblem(errorText(cause));
-      finish('Could not connect');
+      finish('Could not connect', errorText(cause));
       void calls.endCall(id);
     }
-  }, [connect, finish]);
+  }, [connect, finish, update]);
 
-  // --------------------------------------------------------------- answering
-  const answer = useCallback(async (row: calls.CallRow & { name: string }, withVideo: boolean) => {
-    setIncoming(null);
-    if (currentRef.current) return;
+  const answer = useCallback(async (row: Ringing, withVideo: boolean) => {
+    setRinging(null);
+    if (callRef.current && callRef.current.phase !== 'ended') return;
     const video = row.video && withVideo;
-    begin({ id: row.id, role: 'callee', otherId: row.caller_id ?? '', otherName: row.name, video, pairingId: row.pairing_id ?? undefined, minor: row.minor_involved });
-    setPhase('connecting');
-    setStatus('Connecting');
-    if (!canCall()) { setProblem('This browser cannot take calls. Try an up-to-date Chrome, Safari, Firefox or Edge.'); finish('Not answered'); void calls.answerCall(row.id, false).catch(() => {}); return; }
+    const g = begin({ id: row.id, role: 'callee', otherId: row.caller_id ?? '', otherName: row.name || SOMEBODY, video, pairingId: row.pairing_id ?? undefined, minor: row.minor_involved }, 'connecting');
+    const refuse = (problem: string) => {
+      finish('Not answered', problem);
+      void calls.answerCall(row.id, false).catch(() => {});
+    };
+    if (!canCall()) { refuse('This browser cannot take calls. Try an up-to-date Chrome, Safari, Firefox or Edge.'); return; }
 
     let stream: MediaStream;
     try {
       stream = await openMedia(video);
     } catch (cause) {
-      // A blocked camera on a video call can still be a voice call.
+      if (!video) { refuse(mediaProblem(cause)); return; }
       try {
-        if (!video) throw cause;
         stream = await openMedia(false);
-        setProblem('The camera could not be opened, so this is a voice call.');
+        update({ video: false, problem: 'The camera could not be opened, so this is a voice call.' });
       } catch (again) {
-        setProblem(mediaProblem(again));
-        finish('Not answered');
-        void calls.answerCall(row.id, false).catch(() => {});
+        refuse(mediaProblem(again));
         return;
       }
     }
-    localRef.current = stream;
+    if (!still(g)) { stopMedia(stream); return; }
+    media.current = stream;
     setLocal(stream);
 
     try {
       await calls.answerCall(row.id, true);
-      if (finished.current || !currentRef.current) { void calls.endCall(row.id); return; }
-      const connection = await connect(currentRef.current, stream);
-      // The offer is usually already there; if the caller's phone is slow,
-      // it arrives within a few seconds.
+      if (!still(g)) { void calls.endCall(row.id); return; }
+      const pc = await connect(g, row.id, stream);
+      if (!pc) return;
       let offer: string | null = null;
-      for (let i = 0; i < 30 && !offer && !finished.current; i++) {
+      for (let i = 0; i < 30 && !offer && still(g); i++) {
         offer = await calls.readSignal(row.id, 'offer');
         if (!offer) await sleep(700);
       }
-      if (finished.current) return;
+      if (!still(g)) return;
       if (!offer) throw new Error('The call could not connect.');
-      const reply = await makeAnswer(connection, offer);
-      if (finished.current) return;
+      const reply = await makeAnswer(pc, offer);
+      if (!still(g)) return;
       await calls.sendSignal(row.id, 'answer', reply);
     } catch (cause) {
-      setProblem(errorText(cause));
-      finish('Could not connect');
+      finish('Could not connect', errorText(cause));
       void calls.endCall(row.id);
     }
-  }, [connect, finish]);
+  }, [connect, finish, update]);
 
-  const decline = useCallback(async (row: calls.CallRow) => {
-    setIncoming(null);
-    await calls.answerCall(row.id, false).catch(() => {});
+  const decline = useCallback((row: Ringing) => {
+    setRinging(null);
+    void calls.answerCall(row.id, false).catch(() => {});
   }, []);
 
-  // ------------------------------------------------------- watching the call
+  // The other side's answer, decline or hang-up, by realtime and by asking.
   const follow = useCallback(async () => {
-    const call = currentRef.current;
-    if (!call?.id || finished.current) return;
-    const row = await calls.readCall(call.id);
-    if (!row || finished.current) return;
-    if (row.state === 'declined') { finish(`${call.otherName} could not take the call`); return; }
-    if (row.state === 'missed') { finish(call.role === 'caller' ? 'No answer' : 'Missed call'); return; }
+    const now = callRef.current;
+    if (!now?.id || now.phase === 'ended') return;
+    const g = generation.current;
+    const row = await calls.readCall(now.id);
+    if (!row || !still(g)) return;
+    if (row.state === 'declined') { finish(`${now.otherName} could not take the call`); return; }
+    if (row.state === 'missed') { finish(now.role === 'caller' ? 'No answer' : 'Missed call'); return; }
     if (row.state === 'ended') { finish('Call ended'); return; }
-    if (row.state === 'active' && call.role === 'caller' && pc.current?.signalingState === 'have-local-offer') {
-      setPhase((p) => (p === 'calling' ? 'connecting' : p));
-      setStatus((s) => (s === 'Calling' ? 'Connecting' : s));
-      const reply = await calls.readSignal(call.id, 'answer');
-      if (reply && pc.current) await takeAnswer(pc.current, reply).catch(() => {});
+    const pc = conn.current?.pc;
+    if (row.state === 'active' && now.role === 'caller' && pc?.signalingState === 'have-local-offer') {
+      if (now.phase === 'calling') update({ phase: 'connecting' });
+      const reply = await calls.readSignal(now.id, 'answer');
+      if (reply && still(g)) await takeAnswer(pc, reply).catch(() => {});
     }
-  }, [finish]);
+  }, [finish, update]);
 
-  const callId = current?.id ?? '';
+  const callId = call?.id ?? '';
+  const isLive = call?.phase === 'live';
   useEffect(() => {
     if (!callId) return;
     const stop = calls.watchCall(callId, () => { void follow(); });
-    // Realtime can be slow to start or blocked by a network; asking every two
-    // seconds as well costs one small read and means nothing waits on it.
-    const poll = setInterval(() => { void follow(); }, 2000);
+    // Realtime can be slow to start or blocked on a network; asking as well
+    // means nothing waits on it. Less often once the call is up.
+    const poll = setInterval(() => { void follow(); }, isLive ? 5000 : 2000);
     return () => { stop(); clearInterval(poll); };
-  }, [callId, follow]);
+  }, [callId, isLive, follow]);
 
-  // Nobody answered within the minute: the caller's phone gives up, as the
-  // database does.
+  const waiting = call?.role === 'caller' && call.phase === 'calling';
   useEffect(() => {
-    if (!callId || current?.role !== 'caller' || phase !== 'calling') return;
+    if (!callId || !waiting) return;
     const timer = setTimeout(() => {
-      if (currentRef.current?.id === callId && !finished.current) {
+      if (callRef.current?.id === callId && callRef.current.phase === 'calling') {
         finish('No answer');
         void calls.endCall(callId);
       }
     }, calls.RING_MS);
     return () => clearTimeout(timer);
-  }, [callId, current?.role, phase, finish]);
+  }, [callId, waiting, finish]);
 
-  // The clock on the screen.
   useEffect(() => {
-    if (phase !== 'live') return;
+    if (!isLive) return;
     const timer = setInterval(() => tick((n) => n + 1), 1000);
     return () => clearInterval(timer);
-  }, [phase]);
+  }, [isLive]);
 
-  // Closing the page is hanging up.
+  // Leaving the page, or this host going away, is hanging up.
   useEffect(() => {
     const leave = () => {
-      const id = currentRef.current?.id;
-      stopMedia(localRef.current);
-      if (id && !finished.current) void calls.endCall(id);
+      const id = callRef.current?.phase !== 'ended' ? callRef.current?.id : '';
+      release();
+      if (id) void calls.endCall(id);
     };
     window.addEventListener('pagehide', leave);
-    return () => window.removeEventListener('pagehide', leave);
-  }, []);
+    return () => { window.removeEventListener('pagehide', leave); leave(); };
+  }, [release]);
 
-  // ---------------------------------------------------------- hearing a ring
   const checkRinging = useCallback(async () => {
     if (!me) return;
     const row = await calls.ringingForMe(me);
-    if (!row || currentRef.current) { setIncoming(null); return; }
-    setIncoming((was) => (was?.id === row.id ? was : { ...row, name: '' }));
+    if (!row || (callRef.current && callRef.current.phase !== 'ended')) { setRinging(null); return; }
+    setRinging((was) => (was?.id === row.id ? was : { ...row, name: '' }));
     const name = await nameOf(row.caller_id);
-    setIncoming((was) => (was?.id === row.id ? { ...row, name } : was));
+    setRinging((was) => (was?.id === row.id ? { ...was, name } : was));
   }, [me]);
 
   useEffect(() => {
     if (!me) return;
     void checkRinging();
-    const stop = calls.watchIncoming(me, () => { void checkRinging(); });
-    return stop;
+    return calls.watchIncoming(me, () => { void checkRinging(); });
   }, [me, checkRinging]);
 
-  // The card goes when the ring would have stopped.
+  // The card goes when the ringing would have stopped, and buzzes until then
+  // where the phone allows it.
   useEffect(() => {
-    if (!incoming) return;
-    const left = new Date(incoming.started_at).getTime() + calls.RING_MS - Date.now();
-    const timer = setTimeout(() => setIncoming(null), Math.max(0, left));
-    return () => clearTimeout(timer);
-  }, [incoming]);
+    if (!ringing) return;
+    const left = new Date(ringing.started_at).getTime() + calls.RING_MS - Date.now();
+    const gone = setTimeout(() => setRinging(null), Math.max(0, left));
+    const buzz = () => { try { navigator.vibrate?.([400, 200, 400]); } catch { /* not allowed yet */ } };
+    buzz();
+    const again = setInterval(buzz, 2500);
+    return () => { clearTimeout(gone); clearInterval(again); try { navigator.vibrate?.(0); } catch { /* nothing to stop */ } };
+  }, [ringing]);
 
   useEffect(() => onAskToCall((ask) => { void callOut(ask); }), [callOut]);
 
-  // ------------------------------------------------------------------ drawing
+  const tell = (next: SideState) => { setMine(next); conn.current?.tell(next); };
+
   if (!me) return null;
 
-  if (current) {
-    const words = phase === 'live' && liveSince ? callClock(Date.now() - liveSince) : status;
+  if (call) {
+    const status = call.phase === 'live'
+      ? callClock(Date.now() - call.liveSince)
+      : call.phase === 'ended' ? call.ending : PHASE_WORDS[call.phase];
     return (
       <CallScreen
-        otherName={current.otherName}
-        status={words}
-        video={current.video}
+        otherName={call.otherName}
+        status={status}
+        video={call.video}
         local={local}
         remote={remote}
-        muted={muted}
-        cameraOff={cameraOff}
-        minor={current.minor}
-        problem={problem}
-        onMute={() => { setSending(localRef.current, 'audio', muted); setMuted(!muted); }}
-        onCamera={() => { setSending(localRef.current, 'video', cameraOff); setCameraOff(!cameraOff); }}
+        theirCamera={theirs.camera}
+        theirMic={theirs.mic}
+        mirror={facing === 'user'}
+        muted={!mine.mic}
+        cameraOff={!mine.camera}
+        minor={call.minor}
+        problem={call.problem}
+        onMute={() => { setSending(media.current, 'audio', !mine.mic); tell({ ...mine, mic: !mine.mic }); }}
+        onCamera={() => { setSending(media.current, 'video', !mine.camera); tell({ ...mine, camera: !mine.camera }); }}
         onFlip={() => {
-          const stream = localRef.current;
-          const connection = pc.current;
-          if (!stream || !connection) return;
+          const stream = media.current;
+          const pc = conn.current?.pc;
+          if (!stream || !pc) return;
           const next: Facing = facing === 'user' ? 'environment' : 'user';
-          switchCamera(connection, stream, next)
+          switchCamera(pc, stream, next)
             .then((s) => { setFacing(next); setLocal(new MediaStream(s.getTracks())); })
-            .catch(() => setProblem('This device has only one camera.'));
+            .catch(() => update({ problem: 'This device has only one camera.' }));
         }}
-        onHangUp={phase === 'ended' ? () => { currentRef.current = null; setCurrent(null); } : hangUp}
+        onHangUp={call.phase === 'ended' ? () => { generation.current += 1; callRef.current = null; setCall(null); } : hangUp}
         onReport={() => setReporting((was) => !was)}
         reporting={reporting}
-        reportPanel={current.otherId ? (
+        reportPanel={call.otherId ? (
           <LiveReportForm
-            subjectId={current.otherId}
-            subjectName={current.otherName}
-            pairingId={current.pairingId}
+            subjectId={call.otherId}
+            subjectName={call.otherName}
+            pairingId={call.pairingId}
             onDone={() => setReporting(false)}
           />
         ) : undefined}
@@ -375,14 +381,14 @@ export function CallHost() {
     );
   }
 
-  if (incoming) {
+  if (ringing) {
     return (
       <IncomingCallCard
-        otherName={incoming.name || 'Somebody from your church'}
-        video={incoming.video}
-        onAnswer={() => { void answer(incoming, true); }}
-        onAnswerVoice={() => { void answer(incoming, false); }}
-        onDecline={() => { void decline(incoming); }}
+        otherName={ringing.name || SOMEBODY}
+        video={ringing.video}
+        onAnswer={() => { void answer(ringing, true); }}
+        onAnswerVoice={() => { void answer(ringing, false); }}
+        onDecline={() => decline(ringing)}
       />
     );
   }

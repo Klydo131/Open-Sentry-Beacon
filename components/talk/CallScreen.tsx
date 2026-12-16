@@ -1,26 +1,16 @@
 'use client';
 
-// The call screen, drawn the same for a real call and the tutorial's.
-//
-// ---------------------------------------------------------------------------
-// THE REPORT ROUTE TRAVELS WITH THE CALL (AGENTS.md: every room where people
-// reach each other has one, on the same screen). It is written out in words,
-// at the TOP of the screen, and hang-up is at the bottom: the two are never
-// side by side, so nobody reports by mistake while reaching for hang-up, and
-// nobody has to hunt for Report while a call is going wrong. Reporting does not
-// end the call; the person decides that separately.
-//
-// WHAT IS KEPT is said on the screen, to everybody: the time and length of the
-// call, never the call. A minor is told the same thing in so many words.
-// ---------------------------------------------------------------------------
+// One call screen for a real call and the tutorial's. Report sits at the top,
+// in words, and hang-up at the bottom: never side by side, so neither is
+// pressed while reaching for the other (AGENTS.md: the report route travels
+// with every room where people reach each other).
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Avatar } from '@/components/ui';
 import { FlagGlyph, MicGlyph, VideoGlyph } from '@/components/Glyph';
 
-// THE CALL'S OWN ICONS live here rather than in components/Glyph.tsx: only
-// this screen draws them, and it is fetched when a call starts, so they cost
-// no page anything until then (tests/the-door-is-light.mjs).
+// Only this screen draws these, and it is fetched when a call starts, so they
+// stay out of every page's first load (tests/the-door-is-light.mjs).
 function CallIcon({ size = 22, children }: { size?: number; children: ReactNode }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
@@ -72,6 +62,11 @@ export interface CallScreenProps {
   video: boolean;
   remote?: MediaStream | null;
   local?: MediaStream | null;
+  /** What the other phone says about itself; a turned-off camera is otherwise black video. */
+  theirCamera?: boolean;
+  theirMic?: boolean;
+  /** Mirror the preview: right for the front camera, wrong for the back one. */
+  mirror?: boolean;
   muted: boolean;
   cameraOff: boolean;
   onMute: () => void;
@@ -115,18 +110,39 @@ function Control({ label, onClick, pressed, children }: { label: string; onClick
 
 export function CallScreen(props: CallScreenProps) {
   const {
-    otherName, status, video, remote, local, muted, cameraOff,
-    onMute, onCamera, onFlip, onHangUp, onReport, reporting, reportPanel, problem, minor,
+    otherName, status, video, remote, local, theirCamera = true, theirMic = true, mirror = true,
+    muted, cameraOff, onMute, onCamera, onFlip, onHangUp, onReport, reporting, reportPanel, problem, minor,
   } = props;
-  const showRemote = video && Boolean(remote?.getVideoTracks().length);
+  const showRemote = video && theirCamera && Boolean(remote?.getVideoTracks().length);
+  const ref = useRef<HTMLDialogElement>(null);
+
+  // A modal dialog: the page behind it is inert and focus stays inside. Esc and
+  // the back gesture ask to close it; a call is never ended by accident that
+  // way, so the request is refused, and a browser that closes it anyway has it
+  // reopened. Hang-up is the only way out. The Escape key press is claimed too,
+  // so the layers behind (the Talk bubble) do not close around the call.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof el.showModal !== 'function') return;
+    const keep = (event: Event) => event.preventDefault();
+    const reopen = () => { if (el.isConnected && !el.open) el.showModal(); };
+    el.addEventListener('cancel', keep);
+    el.addEventListener('close', reopen);
+    if (!el.open) el.showModal();
+    return () => {
+      el.removeEventListener('cancel', keep);
+      el.removeEventListener('close', reopen);
+    };
+  }, []);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={ref}
       aria-label={`Call with ${otherName}`}
       data-call-screen
-      className="fixed inset-0 z-[90] flex flex-col bg-[#0b1726] text-white"
+      onKeyDown={(event) => { if (event.key === 'Escape') event.preventDefault(); }}
+      {...({ closedby: 'none' } as object)}
+      className="m-0 h-full max-h-none w-full max-w-none overscroll-contain border-0 bg-[#0b1726] p-0 text-white open:flex open:flex-col backdrop:overflow-hidden backdrop:overscroll-contain"
       style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       {/* The far side's sound plays whether or not there is a picture. */}
@@ -157,14 +173,18 @@ export function CallScreen(props: CallScreenProps) {
             <div className="flex flex-col items-center gap-3">
               <Avatar name={otherName} size={112} onDark />
               <p className="text-sm text-white/70">{video ? 'Camera off' : 'Voice call'}</p>
+              {!theirMic && <p className="flex items-center gap-1 text-sm text-white/70"><MicOffGlyph size={16} /> Muted</p>}
             </div>
           </div>
+        )}
+        {showRemote && !theirMic && (
+          <p className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-black/50 px-2 py-1 text-xs"><MicOffGlyph size={14} /> Muted</p>
         )}
         {video && local && !cameraOff && (
           <StreamVideo
             stream={local}
             muted
-            className="absolute bottom-3 right-3 h-36 w-24 rounded-xl object-cover ring-2 ring-white/30 [transform:scaleX(-1)]"
+            className={`absolute bottom-3 right-3 h-36 w-24 rounded-xl object-cover ring-2 ring-white/30 ${mirror ? '[transform:scaleX(-1)]' : ''}`}
           />
         )}
         {reporting && reportPanel && (
@@ -209,7 +229,7 @@ export function CallScreen(props: CallScreenProps) {
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -228,13 +248,23 @@ export function IncomingCallCard({
   onAnswerVoice?: () => void;
   onDecline: () => void;
 }) {
+  // Non-modal: the page stays usable while it rings. A manual popover puts it
+  // in the top layer, above every panel, without stealing focus.
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof el.showPopover === 'function') { if (!el.matches(':popover-open')) el.showPopover(); }
+    else if (!el.open) el.show();
+  }, []);
+
   return (
-    <div
-      role="alertdialog"
+    <dialog
+      ref={ref}
+      {...({ popover: 'manual' } as object)}
       aria-label={`${otherName} is calling`}
       data-incoming-call
-      className="fixed inset-x-3 top-3 z-[95] mx-auto max-w-md rounded-2xl bg-[#0b1726] p-4 text-white lift-3 ring-1 ring-white/10"
-      style={{ marginTop: 'env(safe-area-inset-top)' }}
+      className="inset-x-3 bottom-auto top-3 mx-auto mb-0 mt-[max(0.75rem,env(safe-area-inset-top))] w-auto max-w-md rounded-2xl border-0 bg-[#0b1726] p-4 text-white lift-3 ring-1 ring-white/10"
     >
       <div className="flex items-center gap-3">
         <Avatar name={otherName} size={48} onDark />
@@ -257,6 +287,6 @@ export function IncomingCallCard({
           Answer
         </button>
       </div>
-    </div>
+    </dialog>
   );
 }

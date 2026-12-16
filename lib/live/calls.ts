@@ -1,19 +1,13 @@
 'use client';
 
-// Calls, as the browser reaches them (docs/VIDEO-CALLS.md).
-//
-// Every rule -- who may call whom, the church's switch, minors, busy, too many
-// -- is in the database (supabase/migrations/20261216120000_...). Nothing here
-// decides anything; it asks, and passes on the database's own sentence when it
-// says no.
-//
-// A DATABASE WITHOUT CALLS YET is not a fault. The app and the database are
-// updated separately (lib/live/not-yet.ts), so a church whose database has not
-// had the migration simply sees no call buttons.
+// Calls as the browser reaches them (docs/VIDEO-CALLS.md). Every rule is the
+// database's; this asks and passes on its sentence when it says no. A database
+// without the calls migration yet is not a fault: it just offers no calls.
 
 import { db, myChurch } from '@/lib/live/data';
 import { supabase } from '@/lib/supabase/client';
 import { isMissingFromDatabase } from '@/lib/live/not-yet';
+import { CALLS_SETTING_CHANGED } from '@/lib/live/call-bus';
 
 export type CallState = 'ringing' | 'active' | 'ended' | 'missed' | 'declined';
 
@@ -48,33 +42,43 @@ function fail(error: { message?: string } | null, fallback: string): never {
   throw new Error(error?.message || fallback);
 }
 
-/** Whether this church has switched calls on. Never throws: no answer means no calls. */
-export async function callSettings(churchId: string | null | undefined): Promise<CallSettings> {
-  const client = supabase();
-  if (!client || !churchId) return { available: false, on: false, minors: false };
-  const { data, error } = await client
-    .from('church_call_settings')
-    .select('calls_on, minors_on')
-    .eq('church_id', churchId)
-    .maybeSingle();
-  if (error) return { available: !isMissingFromDatabase(error), on: false, minors: false };
-  return { available: true, on: Boolean(data?.calls_on), minors: Boolean(data?.minors_on) };
-}
+export type MyCallSettings = CallSettings & { churchId: string | null };
 
-/** The signed-in person's own church's setting. */
-export async function myCallSettings(): Promise<CallSettings & { churchId: string | null }> {
+const SETTINGS_TTL_MS = 5 * 60_000;
+let cached: { at: number; value: Promise<MyCallSettings> } | null = null;
+
+async function readMyCallSettings(): Promise<MyCallSettings> {
+  const none = { available: false, on: false, minors: false, churchId: null };
   try {
     const church = await myChurch();
-    return { ...(await callSettings(church?.id)), churchId: church?.id ?? null };
+    if (!church) return none;
+    const { data, error } = await db()
+      .from('church_call_settings')
+      .select('calls_on, minors_on')
+      .eq('church_id', church.id)
+      .maybeSingle();
+    if (error) return { ...none, available: !isMissingFromDatabase(error), churchId: church.id };
+    return { available: true, on: Boolean(data?.calls_on), minors: Boolean(data?.minors_on), churchId: church.id };
   } catch {
-    return { available: false, on: false, minors: false, churchId: null };
+    return none;
   }
+}
+
+/**
+ * The signed-in person's church's setting, asked once every few minutes
+ * however many screens want it. Never throws: no answer means no calls.
+ */
+export function myCallSettings(): Promise<MyCallSettings> {
+  if (!cached || Date.now() - cached.at > SETTINGS_TTL_MS) cached = { at: Date.now(), value: readMyCallSettings() };
+  return cached.value;
 }
 
 /** A leader switches calls on or off, and separately on for minors. */
 export async function setChurchCalls(churchId: string, on: boolean, minors: boolean): Promise<void> {
   const { error } = await db().rpc('set_church_calls', { p_church: churchId, p_on: on, p_minors: minors });
+  cached = null;
   if (error) fail(error, 'Could not change the call setting.');
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(CALLS_SETTING_CHANGED));
 }
 
 export async function startCall(calleeId: string, video: boolean): Promise<string> {

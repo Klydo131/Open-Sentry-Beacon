@@ -1,19 +1,8 @@
 'use client';
 
-// The phone-to-phone half of a call (docs/VIDEO-CALLS.md).
-//
-// ONE OFFER, ONE ANSWER. Each phone waits until it has found every route it
-// can be reached by, then sends them all at once inside its offer or answer.
-// That costs a second or two before the call connects, and it buys a lot: the
-// database carries exactly two short messages per call, the read rules for
-// them stay simple, and there is no stream of fragments to keep in order.
-//
-// THE CAMERA AND MICROPHONE are asked for when the person presses call or
-// answer, never earlier, and every track is stopped when the call ends, so the
-// camera light goes out with the call.
-//
-// Nothing here knows about the database. lib/live/calls.ts carries the offer
-// and the answer; this file only makes and reads them.
+// The phone-to-phone half of a call. Each phone gathers every route before it
+// sends its offer or answer, so a call needs exactly one of each through the
+// database. Knows nothing about the database; lib/live/calls.ts carries them.
 
 export type Facing = 'user' | 'environment';
 
@@ -56,8 +45,36 @@ export function gathered(pc: RTCPeerConnection, timeoutMs = 4000): Promise<void>
   });
 }
 
-export function newConnection(iceServers: RTCIceServer[]): RTCPeerConnection {
-  return new RTCPeerConnection({ iceServers, bundlePolicy: 'max-bundle' });
+/** What each phone tells the other about itself: a turned-off camera is otherwise just black video. */
+export interface SideState {
+  camera: boolean;
+  mic: boolean;
+}
+
+export interface Connection {
+  pc: RTCPeerConnection;
+  /** Sends this phone's state now and whenever the channel (re)opens. */
+  tell: (state: SideState) => void;
+}
+
+/**
+ * The connection, with a small channel for each side's camera and microphone
+ * state. Both phones create it the same way (negotiated, id 0) before the
+ * offer or answer, so it needs no messages of its own.
+ */
+export function newConnection(iceServers: RTCIceServer[], heard: (state: SideState) => void): Connection {
+  const pc = new RTCPeerConnection({ iceServers, bundlePolicy: 'max-bundle' });
+  const channel = pc.createDataChannel('state', { negotiated: true, id: 0 });
+  let mine: SideState = { camera: true, mic: true };
+  const send = () => { if (channel.readyState === 'open') channel.send(JSON.stringify(mine)); };
+  channel.onopen = send;
+  channel.onmessage = (event) => {
+    try {
+      const said = JSON.parse(String(event.data)) as Partial<SideState>;
+      heard({ camera: said.camera !== false, mic: said.mic !== false });
+    } catch { /* not ours */ }
+  };
+  return { pc, tell: (state) => { mine = state; send(); } };
 }
 
 export function addMedia(pc: RTCPeerConnection, stream: MediaStream): void {
@@ -102,6 +119,8 @@ export function setSending(stream: MediaStream | null, kind: 'audio' | 'video', 
 export async function switchCamera(pc: RTCPeerConnection, stream: MediaStream, to: Facing): Promise<MediaStream> {
   const fresh = await navigator.mediaDevices.getUserMedia({ video: { facingMode: to } });
   const track = fresh.getVideoTracks()[0];
+  const was = stream.getVideoTracks()[0];
+  if (track && was) track.enabled = was.enabled;
   const sender = pc.getSenders().find((s) => s.track?.kind === 'video');
   if (sender && track) await sender.replaceTrack(track);
   stream.getVideoTracks().forEach((t) => { stream.removeTrack(t); t.stop(); });

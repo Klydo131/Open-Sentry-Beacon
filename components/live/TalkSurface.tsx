@@ -37,7 +37,7 @@ import { Conversation, Notice, errorText } from '@/components/live/shared';
 import { LiveReportForm } from '@/components/LiveSafeguarding';
 import { BeaconSpinner } from '@/components/BeaconLoader';
 import { TalkHeader, TalkView, ThreadList } from '@/components/talk/Dock';
-import { askToCall } from '@/lib/live/call-bus';
+import { askToCall, useCallsOn } from '@/lib/live/call-bus';
 
 // The list, the header and the sliding between them are drawn by
 // components/talk/Dock.tsx, which the sample app's bubble draws too.
@@ -127,16 +127,9 @@ export function TalkSurface({
     }
   }, []);
 
-  // CALLS, where the church has switched them on (docs/VIDEO-CALLS.md). Read
-  // once; a database without calls yet simply offers none. Whether THIS call
-  // is allowed -- a minor's consent, a suspension -- is the database's to say
-  // when the button is pressed.
-  const [callsOn, setCallsOn] = useState(false);
-  useEffect(() => {
-    let live_ = true;
-    void import('@/lib/live/calls').then((m) => m.myCallSettings()).then((s) => { if (live_) setCallsOn(s.available && s.on); });
-    return () => { live_ = false; };
-  }, []);
+  // Calls, where the church has them on. Whether THIS call is allowed is the
+  // database's to say when the button is pressed (docs/VIDEO-CALLS.md).
+  const callsOn = useCallsOn();
 
   useEffect(() => { void loadThreads(); }, [loadThreads]);
   useEffect(() => { if (openWith) setActive(openWith); }, [openWith]);

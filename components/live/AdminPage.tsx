@@ -10,7 +10,7 @@ import { roleNoun, stageInfo, APP_SHORT_NAME } from '@/lib/brand';
 import { useLiveSession } from '@/lib/live/session';
 import * as live from '@/lib/live/data';
 import dynamic from 'next/dynamic';
-import { askToCall } from '@/lib/live/call-bus';
+import { askToCall, useCallsOn } from '@/lib/live/call-bus';
 import { PhoneGlyph } from '@/components/Glyph';
 
 /** A short date for the pairing record; the year only when it is not this year. */
@@ -63,9 +63,7 @@ export function LiveAdminPage() {
   const faces = useFaces(members.map((m) => m.photo_path));
   const [pairings, setPairings] = useState<live.PairingView[]>([]);
   const [church, setChurch] = useState<live.Church | null>(null);
-  // Whether a leader may call a Guide from the list (docs/VIDEO-CALLS.md).
-  const [callsOn, setCallsOn] = useState(false);
-  useEffect(() => { void import('@/lib/live/calls').then((m) => m.myCallSettings()).then((c) => setCallsOn(c.available && c.on)); }, []);
+  const callsOn = useCallsOn();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');

@@ -33,6 +33,7 @@ import { INDEXABLE } from '@/lib/site-visibility';
 import { LiveSessionProvider } from '@/lib/live/session';
 import { TutorialModeProvider } from '@/lib/tutorial';
 import { TutorialExtras } from '@/components/TutorialExtras';
+import { LiveCalls } from '@/components/live/LiveCalls';
 import { PlayerProvider } from '@/lib/player';
 import { UiTheme } from '@/components/UiTheme';
 import { LookBeforePaint } from '@/components/LookBeforePaint';
@@ -153,6 +154,9 @@ export default function RootLayout({
                     running while you move around the app. */}
                 <PlayerProvider>
                   {children}
+                  {/* Calls live here for the same reason the player does: a
+                      call has to survive moving between pages. */}
+                  <LiveCalls />
                   <TutorialExtras />
                   <InstallPrompt />
                 </PlayerProvider>

@@ -1,11 +1,7 @@
 'use client';
 
-// The tutorial's call: the real call screen, with nobody on the other end.
-//
-// The sample church has no backend, so nothing rings anywhere and no camera
-// or microphone is asked for. It shows a newcomer where everything is -- the
-// Report button at the top, hang-up at the bottom, what is kept -- before they
-// ever make a real call.
+// The tutorial's call: the real call screen with nobody on the other end. No
+// backend, so nothing rings and no camera or microphone is asked for.
 
 import { useEffect, useState } from 'react';
 import { CallScreen } from '@/components/talk/CallScreen';

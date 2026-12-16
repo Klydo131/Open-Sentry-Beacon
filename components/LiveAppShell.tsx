@@ -4,7 +4,7 @@ import { ProfileStatus } from '@/components/ProfileStatus';
 import { AppSearch } from '@/components/AppSearch';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { usePublishedHeight } from '@/lib/published-height';
 import { NAVY, APP_SHORT_NAME } from '@/lib/brand';
 import type { Role } from '@/lib/types';
@@ -28,21 +28,6 @@ import { agreedToEarlier, canRecordAgreement, hasAgreedToCurrent } from '@/lib/l
 import { TwoStepGate } from '@/components/live/TwoStep';
 import { usePhrases } from '@/lib/i18n';
 import { FRAME_WORDS } from '@/lib/words/frame';
-
-// CALLS ARRIVE AFTER THE PAGE (docs/VIDEO-CALLS.md). The call host, its screen
-// and the connection code are fetched once the page is drawn, so no page
-// behind the door carries them in its first load (tests/the-door-is-light.mjs).
-// A call that rings in the second before it arrives is heard on arrival: it
-// asks the database what is ringing as soon as it starts.
-function CallHost() {
-  const [Host, setHost] = useState<null | (() => React.ReactElement | null)>(null);
-  useEffect(() => {
-    let alive = true;
-    void import('@/components/live/CallHost').then((m) => { if (alive) setHost(() => m.CallHost); });
-    return () => { alive = false; };
-  }, []);
-  return Host ? <Host /> : null;
-}
 
 // THE HEADER CARRIES NO LIST OF ROOMS ANY MORE (30 September 2026).
 //
@@ -335,12 +320,6 @@ export function LiveAppShell({
             screen somebody added later. It draws nothing on a phone, nothing
             for a Director, and nothing on /talk itself. */}
         <TalkDock />
-
-        {/* CALLS, the same way: one host for the whole app, so a call rings on
-            whatever screen the person is on and there is only ever one camera
-            open (docs/VIDEO-CALLS.md). It draws nothing until a call rings or
-            somebody presses Call. */}
-        <CallHost />
 
         {room.prefs.rightRail && (
           // A DRAWER BELOW 1280px, the column beside the page above it.

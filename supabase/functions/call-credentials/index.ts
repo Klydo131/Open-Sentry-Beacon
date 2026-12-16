@@ -1,34 +1,17 @@
-// Relay passwords for a call, made fresh and short-lived.
+// Relay (TURN) passwords for a call, made here so the relay's secret never
+// reaches a browser. Only the caller or the person called gets one, only while
+// the call rings or is in progress, and nothing is kept (docs/VIDEO-CALLS.md).
 //
-// WHY THIS EXISTS. Two phones in a call talk directly. When they cannot reach
-// each other (some mobile networks and office firewalls stop it), the call goes
-// through a relay (TURN). A relay needs a password, and a password in the app
-// would be everybody's: anybody could read it out of the page and use the
-// church's relay for anything. So the password is made here, for one person in
-// one call, and runs out.
-//
-// THE FORM is the shared-secret one that coturn (use-auth-secret) and most
-// hosted relays accept: the user name is "<expiry>:<anything>", the password is
-// base64(HMAC-SHA1(secret, user name)). The relay checks it with the same
-// secret and the clock; nothing is stored anywhere.
-//
-// WHO GETS ONE: a signed-in, approved, unsuspended person who is the caller or
-// the person called in a call that is ringing or in progress. A leader who may
-// read the call log is not in the call and gets nothing.
-//
-// WHAT IT KEEPS: nothing. The user name carries a random word, not the
-// person's id, so the relay operator learns nothing about who is calling.
-//
-// SETTINGS (all optional; with none, calls still connect where the phones can
-// reach each other directly):
-//   TURN_URLS           comma-separated turn: or turns: addresses
-//   TURN_SHARED_SECRET  the relay's shared secret
+// Settings, all optional; without them phones connect only where they can
+// reach each other directly:
 //   STUN_URLS           comma-separated stun: or stuns: addresses
+//   TURN_URLS           comma-separated turn: or turns: addresses
+//   TURN_SHARED_SECRET  the relay's shared secret, at least 16 characters
 //
-// NO BACKSLASHES in this file: edge functions are deployed as JSON, which
-// rewrites backslash escapes (see places/photon.ts).
+// No backslashes in this file: functions are deployed as JSON.
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { addressesFrom, relayPassword, relayUser } from './relay.ts';
 
 const ALLOWED = (Deno.env.get('BEACON_ALLOWED_ORIGINS') || '')
   .split(',').map((o) => o.trim()).filter(Boolean);
@@ -67,24 +50,6 @@ function tooMany(who: string): boolean {
   recent.set(who, mine);
   if (recent.size > 5000) recent.clear();
   return mine.length > PER_WINDOW;
-}
-
-/** Only addresses of the kind asked for; anything else in the setting is dropped, not passed on. */
-export function addressesFrom(setting: string | undefined, schemes: string[]): string[] {
-  return (setting ?? '')
-    .split(',')
-    .map((u) => u.trim())
-    .filter((u) => u.length > 0 && u.length < 300 && schemes.some((s) => u.toLowerCase().startsWith(s)));
-}
-
-/** The shared-secret relay password: base64(HMAC-SHA1(secret, username)). */
-export async function relayPassword(secret: string, username: string): Promise<string> {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
-  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(username)));
-  let text = '';
-  for (const b of mac) text += String.fromCharCode(b);
-  return btoa(text);
 }
 
 /** The account a sign-in token names, unverified: only used alongside getUser, which verifies it. */
@@ -150,8 +115,7 @@ async function handle(req: Request): Promise<Response> {
   const turn = addressesFrom(Deno.env.get('TURN_URLS'), ['turn:', 'turns:']);
   const secret = Deno.env.get('TURN_SHARED_SECRET') ?? '';
   if (turn.length && secret.length >= 16) {
-    const expiry = Math.floor(Date.now() / 1000) + LIFETIME_SECONDS;
-    const username = `${expiry}:${crypto.randomUUID().slice(0, 8)}`;
+    const username = relayUser(Date.now(), LIFETIME_SECONDS);
     iceServers.push({ urls: turn, username, credential: await relayPassword(secret, username) });
   }
 

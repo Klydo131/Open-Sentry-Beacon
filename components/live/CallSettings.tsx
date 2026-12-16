@@ -1,20 +1,16 @@
 'use client';
 
-// The church's switch for calls, and the Guide's way to ask for one
-// (docs/VIDEO-CALLS.md).
-//
-// OFF AS THE APP COMES. A leader switches calls on here; separately, and only
-// after that, on for members under eighteen whose guardian consent has been
-// recorded. The database refuses every call the switch does not allow, so this
-// card is the way to say yes, never the thing that keeps anybody out.
+// The church's switch for calls, and the Guide's way to ask for one. The
+// database refuses every call the switch does not allow; this card only says yes.
 
 import { useEffect, useState } from 'react';
 import { Card } from '@/components/ui';
 import { Notice, errorText } from '@/components/live/shared';
 import * as calls from '@/lib/live/calls';
+import { useCallsOn } from '@/lib/live/call-bus';
 
 export function LiveCallSettings() {
-  const [state, setState] = useState<(calls.CallSettings & { churchId: string | null }) | null>(null);
+  const [state, setState] = useState<(calls.MyCallSettings) | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -82,13 +78,12 @@ export function LiveCallSettings() {
 
 /** A Guide asks the church's leaders to call them. Drawn only where calls are on. */
 export function AskForACall() {
-  const [on, setOn] = useState(false);
+  const on = useCallsOn();
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState('');
   const [error, setError] = useState('');
 
-  useEffect(() => { void calls.myCallSettings().then((s) => setOn(s.available && s.on)); }, []);
   if (!on) return null;
 
   const send = async () => {

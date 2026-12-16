@@ -29,6 +29,11 @@ Admins, and the Executive Directors who oversee it.
   1. a Director has recorded their guardian's consent (the same record the
      rest of the app uses for minors), and
   2. the church has separately switched calls on for minors.
+- **An Explorer whose birthday was never recorded counts as under 18** for
+  calls. Nothing shows they are an adult, so they need the same consent and
+  switch until a birthday is recorded. (The MINOR badge elsewhere in the app
+  still treats an empty birthday as an adult; a badge shown wrongly is a
+  nuisance, a call is not.)
 - A minor in a call is told, on the call screen, that the call is logged.
 - A suspended account cannot call or be called.
 
@@ -37,7 +42,7 @@ Admins, and the Executive Directors who oversee it.
 | Kept | Not kept |
 |---|---|
 | A **call log**: who called whom, when, whether it was answered, how long it lasted, video or voice only, and whether a minor was in it. Nobody can delete a row, through the app or the data API. | **The call itself.** Nothing is recorded: no picture, no sound, no transcript. |
-| The ordinary safeguarding report, if somebody files one from the call screen. | **Connection details.** The few lines two phones swap to find each other carry network addresses; they live in a short-lived table and are deleted when the call ends. |
+| The ordinary safeguarding report, if somebody files one from the call screen. | **Connection details.** The few lines two phones swap to find each other carry network addresses; they live in a short-lived table and are deleted when the call ends. A call both phones abandoned is closed, and its details deleted, by the next call anybody in the database starts: one that rang for a minute counts as missed, one open for four hours as ended. |
 
 The call log is read by the two people in the call, and by the church's
 leaders, who hold safeguarding for the church. A call log is metadata, so this
@@ -88,11 +93,16 @@ shared secret lives only in the function's settings.
 |---|---|
 | Who may call whom, the church switch, minors, busy, rate limits | `supabase/migrations/20261216120000_a_call_stays_inside_the_lines.sql` |
 | The proof, written first and run against a database built from nothing | `supabase/tests/a-call-stays-inside-the-lines.sql` |
-| Relay passwords | `supabase/functions/call-credentials/index.ts` |
+| Relay passwords | `supabase/functions/call-credentials/index.ts`, with the password itself in `relay.ts` beside it |
+| Where a call runs: above the routes, so it survives moving between pages | `components/live/LiveCalls.tsx`, `components/live/CallHost.tsx` |
+| The screen and the engine in a real browser | `tests/e2e/a-call-keeps-report-away-from-hang-up.js` |
 | Camera permission for the app's own pages only | `next.config.mjs` (`Permissions-Policy: camera=(self)`) |
 
 ## If you run a copy
 
+- Deploy the relay function with the command line
+  (`npx supabase functions deploy call-credentials`): it is two files, and the
+  dashboard's paste box takes one.
 - Calls stay off until a leader switches them on, so updating changes nothing
   a member sees.
 - To give calls a relay, set `TURN_URLS` (comma-separated `turn:` or `turns:`
