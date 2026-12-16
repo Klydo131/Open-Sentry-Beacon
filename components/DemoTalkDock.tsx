@@ -21,7 +21,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useDemo } from '@/lib/demo/store';
 import { Chat } from '@/components/Chat';
 import { ReportDialog } from '@/components/ReportDialog';
-import { DemoCall } from '@/components/talk/DemoCall';
 import {
   TalkBubble, TalkHeader, TalkSheet, TalkView, ThreadList, useTalkDock, type TalkThread,
 } from '@/components/talk/Dock';
@@ -111,7 +110,7 @@ export function DemoTalkDock() {
           onCall={current ? (video) => setCalling({ name: current.other_name, video }) : undefined}
           onClose={close}
         />
-        {calling && <DemoCall otherName={calling.name} video={calling.video} onClose={() => setCalling(null)} />}
+        {calling && <LazyDemoCall otherName={calling.name} video={calling.video} onClose={() => setCalling(null)} />}
         {!active || !current ? (
           <TalkView view="list" direction={direction} scroll>
             <ThreadList threads={threads} onOpen={openThread} compact />
@@ -136,4 +135,17 @@ export function DemoTalkDock() {
       </div>
     </TalkSheet>
   );
+}
+
+// THE TUTORIAL'S CALL IS FETCHED WHEN SOMEBODY PRESSES CALL, not carried by
+// every page (tests/the-door-is-light.mjs).
+type DemoCallProps = { otherName: string; video: boolean; onClose: () => void };
+function LazyDemoCall(props: DemoCallProps) {
+  const [Call, setCall] = useState<null | ((p: DemoCallProps) => React.ReactElement)>(null);
+  useEffect(() => {
+    let alive = true;
+    void import('@/components/talk/DemoCall').then((m) => { if (alive) setCall(() => m.DemoCall); });
+    return () => { alive = false; };
+  }, []);
+  return Call ? <Call {...props} /> : null;
 }

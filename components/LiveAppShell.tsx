@@ -4,7 +4,7 @@ import { ProfileStatus } from '@/components/ProfileStatus';
 import { AppSearch } from '@/components/AppSearch';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { usePublishedHeight } from '@/lib/published-height';
 import { NAVY, APP_SHORT_NAME } from '@/lib/brand';
 import type { Role } from '@/lib/types';
@@ -18,7 +18,6 @@ import { LiveDesk } from '@/components/LiveDesk';
 import { useLookPalette, useRoom } from '@/lib/room-theme';
 import { LiveBell } from '@/components/LiveBell';
 import { TalkDock } from '@/components/live/TalkDock';
-import dynamic from 'next/dynamic';
 import { PowerGlyph } from '@/components/Glyph';
 import { useScrollToHash } from '@/lib/scroll-to-hash';
 import { useUrlKey } from '@/lib/url-signal';
@@ -35,7 +34,15 @@ import { FRAME_WORDS } from '@/lib/words/frame';
 // behind the door carries them in its first load (tests/the-door-is-light.mjs).
 // A call that rings in the second before it arrives is heard on arrival: it
 // asks the database what is ringing as soon as it starts.
-const CallHost = dynamic(() => import('@/components/live/CallHost').then((m) => m.CallHost), { ssr: false });
+function CallHost() {
+  const [Host, setHost] = useState<null | (() => React.ReactElement | null)>(null);
+  useEffect(() => {
+    let alive = true;
+    void import('@/components/live/CallHost').then((m) => { if (alive) setHost(() => m.CallHost); });
+    return () => { alive = false; };
+  }, []);
+  return Host ? <Host /> : null;
+}
 
 // THE HEADER CARRIES NO LIST OF ROOMS ANY MORE (30 September 2026).
 //

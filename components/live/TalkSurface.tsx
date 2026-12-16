@@ -37,7 +37,6 @@ import { Conversation, Notice, errorText } from '@/components/live/shared';
 import { LiveReportForm } from '@/components/LiveSafeguarding';
 import { BeaconSpinner } from '@/components/BeaconLoader';
 import { TalkHeader, TalkView, ThreadList } from '@/components/talk/Dock';
-import { myCallSettings } from '@/lib/live/calls';
 import { askToCall } from '@/lib/live/call-bus';
 
 // The list, the header and the sliding between them are drawn by
@@ -135,7 +134,7 @@ export function TalkSurface({
   const [callsOn, setCallsOn] = useState(false);
   useEffect(() => {
     let live_ = true;
-    void myCallSettings().then((s) => { if (live_) setCallsOn(s.available && s.on); });
+    void import('@/lib/live/calls').then((m) => m.myCallSettings()).then((s) => { if (live_) setCallsOn(s.available && s.on); });
     return () => { live_ = false; };
   }, []);
 

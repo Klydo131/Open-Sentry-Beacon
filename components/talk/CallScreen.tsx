@@ -16,7 +16,53 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Avatar } from '@/components/ui';
-import { FlagGlyph, FlipGlyph, HangUpGlyph, MicGlyph, MicOffGlyph, VideoGlyph, VideoOffGlyph } from '@/components/Glyph';
+import { FlagGlyph, MicGlyph, VideoGlyph } from '@/components/Glyph';
+
+// THE CALL'S OWN ICONS live here rather than in components/Glyph.tsx: only
+// this screen draws them, and it is fetched when a call starts, so they cost
+// no page anything until then (tests/the-door-is-light.mjs).
+function CallIcon({ size = 22, children }: { size?: number; children: ReactNode }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" className="inline-block shrink-0">
+      {children}
+    </svg>
+  );
+}
+
+function VideoOffGlyph({ size }: { size?: number }) {
+  return (
+    <CallIcon size={size}>
+      <path d="M15.5 13v2.5a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h2M10 6.5h3.5a2 2 0 0 1 2 2v2L21 7.5v9" />
+      <path d="M3 3l18 18" />
+    </CallIcon>
+  );
+}
+
+function HangUpGlyph({ size }: { size?: number }) {
+  return (
+    <CallIcon size={size}>
+      <path d="M3 14.5v-2a2 2 0 0 1 1.2-1.8 19 19 0 0 1 15.6 0 2 2 0 0 1 1.2 1.8v2l-4 1-1-3a12 12 0 0 0-8 0l-1 3Z" />
+    </CallIcon>
+  );
+}
+
+function MicOffGlyph({ size }: { size?: number }) {
+  return (
+    <CallIcon size={size}>
+      <path d="M9 9V6a3 3 0 0 1 6 0v5a3 3 0 0 1-.5 1.7M5.5 11a6.5 6.5 0 0 0 10.4 5.2M18.5 11a6.5 6.5 0 0 1-.4 2.2M12 17.5V21M8.5 21h7" />
+      <path d="M3 3l18 18" />
+    </CallIcon>
+  );
+}
+
+function FlipGlyph({ size }: { size?: number }) {
+  return (
+    <CallIcon size={size}>
+      <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5" />
+    </CallIcon>
+  );
+}
 
 export interface CallScreenProps {
   otherName: string;
