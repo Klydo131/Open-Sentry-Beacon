@@ -10,7 +10,6 @@ import { roleNoun, stageInfo, APP_SHORT_NAME } from '@/lib/brand';
 import { useLiveSession } from '@/lib/live/session';
 import * as live from '@/lib/live/data';
 import dynamic from 'next/dynamic';
-import { myCallSettings } from '@/lib/live/calls';
 import { askToCall } from '@/lib/live/call-bus';
 import { PhoneGlyph } from '@/components/Glyph';
 
@@ -28,10 +27,6 @@ import { LiveReportsForDirector } from '@/components/LiveSafeguarding';
 import { LiveSuspendOrRemove } from '@/components/LiveSuspendOrRemove';
 import { LiveAdminReports } from '@/components/LiveAdminReports';
 import { LiveGuilds, LiveChurchPulse } from '@/components/LiveGuilds';
-import { LiveSecurityAudit } from '@/components/LiveSecurityAudit';
-import { LiveFeedbackInbox } from '@/components/LiveFeedbackInbox';
-import { LiveLibraryRecord } from '@/components/LiveLibraryRecord';
-import { LiveActivityAnalysis } from '@/components/LiveActivityAnalysis';
 import type { Profile, Role } from '@/lib/types';
 import { LiveAppShell } from '@/components/LiveAppShell';
 import { LiveLibraryForGuide } from '@/components/LiveLibrary';
@@ -48,8 +43,16 @@ import { LiveAnnouncements } from '@/components/LiveAnnouncements';
 import { MemberProfile } from '@/components/live/MemberProfile';
 import { useFaces, faceOf } from '@/components/live/Face';
 
-// Fetched when the Church room opens, not with the page.
+// ROOMS THAT ARE OPENED NOW AND THEN ARE FETCHED WHEN THEY ARE OPENED, not
+// with the page: the Church room's call switch, the Security room's three
+// panels and the Feedback inbox. The page was at the 430 kB every screen
+// behind the door is held to (tests/the-door-is-light.mjs); these are the
+// parts a leader does not need to see the page.
 const LiveCallSettings = dynamic(() => import('@/components/live/CallSettings').then((m) => m.LiveCallSettings), { ssr: false });
+const LiveSecurityAudit = dynamic(() => import('@/components/LiveSecurityAudit').then((m) => m.LiveSecurityAudit), { ssr: false });
+const LiveFeedbackInbox = dynamic(() => import('@/components/LiveFeedbackInbox').then((m) => m.LiveFeedbackInbox), { ssr: false });
+const LiveLibraryRecord = dynamic(() => import('@/components/LiveLibraryRecord').then((m) => m.LiveLibraryRecord), { ssr: false });
+const LiveActivityAnalysis = dynamic(() => import('@/components/LiveActivityAnalysis').then((m) => m.LiveActivityAnalysis), { ssr: false });
 
 // The Director's and Executive Director's admin screen.
 
@@ -62,7 +65,7 @@ export function LiveAdminPage() {
   const [church, setChurch] = useState<live.Church | null>(null);
   // Whether a leader may call a Guide from the list (docs/VIDEO-CALLS.md).
   const [callsOn, setCallsOn] = useState(false);
-  useEffect(() => { void myCallSettings().then((c) => setCallsOn(c.available && c.on)); }, []);
+  useEffect(() => { void import('@/lib/live/calls').then((m) => m.myCallSettings()).then((c) => setCallsOn(c.available && c.on)); }, []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');

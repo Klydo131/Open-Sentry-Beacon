@@ -57,8 +57,6 @@ import * as live from '@/lib/live/data';
 import { useKeepUp, KEEP_UP_PEOPLE } from '@/lib/live/keep-up';
 import { Card } from '@/components/ui';
 import { RoomTabs, useRoom, type Room } from '@/components/Rooms';
-import { LiveExport } from '@/components/LiveExport';
-import { LiveBoardReport } from '@/components/LiveExecutive';
 import { LiveStudies } from '@/components/LiveStudies';
 import { LiveLibraryForGuide } from '@/components/LiveLibrary';
 import { LiveRecommend, LiveRecommendationsForDirector } from '@/components/LiveMinistry';
@@ -81,6 +79,11 @@ import dynamic from 'next/dynamic';
 // office crossed the door's 430 kB budget (tests/the-door-is-light).
 const LiveAnalytics = dynamic(() => import('@/components/LiveAnalytics').then((m) => m.LiveAnalytics), { ssr: false });
 const Analytics = dynamic(() => import('@/components/DemoAnalytics').then((m) => m.Analytics), { ssr: false });
+// The board report and the export are leadership's, in the Reports room, and
+// are fetched when that room opens rather than with the page
+// (tests/the-door-is-light.mjs).
+const LiveBoardReport = dynamic(() => import('@/components/LiveExecutive').then((m) => m.LiveBoardReport), { ssr: false });
+const LiveExport = dynamic(() => import('@/components/LiveExport').then((m) => m.LiveExport), { ssr: false });
 
 // Guides and leadership. Explorers are sent home by the shell.
 const WORKERS: Role[] = ['executive', 'admin', 'dm'];
