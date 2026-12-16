@@ -31,15 +31,16 @@ insert into public.churches (id, name) values
   ('00000000-0000-0000-0000-0000000ca002', 'Far Chapel');
 insert into auth.users (id, email)
 select ('00000000-0000-0000-0000-0000000c00' || s)::uuid, 'call-' || s || '@example.test'
-  from unnest(array['d1','b1','b2','a1','a2','a3','d9','b9']) s;
+  from unnest(array['d1','b1','b2','a1','a2','a3','a4','d9','b9']) s;
 update public.profiles p set
   full_name = 'Person ' || right(p.id::text, 2),
   church_id = case when right(p.id::text, 1) = '9' then '00000000-0000-0000-0000-0000000ca002'::uuid
                    else '00000000-0000-0000-0000-0000000ca001'::uuid end,
   role = case left(right(p.id::text, 2), 1) when 'd' then 'admin' when 'a' then 'ds' else 'dm' end::user_role,
   is_approved = true,
-  -- a3 is fifteen.
-  birthday = case when right(p.id::text, 2) = 'a3' then (current_date - interval '15 years')::date
+  -- a3 is fifteen; a4 never gave a birthday.
+  birthday = case right(p.id::text, 2) when 'a3' then (current_date - interval '15 years')::date
+                  when 'a4' then null
                   else (current_date - interval '30 years')::date end
  where p.id::text like '00000000-0000-0000-0000-0000000c00__';
 insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at)
@@ -48,7 +49,8 @@ select gen_random_uuid(), ('00000000-0000-0000-0000-0000000c00' || s)::uuid, 'to
 insert into public.pairings (id, dm_id, ds_id, track, journey_stage) values
   ('00000000-0000-0000-0000-0000000c9001', '00000000-0000-0000-0000-0000000c00b1', '00000000-0000-0000-0000-0000000c00a1', 'digital', 'connect'),
   ('00000000-0000-0000-0000-0000000c9002', '00000000-0000-0000-0000-0000000c00b2', '00000000-0000-0000-0000-0000000c00a2', 'digital', 'connect'),
-  ('00000000-0000-0000-0000-0000000c9003', '00000000-0000-0000-0000-0000000c00b1', '00000000-0000-0000-0000-0000000c00a3', 'digital', 'connect');
+  ('00000000-0000-0000-0000-0000000c9003', '00000000-0000-0000-0000-0000000c00b1', '00000000-0000-0000-0000-0000000c00a3', 'digital', 'connect'),
+  ('00000000-0000-0000-0000-0000000c9004', '00000000-0000-0000-0000-0000000c00b2', '00000000-0000-0000-0000-0000000c00a4', 'digital', 'connect');
 
 create or replace function pg_temp.run(p_who text, p_sql text, p_expect text, p_label text)
 returns void language plpgsql as $$
@@ -75,6 +77,7 @@ end $$;
 \set A1 '00000000-0000-0000-0000-0000000c00a1'
 \set A2 '00000000-0000-0000-0000-0000000c00a2'
 \set A3 '00000000-0000-0000-0000-0000000c00a3'
+\set A4 '00000000-0000-0000-0000-0000000c00a4'
 \set B9 '00000000-0000-0000-0000-0000000c00b9'
 
 -- OFF UNTIL A LEADER SWITCHES IT ON.
@@ -146,6 +149,8 @@ select pg_temp.run('b1', format($q$select public.start_call(%L, true) is not nul
 select pg_temp.run('d1', format($q$select public.set_church_calls(%L, true, true)$q$, :'CA'), 'true', 'The leader switches calls on for minors');
 select pg_temp.run('b1', format($q$select public.start_call(%L, true) is not null$q$, :'A3'), 'REFUSED', 'and still nobody calls a minor without the guardian''s recorded consent');
 select pg_temp.run('a3', format($q$select public.start_call(%L, true) is not null$q$, :'B1'), 'REFUSED', 'nor does the minor call out');
+select pg_temp.run('b2', format($q$select public.start_call(%L, true) is not null$q$, :'A4'), 'REFUSED', 'An Explorer whose age was never recorded is called only as a minor would be');
+select pg_temp.run('a4', format($q$select public.start_call(%L, true) is not null$q$, :'B2'), 'REFUSED', 'and does not call out either');
 select set_config('request.jwt.claims', '', true);
 update public.profiles set guardian_consent_at = now(), guardian_consent_by = :'D1', guardian_name = 'A guardian' where id = :'A3';
 select pg_temp.run('b1', format($q$select public.start_call(%L, true) is not null$q$, :'A3'), 'true', 'With both, the Guide calls the minor');
@@ -164,7 +169,22 @@ select pg_temp.run('b1', format($q$select public.start_call(%L, false) is not nu
 select set_config('request.jwt.claims', '', true);
 update public.calls set started_at = now() - interval '5 minutes' where caller_id = :'B1' and state = 'ringing';
 select pg_temp.run('a1', format($q$select public.answer_call(id, true) from public.calls where caller_id = %L and state = 'ringing'$q$, :'B1'), 'REFUSED', 'A call that rang out cannot be picked up later');
+select set_config('request.jwt.claims', '', true);
+insert into public.calls (id, church_id, kind, caller_id, callee_id, video, state, started_at, answered_at)
+values ('00000000-0000-0000-0000-0000000cab01', :'CB', 'leader_guide', '00000000-0000-0000-0000-0000000c00d9', :'B9', true, 'active',
+        now() - interval '6 hours', now() - interval '6 hours');
+insert into public.call_signals (call_id, from_id, to_id, kind, sdp)
+values ('00000000-0000-0000-0000-0000000cab01', '00000000-0000-0000-0000-0000000c00d9', :'B9', 'offer', 'v=0 left behind');
 select pg_temp.run('b1', format($q$select public.start_call(%L, true) is not null$q$, :'A1'), 'true', 'and does not leave anybody stuck as busy');
+insert into results (ok, label, got)
+select state = 'ended' and ended_at = answered_at + interval '4 hours', 'A call both phones abandoned is closed by the next call anybody makes, at the time it was given up on', state || ' ' || coalesce(ended_at::text, 'no end')
+  from public.calls where id = '00000000-0000-0000-0000-0000000cab01';
+insert into results (ok, label, got)
+select count(*) = 0, 'and its connection details are deleted', count(*)::text
+  from public.call_signals where call_id = '00000000-0000-0000-0000-0000000cab01';
+insert into results (ok, label, got)
+select ended_at = started_at + interval '60 seconds', 'A call that rang out is logged as ending when the ringing stopped', coalesce(ended_at - started_at, interval '0')::text
+  from public.calls where caller_id = :'B1' and callee_id = :'A1' and video = false;
 select pg_temp.run('b1', $q$select public.end_call(id) from public.calls where state = 'ringing'$q$, 'missed', 'The Guide hangs up');
 
 -- TOO MANY CALLS IS NOT A CONVERSATION.
@@ -205,7 +225,7 @@ begin
     if r.ok then raise notice 'OK    %', r.label;
     else failed := failed + 1; raise notice 'FAIL  % (got: %)', r.label, r.got; end if;
   end loop;
-  if total < 60 then raise exception 'only % checks ran; expected at least 60', total; end if;
+  if total < 70 then raise exception 'only % checks ran; expected at least 70', total; end if;
   if failed > 0 then raise exception '% of % call checks failed', failed, total; end if;
   raise notice 'a call stays inside the lines: % checks hold', total;
 end $$;

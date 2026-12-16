@@ -163,22 +163,33 @@ grant select on public.call_requests to authenticated;
 -- details of any call that is over are deleted. Run whenever somebody starts
 -- a call, so nobody is left looking busy because a phone lost its signal.
 -- ---------------------------------------------------------------------------
-create or replace function private.close_stale_calls(p_people uuid[])
+-- Every open call in the database, not only the caller's: a call both phones
+-- abandoned would otherwise keep its network addresses until one of those two
+-- people called again. calls_open_idx keeps this to the few open rows. The end
+-- time logged is when the call was given up on, not when it was noticed.
+create or replace function private.close_stale_calls()
 returns void language plpgsql security definer set search_path to 'public' as $$
 begin
-  update public.calls set state = 'missed', ended_at = now()
-   where state = 'ringing' and started_at < now() - interval '60 seconds'
-     and (caller_id = any (p_people) or callee_id = any (p_people));
-  update public.calls set state = 'ended', ended_at = now()
-   where state = 'active' and coalesce(answered_at, started_at) < now() - interval '4 hours'
-     and (caller_id = any (p_people) or callee_id = any (p_people));
+  update public.calls set state = 'missed', ended_at = started_at + interval '60 seconds'
+   where state = 'ringing' and started_at < now() - interval '60 seconds';
+  update public.calls set state = 'ended', ended_at = coalesce(answered_at, started_at) + interval '4 hours'
+   where state = 'active' and coalesce(answered_at, started_at) < now() - interval '4 hours';
   delete from public.call_signals s
    using public.calls c
-   where s.call_id = c.id and c.state not in ('ringing', 'active')
-     and (c.caller_id = any (p_people) or c.callee_id = any (p_people));
+   where s.call_id = c.id and c.state not in ('ringing', 'active');
 end $$;
 
-revoke all on function private.close_stale_calls(uuid[]) from public, anon, authenticated;
+revoke all on function private.close_stale_calls() from public, anon, authenticated;
+
+-- Calls ask a stricter question than the MINOR badge (0033): an Explorer who
+-- never gave a birthday has not been shown to be an adult, so a call treats
+-- them as under 18. Guides and leaders keep is_minor's answer.
+create or replace function private.calls_as_minor(p public.profiles)
+returns boolean language sql stable set search_path to 'public' as $$
+  select public.is_minor(p.birthday) or (p.role = 'ds' and p.birthday is null);
+$$;
+
+revoke all on function private.calls_as_minor(public.profiles) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- set_church_calls: the one way to switch calls on or off.
@@ -248,16 +259,16 @@ begin
     raise exception 'Calls are not switched on for this church.' using errcode = '42501';
   end if;
 
-  v_minor := public.is_minor(v_me.birthday) or public.is_minor(v_them.birthday);
+  v_minor := private.calls_as_minor(v_me) or private.calls_as_minor(v_them);
   if v_minor then
     if not coalesce(v_settings.minors_on, false)
-       or (public.is_minor(v_me.birthday)   and v_me.guardian_consent_at   is null)
-       or (public.is_minor(v_them.birthday) and v_them.guardian_consent_at is null) then
+       or (private.calls_as_minor(v_me)   and v_me.guardian_consent_at   is null)
+       or (private.calls_as_minor(v_them) and v_them.guardian_consent_at is null) then
       raise exception 'You cannot call this person.' using errcode = '42501';
     end if;
   end if;
 
-  perform private.close_stale_calls(array[v_me.id, v_them.id]);
+  perform private.close_stale_calls();
 
   if exists (
     select 1 from public.calls
