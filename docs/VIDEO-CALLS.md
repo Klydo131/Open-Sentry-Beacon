@@ -105,6 +105,8 @@ shared secret lives only in the function's settings.
   dashboard's paste box takes one.
 - Calls stay off until a leader switches them on, so updating changes nothing
   a member sees.
+- To run your own relay, follow [SELF-HOSTED-RELAY.md](SELF-HOSTED-RELAY.md): a
+  hardened coturn in `selfhost/relay/`, tested against the real thing.
 - To give calls a relay, set `TURN_URLS` (comma-separated `turn:` or `turns:`
   addresses) and `TURN_SHARED_SECRET` on the `call-credentials` function. Leave
   them unset to run without one.

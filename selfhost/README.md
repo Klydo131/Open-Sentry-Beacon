@@ -10,6 +10,7 @@ Hope Beacon on plain Postgres, with no Supabase account. **The guide is
 | `sql/platform.sql` | What a database needs before the first migration, in place of what Supabase provides |
 | `server/` | The Beacon server: sign-in, files, live data, scheduled jobs, the app's functions |
 | `server/test/the-edition-holds.mjs` | Seventy checks driving the server with supabase-js, run in CI |
+| `relay/` | A call relay (coturn) you run yourself, hardened and tested: [docs/SELF-HOSTED-RELAY.md](../docs/SELF-HOSTED-RELAY.md) |
 | `app.Dockerfile`, `Caddyfile` | The app's image, and HTTPS for both addresses |
 
 The migrations and functions are not copied here: the server runs the ones in

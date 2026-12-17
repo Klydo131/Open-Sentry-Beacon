@@ -1,0 +1,59 @@
+# The relay for Hope Beacon calls. The guide is docs/SELF-HOSTED-RELAY.md.
+#
+#   cd selfhost/relay
+#   cp .env.example .env && chmod 600 .env     # then fill it in
+#   docker compose up -d
+#
+# Host networking: a relay hands out many UDP ports, and publishing the range
+# one by one through docker is slow and drops packets. The firewall decides
+# what is reachable (the guide lists the ports).
+
+name: hope-beacon-relay
+
+services:
+  relay:
+    # The coturn project's own registry, pinned by digest like the other
+    # images here, so `up` on another day starts the same software. Update on
+    # purpose: docs/SELF-HOSTED-RELAY.md says how.
+    image: ${RELAY_IMAGE:-ghcr.io/coturn/coturn:4.19.2@sha256:ccdbc51e6f072130b0fc9eebda21f8d026d0a25581746c52557e887818011a3f}
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env
+    volumes:
+      - ./turnserver.conf:/etc/coturn/turnserver.conf:ro
+      - ${CERT_DIR:?Set CERT_DIR in .env}:/certs:ro
+    # The secret is written into a private copy of the configuration at
+    # start, so it is never in this repository, in the process list or in a
+    # shared file. TURN_SHARED_SECRET_NEXT is for changing the secret without
+    # locking anybody out: the relay accepts passwords made with either one
+    # while both are set. The guide explains.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -eu
+        : "$${TURN_SHARED_SECRET:?TURN_SHARED_SECRET is not set in .env}"
+        : "$${RELAY_PUBLIC_IP:?RELAY_PUBLIC_IP is not set in .env}"
+        umask 077
+        cp /etc/coturn/turnserver.conf /tmp/turnserver.conf
+        printf 'static-auth-secret=%s\n' "$$TURN_SHARED_SECRET" >> /tmp/turnserver.conf
+        if [ -n "$${TURN_SHARED_SECRET_NEXT:-}" ]; then
+          printf 'static-auth-secret=%s\n' "$$TURN_SHARED_SECRET_NEXT" >> /tmp/turnserver.conf
+        fi
+        printf 'external-ip=%s\n' "$$RELAY_PUBLIC_IP" >> /tmp/turnserver.conf
+        exec turnserver -c /tmp/turnserver.conf
+    read_only: true
+    tmpfs:
+      - /tmp
+    # The coturn program is marked as needing this one permission, and will
+    # not start without it in the container's set. It is only used for ports
+    # under 1024; none of ours are.
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "3"

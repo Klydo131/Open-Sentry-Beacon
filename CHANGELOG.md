@@ -10,6 +10,26 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 17 December 2026: a call relay you can run yourself
+
+- **Nothing changes for members or for a copy that does not want one.** Calls
+  still work between phones that can reach each other. A relay is for the rest.
+- **`selfhost/relay/`** is a hardened coturn for a small server of your own,
+  with `docs/SELF-HOSTED-RELAY.md` to set it up: ports, certificate, secret,
+  the three settings on the `call-credentials` function, and how to change the
+  secret without locking anybody out. Nothing is sent to an outside company.
+- **It cannot be used to reach the server's own network:** it refuses to
+  forward to private, loopback and link-local addresses, cloud metadata
+  included.
+- **A new workflow, `relay.yml`,** starts the real relay in CI and proves that:
+  a password made by the function is accepted and a wrong or expired one is not,
+  the refusals above hold, changing the secret works, and two browsers connect
+  through the relay. It runs only when the relay, the function or the call
+  engine changes. `tests/the-relay-is-hardened.mjs` is part of `npm run verify`.
+- **Not tested yet:** a real server and firewall, and a call between two
+  members' phones.
+- No database update.
+
 ## 16 December 2026: video and voice calls in the chat
 
 - **Nothing changes for members until a leader switches calls on,** in

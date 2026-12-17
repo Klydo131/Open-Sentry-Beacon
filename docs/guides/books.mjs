@@ -238,6 +238,7 @@ export const BUILDING = {
       chapters: [
         { src: { file: H, section: /^9\. The database and its rules/ } },
         { src: { file: 'docs/VIDEO-CALLS.md' }, title: 'Calls: who may call whom, and what is kept' },
+        { src: { file: 'docs/SELF-HOSTED-RELAY.md' }, title: 'Running your own call relay' },
         { src: { file: 'docs/SECURITY.md' } },
         { src: { file: 'docs/DATA-PROTECTION.md' } },
       ],
