@@ -41,9 +41,14 @@ async function theTutorialCall(browser) {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 780 } })).newPage();
   await guideConversation(page);
 
+  const menu = page.locator('[data-talk-call-menu]').first();
+  ok(await menu.count() === 1, 'the conversation offers one Call button');
+  if (!(await menu.count())) return;
+  const title = await page.locator('[data-talk-title]').first().evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
+  ok(title, 'and the name beside it is not cut short on a phone');
+  await menu.click();
   const video = page.locator('[data-talk-call="video"]').first();
-  ok(await video.count() === 1, 'the conversation offers a video call');
-  if (!(await video.count())) return;
+  ok(await video.isVisible(), 'which offers a video call');
   await video.click();
   const screen = page.locator('dialog[data-call-screen]');
   await screen.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
@@ -70,6 +75,15 @@ async function theTutorialCall(browser) {
   await page.locator('[data-call-hang-up]').click();
   await page.waitForTimeout(400);
   ok(await page.locator('dialog[data-call-screen]').count() === 0, 'Hang up closes the call screen');
+}
+
+async function theNameStaysReadableOnAComputer(browser) {
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  await guideConversation(page);
+  const menu = page.locator('[data-talk-call-menu]').first();
+  ok(await menu.count() === 1, 'on a computer the bubble offers the Call button too');
+  const fits = await page.locator('[data-talk-title]').first().evaluate((el) => el.scrollWidth <= el.clientWidth + 1).catch(() => false);
+  ok(fits, 'and the person\'s name in the bubble is not cut short by it');
 }
 
 async function theEngineConnects() {
@@ -133,6 +147,7 @@ async function theEngineConnects() {
   const browser = await chromium.launch(launchOptions);
   try {
     await theTutorialCall(browser);
+    await theNameStaysReadableOnAComputer(browser);
   } finally {
     await browser.close();
   }

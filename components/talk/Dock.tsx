@@ -251,7 +251,7 @@ export function TalkHeader({
   onClose?: () => void;
 }) {
   return (
-    <div className="talk-head flex items-center gap-1.5 border-b border-black/5 bg-white px-2 py-2 sm:px-3">
+    <div className={`talk-head relative flex items-center ${onCall ? 'gap-1' : 'gap-1.5'} border-b border-black/5 bg-white px-2 py-2 sm:px-3`}>
       {onBack && (
         <button
           type="button"
@@ -262,34 +262,13 @@ export function TalkHeader({
           <ChevronLeftGlyph size={22} />
         </button>
       )}
-      {avatarName && <Avatar name={avatarName} size={34} />}
+      {/* With calls on, the Call button takes the initials' place: the row
+          holds a worded Report and a close, and the name must stay readable. */}
+      {avatarName && !onCall && <Avatar name={avatarName} size={34} />}
       <p className="min-w-0 flex-1 truncate px-1 text-base font-extrabold text-navy" data-talk-title>
         {title}
       </p>
-      {onCall && !reporting && (
-        <>
-          <button
-            type="button"
-            onClick={() => onCall(false)}
-            data-talk-call="voice"
-            aria-label={`Voice call ${title}`}
-            title="Voice call"
-            className="tap-sm grid shrink-0 place-items-center rounded-full text-navy hover:bg-black/[0.04]"
-          >
-            <PhoneGlyph size={19} />
-          </button>
-          <button
-            type="button"
-            onClick={() => onCall(true)}
-            data-talk-call="video"
-            aria-label={`Video call ${title}`}
-            title="Video call"
-            className="tap-sm grid shrink-0 place-items-center rounded-full text-navy hover:bg-black/[0.04]"
-          >
-            <VideoGlyph size={21} />
-          </button>
-        </>
-      )}
+      {onCall && !reporting && <CallChoice title={title} onCall={onCall} />}
       {onReport && (
         <button
           type="button"
@@ -430,6 +409,50 @@ export function TalkView({
       className={`talk-view-${direction} min-h-0 flex-1 ${scroll ? 'overflow-y-auto' : 'flex flex-col overflow-hidden'}`}
     >
       {children}
+    </div>
+  );
+}
+
+/**
+ * One Call button, then the choice. Two buttons in the header cut the
+ * person's name to an initial in the bubble, and a video call should never
+ * start from a stray tap. Escape closes the choice and stops there, so the
+ * bubble behind it stays open.
+ */
+function CallChoice({ title, onCall }: { title: string; onCall: (video: boolean) => void }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const choose = (video: boolean) => { setOpen(false); onCall(video); };
+  return (
+    <div
+      ref={box}
+      className="shrink-0"
+      onBlur={(event) => { if (!box.current?.contains(event.relatedTarget as Node | null)) setOpen(false); }}
+      onKeyDown={(event) => { if (event.key === 'Escape' && open) { event.preventDefault(); setOpen(false); } }}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((was) => !was)}
+        data-talk-call-menu
+        aria-expanded={open}
+        aria-label={`Call ${title}`}
+        title="Call"
+        className="tap-sm grid place-items-center rounded-full text-navy hover:bg-black/[0.04]"
+      >
+        <PhoneGlyph size={19} />
+      </button>
+      {open && (
+        <div className="absolute right-2 top-full z-10 mt-1 w-44 rounded-xl bg-white p-1 text-sm lift-3 ring-1 ring-black/5">
+          <button type="button" data-talk-call="voice" onClick={() => choose(false)}
+            className="tap-sm flex w-full items-center gap-2 rounded-lg px-3 text-left font-semibold text-navy hover:bg-black/[0.04]">
+            <PhoneGlyph size={17} /> Voice call
+          </button>
+          <button type="button" data-talk-call="video" onClick={() => choose(true)}
+            className="tap-sm flex w-full items-center gap-2 rounded-lg px-3 text-left font-semibold text-navy hover:bg-black/[0.04]">
+            <VideoGlyph size={18} /> Video call
+          </button>
+        </div>
+      )}
     </div>
   );
 }
