@@ -12,7 +12,9 @@ name: relay
 
 on:
   push:
-    branches: [main]
+    # Working branches too, so a change to the relay proves itself before it
+    # reaches main.
+    branches: [main, 'claude/**']
     paths:
       - 'selfhost/relay/**'
       - 'supabase/functions/call-credentials/**'
