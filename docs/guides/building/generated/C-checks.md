@@ -1,6 +1,6 @@
 # Appendix C. Every check in the gate
 
-`npm run verify` runs these 221 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
+`npm run verify` runs these 222 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
 
 #### no secrets
 
@@ -415,6 +415,16 @@ A call stays inside the lines: the app half.
 The database half (who may call whom, the switch, minors, the log) is supabase/tests/a-call-stays-inside-the-lines.sql; the screen and the engine in a browser are tests/e2e/a-call-keeps-report-away-from-hang-up.js. This runs the relay password and the engine's pure parts for real, and holds the few invariants nothing can observe without a backend.
 
 node tests/a-call-stays-inside-the-lines.mjs
+
+#### the relay is hardened
+
+`tests/the-relay-is-hardened.mjs`
+
+The call relay's configuration keeps its safety settings, and keeps its secret out of the repository.
+
+The behaviour is proved by selfhost/relay/test/the-relay-holds.mjs, which starts the real relay (docker, so it runs in CI as relay.yml rather than in this gate). This reads what that test cannot see from outside: a secret accidentally committed, a container loosened, a protection dropped from the configuration or the guide that tells people to open the ports.
+
+node tests/the-relay-is-hardened.mjs
 
 #### a free database stays awake
 
