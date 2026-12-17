@@ -1,12 +1,18 @@
 # Appendix D. Every browser walk
 
-102 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
+103 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
 
 #### `a-book-opens-in-the-library.js`
 
 An EPUB opens in My Files, reads like a book, and a hostile one does nothing.
 
 Asked for on 15 November 2026: a book on the device could not be read in the app. This puts a three-chapter EPUB on the device (named .epub with no type, as some browsers report it), opens it with Read and checks the words and the picture are drawn, pages turn by button, key and a tap at the edge, the contents jump to a section and land on its page, a link inside the book follows and an outside one does nothing, Scroll swaps pages for one long chapter, a look and a size change the page, and the place is remembered. At a phone, a pad and a computer's width. Then the books that must NOT work: one full of scripts, handlers, remote pictures, forms and frames (nothing may run or be fetched), a 40 MB zip bomb in a small file, and a file that is no book.
+
+#### `a-call-keeps-report-away-from-hang-up.js`
+
+A call keeps Report away from hang-up, and the call engine connects.
+
+Two halves, both on the real build. The tutorial's call is the real call screen with nobody on the other end: a Guide presses Video call in the conversation and gets a modal call screen, Report at the top in words and hang-up at the bottom, Esc does not end the call, and Hang up does. Then lib/talk/call-engine.ts runs between two connections in this browser with a fake camera: they connect, pictures and sound arrive both ways, the "camera off" message reaches the other side, and hanging up stops every track. No backend is involved in either half.
 
 #### `a-chat-says-it-your-way.js`
 

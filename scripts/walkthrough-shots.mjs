@@ -208,6 +208,16 @@ const SHOTS = [
       await settle(p, 2600);
     } },
 
+  // A CALL, 17 December 2026: the tutorial's call screen, nobody on the other end.
+  { file: '49-a-call.png', what: 'A call: Report at the top, hang-up at the bottom, what is kept said on the screen', size: PHONE,
+    go: async (p) => {
+      await conversation(p);
+      await p.locator('[data-talk-call-menu]').first().click();
+      await p.locator('[data-talk-call="video"]').first().click();
+      await p.locator('dialog[data-call-screen]').waitFor({ timeout: 8000 });
+      await settle(p, 3200);
+    } },
+
   // GETTING AROUND, 30 September 2026.
   { file: '19-menu.png', what: 'Menu: every room, written out', size: PHONE,
     go: async (p) => { await signIn(p, /Maria Santos/i); await p.goto(`${BASE}/menu`, { waitUntil: 'networkidle' }); await settle(p, 1400); } },

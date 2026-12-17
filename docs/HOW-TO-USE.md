@@ -249,6 +249,33 @@ minutes and never sends on its own.
 > church has not switched them on yet. Everything else in the conversation works
 > the same.
 
+### Calling your Guide
+
+Once your church has switched calls on, the top of the conversation has a
+**phone** button. Tap it, then choose **Voice call** or **Video call**.
+Your Guide can call you the same way. When a call comes in, a card appears at
+the top of whatever screen you are on: **Answer**, **Voice only** (your camera
+stays off) or **Decline**. If nobody answers within a minute, it stops ringing.
+
+On the call, **Mute**, **Camera off** and **Switch** (front or back camera) are
+at the bottom, beside the red **Hang up**. **Report** is at the top, in words,
+far from Hang up. It opens the same report as in the conversation, and the call
+carries on until you choose to hang up.
+
+![A call, in the tutorial. Report is at the top; Mute, Camera off and Hang up are at the bottom (a real call adds Switch); the line above them says what is kept.](screenshots/walkthrough/49-a-call.png)
+
+**What is kept.** Only that the call happened: who called whom, when, and how
+long it lasted. The call itself is never recorded. The picture and sound go
+straight from one phone to the other.
+
+**If you are under 18**, you can only be in a call if your church has recorded
+your parent's or guardian's consent and has also switched calls on for members
+under 18. The call screen tells you that the call is logged.
+
+> **If you do not see the phone button**, your church has not
+> switched calls on. If you are an Explorer and have not given your birthday,
+> calls also wait until it is recorded.
+
 ### Study
 
 The lessons your Guide has sent you, in the order they sent them. There is no
@@ -316,6 +343,17 @@ Explorer (Part 2).
 Prayer runs both ways. On a person's **Care** tab you can read what they asked
 and tell them you are praying, and ask them to pray for you. Only they see what
 you ask, and you see when they are praying for it.
+
+### Calling somebody
+
+Once your church has switched calls on, the phone button at the top of a
+conversation calls the person you walk with (Part 2 shows the call screen).
+You can call only the people you walk with, and only they can call you.
+
+**You do not call your church's leaders.** In **My Explorers**, under **Talk
+to a leader**, write what it is about if you like and tap **Ask for a call**. Every
+Admin and Executive Director of your church is told at once, and one of them
+calls you. You can ask again after fifteen minutes.
 
 ### Moving somebody along
 
@@ -550,6 +588,27 @@ then tap **Add to Discover**. It appears for everybody in the church at once.
 To remove one, tap **Take off Discover for everybody** under its card. Only Admins and Executive Directors can
 do either. Discover is for apps and study sites; church news belongs in
 Church & Mission Updates.
+
+### Calls
+
+Calls are **off** until you switch them on. In **Admin**, open the **Church**
+room and find **Calls**:
+
+- **Calls are on for this church** lets a Guide and their own Explorer call
+  each other, and lets you call a Guide.
+- **Also for members under 18** is a second switch, and only works with the
+  first. Even then, a member under 18 can be in a call only once you have
+  recorded their guardian's consent, and only with their own Guide. Read your
+  church's safeguarding policy before you switch it on.
+
+To call a Guide, open the **Guides** room and tap **Call** beside their name.
+Guides cannot call you; when one taps **Ask for a call**, you are told. Nobody
+calls an Explorer except their own Guide.
+
+Calls are never recorded. The app keeps a log of who called whom, when and for
+how long, which you can see for your church. Calls between phones on different
+networks also need a relay, which whoever runs your church's app sets up once
+(`docs/VIDEO-CALLS.md`).
 
 ### Giving toward the app
 

@@ -12,6 +12,8 @@ The words the app uses, and what each one means in it.
 | **Approvals** | Who is waiting to be let in, and the names Guides have put forward. The most important screen for a Director. |
 | **Beta** | A part of the app that works but is still being finished. It says so beside its name. |
 | **Blog** | Posts written for the church, in Home. Anybody may write one with **Write a post**. |
+| **Call** | A voice or video call between a Guide and their own Explorer, or from a leader to a Guide. Off until the church switches calls on. Never recorded. |
+| **Call log** | The record that a call happened: who called whom, when, and how long. Read by the two people and the church's leaders; nobody can delete it. |
 | **Classic** | The app's own look, and the default. Every other look is chosen beside it. |
 | **Commission** | The idea behind the journey: an Explorer who has been walked with becomes a Guide, and walks with somebody else. |
 | **Concert pitch** | The note A that the Tuner measures everything against, 440 Hz unless you change it. |
@@ -50,6 +52,7 @@ The words the app uses, and what each one means in it.
 | **Reduce motion** | A setting on your own phone or computer. Hope Beacon follows it everywhere and stops things moving. |
 | **Report** | Telling the church's leaders about a message or a person. The person reported is never told who made it. |
 | **Room** | One of the places in the Menu, such as Home, Music or the Office. |
+| **Relay** | A server that passes a call between two phones that cannot reach each other directly. It carries the call without being able to read it. |
 | **Sabbath program** | A planner in the Office for a Sabbath's order of service. |
 | **Safeguarding** | Where Directors read reports. The one place a leader may read part of a private conversation, and only the part reported. |
 | **Sample church** | The invented church the app shows when it has no database behind it. Every picture in this guide is from it. |

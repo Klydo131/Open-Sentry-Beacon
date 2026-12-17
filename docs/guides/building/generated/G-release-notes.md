@@ -1,6 +1,15 @@
 # What changed, release by release
 
-The app's own release notes (`lib/release-notes.ts`), newest first: 88 releases, as members read them in Settings, What's new.
+The app's own release notes (`lib/release-notes.ts`), newest first: 89 releases, as members read them in Settings, What's new.
+
+### Video and voice calls in the chat
+
+*2026-12-16*
+
+- Once your church switches calls on, a Guide and their Explorer can call each other from the conversation.
+- Leaders can call a Guide. A Guide can ask the leaders to call them.
+- Calls are never recorded. Only the time and length are kept.
+- Every call screen has a Report button at the top, away from hang-up.
 
 ### Deleting now really deletes
 

@@ -1242,6 +1242,14 @@ AND THE FALLBACK IS TAKEN OFF. Even with the path set, Excalidraw adds esm.sh as
 
 *No header comment.*
 
+#### `components/live/CallHost.tsx`
+
+Runs a real call: the ring, the camera, the connection and the call screen. Mounted once above the routes (components/live/LiveCalls.tsx), so a call survives moving between pages, and there is never a second camera open. The database decides who may call whom; its own sentence is what a refused person reads.
+
+#### `components/live/CallSettings.tsx`
+
+The church's switch for calls, and the Guide's way to ask for one. The database refuses every call the switch does not allow; this card only says yes.
+
 #### `components/live/ChurchSpace.tsx`
 
 How full the church is, for its leaders, in Settings → Church. The words live in lib/space.ts; the numbers in public.church_space().
@@ -1295,6 +1303,10 @@ NO LABEL, NO NUMBER, NO TICKS, and each of those is a decision rather than an om
 NO NAME, because tests/e2e/seeker-no-stage.js walks every screen an Explorer can reach and fails if any of the six stage words appears. That rule predates this bar and is untouched by it.
 
 NO "3 of 6", because the screen this sits on says "Your journey is a relationship, not a score" a few lines further up. A fraction is a score. It would also hand somebody the exact thing the missing label withholds.
+
+#### `components/live/LiveCalls.tsx`
+
+Where calls live: above the routes, beside the music player, so a call survives moving between pages. The host is fetched only for a signed-in member whose church has calls on; nobody else downloads it or opens a realtime channel for it. Once loaded it stays for the session, so a call is never cut off by a settings check; switching calls off stops new ones at the database at once.
 
 #### `components/live/MemberProfile.tsx`
 
@@ -1574,6 +1586,10 @@ So it takes the screen. Not a card on a page with the app's rails either side of
 
 WHY AN OVERLAY RATHER THAN A DIFFERENT SHELL. The screen still has to be behind the same gate as every other live screen -- signed in, an Explorer, the same redirect when they are not -- and that gate lives in LiveAppShell along with the chrome. Rendering over the top keeps one authorisation path for the whole app rather than a second one written for this room, which is the kind of duplicate that ends with a screen nobody remembered to protect.
 
+#### `components/talk/CallScreen.tsx`
+
+One call screen for a real call and the tutorial's. Report sits at the top, in words, and hang-up at the bottom: never side by side, so neither is pressed while reaching for the other (AGENTS.md: the report route travels with every room where people reach each other).
+
 #### `components/talk/ChatAttachment.tsx`
 
 One attachment in a conversation, drawn the same way on both halves.
@@ -1599,6 +1615,10 @@ ASKED FOR ON 1 OCTOBER 2026, the composer ringed in red on a phone: a boxed pape
 [paperclip] ( Write a message… ) (●)
 
 * A smiling face beside the paperclip opens emoji, stickers, effects and the chat's look (components/talk/ExpressionPanel.tsx), since 14 November 2026. Like the paperclip it stays OUTSIDE the form, for the reason at the foot of this comment. * The paperclip is a plain icon, not a box. It is still a full-size target, and still says "Attach a file" to a screen reader. * The field is a pill that grows with what is typed (MessageBox: emoji by :name, Enter to send on a computer, Return for a new line on a phone). * ONE ROUND BUTTON, and it says what it will do. Empty: a microphone, to record a voice message, where the browser can. Something typed: a solid Send. Changing a message: Save. Never a faded circle that looks broken.
+
+#### `components/talk/DemoCall.tsx`
+
+The tutorial's call: the real call screen with nobody on the other end. No backend, so nothing rings and no camera or microphone is asked for.
 
 #### `components/talk/Dock.tsx`
 
@@ -1927,6 +1947,14 @@ THE SAME LIST LIVES IN THE DATABASE, and it is the one that decides: the `pairin
 So why have this at all? Because a file picker that will happily let somebody choose a file the server is about to refuse is a trap. The report was a Guide attaching a study sheet and getting "mime type application/vnd.openxml- formats-officedocument.wordprocessingml.document is not supported" back. Half of that was the missing type; the other half was being allowed to pick it.
 
 KEEP THE TWO IN STEP. If you widen the bucket, widen this; a type here that the bucket refuses is the trap again, and a type in the bucket that is missing here is a file people cannot choose.
+
+#### `lib/live/call-bus.ts`
+
+"Call this person", from any screen, to the one host that runs calls (components/live/CallHost.tsx), and whether calls are on at all. The root layout reads this file, so it imports nothing beyond React: every page loads what the layout loads.
+
+#### `lib/live/calls.ts`
+
+Calls as the browser reaches them (docs/VIDEO-CALLS.md). Every rule is the database's; this asks and passes on its sentence when it says no. A database without the calls migration yet is not a fault: it just offers no calls.
 
 #### `lib/live/cleared-meetings.ts`
 
@@ -2767,6 +2795,10 @@ The bar along the bottom of a phone or a pad: Menu, People, My Files.
 Asked for with a sketch and a screenshot of a messaging app's menu:
 
 Kept pure, with no React and no database, so the two questions that decide what the bar does can be tested in Node: where each tab goes for a given role, and which tab is lit on a given screen. Both shells (the sample one and the live one) and My Files, which runs outside either shell, draw the same bar from these.
+
+#### `lib/talk/call-engine.ts`
+
+The phone-to-phone half of a call. Each phone gathers every route before it sends its offer or answer, so a call needs exactly one of each through the database. Knows nothing about the database; lib/live/calls.ts carries them.
 
 #### `lib/talk/expression.ts`
 

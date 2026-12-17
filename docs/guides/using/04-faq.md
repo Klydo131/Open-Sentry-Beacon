@@ -66,6 +66,22 @@ Your church's database has not had the update that switches them on yet.
 Everything else in the conversation works the same. Tell whoever looks after the
 app; the companion guide explains the update.
 
+### Can I call my Guide, or my Explorer?
+
+Yes, once your church has switched calls on: the phone button at the top of
+the conversation, then **Voice call** or **Video call**. Guides ask a leader for a call rather than calling
+one, and leaders do not call Explorers. See *Calling your Guide* and *Calls*.
+
+### Are calls recorded?
+
+No. The app keeps only that a call happened: who, when and how long. The
+picture and sound go straight between the two phones.
+
+### I cannot see the phone button in the conversation.
+
+Your church has not switched calls on. If you are an Explorer under 18, or have
+not given your birthday, calls also need your guardian's recorded consent.
+
 ### I cannot find a button somebody told me about.
 
 Check which folder you are in. Tap the button at the top of the room: what you

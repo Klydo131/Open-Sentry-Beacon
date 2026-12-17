@@ -36,7 +36,9 @@ Everything about that relationship in one place: where they are on the journey,
 meetings to arrange, care and the resources shared. The conversation opens in
 its own bubble and goes with you to every other screen. Reply to one message,
 react to it, or record a voice message. Only the two people walking together
-can read it; the church's leaders cannot.
+can read it; the church's leaders cannot. Once a church switches calls on, the
+two of them can call each other, by voice or video, straight from the
+conversation. Calls are never recorded.
 
 ![John Reyes's page, as his Guide Maria sees it on a computer, with the rooms down the left side: Connect stage, Digital track, Message John, and Appointments. The conversation is open beside it, where Maria has reacted to John's message with praying hands and replied to it with a quote](docs/screenshots/conversation.png)
 

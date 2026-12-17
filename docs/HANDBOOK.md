@@ -265,6 +265,27 @@ Three things about it are worth knowing before you use it on twenty people.
 >
 > The church's database has not had the update that brings them (migration `20261001120000`). Nothing is wrong: the conversation keeps its words, photos and live refresh, and the three appear on their own once the update has run. See *When the code is newer than the database* in Part 9.
 
+### Calls
+
+**Off until a Director switches them on** (Admin → Church → **Calls**). Then the conversation's header has a **phone** button beside **Report**: tap it, then **Voice call** or **Video call**. One button rather than two keeps the person's name readable in the bubble, and means a video call never starts from a stray tap. The full rules are in `docs/VIDEO-CALLS.md`; in short:
+
+| Who | May they call? |
+| --- | --- |
+| A Guide and their own Explorer | Each other, yes |
+| An Admin or Executive Director | A Guide in their church, from **Admin → Guides → Call** |
+| A Guide | Not a leader. **Ask for a call** in **My Explorers** tells every leader of the church, and one calls back |
+| Anybody else | No. Leaders never call Explorers |
+
+**Members under 18** are never in a call unless a Director has recorded their guardian's consent **and** the church has switched on the separate **Also for members under 18**. An Explorer whose birthday was never recorded counts as under 18 for calls, because nothing shows they are an adult.
+
+**What is kept.** A log of who called whom, when, whether it was answered and how long it lasted, which the two people and the church's leaders can read and nobody can delete. Never the call: picture and sound go straight between the two phones and are not recorded. The few lines two phones exchange to find each other carry their network addresses, so only those two people can read them, and they are deleted when the call ends.
+
+**On the call screen**, **Report** is at the top, in words, and **Hang up** at the bottom, never side by side. Escape and a phone's back gesture do not end a call; only Hang up does. Leaving the page does not end it either. The screen says what is kept, and tells a minor that the call is logged.
+
+![A call, in the tutorial. Report at the top, Mute, Camera off and Hang up at the bottom (a real call adds Switch), and what is kept written between them.](screenshots/walkthrough/49-a-call.png)
+
+**A relay.** Two phones on different networks (mobile data and an office Wi-Fi, say) usually need a relay to reach each other. The church's own copy sets one up once, with the `call-credentials` function (`docs/VIDEO-CALLS.md`). Without one, calls connect only where the phones can reach each other directly.
+
 ### Meetings
 
 A Guide and an Explorer arrange a time together on the same card, and both see it. Either may propose one: a title, a date and time, and online or in person. The other person confirms it, and either can cancel. Nobody else in the church sees any of it.

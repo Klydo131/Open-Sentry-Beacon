@@ -1,6 +1,6 @@
 # Appendix C. Every check in the gate
 
-`npm run verify` runs these 220 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
+`npm run verify` runs these 221 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
 
 #### no secrets
 
@@ -405,6 +405,16 @@ A deletion reaches everyone, and a refused one never says "deleted".
 Reported 17 November 2026: a study, a lesson, a resource or a called-off appointment that a Guide or the Director deleted stayed on the Explorer's screen. The database half is proved in supabase/tests/a-deletion-reaches- everyone.sql against a database built from nothing. This holds the app half:
 
 * a delete asks for its rows back: row-level security answers a refused delete with zero rows and no error, which used to read as success; * the church's leaders delete a study for everybody, not only for themselves; * a Guide putting away somebody else's study or resource takes it back from their Explorers too; * a Guide's copy is what their Explorer is given, and the Explorer's list shows it in place of the original; * whoever calls an appointment off sees it leave their list.
+
+#### a call stays inside the lines
+
+`tests/a-call-stays-inside-the-lines.mjs`
+
+A call stays inside the lines: the app half.
+
+The database half (who may call whom, the switch, minors, the log) is supabase/tests/a-call-stays-inside-the-lines.sql; the screen and the engine in a browser are tests/e2e/a-call-keeps-report-away-from-hang-up.js. This runs the relay password and the engine's pure parts for real, and holds the few invariants nothing can observe without a backend.
+
+node tests/a-call-stays-inside-the-lines.mjs
 
 #### a free database stays awake
 

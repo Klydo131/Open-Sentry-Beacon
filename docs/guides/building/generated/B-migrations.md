@@ -1,6 +1,6 @@
 # Appendix B. Every database migration, in order
 
-176 files in `supabase/migrations/`, applied in name order. Each entry is the migration's own opening comment. A migration is never edited once applied; a change is a new file.
+177 files in `supabase/migrations/`, applied in name order. Each entry is the migration's own opening comment. A migration is never edited once applied; a change is a new file.
 
 #### `0001_core_schema.sql`
 
@@ -1557,3 +1557,13 @@ The plan a church pays for sets what each person may keep, and leaders can see h
 WHY. Asked for on 18 November 2026: a local church on Supabase's FREE plan must be able to run Hope Beacon well and at no cost, and a church that PAYS for a bigger plan must get the room it pays for, without a code change.
 
 Until now every allowance was written for the free plan only (500 MB of database and 1 GB of files for the whole church), and a paying church had to write a migration of its own to change two numbers in two functions. And nobody inside the app could see how close the church was to either limit: they found out when an upload was refused, or from Supabase's e-mail.
+
+#### `20261216120000_a_call_stays_inside_the_lines.sql`
+
+*2026-12-16*
+
+A call stays inside the lines: video and voice calls in the chat.
+
+The full description is docs/VIDEO-CALLS.md. In short:
+
+WHO: a Guide and their own Explorer (an ACTIVE pairing) call each other. A leader who manages the church (manages_church) calls a Guide in it. A Guide does not call a leader; they send a request and the leaders are told. Leaders never call Explorers. Nobody else calls anybody.

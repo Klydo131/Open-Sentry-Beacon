@@ -237,6 +237,7 @@ export const BUILDING = {
       intro: 'The rules that must never break, what the app holds about people, and how it is defended.',
       chapters: [
         { src: { file: H, section: /^9\. The database and its rules/ } },
+        { src: { file: 'docs/VIDEO-CALLS.md' }, title: 'Calls: who may call whom, and what is kept' },
         { src: { file: 'docs/SECURITY.md' } },
         { src: { file: 'docs/DATA-PROTECTION.md' } },
       ],
