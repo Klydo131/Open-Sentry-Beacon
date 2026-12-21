@@ -508,8 +508,12 @@ async function deskPhoto(page) {
       await page.getByRole('button', { name: '▶ Start' }).click();
       await page.waitForTimeout(900);
       const a = await hand.evaluate((el) => `${el.getAttribute('cx')},${el.getAttribute('cy')}`);
-      await page.waitForTimeout(170);
-      const b = await hand.evaluate((el) => `${el.getAttribute('cx')},${el.getAttribute('cy')}`);
+      // The baton follows the audio clock, which some machines are slow to start.
+      let b = a;
+      for (let i = 0; i < 20 && b === a; i++) {
+        await page.waitForTimeout(170);
+        b = await hand.evaluate((el) => `${el.getAttribute('cx')},${el.getAttribute('cy')}`);
+      }
       ok(a !== b, `${size}: the baton moves (${a} then ${b})`);
       ok(await page.locator('[data-baton] circle.fill-teal-700').count() === 1, `${size}: the beat it is on is lit`);
       // Tap the beat five times, and check the tempo against when the taps

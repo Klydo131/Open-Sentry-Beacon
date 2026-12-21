@@ -9,7 +9,7 @@
 //   npm run build && node scripts/run-next.mjs start -p 4392
 //   node tests/e2e/a-pdf-opens-in-the-library.js 4392
 
-const { chromium, launchOptions, isCancelledPrefetch } = require('./_playwright');
+const { chromium, launchOptions, isCancelledPrefetch, isWebKitNotice } = require('./_playwright');
 const PORT = process.argv[2] || '4392';
 const BASE = `http://localhost:${PORT}`;
 
@@ -46,7 +46,7 @@ async function walk(browser, viewport) {
   const errors = [];
   page.on('pageerror', (e) => { if (!isCancelledPrefetch(e.message)) errors.push(e.message); });
   // React reports an error thrown while a component cleans up here, not as a page error.
-  page.on('console', (m) => { if (m.type() === 'error' && /TypeError|ReferenceError/.test(m.text())) errors.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && /TypeError|ReferenceError/.test(m.text()) && !isWebKitNotice(m.text())) errors.push(m.text()); });
 
   await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1000);

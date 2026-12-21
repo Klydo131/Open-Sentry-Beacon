@@ -17,7 +17,7 @@
 //
 //   node tests/e2e/questions-answered.js [port]
 
-const { browser: engine, launchOptions, pageErrors } = require('./_playwright');
+const { browser: engine, launchOptions, pageErrors, isWebKitNotice } = require('./_playwright');
 const { signIn } = require('./_looks');
 
 const BASE = `http://localhost:${process.argv[2] || '4415'}`;
@@ -39,7 +39,7 @@ const visibleAnswer = (page, id) => page.locator(`[data-faq-item="${id}"] [data-
     // short 27 to 33 ms before the walk's next page).
     const thrown = pageErrors(page);
     const logged = [];
-    page.on('console', (m) => { if (m.type() === 'error') logged.push(m.text()); });
+    page.on('console', (m) => { if (m.type() === 'error' && !isWebKitNotice(m.text())) logged.push(m.text()); });
 
     // ---- 1. Signed out, from the front door and from sign-in. ----
     await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });

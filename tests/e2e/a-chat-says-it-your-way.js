@@ -17,7 +17,7 @@
 //   npm run build && node scripts/run-next.mjs start -p 4391
 //   node tests/e2e/a-chat-says-it-your-way.js 4391
 
-const { chromium, launchOptions, openChat, isCancelledPrefetch } = require('./_playwright');
+const { chromium, launchOptions, openChat, isCancelledPrefetch, withoutInstallCard } = require('./_playwright');
 const PORT = process.argv[2] || '4391';
 const BASE = `http://localhost:${PORT}`;
 
@@ -59,6 +59,7 @@ function contrast(a, b) {
 async function walk(browser, viewport, shots) {
   const tag = `${viewport.width}px`;
   const context = await browser.newContext({ viewport });
+  await withoutInstallCard(context);
   const page = await context.newPage();
   const errors = [];
   // A page preload cut short by moving on is not an error (tests/e2e/_playwright.js).
@@ -157,6 +158,7 @@ async function walk(browser, viewport, shots) {
 
   // Less motion asked for: the words, and nothing that moves.
   const calm = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await withoutInstallCard(calm);
   const page = await calm.newPage();
   await signInAsMaria(page);
   await openConversation(page);

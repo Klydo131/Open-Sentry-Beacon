@@ -361,6 +361,31 @@ function isCancelledPrefetch(message) {
 }
 
 /**
+ * Two console lines only WebKit writes, neither of them a fault:
+ *
+ *   - its remark that our report-only Trusted Types policy names nowhere to
+ *     send reports, which is so on purpose (next.config.mjs);
+ *   - Next.js saying a prefetch from this app's own address was cancelled by a
+ *     page change ("Load failed" is WebKit's word for that) and that it will
+ *     open the page the ordinary way.
+ *
+ * ONLY THOSE TWO: a policy that refuses something, or any other failed load,
+ * still fails the walk (tests/a-walk-forgives-only-what-it-cut-short.mjs).
+ */
+function isWebKitNotice(message) {
+  const text = String(message);
+  return /^The Content Security Policy 'require-trusted-types-for 'script'' was delivered in report-only mode, but does not specify a 'report-to';/.test(text)
+    || /^Failed to fetch RSC payload for http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/\S* Falling back to browser navigation\. TypeError: Load failed$/.test(text);
+}
+
+/** The install card is another walk's business: it covers part of a wide screen until answered. */
+async function withoutInstallCard(context) {
+  await context.addInitScript(() => {
+    try { localStorage.setItem('beacon-install-snoozed-until', String(Date.now() + 864e5)); } catch { /* about:blank */ }
+  });
+}
+
+/**
  * A request the walk itself cut short by moving to the next page.
  *
  * About 1.5 seconds after every page load the app checks for a new release:
@@ -439,6 +464,8 @@ module.exports = {
   openRoom,
   untouched,
   isCancelledPrefetch,
+  isWebKitNotice,
+  withoutInstallCard,
   pageErrors,
   CUT_SHORT_MS,
 };

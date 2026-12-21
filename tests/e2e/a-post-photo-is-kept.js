@@ -47,7 +47,8 @@ const ok = (c, m) => { if (!c) bad++; console.log(`${c ? 'OK ' : 'BAD'} ${m}`); 
   // what matters, not its pages.
   const context = await browser.newContext({ serviceWorkers: 'block', bypassCSP: true });
   const page = await context.newPage();
-  await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+  // Settled first: a page that reloads once on arrival would take the script with it.
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   await page.addScriptTag({ content: code });
 
   const r = await page.evaluate(async () => {

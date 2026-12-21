@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const { pageErrors, CUT_SHORT_MS } = require(path.join(root, 'tests/e2e/_playwright.js'));
+const { pageErrors, isWebKitNotice, CUT_SHORT_MS } = require(path.join(root, 'tests/e2e/_playwright.js'));
 
 let bad = 0;
 const ok = (cond, msg) => {
@@ -107,6 +107,17 @@ for (const { name, steps, errors } of CASES) {
   steps(page);
   ok(page.errors.list().length === errors, name);
 }
+
+// The two console lines only WebKit writes, and the ones that look like them.
+const REPORTS = "The Content Security Policy 'require-trusted-types-for 'script'' was delivered in report-only mode, but does not specify a 'report-to'; the policy will have no effect.";
+const RSC = 'Failed to fetch RSC payload for http://localhost:49246/mail. Falling back to browser navigation. TypeError: Load failed';
+ok(isWebKitNotice(REPORTS) && isWebKitNotice(RSC), "WebKit's two notices are not counted as faults");
+for (const [line, why] of [
+  ["Refused to load the script 'https://example.org/x.js' because it violates the following Content Security Policy directive", 'a policy that refused something'],
+  ["CompileError: Refused to create a WebAssembly object because 'unsafe-eval' is not allowed by the Content Security Policy", 'a refused program'],
+  [RSC.replace('localhost:49246', 'example.org'), 'the same words for another address'],
+  [RSC.replace('Load failed', "undefined is not an object (evaluating 'a.b')"), 'a prefetch that broke for another reason'],
+]) ok(!isWebKitNotice(line), `${why} is still counted`);
 
 // And the walk it was written for uses it.
 const walk = fs.readFileSync(path.join(root, 'tests/e2e/fresh-looks.js'), 'utf8');

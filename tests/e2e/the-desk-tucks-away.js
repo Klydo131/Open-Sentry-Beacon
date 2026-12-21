@@ -5,7 +5,7 @@
 //   node scripts/run-next.mjs dev -p 4414
 //   node tests/e2e/the-desk-tucks-away.js 4414
 
-const { chromium, launchOptions, pageErrors } = require('./_playwright');
+const { chromium, launchOptions, pageErrors, withoutInstallCard } = require('./_playwright');
 
 const PORT = process.argv[2] || '4414';
 const BASE = `http://localhost:${PORT}`;
@@ -39,6 +39,7 @@ const mainWidth = (page) => page.evaluate(() => document.querySelector('main')?.
 (async () => {
   const browser = await chromium.launch(launchOptions);
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await withoutInstallCard(page.context());
   const errors = pageErrors(page);
   await signIn(page);
   await page.goto(`${BASE}/church`, { waitUntil: 'networkidle' });

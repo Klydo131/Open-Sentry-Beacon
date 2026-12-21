@@ -24,7 +24,7 @@
 //   node tests/e2e/a-study-can-have-a-drawing.js 4382
 
 const zlib = require('node:zlib');
-const { chromium, launchOptions } = require('./_playwright');
+const { chromium, launchOptions, isWebKitNotice } = require('./_playwright');
 
 const PORT = process.argv[2] || '4382';
 const BASE = `http://localhost:${PORT}`;
@@ -142,6 +142,7 @@ async function savedDrawing(page) {
     if (/\.woff2(\?|$)/.test(url)) fonts.push(url);
   });
   page.on('console', (m) => {
+    if (isWebKitNotice(m.text())) return;
     if (/Content Security Policy|Refused to/i.test(m.text())) refused.push(m.text().slice(0, 200));
   });
 
