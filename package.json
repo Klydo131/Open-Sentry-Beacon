@@ -63,7 +63,7 @@
     "typescript": "^5.7.3"
   },
   "overrides": {
-    "postcss": "^8.5.10",
+    "postcss": "$postcss",
     "lodash-es": "^4.18.1",
     "@excalidraw/excalidraw": {
       "nanoid": "^3.3.18"
