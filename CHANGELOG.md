@@ -17,6 +17,8 @@ the part that goes wrong when nobody reads past the headline.
   semver and parse5. The audit has nothing left to act on.
 - **A person's name in a conversation is no longer cut short** where calls are
   switched on and the phone's own font is wide: it takes a second line first.
+- **The menu on a message stays inside the conversation.** On a short window
+  its first reactions could slide under the header and not be tapped.
 - **Browser checks that had fallen behind the screens are corrected:** the
   plan folders you open, who a leader shares with, the empty library, the
   phone's install card and the agreed version of the terms. Each still checks

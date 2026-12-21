@@ -118,6 +118,9 @@ async function walk(browser, viewport, shots) {
   await page.locator('[data-chat-entry="message"] [data-bubble]').last().click();
   await page.waitForTimeout(400);
   await page.locator('[data-more-reactions]').click();
+  const under = await page.evaluate(() => document.querySelector('.talk-head').getBoundingClientRect().bottom
+    - document.querySelector('[data-message-menu] [role="dialog"]').getBoundingClientRect().top);
+  ok(under <= 1, `${tag}: no part of the menu slides under the header (${Math.round(under)}px)`);
   await page.locator('[data-react="Celebrate"]').click();
   await page.waitForTimeout(600);
   ok(/🎉/.test(await page.locator('[data-reactions]').last().innerText()), `${tag}: a reaction from behind More lands on the message`);
