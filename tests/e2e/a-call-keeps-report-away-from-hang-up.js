@@ -37,6 +37,18 @@ async function guideConversation(page) {
   await openChat(page);
 }
 
+/** The whole name is drawn, as it is and in a font a fifth wider: phones do not share a font. */
+async function nameIsWhole(page) {
+  return page.locator('[data-talk-title]').first().evaluate((el) => {
+    const whole = () => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1;
+    const asItIs = whole();
+    el.style.letterSpacing = '0.12em';
+    const wider = whole();
+    el.style.letterSpacing = '';
+    return asItIs && wider;
+  }).catch(() => false);
+}
+
 async function theTutorialCall(browser) {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 780 } })).newPage();
   await guideConversation(page);
@@ -44,8 +56,7 @@ async function theTutorialCall(browser) {
   const menu = page.locator('[data-talk-call-menu]').first();
   ok(await menu.count() === 1, 'the conversation offers one Call button');
   if (!(await menu.count())) return;
-  const title = await page.locator('[data-talk-title]').first().evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
-  ok(title, 'and the name beside it is not cut short on a phone');
+  ok(await nameIsWhole(page), 'and the name beside it is not cut short on a phone, in its own font or a wider one');
   await menu.click();
   const video = page.locator('[data-talk-call="video"]').first();
   ok(await video.isVisible(), 'which offers a video call');
@@ -82,8 +93,7 @@ async function theNameStaysReadableOnAComputer(browser) {
   await guideConversation(page);
   const menu = page.locator('[data-talk-call-menu]').first();
   ok(await menu.count() === 1, 'on a computer the bubble offers the Call button too');
-  const fits = await page.locator('[data-talk-title]').first().evaluate((el) => el.scrollWidth <= el.clientWidth + 1).catch(() => false);
-  ok(fits, 'and the person\'s name in the bubble is not cut short by it');
+  ok(await nameIsWhole(page), 'and the person\'s name in the bubble is not cut short by it');
 }
 
 async function theEngineConnects() {

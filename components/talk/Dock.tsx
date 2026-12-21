@@ -265,7 +265,9 @@ export function TalkHeader({
       {/* With calls on, the Call button takes the initials' place: the row
           holds a worded Report and a close, and the name must stay readable. */}
       {avatarName && !onCall && <Avatar name={avatarName} size={34} />}
-      <p className="min-w-0 flex-1 truncate px-1 text-base font-extrabold text-navy" data-talk-title>
+      {/* Two lines before it is ever cut: how wide a name is depends on the
+          phone's own font, so no single-line width can be relied on. */}
+      <p className="line-clamp-2 min-w-0 flex-1 break-words px-1 text-base font-extrabold leading-tight text-navy" data-talk-title>
         {title}
       </p>
       {onCall && !reporting && <CallChoice title={title} onCall={onCall} />}
