@@ -139,8 +139,10 @@ const sideways = (page) => page.evaluate(() => document.documentElement.scrollWi
   await page.getByRole('button', { name: 'New program' }).click();
   await page.getByRole('button', { name: 'All programs' }).click();
   await page.waitForTimeout(300);
-  ok((await page.locator('[data-folder="Quarter 4"] [data-program-row]').count()) === 1
-     && (await page.locator('[data-program-row]').count()) === 2,
+  // Folders are tiles you open (components/PlanShelf.tsx).
+  const loose = await page.locator('[data-program-row]').count();
+  await page.locator('[data-shelf-folder="Quarter 4"]').click();
+  ok(loose === 1 && (await page.locator('[data-program-row]').count()) === 1,
      'a program in a folder is listed in it, and one in none is listed on its own');
 
   // 4. A SERIES ON THE CALENDAR
@@ -161,7 +163,8 @@ const sideways = (page) => page.evaluate(() => document.documentElement.scrollWi
   ok(google && google.startsWith('https://calendar.google.com/calendar/render?') && google.includes('20261004T173000'),
      'one night opens in Google Calendar, filled in');
   await page.getByRole('button', { name: 'All meetings' }).click();
-  ok((await page.locator('[data-folder="Youth Week"] [data-meeting-row]').count()) === 1, 'and the series sits in its folder');
+  await page.locator('[data-shelf-folder="Youth Week"]').click();
+  ok((await page.locator('[data-meeting-row]').count()) === 1, 'and the series sits in its folder');
   ok((await sideways(page)) <= 1, 'nothing here pushes a phone sideways');
 
   ok(errors.length === 0, `no errors in the page${errors.length ? `: ${errors[0]}` : ''}`);

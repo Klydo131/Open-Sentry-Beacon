@@ -56,8 +56,20 @@ const ok = (c, m) => { if (!c) bad++; console.log(`${c ? 'OK ' : 'BAD'} ${m}`); 
   ok((href || '').includes('/settings#install'),
      `it points at the install card, not the top of Settings (got ${href})`);
 
+  // A phone's header has no room for the chip, so there the card on the page
+  // offers it instead (section 3); a wider Apple screen shows the chip.
+  ok(!(await chip.isVisible()), 'on a phone the chip gives its place in the header to the card');
+  const pad = await (await browser.newContext({ ...devices['iPad Mini'], serviceWorkers: 'block' })).newPage();
+  await pad.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
+  await pad.waitForTimeout(1200);
+  await pad.getByText(/Maria Santos/i).first().click();
+  const padChip = pad.locator('a[title*="Install"]').first();
+  await padChip.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
+  ok(await padChip.isVisible() && (await padChip.getAttribute('href')) === href, 'on an iPad the chip is on screen and points at the same card');
+  await pad.context().close();
+
   // ---- 2. Following it lands on the card, with the steps already open ------
-  await chip.click();
+  await page.goto(`${BASE}${href}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1800);
 
   ok(page.url().includes('#install'), 'the anchor survives the navigation');

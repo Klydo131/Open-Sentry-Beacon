@@ -10,6 +10,20 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 21 December 2026: packages up to date, and the checks telling the truth
+
+- **Nothing to do for a copy** beyond taking the update. No database update.
+- **Four packages with published advisories are updated:** vite, css-what,
+  semver and parse5. The audit has nothing left to act on.
+- **A person's name in a conversation is no longer cut short** where calls are
+  switched on and the phone's own font is wide: it takes a second line first.
+- **Browser checks that had fallen behind the screens are corrected:** the
+  plan folders you open, who a leader shares with, the empty library, the
+  phone's install card and the agreed version of the terms. Each still checks
+  what it did, against the screen as it is now.
+- **On WebKit,** two notices it writes that are not faults no longer fail a
+  check. A policy that refuses something still does.
+
 ## 17 December 2026: a call relay you can run yourself
 
 - **Nothing changes for members or for a copy that does not want one.** Calls

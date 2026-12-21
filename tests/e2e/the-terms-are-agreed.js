@@ -16,6 +16,12 @@
 const { browser: engine, launchOptions, pageErrors } = require('./_playwright');
 
 const BASE = `http://localhost:${process.argv[2] || '4415'}`;
+// Read from the app, so a new version of the documents does not fail this walk.
+const legal = require('fs').readFileSync(require('path').join(__dirname, '../../lib/legal.ts'), 'utf8');
+const CURRENT = {
+  terms: legal.match(/TERMS_VERSION = '([^']+)'/)[1],
+  privacy: legal.match(/PRIVACY_VERSION = '([^']+)'/)[1],
+};
 let bad = 0;
 const ok = (c, m) => { if (!c) bad++; console.log(`${c ? 'OK ' : 'BAD'} ${m}`); };
 
@@ -109,7 +115,7 @@ async function signIn(page, name) {
     await page.waitForTimeout(600);
     ok(!(await step.isVisible()), 'agreeing lets them in');
     const john = (await readDb(page)).profiles.find((p) => p.id === 'ds-john');
-    ok(john.terms_version === '2026-10-28' && john.privacy_version === '2026-10-28' && !!john.terms_agreed_at,
+    ok(john.terms_version === CURRENT.terms && john.privacy_version === CURRENT.privacy && !!john.terms_agreed_at,
        `and records the versions and when (${john.terms_version}, ${john.terms_agreed_at})`);
 
     const errors = caught.list();

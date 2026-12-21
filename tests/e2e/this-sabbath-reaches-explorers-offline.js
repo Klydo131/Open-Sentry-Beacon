@@ -148,7 +148,7 @@ const sideways = (page) => page.evaluate(() => document.documentElement.scrollWi
   ok((await page.locator('[data-reminder]').count()) === 1, 'Reminders lists the one person named so far');
 
   // 3. SHARED WITH THE PEOPLE SHE WALKS WITH
-  ok(await page.getByRole('radio', { name: /The people I walk with/ }).isChecked(),
+  ok(await page.getByRole('radio', { name: /My Explorers/ }).isChecked(),
      'a Guide shares with the people they walk with unless they choose otherwise');
   await page.getByRole('button', { name: 'Post it' }).click();
   await page.waitForTimeout(500);
@@ -199,15 +199,15 @@ const sideways = (page) => page.evaluate(() => document.documentElement.scrollWi
        `This Sabbath fits ${what}, ${w} wide`);
   }
 
-  // A Director's share goes to the whole church unless they choose otherwise.
+  // A Director's share goes to the Guides unless they choose the whole church.
   await page.setViewportSize({ width: 390, height: 844 });
   await signInAs(page, 'Pastor Ramos');
   await page.goto(`${BASE}/sabbath`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1200);
   await page.getByRole('button', { name: 'New program' }).click();
   await page.waitForTimeout(400);
-  ok(await page.getByRole('radio', { name: /Everyone in the church/ }).isChecked(),
-     'leadership shares with the whole church unless they choose otherwise, from This Sabbath too');
+  ok(await page.getByRole('radio', { name: /The Guides of my church/ }).isChecked(),
+     'leadership shares with the Guides unless they choose the whole church, from This Sabbath too');
 
   const errors = caught.list();
   ok(errors.length === 0, `no errors in the page${errors.length ? `: ${errors[0]}` : ''}`);

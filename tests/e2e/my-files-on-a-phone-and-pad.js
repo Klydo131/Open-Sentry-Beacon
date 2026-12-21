@@ -117,7 +117,16 @@ const SIZES = [['phone', 390, 844], ['pad', 820, 1180], ['computer', 1280, 900]]
         await page.locator('[data-panel="music-moved"]').waitFor({ timeout: 10000 });
         ok(await page.locator('[data-link-form]').isVisible() && !(await page.getByRole('button', { name: /Add a link/ }).isVisible()),
            `${size}: the link form is open, as before`);
-        ok(await page.getByText('Keep your own media close.').isVisible(), `${size}: and the device library's heading`);
+        // An empty library opens on adding things, so its heading waits for the first file.
+        const heading = page.getByText('Keep your own media close.');
+        ok(!(await heading.isVisible()), `${size}: an empty library shows adding things, not its heading`);
+        await page.evaluate(() => {
+          const dt = new DataTransfer();
+          dt.items.add(new File(['one'], 'first-note.txt', { type: 'text/plain' }));
+          document.querySelector('[data-library-drop]').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+        });
+        await heading.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
+        ok(await heading.isVisible(), `${size}: and with a file in it, the device library's heading`);
       }
       await context.close();
     }

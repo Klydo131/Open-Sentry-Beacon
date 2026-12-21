@@ -182,7 +182,7 @@ const sideways = (page) => page.evaluate(() => document.documentElement.scrollWi
 
   // 6. POSTED; JOHN READS IT, WITH NO SIGNAL TOO; PETER DOES NOT
   ok(/Night 1/.test(await page.locator('[data-meeting-share]').innerText()), 'Share in the app posts the night chosen');
-  ok(await page.locator('[data-meeting-share]').getByRole('radio', { name: /The people I walk with/ }).isChecked(),
+  ok(await page.locator('[data-meeting-share]').getByRole('radio', { name: /My Explorers/ }).isChecked(),
      'a Guide shares with the people they walk with unless they choose otherwise');
   await page.locator('[data-meeting-share]').getByRole('button', { name: 'Post it' }).click();
   await page.waitForTimeout(500);
@@ -249,8 +249,8 @@ const sideways = (page) => page.evaluate(() => document.documentElement.scrollWi
   await page.getByRole('button', { name: 'New meetings' }).click();
   await page.getByRole('button', { name: 'Start blank' }).click();
   await page.waitForTimeout(300);
-  ok(await page.locator('[data-meeting-share]').getByRole('radio', { name: /Everyone in the church/ }).isChecked(),
-     'leadership shares with the whole church unless they choose otherwise');
+  ok(await page.locator('[data-meeting-share]').getByRole('radio', { name: /The Guides of my church/ }).isChecked(),
+     'leadership shares with the Guides unless they choose the whole church');
   ok((await page.locator('[data-night]').count()) === 1 && (await page.locator('[data-block]').count()) === 0,
      'a blank start is one night with nothing on it');
 
