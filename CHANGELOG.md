@@ -10,6 +10,15 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 22 December 2026: the server key, explained
+
+- **To do for a copy:** if `notify_service_key` in your Vault was refused (a 401
+  in Step 6c's check), save the other kind of key. Supabase now gives newer
+  projects one beginning `sb_secret_`; the guide had named only the older one.
+- **A new Step 6c in [START-HERE.md](docs/START-HERE.md)** sets up the removal of
+  deleted files, with a check that proves it, and says who may handle the key
+  once members are real. No database update.
+
 ## 21 December 2026: packages up to date, and the checks telling the truth
 
 - **Nothing to do for a copy** beyond taking the update. No database update.

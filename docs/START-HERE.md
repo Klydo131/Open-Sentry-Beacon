@@ -432,16 +432,43 @@ app added to the Home Screen, on iOS 16.4 or later -- Apple's rule, not ours.
 5. Tell the database where the sender is. In the Supabase **SQL editor**:
 
    ```sql
-   select vault.create_secret('<your service role key>', 'notify_service_key');
+   select vault.create_secret('<your server key>', 'notify_service_key');
    select vault.create_secret('https://YOUR_PROJECT_REF.supabase.co/functions/v1/notify',
                               'notify_function_url');
    ```
 
    These live in your project's own Vault. Never put either value in the
-   repository or in anything named `NEXT_PUBLIC_`.
+   repository or in anything named `NEXT_PUBLIC_`. Which key, and who may
+   handle it: "The server key", just below.
 
 Until step 5 is done nothing is sent and nothing breaks: notifications are saved
 exactly as before.
+
+#### The server key: which one, and who may handle it
+
+Steps 6, 6b and 6c share one Vault entry, `notify_service_key`. It must be the
+same key Supabase hands to your functions, or they answer 401 and do nothing.
+Find it under **Project Settings → API Keys**:
+
+- if the project has a **secret key** beginning `sb_secret_`, try that one first;
+- if it has only the older pair, use **service_role**, the long one with two
+  dots in it;
+- never the publishable or `anon` key: the functions refuse it.
+
+Some projects show both kinds. The check in Step 6c tells you whether you chose
+the right one. To change it, delete the entry in Vault and add it again.
+
+**With real members, this key opens every record in the church's database.** So:
+
+- One of the church's two named custodians enters it, signed in as themselves,
+  in **Integrations → Vault**. Not a helper, a contractor or an AI assistant.
+- Do not send it in chat or e-mail, and do not install a function whose job is
+  to read or copy it. That is a shortcut for a test project with no real people
+  in it, and nowhere else.
+- If you used the SQL editor, delete the saved query afterwards: it holds the key.
+- Practise on a test project first. Write down who did it and when.
+- If anybody else may have seen the key, replace it in **API Keys** the same
+  day, then update the Vault entry.
 
 ### Step 6b — Photos checked on the server too *(3 minutes, recommended)*
 
@@ -459,10 +486,51 @@ modified copy of the app, or somebody calling the file store directly.
    ```
 
    It uses the `notify_service_key` from Step 6. If you skipped Step 6, add
-   that key first with the first line of Step 6's step 5.
+   that key first ("The server key", above).
 
 Until this is done, photos are cleaned in the browser exactly as before. The
 Postgres edition does this by itself.
+
+### Step 6c — Deleted files really removed *(5 minutes, required before real members)*
+
+When somebody deletes a photo or a handout, the app stops showing it at once and
+puts the file on a list. The `erase` function empties that list once a day.
+Without it the files stay in storage, unreadable but kept, which is not what the
+privacy notice promises.
+
+1. Deploy it: `npx supabase functions deploy erase --project-ref YOUR_PROJECT_REF`
+2. Add `notify_service_key` if you have not yet ("The server key", above).
+3. If you set `notify_function_url` in Step 6, the address is worked out from it.
+   If not, add it:
+
+   ```sql
+   select vault.create_secret('https://YOUR_PROJECT_REF.supabase.co/functions/v1/erase',
+                              'erase_function_url');
+   ```
+
+**Removal is permanent.** Before the first run on a project with real members,
+have a backup you have restored once ([GOING-LIVE.md](GOING-LIVE.md), step 9).
+
+> **Check:** run this in the SQL editor. It empties the list now instead of
+> tonight:
+>
+> ```sql
+> select net.http_post(
+>   url := 'https://YOUR_PROJECT_REF.supabase.co/functions/v1/erase',
+>   headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization',
+>     'Bearer ' || (select decrypted_secret from vault.decrypted_secrets
+>                    where name = 'notify_service_key')),
+>   body := '{}'::jsonb);
+> ```
+>
+> Wait ten seconds, then:
+>
+> ```sql
+> select status_code, content from net._http_response order by id desc limit 1;
+> ```
+>
+> **200** with `"kept":0` means it works. **401** means the key in Vault is not
+> the one your functions were given: try the other kind.
 
 ### Step 7 — Lock the invitation sender to your site *(2 minutes)*
 

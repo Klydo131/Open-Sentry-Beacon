@@ -364,6 +364,8 @@ npx supabase functions deploy erase --project-ref <your-project-ref>
 
 It uses the two Vault secrets the notification sender already uses
 (`notify_service_key`, `notify_function_url`); if your project has notifications
-set up, nothing else is needed. If not, add `notify_service_key` (the service role
-key) and `erase_function_url` (the function's address) to Vault. Until it is
-deployed, deleted files wait on the list, unreadable; nothing is lost.
+set up, nothing else is needed. If not, add `notify_service_key` (the server key)
+and `erase_function_url` (the function's address) to Vault. Which key to use, who
+may handle it and how to prove it works are in [START-HERE.md](START-HERE.md),
+Part 3, Step 6c. Until it is deployed, deleted files wait on the list,
+unreadable; nothing is lost.
