@@ -94,6 +94,18 @@ role that shows you your own job in about ten minutes.
 Needs [Node 22](https://nodejs.org), 22.23.5 or newer (the November 2026
 security release), or Node 24. Nothing else.
 
+## Watch how to build your own
+
+Two videos with captions, for somebody who has never written code. Both lead to
+the same app.
+
+| Do each step yourself | Let an AI assistant do the typing |
+| --- | --- |
+| [![Build your own church app](docs/video/build-your-own.jpg)](docs/video/build-your-own.mp4) | [![Build your church app with AI](docs/video/build-with-ai.jpg)](docs/video/build-with-ai.mp4) |
+| Under seven minutes. In writing: [START-HERE](docs/START-HERE.md) | About five minutes. In writing: [AI-SETUP-GUIDE](docs/AI-SETUP-GUIDE.md) |
+
+To keep one or share it, open it and press **Download raw file**.
+
 ## Then make it real, in four steps
 
 That demo keeps everything in your browser. To run this for an actual church,

@@ -50,7 +50,7 @@ Write each proof down: the date, who did it, and what was seen.
 | 5 | Vercel: the two `NEXT_PUBLIC_` values **before** the first build. The publishable key only. | START-HERE Part 4 | The address opens on a phone using mobile data |
 | 6 | Supabase Authentication: Site URL and Redirect URLs; sign-in e-mail through your provider; e-mail code expiry 3600 seconds or less; minimum password length 8; Multi-Factor, authenticator app (TOTP) enabled, which two-step sign-in in the app needs. | START-HERE Part 4, step 7; [DEMO-SETUP.md](DEMO-SETUP.md) steps 1 to 3 | The Security Advisor shows no warnings |
 | 7 | GitHub: protect `main` (pull requests only, checks must pass); turn on dependency alerts and private vulnerability reporting; create the `backup` environment with its two secrets. On a paid plan, turn the keep-awake workflow off. | `.github/workflows/backup.yml`, its opening notes | A backup run started by hand finishes green |
-| 8 | The first Executive Director: sign up in the app, then run `supabase/seed/01_make_me_the_first_director.sql`. | START-HERE Part 3, Step 4 | They land on the leader screens |
+| 8 | The first Executive Director: add the account in Supabase (**Authentication → Users**), then run `supabase/seed/01_make_me_the_first_director.sql`. | START-HERE Part 3, Step 4 | They land on the leader screens |
 | 9 | Restore the backup into a separate, empty project, and time it. | `.github/workflows/backup.yml`, "TO RESTORE" | It restored; the time is written down |
 | 10 | Run `supabase/tests/ready-for-real-members.sql` (below), and fix every NOT YET. | This page | Every line READY, or an INFO line that is understood |
 

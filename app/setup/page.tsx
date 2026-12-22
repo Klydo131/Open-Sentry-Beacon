@@ -273,14 +273,14 @@ export default function Setup() {
           </p>
         </Step>
 
-        <Step n={4} title="Make yourself the first administrator" status={at(4)}>
+        <Step n={4} title="Make yourself the first Director" status={at(4)}>
           <p>
             There is no public sign-up. The app is invitation-only by design, which leaves the
             first account a chicken-and-egg problem. Create it directly:
           </p>
           <ol className="list-decimal space-y-1 pl-5">
-            <li>In your project, open <strong>Authentication</strong> and add a user with your e-mail and a password.</li>
-            <li>In the SQL editor, find that person in <code>profiles</code> and set their role to <code>admin</code> and their approval to true.</li>
+            <li>In your project, open <strong>Authentication</strong>, then <strong>Users</strong>, and add a user with your e-mail and a strong password. Tick <strong>Auto Confirm User</strong>.</li>
+            <li>Open <code>supabase/seed/01_make_me_the_first_director.sql</code>, change its two lines (your e-mail and your church&rsquo;s name), and run the whole file in the SQL editor.</li>
           </ol>
           <p>
             Then sign in at <Link href="/login" className="underline">the front door</Link>. From

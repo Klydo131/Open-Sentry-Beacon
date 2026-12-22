@@ -1,0 +1,117 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{width:1920px;height:1080px;overflow:hidden;background:#1E2A4A;color:#fff;font-family:Inter,sans-serif;position:relative}
+  .rail{position:absolute;left:0;right:0;top:0;height:12px;display:flex;gap:6px;background:#17213C}
+  .rail i{flex:1;background:#33426B}.rail i.done{background:#3FAE97}.rail i.now{background:#F5A623}
+  .head{position:absolute;left:96px;top:64px;display:flex;align-items:center;gap:32px}
+  .num{width:92px;height:92px;border-radius:50%;background:#F5A623;color:#1E2A4A;font-weight:800;font-size:48px;display:grid;place-items:center}
+  .head h1{font-size:64px;font-weight:800;letter-spacing:-1.5px}
+  .stage{position:absolute;left:96px;right:96px;top:204px;bottom:212px;display:flex;flex-direction:column;justify-content:center;gap:24px}
+  .cap{position:absolute;left:0;right:0;bottom:0;height:190px;background:#121B33;display:grid;place-items:center;padding:0 150px;text-align:center;font-size:44px;line-height:1.32;font-weight:500;text-wrap:balance}
+  .item{display:flex;align-items:center;gap:32px;background:#fff;color:#1E2A4A;border-radius:24px;padding:26px 40px}
+  .many .item{padding:17px 40px}.many .item b{font-size:42px}.many .item span{font-size:33px;margin-top:3px}
+  .item b{display:block;font-size:48px;font-weight:700;letter-spacing:-.5px}
+  .item span{display:block;font-size:37px;color:#4B5876;margin-top:6px;white-space:pre-wrap}
+  .item em{font-style:normal;flex:none;width:60px;height:60px;border-radius:50%;background:#E4F3EE;color:#1F7A62;font-weight:800;font-size:32px;display:grid;place-items:center}
+  .note{border-radius:20px;padding:24px 40px;font-size:38px;font-weight:700}
+  .warn{background:#FDEBC8;color:#6B4200}.stop{background:#FBD9D6;color:#8C1D18}.info{background:#D6EAF5;color:#124C6B}
+  .term{background:#0C1326;border:2px solid #33426B;border-radius:22px;padding:66px 44px 36px;font-family:'DejaVu Sans Mono',monospace;font-size:37px;line-height:1.62;position:relative;white-space:pre-wrap;overflow-wrap:anywhere}
+  .term:before{content:'';position:absolute;left:36px;top:26px;width:18px;height:18px;border-radius:50%;background:#5A6A96;box-shadow:32px 0 #5A6A96,64px 0 #5A6A96}
+  .p{color:#5FD3B5}.dim{color:#93A2C8}.bold{font-weight:700}.good{color:#6FE0A8;font-weight:700}
+  .cur{display:inline-block;width:18px;height:38px;background:#F5A623;vertical-align:-7px}
+  .win{position:absolute;left:50%;top:0;height:664px;aspect-ratio:1180/668;transform:translateX(-50%);border-radius:18px;overflow:hidden;background:#fff;border:2px solid #33426B}
+  .win .bar{height:44px;background:#E7EBF3;color:#3A4767;font-size:22px;display:grid;place-items:center;font-weight:600}
+  .win img{position:absolute;left:0;top:44px;width:100%}
+  .ptr{position:absolute;width:46px;height:46px;margin:-6px 0 0 -8px;filter:drop-shadow(0 3px 4px #0007)}
+  .ring{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:6px solid #F5A623}
+  .chat{display:flex;flex-direction:column;gap:24px}.msg{max-width:1420px;border-radius:30px;padding:26px 40px;font-size:42px;line-height:1.36;white-space:pre-wrap;position:relative}
+  .msg small{display:block;font-size:28px;font-weight:700;margin-bottom:6px;opacity:.75}.msg.you{align-self:flex-end;background:#1F5FD0;border-bottom-right-radius:8px}.msg.ai{align-self:flex-start;background:#fff;color:#1E2A4A;border-bottom-left-radius:8px}.msg u{visibility:hidden;text-decoration:none}
+  .intro{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;text-align:center}.intro b{font-size:88px;font-weight:800;letter-spacing:-2px}.intro span{font-size:46px;color:#C7D3EE}
+  .title{position:absolute;inset:0 0 190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+  .title img{width:170px;height:170px;border-radius:38px;background:#fff}.title h1{font-size:108px;font-weight:800;letter-spacing:-3px}.title p{font-size:46px;color:#C7D3EE}
+</style>
+<body></body>
+<script>
+const ease = (x) => { x = Math.max(0, Math.min(1, x)); return 1 - (1 - x) ** 3; };
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const rise = (t) => { const e = Math.round(ease(t / 0.45) * 40) / 40; return `opacity:${e};transform:translateY(${((1 - e) * 26).toFixed(1)}px)`; };
+const SPEED = 34; // letters a second in the terminal
+
+// Draw second `t` of a scene. `at` is when each of its lines starts. Returns
+// what was drawn, so the builder can keep one picture for a still stretch.
+window.draw = (scene, at, t, total) => {
+  let line = 0; at.forEach((s, i) => { if (t >= s - 0.12) line = i; });
+  let h = '';
+  if (scene.kind === 'title') {
+    h += `<div class="title" style="${rise(t)}"><img src="icon.png"><h1>${esc(scene.title)}</h1><p>${esc(scene.sub)}</p></div>`;
+  } else {
+    h += `<div class="rail">${Array.from({ length: total }, (_, i) => `<i class="${i + 1 < (scene.step ?? scene.after) ? 'done' : i + 1 === scene.step ? 'now' : ''}"></i>`).join('')}</div>`;
+    h += `<div class="head">${scene.step ? `<div class="num">${scene.step}</div>` : ''}<h1>${esc(scene.title)}</h1></div><div class="stage ${(scene.items || []).length > 3 ? 'many' : ''}">`;
+    // A photograph of the app takes the whole stage from its own line on.
+    const photo = scene.shots && t >= at[scene.shots[0].on] - (scene.items || scene.chat ? 0 : 9);
+    // Until the first thing to do, say what the step is for.
+    const opening = scene.intro && t < at[(scene.items || scene.term || scene.chat)[0].on] + 0.4;
+    if (opening) h += `<div class="intro" style="${rise(t - 0.3)}"><b>${esc(scene.intro[0])}</b><span>${esc(scene.intro[1])}</span></div>`;
+    (photo ? [] : scene.items || []).forEach((it, i) => {
+      // Two on one line come in one after the other. Hidden ones keep their
+      // place, so nothing jumps.
+      const same = scene.items.slice(0, i).filter((o) => o.on === it.on).length;
+      const s = t - at[it.on] - 0.5 - same * 1.6;
+      h += `<div class="item" style="${s < 0 ? 'visibility:hidden' : rise(s)}"><em>${i + 1}</em><div><b>${esc(it.head)}</b><span>${esc(it.text)}</span></div></div>`;
+    });
+    if (scene.chat && !photo) {
+      // Yours comes a word at a time, as if typed; the unsaid part keeps its room.
+      let clock = 0;
+      h += `<div class="chat">${scene.chat.map((m) => {
+        clock = Math.max(clock, at[m.on] + 0.7);
+        const s = t - clock, text = m.you ?? m.ai, words = text.split(/(?<= )/);
+        const n = m.ai || s < 0 ? words.length : Math.min(words.length, Math.floor(s * 6.5) + 1);
+        clock += (m.you ? words.length / 6.5 : 0) + 1;
+        return `<div class="msg ${m.you ? 'you' : 'ai'}" style="${s < 0 ? 'visibility:hidden' : rise(s)}"><small>${m.you ? 'You' : 'AI assistant (example)'}</small>${esc(words.slice(0, n).join(''))}${n < words.length ? `<u>${esc(words.slice(n).join(''))}</u>` : ''}</div>`;
+      }).join('')}</div>`;
+    }
+    if (scene.term) {
+      let out = '', clock = 0, typing = false;
+      scene.term.forEach((e) => {
+        clock = Math.max(clock, at[e.on] + 0.6);
+        const s = t - clock; if (s < 0) return;
+        const typed = e.cmd ?? e.type;
+        if (typed) {
+          const n = Math.min(typed.length, Math.floor(s * SPEED));
+          typing = n < typed.length;
+          out += `<span class="p">${e.cmd ? '$' : '&gt;'}</span> ${esc(typed.slice(0, n))}${typing ? '<span class="cur"></span>' : ''}\n`;
+          clock += typed.length / SPEED + 0.7;
+        } else { out += `<span class="${e.tone || 'dim'}">${esc(e.out ?? e.dim)}</span>\n`; clock += 0.5; }
+      });
+      const rows = scene.kind === 'mixed' ? 3 : Math.max(scene.term.length + 1, 6);
+      const first = at[scene.term[0].on];
+      h += `<div class="term" style="min-height:${rows * 58 + 100}px;${opening || (scene.kind === 'mixed' && t < first) ? 'visibility:hidden' : ''}">${out}</div>`;
+    }
+    if (photo) {
+      let i = 0; scene.shots.forEach((s, k) => { if (t >= at[s.on]) i = k; });
+      const fade = Math.round(ease((t - at[scene.shots[i].on]) / 0.4) * 20) / 20;
+      h += `<div class="win"><div class="bar">${scene.url}</div>`;
+      if (i) h += `<img src="${scene.shots[i - 1].file}.png">`;
+      h += `<img src="${scene.shots[i].file}.png" style="opacity:${i ? fade : 1}">`;
+      const click = scene.shots[i].click, end = at[scene.shots[i].on + 1];
+      if (click && end) {
+        const go = ease((t - (end - 1.7)) / 1.0);
+        if (go > 0) {
+          const x = 70 + (click[0] * 100 - 70) * go, y = 95 + (click[1] * 100 - 95) * go;
+          const pos = (px, py) => `left:${px.toFixed(1)}%;top:calc(44px + (100% - 44px) * ${(py / 100).toFixed(4)})`;
+          if (t > end - 0.6) h += `<div class="ring" style="${pos(x, y)}"></div>`;
+          h += `<svg class="ptr" style="${pos(x, y)}" viewBox="0 0 24 24"><path d="M4 2l15 11-7 1-4 7z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg>`;
+        }
+      }
+      h += '</div>';
+    }
+    if (scene.note) { const s = t - at[scene.note.on] - 0.6; h += `<div class="note ${scene.note.tone}" style="${s < 0 ? 'visibility:hidden' : rise(s)}">${esc(scene.note.text)}</div>`; }
+    h += '</div>';
+  }
+  h += `<div class="cap">${esc(scene.lines[line].cap)}</div>`;
+  if (window.last !== h) { document.body.innerHTML = h; window.last = h; }
+  return h;
+};
+</script>

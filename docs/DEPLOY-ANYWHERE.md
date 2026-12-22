@@ -122,7 +122,7 @@ GitHub account, a free Vercel account and a free Supabase project, and wants
    `npx supabase functions deploy invite` (and `places` if you want meet-up
    place suggestions). A deployed function and a committed one are separate
    things; deploy from the repository so they match.
-6. **First Director:** sign up in the app, then run
+6. **First Director:** add yourself in Supabase, **Authentication → Users**, then run
    `supabase/seed/01_make_me_the_first_director.sql` with that address.
 7. **Optional GitHub secrets** for the scheduled jobs in `.github/workflows/`:
    `SUPABASE_URL` and `SUPABASE_ANON_KEY` for `keep-awake` (only needed off

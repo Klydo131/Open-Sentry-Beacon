@@ -430,6 +430,11 @@ const GUARDRAILS = new Set([
   // applies to both files.
   'docs/DEPLOY-ANYWHERE.md',
   'tests/the-deploy-guide-matches-the-app.mjs',
+  // What the setup video shows (22 December 2026), and the check that compares
+  // it with START-HERE.md: the same settings by name and a placeholder address,
+  // for the same reason and under the same limits.
+  'docs/video/build-your-own.mjs',
+  'tests/the-setup-video-matches-the-guide.mjs',
   // The setup script's ONE job is refusing the privileged key, and it now has
   // to handle both formats Supabase issues — the JWT carrying a role, and the
   // sb_secret_ prefix. It cannot check for a thing it is not allowed to name,

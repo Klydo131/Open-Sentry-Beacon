@@ -261,6 +261,7 @@ const staticChecks = [
   ['every animation can be stilled', 'tests/every-animation-can-be-stilled.mjs'],
   ['fixed advisories stay fixed', 'tests/fixed-advisories-stay-fixed.mjs'],
   ['the deploy guide matches the app', 'tests/the-deploy-guide-matches-the-app.mjs'],
+  ['the setup videos match the guides', 'tests/the-setup-video-matches-the-guide.mjs'],
   ['a conversation can reply, react and speak', 'tests/a-conversation-can-reply-react-and-speak.mjs'],
   ['a conversation can say it your way', 'tests/a-conversation-can-say-it-your-way.mjs'],
   ['a stored path cannot leave its folder', 'tests/a-stored-path-cannot-leave-its-folder.mjs'],

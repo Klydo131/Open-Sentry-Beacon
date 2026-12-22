@@ -1,6 +1,7 @@
 -- Make yourself the first Executive Director of a new church.
 --
--- Run this ONCE, after you have signed up through the app with your own email.
+-- Run this ONCE, after adding yourself in Supabase: Authentication, Users, Add user
+-- (the app has no sign-up page).
 -- There is no public route to this on purpose: the highest seat in the app
 -- cannot be handed out by anything inside the app, so the first one is granted
 -- from a database session by whoever owns the database. That is you.
@@ -13,7 +14,7 @@
 
 do $$
 declare
-  -- The address you signed up with.
+  -- The address you added there.
   v_email text := 'you@yourchurch.example';
   -- What your church is called. It appears on screens your members read.
   v_church_name text := 'Your Church Name';
@@ -23,7 +24,7 @@ declare
 begin
   select id into v_user from auth.users where lower(email) = lower(v_email);
   if v_user is null then
-    raise exception 'No account for %. Sign up through the app first, then run this.', v_email;
+    raise exception 'No account for %. Add it in Authentication, Users first, then run this.', v_email;
   end if;
 
   -- Reuse a church of that name if you are re-running this, rather than

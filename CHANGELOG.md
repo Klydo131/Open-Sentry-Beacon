@@ -18,6 +18,12 @@ the part that goes wrong when nobody reads past the headline.
 - **A new Step 6c in [START-HERE.md](docs/START-HERE.md)** sets up the removal of
   deleted files, with a check that proves it, and says who may handle the key
   once members are real. No database update.
+- **[Two videos of the whole setup](docs/video/README.md)**, with captions, for
+  somebody who has never opened a terminal: one done by hand, and one with an AI
+  assistant doing the typing. The AI guide has every message to copy.
+- **The first Director's step is corrected.** The guides said to sign up in the
+  app, which has no sign-up page, and `/setup` named the wrong role. Both now say
+  to add yourself in Supabase and run the file in `supabase/seed`.
 
 ## 21 December 2026: packages up to date, and the checks telling the truth
 

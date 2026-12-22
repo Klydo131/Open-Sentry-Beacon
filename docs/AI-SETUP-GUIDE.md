@@ -81,6 +81,64 @@ security, or somebody's private conversation.
 
 ---
 
+## The nine messages from the video
+
+[The AI setup video](video/README.md) shows these being used, in about five
+minutes. They are the short path. The longer session below asks for more proof.
+Send one at a time, and wait for each answer.
+
+**1. Let it read the project**
+
+> Download my copy of Open Sentry Beacon:
+> `github.com/<your-account>/Open-Sentry-Beacon`. Read docs/START-HERE.md. Tell
+> me in simple words what we will do, and in what order. Do not change anything
+> yet.
+
+**2. See the app**
+
+> Start the app on my computer with the sample people. Tell me the address to
+> open, and what I should see.
+
+**3. Connect the database**
+
+> I made a new Supabase project. Guide me through connecting it, one step at a
+> time. I will type every password and key myself, in my own terminal window.
+
+**4. Make yourself the first Director**
+
+> Help me become the first Director, the way docs/START-HERE.md says in Part 3,
+> Step 4. Tell me what to click, and read the file with me before I run it.
+
+**5. Ask for proof**
+
+> Show me that a Guide cannot read another Guide’s conversations. Include one
+> check that should work, and one that should be refused. Show me the real
+> result of both.
+
+**6. Put it on the internet**
+
+> Guide me through putting it on Vercel, and then through invitations with
+> Brevo. Stop after each step, and wait for me.
+
+**7. Try it on your phone**
+
+> Give me a list of things to try on my phone that would show me if something
+> does not work.
+
+**8. When there is an error**
+
+> This is the exact error: `<paste it here>`. Do not guess. Tell me how you will
+> find the cause.
+
+**9. When it keeps guessing**
+
+> Stop. Write down what you know for certain, and what you are only assuming.
+
+Type every password and key yourself, in your own terminal or on the service's
+own page. Never give an assistant your members' names, messages or photographs.
+
+---
+
 ## A working session, start to finish
 
 Copy this into an assistant that can read files (Claude Code, Cursor, Copilot

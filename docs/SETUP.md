@@ -101,9 +101,11 @@ There is no route to the highest seat from inside the app, on purpose: the app
 is invitation-only, which leaves the very first account with nobody to invite
 it. So it is granted once, from the database, by whoever owns it:
 
-1. **Sign up in the app** with your own e-mail address.
+1. In Supabase, open **Authentication → Users → Add user → Create new user**,
+   with your own e-mail address, a strong password, and **Auto Confirm User**
+   ticked. The app has no sign-up page.
 2. Open `supabase/seed/01_make_me_the_first_director.sql`, change its two
-   lines (the address you signed up with, and your church's name as members
+   lines (that same address, and your church's name as members
    will see it), and run the whole file in the SQL editor. It creates the
    church and makes you its approved Executive Director.
 

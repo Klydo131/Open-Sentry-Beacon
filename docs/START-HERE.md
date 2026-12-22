@@ -5,6 +5,10 @@
 This answers eight questions in order. Read it straight through if you are new.
 Jump to the one you need if you are not.
 
+**Prefer to watch?** [Two short videos](video/README.md) show the whole path for
+somebody who has never opened a terminal: one where you do each step yourself,
+and one where an AI assistant does the typing.
+
 | # | Question | Where |
 |---|---|---|
 | 1 | What tools does this use, and why those? | [Part 1](#part-1--the-tools-and-why-these-ones) |
@@ -361,9 +365,11 @@ invite them. So the first account is made by hand, in SQL — deliberately, sinc
 the alternative is a page on the internet that hands out Executive Director to
 whoever finds it.
 
-Sign up in the app with your own email. Then, in the Supabase SQL Editor, run
-`supabase/seed/01_make_me_the_first_director.sql` after replacing the email
-inside it with yours.
+1. In Supabase, open **Authentication → Users → Add user → Create new user**.
+   Use your own email and a strong password, and tick **Auto Confirm User**. The
+   app itself has no sign-up page: everybody after you is invited.
+2. In the **SQL Editor**, run `supabase/seed/01_make_me_the_first_director.sql`
+   after changing its two lines: your email, and your church's name.
 
 > **Check:** sign in. You should land on the Director's screen.
 
@@ -879,7 +885,7 @@ for f in supabase/migrations/*.sql; do
   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f" || { echo "Stopped at $f"; break; }
 done
 
-# 5. Bootstrap yourself, after signing up in the app with this address
+# 5. Bootstrap yourself, after adding this address in Authentication > Users
 psql "$DATABASE_URL" -f supabase/seed/01_make_me_the_first_director.sql
 
 # 6. Email
@@ -1052,13 +1058,16 @@ npm run dev
 
 ### Step 9 — Make yourself the Director *(5 minutes)*
 
-At `http://localhost:3000`, sign up with your real email and a password.
+In Supabase, click **Authentication**, then **Users**, then **Add user → Create
+new user**. Type your real email and a strong password, tick **Auto Confirm
+User**, and create it. (The app has no sign-up page, because everybody after you
+is invited.)
 
-Then open `supabase/seed/01_make_me_the_first_director.sql`. Find the email
-address inside and replace it with yours. Copy the whole file into Supabase's
-SQL Editor and click **Run**.
+Then open `supabase/seed/01_make_me_the_first_director.sql`. Near the top are two
+lines to change: the email address, and your church's name. Copy the whole file
+into Supabase's SQL Editor and click **Run**.
 
-Sign out of the app and sign back in.
+Go to `http://localhost:3000` and sign in with that email and password.
 
 > **You should see** the Director's screen, with the whole church on it.
 
