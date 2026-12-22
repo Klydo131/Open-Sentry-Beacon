@@ -19,6 +19,8 @@ const KEY_MIN = 38;
 const KEY_SEEN = 8;
 /** Below this a key's name does not fit on it. */
 const KEY_NAMED = 30;
+/** Between this and that, its letter alone, small. */
+const KEY_LETTER = 15;
 
 export function PracticeKeyboard({ low, high, lit, near, onDown, onUp, sounding, names = true, className = '' }: {
   low: number;
@@ -154,12 +156,13 @@ export function PracticeKeyboard({ low, high, lit, near, onDown, onUp, sounding,
         {want && !pressed && <span aria-hidden className="pkey-dot mb-1" />}
         {pressed && !pressed.good && <span aria-hidden className="text-lg leading-none">✕</span>}
         {names && !black && wide >= KEY_NAMED && <span className="pkey-name" aria-hidden>{midi % 12 === 0 ? midiName(midi) : midiName(midi).replace(/\d+$/, '')}</span>}
+        {names && !black && wide < KEY_NAMED && wide >= KEY_LETTER && <span className="pkey-letter" aria-hidden>{midiName(midi).replace(/\d+$/, '')}</span>}
       </button>
     );
   };
 
   return (
-    <div className={`relative ${className}`} data-practice-keys>
+    <div className={`relative ${className}`} data-practice-keys data-watched={sounding ? '' : undefined}>
       <div ref={box} className="h-full touch-none overflow-hidden" role="group" aria-label={`Piano, ${midiName(low)} to ${midiName(high)}`}>
         <div className="relative h-full" style={{ width: wide * whites.length }}>{keys.map(key)}</div>
       </div>

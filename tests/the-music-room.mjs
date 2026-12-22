@@ -255,6 +255,26 @@ const ST = await bundle(['lib/music/strings'], 'strings');
   const [, mid] = M.batonAt(4, 0, 0.5);
   const [, ends] = M.batonAt(4, 0, 0);
   ok(mid < ends, 'between beats the hand lifts');
+  // The hand keeps to the line drawn, lands on every beat, and moves the way a hand does.
+  const point = (d, t) => { const n = d.match(/-?[\d.]+/g).map(Number); const [x0, y0] = n; const [x1, y1] = n.slice(-2); const [bx, by] = n.length === 6 ? n.slice(2, 4) : [(x0 + x1) / 2, (y0 + y1) / 2]; const u = 1 - t; return [u * u * x0 + 2 * u * t * bx + t * t * x1, u * u * y0 + 2 * u * t * by + t * t * y1]; };
+  const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  for (const way of ['hand', 'straight']) {
+    let off = 0; let slow = true; let lands = true;
+    for (const meter of M.METERS) {
+      M.handPath(meter, way).forEach((d, beat) => {
+        const drawn = Array.from({ length: 401 }, (_, i) => point(d, i / 400));
+        for (let p = 0; p <= 1; p += 0.05) { const at = M.batonAt(meter, beat, p, way); off = Math.max(off, Math.min(...drawn.map((q) => gap(q, at)))); }
+        const pace = (p) => gap(M.batonAt(meter, beat, p, way), M.batonAt(meter, beat, p + 0.02, way));
+        if (way === 'straight' && !(pace(0.49) < pace(0) && pace(0.49) < pace(0.98))) slow = false;
+        if (gap(M.batonAt(meter, beat, 1, way), M.PATTERNS[meter][(beat + 1) % meter]) > 1e-9) lands = false;
+      });
+    }
+    ok(off < 0.4 && lands && slow, `${way}: the dot keeps to the line drawn and lands on every beat (${off.toFixed(2)} off at most)`);
+  }
+  // Asked for on 22 December 2026: the hand's way across dips, as a real one does, and springs up out of the first beat.
+  ok(M.METERS.every((m) => m < 4 || M.batonAt(m, m / 2 - 1, 0.5)[1] > Math.min(...[m / 2 - 1, m / 2].map((b) => M.PATTERNS[m][b][1])) + 3), 'going across, the curve dips below the straight line');
+  const spring = M.batonAt(4, 0, 0.3);
+  ok(88 - spring[1] > 50 - spring[0], 'out of the first beat it goes up before it goes across');
 }
 
 // ---------------------------------------------------------------------------
@@ -736,6 +756,33 @@ function wordsOnlyPdf(words) {
        `two-hands.pdf: clefs and keys that change, 8va, 8vb, octaves and a slur read as the MusicXML has them${wrong.length ? `: not ${wrong.slice(0, 6).map((n) => `${n.start}:${n.midi}/${n.length}`).join(' ')}` : ''}`);
     ok(places.spots.length === truth.lines.reduce((n, l) => n + l.notes.length, 0) && places.spots.every((s) => score.lines.some((l) => l.notes.some((n) => n.start === s.at && n.midi === s.midi && n.start + n.length === s.to))),
        'two-hands.pdf: every note knows its place on the page, and when it starts and stops sounding');
+  }
+
+  // On an upright phone a printed line is cut at its bar lines into rows that fit.
+  {
+    const SHEET = await bundle(['lib/music/sheet-map'], 'sheet');
+    for (const name of ['hymn-in-g', 'four-parts', 'two-hands']) {
+      const { places, score } = await fromPdf(`tests/fixtures/music/${name}.pdf`);
+      const rows = SHEET.rowsFromPdf(places, 392, 5.4);
+      const px = 392 / rows.width;
+      const page = SHEET.sheetFromPdf(places);
+      const names = (l) => l.map((x) => `${x.at}:${x.midi}`).sort().join(' ');
+      ok(rows.systems.length > places.systems.length && px * places.spots[0].sp >= 5.35 && names(rows.spots) === names(page.spots) && rows.places.length === page.places.length,
+         `${name}.pdf: on an upright phone it is ${rows.systems.length} rows with large notes, and no note or rest is lost`);
+      // Under each note as it is lit, the very ink of that note: the piece there was cut from where it is printed.
+      const true_ = rows.spots.every((r) => rows.pieces.some((c) => r.x > c.left && r.x < c.left + c.width && r.y > c.top && r.y < c.top + c.height
+        && places.spots.some((o) => o.page === c.page && o.at === r.at && o.midi === r.midi && Math.abs(o.x - (r.x - c.left + c.x)) < 1e-6 && Math.abs(o.y - (r.y - c.top + c.y)) < 1e-6)));
+      const inside = rows.pieces.every((c) => c.left >= 0 && c.left + c.width <= rows.width + 0.01) && rows.systems.every((x, i) => !i || x.top > rows.systems[i - 1].bottom);
+      ok(true_ && inside, `${name}.pdf: each note stands on its own print, inside the screen, and no row covers another`);
+      const starts = rows.systems.map((_, i) => rows.places.find((x) => x.sys === i).at);
+      ok(starts.every((t) => score.bars.includes(t)), `${name}.pdf: every row begins at a bar (${starts.join(', ')})`);
+    }
+    const { places } = await fromPdf('tests/fixtures/music/hymn-in-g.pdf');
+    // Pages built to be broken: too many pieces, a strip upside down, a staff a mile wide.
+    const twisted = (change) => { const p = structuredClone(places); change(p.systems[0], p); return SHEET.rowsFromPdf(p, 392, 5.4); };
+    ok(twisted((s, p) => { p.systems = Array.from({ length: 2000 }, () => s); }) === null && twisted((s) => { s.to = s.from - 100; }) === null && twisted((s) => { s.x0 = -1e7; }) === null && twisted((s) => { s.from = NaN; }) === null,
+       'a page built to break the rows is left whole');
+    ok(SHEET.rowsFromPdf(places, 1200, 5.4) === null, 'and where the printed line fits, the page is left as it was printed');
   }
 
   // Refusals, in sentences a person can act on.

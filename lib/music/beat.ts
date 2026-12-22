@@ -122,9 +122,13 @@ export function tap(taps: number[], at: number): { taps: number[]; bpm: number |
 //
 // Where a conductor's hand is on each beat of each pattern, on a 100 by 100
 // square, the way the diagrams in a choir handbook draw them: the first beat
-// always comes down to the bottom, the last always rises to the top. Drawn as
-// points, and the hand moves between them in an arc that dips to the beat, so
-// the moment of the beat is the bottom of each bounce.
+// always comes down to the bottom, the last always rises to the top.
+//
+// Between beats a hand does not go straight. It drops into the beat, springs
+// back up out of it, and hangs in a curve on its way to the next, as a rope
+// does between two hooks. `BENDS` is where each of those curves is pulled
+// towards. The straight lines are there for whoever would rather follow them.
+// Either way the hand keeps to the line that is drawn.
 
 export const PATTERNS: Record<Meter, [number, number][]> = {
   2: [[50, 88], [50, 22]],
@@ -133,16 +137,40 @@ export const PATTERNS: Record<Meter, [number, number][]> = {
   6: [[50, 88], [32, 74], [16, 60], [84, 60], [68, 74], [50, 22]],
 };
 
-/** The hand's position at `phase` of the way from beat `beat` to the next. */
-export function batonAt(meter: Meter, beat: number, phase: number): [number, number] {
+/** From each beat to the next, the point the hand's curve is pulled towards. */
+export const BENDS: Record<Meter, [number, number][]> = {
+  2: [[72, 66], [46, 54]],
+  3: [[54, 66], [54, 72], [47, 56]],
+  4: [[46, 66], [50, 80], [54, 70], [47, 56]],
+  6: [[46, 70], [30, 58], [50, 82], [80, 76], [54, 72], [47, 56]],
+};
+
+export type HandWay = 'hand' | 'straight';
+
+/** The line the hand keeps to, as an SVG path, a piece for each beat. */
+export function handPath(meter: Meter, way: HandWay): string[] {
+  const points = PATTERNS[meter];
+  return points.map(([x, y], i) => {
+    const [x1, y1] = points[(i + 1) % points.length];
+    return way === 'hand' ? `M${x} ${y}Q${BENDS[meter][i].join(' ')} ${x1} ${y1}` : `M${x} ${y}L${x1} ${y1}`;
+  });
+}
+
+/**
+ * The hand's position at `phase` of the way from beat `beat` to the next. It is
+ * quickest as it lands on a beat and springs out of it, and slowest between,
+ * which is what lets a choir see the beat coming.
+ */
+export function batonAt(meter: Meter, beat: number, phase: number, way: HandWay = 'hand'): [number, number] {
   const points = PATTERNS[meter];
   const [x0, y0] = points[beat % points.length];
   const [x1, y1] = points[(beat + 1) % points.length];
   const p = Math.min(1, Math.max(0, phase));
-  // Rise out of the beat and fall into the next one: a parabola that lifts
-  // the hand by a fifth of the square at the middle of the way.
-  const lift = 4 * p * (1 - p) * 20;
-  return [x0 + (x1 - x0) * p, y0 + (y1 - y0) * p - lift];
+  const t = p + (0.55 * Math.sin(2 * Math.PI * p)) / (2 * Math.PI);
+  if (way === 'straight') return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t];
+  const [bx, by] = BENDS[meter][beat % points.length];
+  const u = 1 - t;
+  return [u * u * x0 + 2 * u * t * bx + t * t * x1, u * u * y0 + 2 * u * t * by + t * t * y1];
 }
 
 // ---- ADVANCED: accents, the speed trainer, saved tempos -------------------

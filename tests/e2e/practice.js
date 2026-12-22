@@ -280,6 +280,17 @@ const WATCH = () => {
           return { lit, agreed, most, whole: keys.scrollWidth <= keys.clientWidth + 2 };
         });
         ok(seen.agreed >= 12 && seen.most >= 2 && seen.whole, `${size}: ${name}: listening, the notes light on the sheet and the same keys go down on a whole piano (${JSON.stringify(seen)})`);
+        // Upright: the sheet is not wider than the phone, its rows have ink on them, and the keys keep a piano's shape.
+        if (size === 'phone') {
+          const up = await page.evaluate(() => {
+            const paper = document.querySelector('dialog .sheet-paper');
+            const box = document.querySelector('dialog [data-practice-keys]').getBoundingClientRect();
+            const rows = [...document.querySelectorAll('dialog [data-sheet-rows] canvas')];
+            const inked = rows.filter((c) => { const d = c.width && c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; d && i < d.length; i += 4) if (d[i] > 128 && d[i - 1] < 128) return true; return false; }).length;
+            return { over: paper.scrollWidth - paper.clientWidth, keys: Math.round(box.height), rows: rows.length, inked, stop: [...document.querySelectorAll('dialog [data-pedal]')].length, candles: document.querySelectorAll('dialog .candle').length };
+          });
+          ok(up.over <= 2 && up.keys <= 160 && up.stop === 1 && up.candles === 0 && (kind === 'xml' || (up.rows > 1 && up.inked === up.rows)), `${size}: ${name}: upright, the whole width of the music is on the screen (${JSON.stringify(up)})`);
+        }
         await shot(`listen-${kind}`);
         await page.locator('dialog button:visible', { hasText: 'Stop' }).first().click();
         await page.locator('[data-pedal="learn"]').click();

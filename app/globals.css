@@ -2353,8 +2353,8 @@ dialog.practice { margin: 0 !important; }
 .sheet-lamp[data-sheet-line='moving']::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: rgba(138, 90, 0, 0.6); translate: -50% 0; }
 .desk { padding: 10px 10px 0; }
 .desk > div:first-child .sheet-paper { border-radius: 20px; }
-.fallboard { flex-shrink: 0; min-height: 56px; }
-.piece-name { font-size: 1.0625rem; font-weight: 800; line-height: 1.25; }
+.fallboard { flex-shrink: 0; min-height: 56px; padding-block: 5px; }
+.piece-name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 1.0625rem; font-weight: 800; line-height: 1.25; }
 /* A button that goes down when it is pressed: its edge is its depth. */
 .music-go, .music-round { --edge: var(--sun-edge); background: var(--sun); color: #17213c; border-radius: 16px; box-shadow: 0 4px 0 var(--edge); transition: translate 0.08s, box-shadow 0.08s; }
 .music-round { border-radius: 999px; font-size: 1.125rem; font-weight: 800; }
@@ -2362,6 +2362,7 @@ dialog.practice { margin: 0 !important; }
 .music-round:disabled { opacity: 0.45; }
 .pedals { flex-shrink: 0; padding: 12px 0 calc(16px + env(safe-area-inset-bottom, 0px)); }
 .pedal { display: flex; width: clamp(70px, 19.5vw, 88px); height: 60px; flex-direction: column; align-items: center; justify-content: center; border-radius: 20px; }
+.pedals-running .pedal { width: min(20rem, 72vw); height: 56px; }
 .pedal[data-pedal='listen'] { --edge: var(--sky-edge); background: var(--sky); }
 .pedal[data-pedal='play'] { --edge: var(--coral-edge); background: var(--coral); }
 .pedal-side { display: flex; min-width: 54px; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 16px; font-size: 0.8125rem; font-weight: 700; }
@@ -2395,6 +2396,9 @@ dialog.practice { margin: 0 !important; }
 .practice-choice[aria-pressed='true'] { background: var(--sun); color: #17213c; box-shadow: none; }
 .practice-field { background: #ffffff; color: #17213c; }
 .practice-keys { height: clamp(8rem, 27dvh, 15rem); padding: 0 6px; }
+/* Watched and not played, on an upright phone: a piano's own shape, and the room goes to the sheet. */
+@media (max-width: 559px) and (min-height: 481px) { .practice-keys[data-watched] { height: 8.5rem; } .practice-keys[data-watched] .pkey-white { border-width: 0 1px; border-radius: 0 0 7px 7px; padding-bottom: 4px; } .practice-keys[data-watched] .pkey-black { border-radius: 0 0 5px 5px; } }
+.pkey-letter { color: #17213c; font-size: 0.6875rem; line-height: 1.2; }
 /* A key shows itself the moment it is pressed: some looks fade buttons. */
 .practice-keys button { transition: none !important; }
 .pkey-white { height: calc(100% - 5px); padding-bottom: 8px; border-radius: 0 0 14px 14px; color: #17213c; background-color: #ffffff; background-clip: padding-box; border: 0 solid transparent; border-width: 0 2px; box-shadow: 0 5px 0 -1px #b9c3dc; }
@@ -2420,6 +2424,8 @@ dialog.practice { margin: 0 !important; }
   .desk { padding-top: 5px; }
   .pedals { padding-block: 5px 9px; }
   .pedals-running { display: none; }
+  .practice[data-practice='running'] .sheet-size { display: none; }
+  .piece-name { -webkit-line-clamp: 1; }
   .pedal { height: 46px; border-radius: 16px; }
   .pedal-side { flex-direction: row; }
   .note-slip { padding-block: 8px; }
@@ -2503,6 +2509,7 @@ dialog.practice { margin: 0 !important; }
 /* THE CONDUCTOR'S STAND, and the ways to bring a piece in. */
 .podium { display: grid; gap: 14px; align-items: center; }
 .podium-path { width: 100%; max-width: 19rem; margin: 0 auto; }
+.podium-shape { display: grid; min-width: 0; gap: 6px; }
 .podium-beat { fill: var(--sky); }
 .podium-beat[data-lit] { fill: var(--sun); }
 .podium-desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -2607,7 +2614,7 @@ body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
   .tuner-main .strings, .tuner-main .octave-lamp { grid-area: strings; }
   .tuner-main [data-tuner-hz] { grid-area: hz; }
   .podium { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); min-height: 0; padding: 12px; }
-  .podium-path { max-width: 17rem; }
+  .podium-path { max-width: min(17rem, calc(100dvh - 110px)); }
   .podium { column-gap: 8px; }
   .podium-step { flex-shrink: 0; width: 48px; height: 48px; }
   .podium-desk { gap: 8px; }

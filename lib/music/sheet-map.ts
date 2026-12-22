@@ -63,6 +63,83 @@ export function sheetFromPdf(places: PdfPlaces): SheetMap & { crop: Crop; pageTo
   };
 }
 
+/** A piece of a printed page, and where it goes on the sheet. Page points and sheet units are the same size. */
+/** More pieces than this is no real score on a phone: the page is shown whole instead. */
+export const PIECES_MAX = 1500;
+export interface RowPiece { page: number; x: number; y: number; width: number; height: number; left: number; top: number }
+
+/**
+ * The same music for a phone held upright: each printed line cut at its bar
+ * lines into rows that fit across, its clef and key set again before each, so
+ * nobody has to slide a page sideways while playing from it. The spaces of the
+ * staff are at least `sp` pixels on a screen `wide` pixels across. Null where
+ * the printed lines fit as they are, or the page did not say where to cut.
+ */
+export function rowsFromPdf(places: PdfPlaces, wide: number, sp: number): (SheetMap & { pieces: RowPiece[] }) | null {
+  const unit = places.spots[0]?.sp;
+  if (!unit || !(wide > 0) || !places.systems.length || places.systems.some((s) => !s.cuts?.length)) return null;
+  const room = (wide * unit) / sp;
+  const crop = cropOf(places);
+  if (crop.width <= room * 1.02) return null;
+  const lines = places.systems.map((s) => {
+    const xs = [crop.x, ...s.cuts.slice(1).map((c) => c.x), Math.min(s.x1 + 0.5 * unit, crop.x + crop.width)];
+    const signs = { x: s.x0 - 0.3 * unit, width: s.signsEnd - s.x0 + 0.6 * unit };
+    const before = (bar: number) => (bar > 0 && s.signs.some((k) => xs[bar] < k.to) ? signs.width : 0);
+    // A bar line belongs to the row it ends; the next row begins just after it.
+    const start = (bar: number) => xs[bar] + (bar > 0 ? 0.35 * unit : 0);
+    const across = (a: number, b: number) => before(a) + xs[b] + 0.35 * unit - start(a);
+    const breaks = (most: number) => {
+      const out = [0];
+      for (let b = 1; b < xs.length; b++) if (across(out[out.length - 1], b) > most && b - 1 > out[out.length - 1]) out.push(b - 1);
+      return out;
+    };
+    // As few rows as will do, and those as even as they can be.
+    const least = breaks(room).length;
+    let low = 0;
+    let high = room;
+    for (let i = 0; i < 12; i++) { const mid = (low + high) / 2; if (breaks(mid).length <= least) high = mid; else low = mid; }
+    const from = breaks(high);
+    return { s, signs, rows: from.map((a, i) => ({ a, b: from[i + 1] ?? xs.length - 1 })), xs, before, start, across };
+  });
+  const width = Math.max(room * 0.8, ...lines.flatMap((l) => l.rows.map((r) => l.across(r.a, r.b))));
+  const map: SheetMap & { pieces: RowPiece[] } = { width, height: 0, systems: [], places: [], spots: [], pieces: [] };
+  let y = 0;
+  lines.forEach(({ s, signs, rows, xs, before, start, across }, sys) => {
+    const height = s.to - s.from;
+    const down = (py: number) => py - s.from + y;
+    const own = places.places.filter((p) => p.sys === sys);
+    const heads = places.spots.filter((p) => p.page === s.page && p.y >= s.from && p.y <= s.to);
+    rows.forEach(({ a, b }) => {
+      const left = before(a);
+      const x = start(a);
+      const w = across(a, b) - left;
+      const over = (px: number) => px - x + left;
+      const here = (px: number) => px >= (a ? xs[a] : -Infinity) && px < (b === xs.length - 1 ? Infinity : xs[b]);
+      // A staff whose clef or key has changed since is not given the old one.
+      // Staves side by side that still hold theirs are one piece.
+      if (left) for (let i = 0; i < s.signs.length; i++) {
+        if (xs[a] >= s.signs[i].to) continue;
+        const top = i ? s.signs[i - 1].y : s.from;
+        while (i + 1 < s.signs.length && xs[a] < s.signs[i + 1].to) i++;
+        map.pieces.push({ page: s.page, x: signs.x, y: top, width: left, height: s.signs[i].y - top, left: 0, top: down(top) });
+      }
+      map.pieces.push({ page: s.page, x, y: s.from, width: w, height, left, top: y });
+      const row = map.systems.length;
+      map.systems.push({ x0: 0, x1: left + w, top: down(s.top), bottom: down(s.bottom) });
+      for (const p of own) if (here(p.x)) map.places.push({ at: p.at, x: over(p.x), sys: row });
+      for (const p of heads) if (here(p.x)) map.spots.push({ at: p.at, to: p.to, midi: p.midi, x: over(p.x), y: down(p.y), sp: p.sp });
+      y += height + unit;
+    });
+  });
+  map.height = y - unit;
+  // A page built to be broken is left whole.
+  const sound = map.pieces.length <= PIECES_MAX && map.pieces.every((p) => [p.x, p.y, p.left, p.top].every(Number.isFinite) && p.width > 0 && p.height > 0 && p.width <= room * 4 && p.height < 1e5);
+  if (!sound) return null;
+  map.places = tidyPlaces(map.places);
+  map.spots.sort((a, b) => a.at - b.at);
+  return map;
+}
+
 /** One place to a moment, in order: the leftmost, where parts are a hair apart. */
 export function tidyPlaces(places: SheetPlace[]): SheetPlace[] {
   const out: SheetPlace[] = [];

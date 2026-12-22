@@ -231,6 +231,18 @@ export function keysFor(steps: Step[]): { low: number; high: number } {
   return { low: Math.max(0, low), high: Math.min(127, high) };
 }
 
+/** Only as much of the piano as the piece uses, from a C or an F to an E or a B: for watching it on a narrow screen. */
+export function closeKeysFor(steps: Step[]): { low: number; high: number } {
+  const midis = steps.flatMap((s) => s.notes.map((n) => n.midi));
+  if (!midis.length) return { low: 60, high: 83 };
+  let low = Math.min(...midis);
+  let high = Math.max(...midis);
+  while (low > 0 && low % 12 !== 0 && low % 12 !== 5) low--;
+  while (high < 127 && high % 12 !== 4 && high % 12 !== 11) high++;
+  while (high - low < 11) high += high % 12 === 4 ? 7 : 5;
+  return { low, high: Math.min(127, high) };
+}
+
 // ---- THE BEAT -----------------------------------------------------------------
 
 /** One beat as it is counted, in quarter notes: a 6/8 is counted in two, not six. */

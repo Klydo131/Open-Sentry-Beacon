@@ -47,6 +47,13 @@ the part that goes wrong when nobody reads past the headline.
 - **The tuner tunes strings:** guitar, ukulele, bass and violin. It finds the
   string, says tighten or loosen, and ticks it when it holds. Stripes crawl
   until the note is right. It now hears a bass's lowest string.
+- **The Conductor moves like a hand.** It drops into each beat, springs out of it
+  and curves on to the next. **Straight** keeps the straight lines. The dot now
+  keeps to the line that is drawn.
+- **A PDF on an upright phone is cut into rows at its bar lines**, each with its
+  clef and key, so nothing slides sideways and the notes are larger. While
+  listening, the piano keeps a piano's shape, with its letters, and Stop is the
+  only button.
 - **Words that fit in any phone's font:** the six tiles and the Conductor's
   buttons spilled where a phone's own font is wide. The browser walk now measures
   every button in a wide font as well.

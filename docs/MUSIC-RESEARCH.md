@@ -430,6 +430,23 @@ something new. It is worked out from the day and from the scores already on the
 phone (`lib/music/today.ts`), so nothing more is kept. Days in a row are not
 counted: somebody who comes back after a month has lost nothing.
 
+## The conductor's hand, and the sheet on an upright phone (22 December 2026)
+
+A conductor's hand does not go from beat to beat in straight lines. It lands on
+the beat, rebounds, and approaches the next one
+([Music Appreciation, Lumen](https://courses.lumenlearning.com/suny-musicappreciationtheory/chapter/conducting/);
+[ConductIT](https://conductit.eu/study-room/technique/technique-6/6-1-developing-control-between-the-beats/)).
+`BENDS` in `lib/music/beat.ts` bends each way between beats downwards, as the
+founder drew it, and the dot is quickest at the beat and slowest between. The
+exact curves are ours, not from a handbook. Straight lines are one tap away.
+
+An upright phone is a third as wide as a printed page. Following it sideways hid
+most of the line being played, so on the practice screen each printed line is cut
+at its bar lines into rows that fit (`rowsFromPdf` in `lib/music/sheet-map.ts`),
+with its clef and key copied to the front of each. A staff whose clef or key has
+changed since is not given the old one. A slur or a loud-and-soft mark that
+crosses the cut is cut with it. Pieces still shows the page as printed.
+
 ## What is not done, and why
 
 - **A piano plugged in by cable** (MIDI) would be the most exact way to be

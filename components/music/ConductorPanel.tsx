@@ -4,7 +4,8 @@
 //
 // The clicks come from lib/music/metronome.ts, on the audio clock. The baton
 // is drawn from the same clock every frame: a dot that falls into each beat
-// of the pattern (2, 3, 4 or 6) and rises out of it, so the choir can watch
+// of the pattern (2, 3, 4 or 6) and springs out of it, along the curves a real
+// hand makes, or along straight lines if those are chosen, so the choir can watch
 // the beat as well as hear it. It can also run silent, the baton alone, for a
 // conductor following it during a service.
 //
@@ -15,7 +16,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Card } from '@/components/ui';
 import { useMetronome } from '@/lib/music/metronome';
-import { METERS, PATTERNS, TEMPO_MAX, TEMPO_MIN, batonAt, defaultAccents, tap, tempoName, type Meter } from '@/lib/music/beat';
+import { METERS, PATTERNS, TEMPO_MAX, TEMPO_MIN, batonAt, defaultAccents, handPath, tap, tempoName, type HandWay, type Meter } from '@/lib/music/beat';
 import { AdvancedToggle, useAdvanced } from '@/components/music/Advanced';
 import type { ConductSet } from '@/components/music/PieceExplained';
 import { ConductorAdvanced } from '@/components/music/ConductorAdvanced';
@@ -38,6 +39,7 @@ export function ConductorPanel({ preset }: { preset?: ConductSet | null } = {}) 
   const hand = useRef<SVGCircleElement>(null);
   const taps = useRef<number[]>([]);
   const [beat, setBeat] = useState<number | null>(null);
+  const [way, setWay] = useHandWay();
   const [advanced, keepAdvanced] = useAdvanced('conductor');
   // Turning Advanced off puts the metronome back exactly as it was.
   const setAdvanced = (on: boolean) => {
@@ -61,7 +63,7 @@ export function ConductorPanel({ preset }: { preset?: ConductSet | null } = {}) 
     const draw = () => {
       const at = now();
       if (at) {
-        const [x, y] = batonAt(meter, at.beat, still ? 0 : at.phase);
+        const [x, y] = batonAt(meter, at.beat, still ? 0 : at.phase, way);
         hand.current?.setAttribute('cx', x.toFixed(2));
         hand.current?.setAttribute('cy', y.toFixed(2));
         if (at.beat !== shown) { shown = at.beat; setBeat(at.beat); }
@@ -70,7 +72,7 @@ export function ConductorPanel({ preset }: { preset?: ConductSet | null } = {}) 
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [running, meter, now]);
+  }, [running, meter, now, way]);
 
   // The screen stays on while the baton is moving: a conductor's phone going
   // dark mid-hymn is the failure this prevents. Released when it stops.
@@ -99,6 +101,7 @@ export function ConductorPanel({ preset }: { preset?: ConductSet | null } = {}) 
     <div className="space-y-5" data-music-conductor>
       <section className="stage podium p-4">
         <h2 className="sr-only">Conductor</h2>
+          <div className="podium-shape">
           <svg
             viewBox="0 0 100 100"
             className="podium-path"
@@ -107,14 +110,9 @@ export function ConductorPanel({ preset }: { preset?: ConductSet | null } = {}) 
             data-baton
           >
             {/* The pattern's path, faint, so the shape is there before it moves. */}
-            <polyline
-              points={[...points, points[0]].map(([x, y]) => `${x},${y}`).join(' ')}
-              fill="none"
-              stroke="currentColor"
-              opacity={0.45}
-              strokeWidth="1.4"
-              strokeDasharray="2 2"
-            />
+            {handPath(meter, way).map((d, i) => (
+              <path key={i} d={d} fill="none" stroke="currentColor" strokeLinecap="round" opacity={beat === i ? 0.95 : 0.45} strokeWidth={beat === i ? 2 : 1.4} strokeDasharray={way === 'straight' ? '2 3' : undefined} data-hand-path={way} />
+            ))}
             {points.map(([x, y], i) => (
               <g key={i}>
                 <circle cx={x} cy={y} r={beat === i ? 9 : 7} className="podium-beat" data-lit={beat === i ? '' : undefined} opacity={silentBeat(i) ? 0.4 : 1} />
@@ -130,8 +128,14 @@ export function ConductorPanel({ preset }: { preset?: ConductSet | null } = {}) 
                 </text>
               </g>
             ))}
+            {/* The dot is the tip of the baton. */}
             <circle ref={hand} cx={restX} cy={restY} r="4" fill="#ffffff" opacity={running ? 1 : 0} data-baton-hand />
           </svg>
+            <div className="chips" role="group" aria-label="How the hand moves">
+              <button type="button" className="chip" onClick={() => setWay('hand')} aria-pressed={way === 'hand'}>Hand</button>
+              <button type="button" className="chip" onClick={() => setWay('straight')} aria-pressed={way === 'straight'}>Straight</button>
+            </div>
+          </div>
 
         <div className="podium-desk">
           {setFor && (
@@ -197,4 +201,11 @@ export function ConductorPanel({ preset }: { preset?: ConductSet | null } = {}) 
       {advanced && <ConductorAdvanced metronome={metronome} />}
     </div>
   );
+}
+
+/** Curves like a hand's, or straight lines: remembered on this phone. */
+function useHandWay(): [HandWay, (way: HandWay) => void] {
+  const [way, setWay] = useState<HandWay>('hand');
+  useEffect(() => { try { if (localStorage.getItem('beacon:conductor-hand') === 'straight') setWay('straight'); } catch { /* a convenience only */ } }, []);
+  return [way, (next) => { setWay(next); try { localStorage.setItem('beacon:conductor-hand', next); } catch { /* a convenience only */ } }];
 }

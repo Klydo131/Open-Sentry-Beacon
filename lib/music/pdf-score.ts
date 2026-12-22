@@ -203,6 +203,7 @@ export function readStaff(staff: Staff, glyphs: Glyph[], strokes: Stroke[], shap
   // just to its right.
   const ownSign = (a: Glyph) => sorted.some((h) => HEAD[h.cp] !== undefined && h.x > a.x && h.x - a.x < 2.6 * sp && near(h.y, a.y, 0.3 * sp));
   const keyGlyphs = sorted.filter((g) => g.x > clefX && g.x < (timeGlyphs[0]?.x ?? firstHeadX) && ACCIDENTAL[g.cp] !== undefined && ACCIDENTAL[g.cp] !== 0 && !ownSign(g));
+  const signsEnd = Math.max(clefX + 2.8 * sp, ...keyGlyphs.map((g) => g.x + 1.2 * sp));
   let key = keyIn;
   if (keyGlyphs.length) key = keyGlyphs.length * Math.sign(ACCIDENTAL[keyGlyphs[0].cp]);
   const timeOf = (list: Glyph[]): Meter | null => {
@@ -358,7 +359,7 @@ export function readStaff(staff: Staff, glyphs: Glyph[], strokes: Stroke[], shap
   // A long stem can cross the whole staff; a line a notehead hangs from is a stem, not a barline.
   const barlines = bars.filter((x) => !heads.some((h) => h.stemX !== null && near(h.stemX, x, 0.3)));
 
-  return { clef, key, clefs, keysAlong, time, changes, bars: barlines, heads, rests, strokesAtTip };
+  return { clef, key, signsEnd, clefs, keysAlong, time, changes, bars: barlines, heads, rests, strokesAtTip };
 }
 
 /** The last of a list, kept left to right, that stands at or before x. */
@@ -444,11 +445,48 @@ export interface PdfReadReport {
  */
 export interface PdfPlaces {
   pages: { width: number; height: number }[];
-  systems: { page: number; x0: number; x1: number; top: number; bottom: number }[];
+  systems: {
+    page: number; x0: number; x1: number; top: number; bottom: number;
+    /** The strip of the page that is this system's own, words and all: cut where nothing is printed. */
+    from: number; to: number;
+    /** Where its clefs and key signatures end, and for each staff, down to `y`, the place after which its own no longer hold. */
+    signsEnd: number; signs: { y: number; to: number }[];
+    /** Where each bar begins: at its barline. */
+    cuts: { at: number; x: number }[];
+  }[];
   /** Each moment something is played or rested, on its system. */
   places: { at: number; x: number; sys: number }[];
   /** Each note's head, and when it starts and stops sounding. */
   spots: { at: number; to: number; midi: number; x: number; y: number; sp: number; page: number }[];
+}
+
+/**
+ * The strip of the page a system can be cut out in: from the widest clear band
+ * above it to the widest below, so that no words, stem or slur are cut through.
+ */
+function stripOf(staves: Staff[], ink: PageInk, systems: { staves: Staff[]; ink: PageInk }[]): { from: number; to: number } {
+  const sp = staves[0].sp;
+  const top = staves[0].top;
+  const bottom = staves[staves.length - 1].bottom;
+  const others = systems.filter((s) => s.ink === ink && s.staves !== staves);
+  const above = Math.max(top - 14 * sp, 0, ...others.map((s) => s.staves[s.staves.length - 1].bottom).filter((y) => y < top));
+  const below = Math.min(bottom + 16 * sp, ink.height, ...others.map((s) => s.staves[0].top).filter((y) => y > bottom));
+  const clear = (from: number, to: number) => {
+    const used: [number, number][] = [[-Infinity, from], [to, Infinity]];
+    for (const g of ink.glyphs) if (g.y > from - sp && g.y < to + sp) used.push([g.y - 1.1 * sp, g.y + 1.1 * sp]);
+    for (const w of ink.words) if (w.y > from - w.size && w.y < to + w.size) used.push([w.y - 0.85 * w.size, w.y + 0.3 * w.size]);
+    for (const s of ink.strokes) if (Math.max(s.y1, s.y2) > from && Math.min(s.y1, s.y2) < to) used.push([Math.min(s.y1, s.y2), Math.max(s.y1, s.y2)]);
+    used.sort((a, b) => a[0] - b[0]);
+    let end = -Infinity;
+    let best = -Infinity;
+    let at = (from + to) / 2;
+    for (const [a, b] of used) {
+      if (end > -Infinity && a - end > best) { best = a - end; at = (a + end) / 2; }
+      end = Math.max(end, b);
+    }
+    return Math.min(to, Math.max(from, at));
+  };
+  return { from: clear(above, top), to: clear(bottom, below) };
 }
 
 /** Read a score from a PDF's ink. Throws PdfScoreError with a sentence a person can act on. */
@@ -570,7 +608,10 @@ export function readPdfScore(input: PageInk[], fallbackTitle = 'Untitled piece')
     stillTime();
     const page = pages.indexOf(ink);
     const sys = places.systems.length;
-    places.systems.push({ page, x0: staves[0].x0, x1: staves[0].x1, top: staves[0].top, bottom: staves[staves.length - 1].bottom });
+    places.systems.push({
+      page, x0: staves[0].x0, x1: staves[0].x1, top: staves[0].top, bottom: staves[staves.length - 1].bottom,
+      ...stripOf(staves, ink, systems), signsEnd: 0, signs: [], cuts: [],
+    });
     // Which part each staff is: a part that rests for a whole line is often
     // left off it, so the staves that are there are matched to their parts.
     const labels = staves.map((st) => labelOf(st, ink));
@@ -580,6 +621,11 @@ export function readPdfScore(input: PageInk[], fallbackTitle = 'Untitled piece')
     const read = staves.map((st, i) => readStaff(st, glyphsOf(st, ink), ink.strokes, ink.shapes, clefs[partOf[i]], keys[partOf[i]]));
     if (read.some((r) => !r)) throw new PdfScoreError('A staff without a clef was found; this reader needs the clef at the start of every staff.');
     const r0 = read[0]!;
+    places.systems[sys].signsEnd = Math.max(...read.map((r) => r!.signsEnd));
+    places.systems[sys].signs = read.map((r, i) => ({
+      y: staves[i + 1] ? (staves[i].bottom + staves[i + 1].top) / 2 : places.systems[sys].to,
+      to: Math.min(Infinity, r!.clefs[1]?.x ?? Infinity, r!.keysAlong[1]?.x ?? Infinity),
+    }));
     const octaves = octaveLines(ink, staves, flats.get(ink) ?? flatten(ink));
     if (firstKey === null) firstKey = r0.key;
     if (r0.time && !time) time = r0.time;
@@ -644,7 +690,7 @@ export function readPdfScore(input: PageInk[], fallbackTitle = 'Untitled piece')
       const last = systems[systems.length - 1].staves === staves && b + 2 >= edges.length;
       const { length, sure } = timeTheBar(inBar, meter ? barLen : 0, tupletMarks(staves, ink, from, to), sp0, bars.length === 0 || last);
       if (!sure) uneven++;
-      if (bars.length < 4000) bars.push(at);
+      if (bars.length < 4000) { bars.push(at); places.systems[sys].cuts.push({ at, x: from }); }
       for (const { si, voice, evs } of inBar) {
         const { sp } = staves[si];
         const carried = new Map<number, number>();

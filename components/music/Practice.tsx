@@ -36,7 +36,7 @@ import { starsFor } from '@/lib/music/lessons';
 import type { Score } from '@/lib/music/musicxml';
 import { NOTE_COLOUR, midiName } from '@/lib/music/notes';
 import {
-  Judge, Learner, barAt, barsStretch, beatOf, countInOf, hardBars, keysFor, oneAtATime, stepsOf, usualParts, type Mark,
+  Judge, Learner, barAt, barsStretch, beatOf, closeKeysFor, countInOf, hardBars, keysFor, oneAtATime, stepsOf, usualParts, type Mark,
   candlesFor,
   voicesFor,
 } from '@/lib/music/practice';
@@ -109,7 +109,10 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
   const range = useMemo(() => barsStretch(score, stretch.first, stretch.last), [score, stretch]);
   const steps = useMemo(() => stepsOf(score, parts, range), [score, parts, range]);
   const { low, high } = useMemo(() => keysFor(steps), [steps]);
-  const every = useMemo(() => keysFor(stepsOf(score, score.lines.map((l) => l.id))), [score]);
+  const every = useMemo(() => {
+    const all = stepsOf(score, score.lines.map((l) => l.id));
+    return { wide: keysFor(all), close: closeKeysFor(all) };
+  }, [score]);
   const single = useMemo(() => oneAtATime(steps), [steps]);
   const hearing = tuner.status === 'listening';
   const bpm = Math.max(TEMPO_MIN, Math.round((score.tempo * percent) / 100));
@@ -380,6 +383,7 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
 
   const showKeys = keys && !hearing && !options && !result;
   const listening = running && way === 'listen';
+  const seen = listening && window.innerWidth < 560 ? every.close : every.wide;
   const lit = running && way === 'learn' && hints ? wanted : [];
   const bestStars = Math.max(starsFor(kept.play?.best ?? 0), Math.min(2, starsFor(kept.learn?.best ?? 0)));
   // In time, only what went right is shown until the end.
@@ -402,7 +406,7 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
       <div className="desk flex min-h-0 flex-1">
         <div className="relative min-w-0 flex-1">
           {sheet
-            ? <SheetMusic source={sheet} title={score.title} marks={shown} handle={line} note={running ? undefined : teaches} onPick={running ? undefined : pickBar} className="h-full" />
+            ? <SheetMusic rows source={sheet} title={score.title} marks={shown} handle={line} note={running ? undefined : teaches} onPick={running ? undefined : pickBar} className="h-full" />
             : <p className="sheet-paper h-full p-6 text-center">There is no sheet for this piece. Its notes still play.</p>}
           {running && counting > 0 && (
             <div className="pointer-events-none absolute inset-0 grid place-items-center" aria-live="assertive">
@@ -423,18 +427,18 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
         {!running && !result && (
           <button type="button" className="tap-sm shrink-0 rounded-full px-2 text-sm font-bold tabular-nums lg:hidden" aria-expanded={speed} onClick={() => { setSpeed(!speed); setOptions(false); }} aria-label={`Speed, ♩ = ${bpm}`}>♩ = {bpm}</button>
         )}
-        {(running || result) && <Candles lit={flames} from={0} to={2} />}
+        {((running && way !== 'listen') || result) && <Candles lit={flames} from={0} to={2} />}
         <div className="min-w-0 flex-1 text-center">
-          <p className="piece-name truncate">{score.title}</p>
+          <p className="piece-name">{score.title}</p>
           <p className="truncate text-xs tabular-nums" role="status" data-practice-progress>{status || (bestStars ? <Stars n={bestStars} label="Your best" size={13} centre /> : 'Listen, Learn or Play')}</p>
         </div>
         {!running && !result && <button type="button" className="tap-sm shrink-0 rounded-full px-2 text-sm font-bold" aria-expanded={options} onClick={() => { setOptions(!options); setSpeed(false); }}>Options</button>}
-        {(running || result) && <Candles lit={flames} from={2} to={4} />}
+        {((running && way !== 'listen') || result) && <Candles lit={flames} from={2} to={4} />}
         {running && <button type="button" className="music-go tap-sm shrink-0 px-4 text-sm font-bold" onClick={halt}>■ Stop</button>}
       </header>
 
       {showKeys && (
-        <PracticeKeyboard key={listening ? 'all' : 'mine'} sounding={listening ? sounding : undefined} low={listening ? every.low : low} high={listening ? every.high : high} lit={lit} near={near.length ? near : steps[0]?.notes.map((n) => n.midi)} onDown={down} onUp={keySound.up} className="practice-keys shrink-0" />
+        <PracticeKeyboard key={listening ? 'all' : 'mine'} sounding={listening ? sounding : undefined} low={listening ? seen.low : low} high={listening ? seen.high : high} lit={lit} near={near.length ? near : steps[0]?.notes.map((n) => n.midi)} onDown={down} onUp={keySound.up} className="practice-keys shrink-0" />
       )}
 
       {options && !running && (
@@ -495,12 +499,12 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
           <footer className={`pedals ${running ? 'pedals-running' : ''}`}>
             {heard && !running && <p role="alert" className="mb-1 px-3 text-center text-sm font-semibold">{heard}</p>}
             <div className="flex items-end justify-center gap-2 px-2 sm:gap-4">
-              <button type="button" className="pedal-side tap-sm" onClick={giveNote} disabled={running || !steps.length} data-practice-fork data-rings={fork ? '' : undefined}>
+              {!running && <button type="button" className="pedal-side tap-sm" onClick={giveNote} disabled={!steps.length} data-practice-fork data-rings={fork ? '' : undefined}>
                 <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M8 2v7a4 4 0 0 0 8 0V2M12 13v9" /></svg>
                 <span className="whitespace-nowrap">My note</span>
-              </button>
+              </button>}
               <div className="flex items-end gap-2 sm:gap-3" role="group" aria-label="The pedals">
-                {WAYS.map((w) => {
+                {WAYS.filter((w) => !running || way === w.id).map((w) => {
                   const on = running && way === w.id;
                   return (
                     <button key={w.id} type="button" className="music-go pedal" aria-pressed={on} data-pedal={w.id} onClick={() => { if (on) halt(); else begin(w.id); }}>
@@ -510,10 +514,10 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
                   );
                 })}
               </div>
-              <button type="button" className="pedal-side tap-sm" aria-pressed={hearing} onClick={sing} disabled={running || tuner.status === 'asking'} data-practice-sing>
+              {!running && <button type="button" className="pedal-side tap-sm" aria-pressed={hearing} onClick={sing} disabled={tuner.status === 'asking'} data-practice-sing>
                 <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M4 12c2-3 5-4.500 8-3 3-1.500 6 0 8 3-2 4-5 5.500-8 5.500S6 16 4 12zM5 12h14" /></svg>
                 {hearing ? 'Singing' : 'Sing'}
-              </button>
+              </button>}
             </div>
           </footer>
         )}

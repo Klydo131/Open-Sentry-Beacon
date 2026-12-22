@@ -516,6 +516,23 @@ async function deskPhoto(page) {
         b = await hand.evaluate((el) => `${el.getAttribute('cx')},${el.getAttribute('cy')}`);
       }
       ok(a !== b, `${size}: the baton moves (${a} then ${b})`);
+      // The hand's curves, or straight lines: the dot keeps to whichever is drawn.
+      for (const [name, way] of [['Straight', 'straight'], ['Hand', 'hand']]) {
+        await page.getByRole('button', { name, exact: true }).click();
+        const off = await page.evaluate(async () => {
+          let worst = 0;
+          for (let i = 0; i < 12; i++) {
+            await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60)));
+            const dot = document.querySelector('[data-baton-hand]');
+            const at = [Number(dot.getAttribute('cx')), Number(dot.getAttribute('cy'))];
+            let near = Infinity;
+            for (const p of document.querySelectorAll('[data-hand-path]')) for (let k = 0; k <= 60; k++) { const q = p.getPointAtLength((p.getTotalLength() * k) / 60); near = Math.min(near, Math.hypot(q.x - at[0], q.y - at[1])); }
+            worst = Math.max(worst, near);
+          }
+          return worst;
+        });
+        ok(off < 1.5 && (await page.locator(`[data-hand-path="${way}"]`).count()) === 4, `${size}: ${name}: the dot keeps to its line (${off.toFixed(2)})`);
+      }
       ok(await page.locator('[data-baton] circle[data-lit]').count() === 1, `${size}: the beat it is on is lit`);
       // Tap the beat five times, and check the tempo against when the taps
       // actually landed, not against the half second the walk meant: on a

@@ -15,7 +15,7 @@ import { loadPdfJs } from '@/lib/pdfjs';
 import type { Engraved } from '@/lib/music/engrave';
 import type { Mark } from '@/lib/music/practice';
 import { NOTE_COLOUR } from '@/lib/music/notes';
-import { momentAt, sheetFromPdf, soundingAt, whereAt, wouldBeAt, type SheetMap, type SheetSource, type SheetSpot } from '@/lib/music/sheet-map';
+import { momentAt, rowsFromPdf, sheetFromPdf, soundingAt, whereAt, wouldBeAt, type RowPiece, type SheetMap, type SheetSource, type SheetSpot } from '@/lib/music/sheet-map';
 
 interface Viewport { width: number; height: number }
 interface PdfPage {
@@ -25,13 +25,16 @@ interface PdfPage {
 interface PdfDoc { getPage(n: number): Promise<PdfPage> }
 interface PdfJs { getDocument(src: Record<string, unknown>): { promise: Promise<PdfDoc>; destroy(): Promise<void> } }
 
-/** Clear space above the first line of music, for the buttons that float there. */
-const ABOVE = 52;
+/** Clear space above the first line of music, for the buttons that float there. A phone on its side has none to spare. */
+const clearAbove = () => (window.innerHeight > 480 ? 52 : 16);
 /** A short tune is drawn larger, up to this, while it still fits. */
 const LARGEST = 1.7;
 
 /** The least space between two lines of a staff that reads well, in pixels. */
 const READABLE = 4;
+
+/** On an upright phone, printed lines are cut into rows with spaces at least this large. */
+const ROW_SPACE = 5.4;
 
 /** The most notes lit at once: a full chord in both hands and a choir over it. */
 const LAMPS = 24;
@@ -43,11 +46,11 @@ const ZOOMS = [0.75, 1, 1.25, 1.5, 2] as const;
  * music, both hands, is on the screen at once. Never less than 0.6 of the size:
  * smaller than that nobody can read. `scale` turns the map into pixels.
  */
-function fitting(map: SheetMap, scale: number, width: number): number {
+function fitting(map: SheetMap, scale: number, width: number, tall: number): number {
   if (typeof window === 'undefined' || width < window.innerHeight || window.innerHeight > 520) return 1;
   const sp = map.spots[0]?.sp ?? 0;
   const tallest = Math.max(1, ...map.systems.map((s) => s.bottom - s.top + 5 * sp)) * scale;
-  return Math.min(1, Math.max(0.6, (window.innerHeight * 0.7 - ABOVE) / tallest));
+  return Math.min(1, Math.max(0.6, (Math.max(tall, window.innerHeight * 0.46) - clearAbove()) / tallest));
 }
 
 export interface SheetHandle {
@@ -61,8 +64,10 @@ export interface SheetHandle {
   trace: (point: { at: number; midi: number } | null) => void;
 }
 
-export function SheetMusic({ source, title, marks, onPick, handle, note, className = '' }: {
+export function SheetMusic({ source, rows = false, title, marks, onPick, handle, note, className = '' }: {
   source: SheetSource;
+  /** Cut a PDF's lines into rows where the screen is narrow, instead of sliding it sideways. */
+  rows?: boolean;
   title: string;
   marks?: readonly Mark[];
   /** A place on the sheet was tapped: the moment nearest it. */
@@ -79,6 +84,7 @@ export function SheetMusic({ source, title, marks, onPick, handle, note, classNa
   const pencil = useRef<SVGPathElement>(null);
   const lights = useRef<SVGGElement>(null);
   const [width, setWidth] = useState(0);
+  const [tall, setTall] = useState(0);
   const [chosen, setZoom] = useState<number | null>(null);
   const [engraved, setEngraved] = useState<Engraved | null>(null);
   const [xmlMap, setXmlMap] = useState<SheetMap | null>(null);
@@ -88,7 +94,7 @@ export function SheetMusic({ source, title, marks, onPick, handle, note, classNa
   useEffect(() => {
     const el = scroller.current;
     if (!el) return undefined;
-    const fit = () => setWidth(Math.max(200, el.clientWidth));
+    const fit = () => { setWidth(Math.max(200, el.clientWidth)); setTall(el.clientHeight); };
     fit();
     const watch = new ResizeObserver(fit);
     watch.observe(el);
@@ -96,16 +102,22 @@ export function SheetMusic({ source, title, marks, onPick, handle, note, classNa
   }, []);
 
   // A PDF: its pages, cropped to the music, one under another.
-  const pdf = useMemo(() => (source.kind === 'pdf' ? sheetFromPdf(source.places) : null), [source]);
+  const page = useMemo(() => (source.kind === 'pdf' ? sheetFromPdf(source.places) : null), [source]);
+  const cut = useMemo(
+    () => (rows && source.kind === 'pdf' && width > 0 && width < 560 && window.innerHeight > width ? rowsFromPdf(source.places, width, ROW_SPACE * (chosen ?? 1)) : null),
+    [rows, source, width, chosen],
+  );
+  const pdf = cut ?? page;
   // A page printed for a music stand is too small on an upright phone. Until
   // somebody chooses, it is enlarged to where the notes can be read, and
   // follows the music sideways.
   const usualZoom = useMemo(() => {
     const sp = pdf?.spots[0]?.sp;
+    if (cut) return 1;
     return pdf && sp && width ? ZOOMS.find((z) => z >= 1 && (z * sp * width) / pdf.width >= READABLE) ?? 2 : 1;
-  }, [pdf, width]);
+  }, [pdf, cut, width]);
   const zoom = chosen ?? usualZoom;
-  const scale = pdf ? ((width * zoom) / pdf.width) * fitting(pdf, width / pdf.width, width) : 1;
+  const scale = cut ? width / cut.width : pdf ? ((width * zoom) / pdf.width) * fitting(pdf, width / pdf.width, width, tall) : 1;
 
   // A score: drawn by the notation library, again at every width and zoom.
   useEffect(() => {
@@ -128,7 +140,7 @@ export function SheetMusic({ source, title, marks, onPick, handle, note, classNa
       // Notes a little smaller on a phone, so a line holds more than one bar.
       const usual = width < 520 ? 0.8 : 1;
       let map = engraved.draw(usual * zoom);
-      const room = (scroller.current?.clientHeight ?? 0) - ABOVE;
+      const room = (scroller.current?.clientHeight ?? 0) - clearAbove();
       // Twice as large takes four times the height, near enough. Tried once,
       // and once smaller when that guess was too bold.
       const larger = Math.min(LARGEST, usual * Math.sqrt(room / Math.max(1, map.height)) * 0.95);
@@ -136,7 +148,7 @@ export function SheetMusic({ source, title, marks, onPick, handle, note, classNa
         map = engraved.draw(larger * zoom);
         if (map.height > room * Math.max(1, zoom * zoom)) map = engraved.draw(Math.max(usual, larger * 0.75) * zoom);
       }
-      const fit = fitting(map, 1 / zoom, width);
+      const fit = fitting(map, 1 / zoom, width, scroller.current?.clientHeight ?? 0);
       if (fit < 0.98) map = engraved.draw(usual * zoom * fit);
       setXmlMap(map);
     } catch {
@@ -145,6 +157,8 @@ export function SheetMusic({ source, title, marks, onPick, handle, note, classNa
   }, [engraved, width, zoom]);
 
   const map: SheetMap | null = pdf ?? xmlMap;
+  // Music shorter than its paper stands towards the middle of it.
+  const above = map ? Math.max(clearAbove(), (tall - map.height * scale) * 0.42) : clearAbove();
 
   const at = useRef<{ at: number | null; wide: boolean; sys: number }>({ at: null, wide: false, sys: -1 });
   // Each note lights where it is printed while it sounds, in the colour its key
@@ -192,9 +206,9 @@ export function SheetMusic({ source, title, marks, onPick, handle, note, classNa
     line.style.transform = `translate(${place.x * scale - w / 2}px, ${s.top * scale - lead}px)`;
     if (box) {
       // A new line of music: bring it to the top. Along a wide one: keep up.
-      const down = (music.current?.offsetTop ?? ABOVE) - ABOVE;
+      const down = (music.current?.offsetTop ?? clearAbove()) - clearAbove();
       const top = down + s.top * scale - lead;
-      const bottom = down + ABOVE + s.bottom * scale + lead + 12;
+      const bottom = down + clearAbove() + s.bottom * scale + lead + 12;
       const out = top < box.scrollTop - 4 || bottom > box.scrollTop + box.clientHeight + 4;
       if (place.sys !== at.current.sys && out) box.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
       const x = place.x * scale;
@@ -222,8 +236,14 @@ export function SheetMusic({ source, title, marks, onPick, handle, note, classNa
     drawnTo.current = { at: point.at, sys };
   }, [map]);
   useImperativeHandle(handle, () => ({ show, trace }), [show, trace]);
-  // Drawn again at another size: the line goes back where it was.
-  useEffect(() => { show(at.current.at, at.current.wide); }, [show]);
+  // Drawn again at another size, or on more paper or less: the line goes back
+  // where it was, and its music back into view. A phone on its side has no
+  // room for the page's title, so it opens on the first line of music.
+  useEffect(() => {
+    at.current.sys = -1;
+    show(at.current.at, at.current.wide);
+    if (at.current.at === null && map?.systems.length && scroller.current && window.innerHeight <= 480) scroller.current.scrollTop = map.systems[0].top * scale - 20;
+  }, [show, tall, map, scale]);
 
   const pick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (!onPick || !map) return;
@@ -237,9 +257,9 @@ export function SheetMusic({ source, title, marks, onPick, handle, note, classNa
     <div className={`relative ${className}`} data-sheet={source.kind} data-sheet-ready={map ? '' : undefined}>
       <div ref={scroller} className="sheet-paper h-full overflow-auto overscroll-contain" tabIndex={0} role="group" aria-label={`Sheet music of ${title}`}>
         {note && <p className="teachers-line by-hand pencil px-3 pt-3 leading-snug" data-practice-teaches><span className="float-right h-11 w-24" aria-hidden />{note}</p>}
-        <div ref={music} className="relative" style={{ marginTop: note && window.innerHeight > 480 ? 14 : ABOVE, ...(pdf ? { width: pdf.width * scale, height: pdf.height * scale } : {}) }} onClick={onPick ? pick : undefined}>
+        <div ref={music} className="relative" style={{ marginTop: note && window.innerHeight > 480 ? 14 : above, ...(pdf ? { width: pdf.width * scale, height: pdf.height * scale } : {}) }} onClick={onPick ? pick : undefined}>
           {source.kind === 'pdf' && pdf && width > 0
-            ? <PdfPages source={source} crop={pdf.crop} tops={pdf.pageTops} scale={scale} title={title} />
+            ? <PdfPages source={source} crop={page!.crop} tops={page!.pageTops} pieces={cut?.pieces} scale={scale} title={title} />
             : <div ref={drawn} />}
           {map && (
             <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible mix-blend-multiply" aria-hidden data-sheet-lights>
@@ -302,14 +322,17 @@ function Marks({ map, marks, scale }: { map: SheetMap; marks: readonly Mark[]; s
 const ring = (x: number, y: number, r: number) => `M${x + r * 0.7} ${y - r * 0.85}C${x - r * 0.3} ${y - r * 1.5} ${x - r * 1.4} ${y - r * 0.5} ${x - r * 1.15} ${y + r * 0.35}C${x - r * 0.8} ${y + r * 1.4} ${x + r * 0.9} ${y + r * 1.2} ${x + r * 1.2} ${y + r * 0.1}C${x + r * 1.35} ${y - r * 0.7} ${x + r * 0.5} ${y - r * 1.25} ${x - r * 0.2} ${y - r * 1.1}`;
 
 /** A PDF's pages, each drawn only when it is near the screen and let go when it is far. */
-function PdfPages({ source, crop, tops, scale, title }: {
+function PdfPages({ source, crop, tops, pieces, scale, title }: {
   source: Extract<SheetSource, { kind: 'pdf' }>;
   crop: { x: number; width: number };
   tops: number[];
+  /** The pages in pieces, for a narrow screen. */
+  pieces?: RowPiece[];
   scale: number;
   title: string;
 }) {
   const [doc, setDoc] = useState<PdfDoc | null>(null);
+  const byPage = useMemo(() => (pieces ? source.places.pages.map((_, i) => pieces.filter((x) => x.page === i)) : null), [pieces, source]);
   const [error, setError] = useState('');
   useEffect(() => {
     let live = true;
@@ -329,12 +352,68 @@ function PdfPages({ source, crop, tops, scale, title }: {
     return () => { live = false; void task?.destroy().catch(() => {}); };
   }, [source]);
   if (error) return <p role="alert" className="p-4 text-center">{error}</p>;
+  if (byPage) return <>{source.places.pages.map((p, i) => <PageInRows key={i} doc={doc} n={i + 1} width={p.width} pieces={byPage[i]} scale={scale} title={title} />)}</>;
   return (
     <>
       {source.places.pages.map((p, i) => (
         <SheetPage key={i} doc={doc} n={i + 1} left={-crop.x * scale} top={tops[i] * scale} width={p.width * scale} height={p.height * scale} clip={crop.width * scale} title={title} />
       ))}
     </>
+  );
+}
+
+/** No page is drawn larger than this many pixels: a phone's memory. An ordinary page at its largest is 11 million. */
+const PAGE_PIXELS = 12_000_000;
+
+/** One page, drawn once out of sight and copied out in rows. Let go when it is far. */
+function PageInRows({ doc, n, width, pieces, scale, title }: { doc: PdfDoc | null; n: number; width: number; pieces: RowPiece[]; scale: number; title: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(n === 1);
+  useEffect(() => {
+    if (!box.current) return undefined;
+    const watch = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: '700px 0px' });
+    watch.observe(box.current);
+    return () => watch.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!doc || !near) return undefined;
+    let live = true;
+    let job: { cancel(): void } | null = null;
+    const whole = document.createElement('canvas');
+    const canvases = [...(box.current?.querySelectorAll('canvas') ?? [])];
+    void doc.getPage(n).then((p) => {
+      if (!live) return;
+      const base = p.getViewport({ scale: 1 });
+      const wanted = scale * Math.min(window.devicePixelRatio || 1, 2) * (width / base.width);
+      const viewport = p.getViewport({ scale: Math.min(wanted, Math.sqrt(PAGE_PIXELS / Math.max(1, base.width * base.height))) });
+      const k = viewport.width / width;
+      whole.width = Math.floor(viewport.width);
+      whole.height = Math.floor(viewport.height);
+      const ctx = whole.getContext('2d');
+      if (!ctx) return;
+      const r = p.render({ canvasContext: ctx, viewport });
+      job = r;
+      r.promise.then(() => {
+        if (!live) return;
+        pieces.forEach((piece, i) => {
+          const c = canvases[i];
+          if (!c) return;
+          c.width = Math.round(piece.width * k);
+          c.height = Math.round(piece.height * k);
+          c.getContext('2d')?.drawImage(whole, piece.x * k, piece.y * k, piece.width * k, piece.height * k, 0, 0, c.width, c.height);
+        });
+        whole.width = 0;
+      }, () => {});
+    }, () => {});
+    return () => { live = false; job?.cancel(); whole.width = 0; for (const c of canvases) { c.width = 0; c.height = 0; } };
+  }, [doc, near, n, width, pieces, scale]);
+  if (!pieces.length) return null;
+  const top = pieces[0].top * scale;
+  const last = pieces[pieces.length - 1];
+  return (
+    <div ref={box} className="absolute inset-x-0" style={{ top, height: (last.top + last.height) * scale - top }} role="img" aria-label={`${title}, page ${n}`} data-sheet-rows={pieces.length}>
+      {near && pieces.map((p, i) => <canvas key={i} className="absolute max-w-none mix-blend-multiply" style={{ left: p.left * scale, top: p.top * scale - top, width: p.width * scale, height: p.height * scale }} />)}
+    </div>
   );
 }
 
