@@ -157,6 +157,8 @@ folder for more, and untick it to put the folder back as it was.
   short lessons, twelve hymns and two games. It lights the next key and waits
   for you, or counts you in and says how it went, in stars. Playing well lights
   candles, and in a hymn each one brings another voice in to sing with you.
+  Once you have begun, **Today's mix** gives you three short things in turn: a
+  game, a piece worth playing again, and something new.
 - **Tuner** is a dial with the note in the middle. Tap the round **microphone**
   button and sing or play: the marker leans left when you are flat (♭), right
   when you are sharp (♯), and the dial says **✓ In tune** inside the green band.

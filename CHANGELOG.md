@@ -47,6 +47,8 @@ the part that goes wrong when nobody reads past the headline.
 - **The tuner tunes strings:** guitar, ukulele, bass and violin. It finds the
   string, says tighten or loosen, and ticks it when it holds. Stripes crawl
   until the note is right. It now hears a bass's lowest string.
+- **Today's mix in Learn:** a game, an old piece and a new one, one button. It
+  keeps nothing new on the device and counts no days in a row.
 - **Listen is a record player,** and the calming sounds sit side by side.
 - **A PDF made to freeze the app is refused:** octave signs are capped, and a
   reading that takes 12 seconds is given up. Signing out also forgets which Bible

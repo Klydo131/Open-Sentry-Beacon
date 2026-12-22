@@ -22,7 +22,7 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK  ' : 'FAIL'}  ${msg}`); if
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'beacon-practice-'));
 const file = path.join(out, 'p.mjs');
 await build({
-  stdin: { contents: ['practice', 'timing', 'sheet-map', 'tunes', 'lessons', 'hymns', 'games', 'musicxml', 'band', 'play'].map((e) => `export * from './lib/music/${e}';`).join('\n'), resolveDir: root, loader: 'ts' },
+  stdin: { contents: ['practice', 'timing', 'sheet-map', 'tunes', 'lessons', 'hymns', 'games', 'musicxml', 'band', 'play', 'today'].map((e) => `export * from './lib/music/${e}';`).join('\n'), resolveDir: root, loader: 'ts' },
   alias: { '@': root }, outfile: file, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'silent',
 });
 const M = await import(pathToFileURL(file).href);
@@ -267,6 +267,21 @@ const star = scoreOf(lessons.find((l) => l.id === 'hands-star'));
   ok(/const el = good \? box/.test(code('components/music/PracticeKeyboard.tsx')) && /stars < 1\) return/.test(code('lib/music/sparks.ts')), 'only what goes right throws a note: never a wrong key, never no stars');
   ok((code('lib/music/sparks.ts').match(/if \(!canFly\(home\)/g) ?? []).length === 3 && /canFly = [^;]*!prefersLessMotion\(\)/.test(code('lib/music/sparks.ts')) && /\.music-spark \{[^}]*pointer-events: none/.test(read('app/globals.css')), 'flying notes keep still for those who ask, and can never be in the way of a finger');
   ok(!/getUserMedia|MediaRecorder/.test(code('components/music/Band.tsx') + code('lib/music/band.ts')), 'and it is where bells were rung, never a recording');
+}
+
+// ---------------------------------------------------------------------------
+// 5b. TODAY'S MIX: a game, the weakest thing known, and something new
+// ---------------------------------------------------------------------------
+{
+  const p = (id, stars, times) => ({ id, stars, times });
+  const some = [p('a', 3, 4), p('b', 1, 2), p('c', 1, 1), p('d', 0, 0), p('e', 0, 0)];
+  const says = (mix) => mix.map((m) => `${m.kind}:${m.id}`).join(' ');
+  ok(M.todaysMix(10, [p('a', 0, 0), p('b', 0, 0)]).length === 0, 'before anything is played there is no mix, only the first lesson');
+  ok(says(M.todaysMix(10, some)) === 'game:read again:b new:d', `a game, one of the weakest known, and the next new one (${says(M.todaysMix(10, some))})`);
+  ok(says(M.todaysMix(11, some)) === 'game:echo again:c new:d', 'and tomorrow the other game and the other weak one');
+  ok(says(M.todaysMix(10, some.slice(0, 1))) === 'game:read again:a', 'when all of it is known there is nothing new to add');
+  ok(M.dayNumber(new Date(2026, 11, 23, 0, 5)) - M.dayNumber(new Date(2026, 11, 22, 23, 55)) === 1, 'the day turns at midnight where the person is');
+  ok(!/localStorage|streak/i.test(code('lib/music/today.ts')), 'it keeps nothing, and counts no days in a row');
 }
 
 // ---------------------------------------------------------------------------

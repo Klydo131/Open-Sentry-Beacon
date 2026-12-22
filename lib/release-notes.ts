@@ -35,6 +35,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
       'Press Listen on a piece and watch: every note lights as it sounds, and the piano keys go down with it.',
       'The Tuner tunes a guitar, ukulele, bass or violin. Play a string, and it says tighten or loosen.',
       'Stripes on the Tuner crawl while a note is out and stand still when it is right.',
+      'In Learn, Today’s mix gives you three short things in turn: a game, a piece to play again, and a new one.',
       'Listen is a record player now. It turns while there is sound, and the arm shows how far along you are.',
       'After Play, you are told if you tend to come in early or late, or sing a little low or high.',
     ],

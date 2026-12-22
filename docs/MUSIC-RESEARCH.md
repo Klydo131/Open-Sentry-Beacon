@@ -416,6 +416,20 @@ pretend microphone to sing into), more than one real singer, children's
 voices, and singing in a full room. The first check on a real iPhone is still
 the founder's.
 
+## Why there is a mix for today (22 December 2026)
+
+Playing one piece over and over feels like progress and keeps less. Ten
+clarinettists practised two pieces each way, and wherever the judges heard a
+difference the next day, the pieces practised in turns were the better ones
+([Carter and Grahn, 2016](https://doi.org/10.3389/fpsyg.2016.01251)). It is a
+small study of advanced players, so it is a reason to offer this and not to
+insist on it: **Today's mix** is one button beside **Next lesson**.
+
+Three parts: a game to wake the ear, the piece that went worst before, and
+something new. It is worked out from the day and from the scores already on the
+phone (`lib/music/today.ts`), so nothing more is kept. Days in a row are not
+counted: somebody who comes back after a month has lost nothing.
+
 ## What is not done, and why
 
 - **A piano plugged in by cable** (MIDI) would be the most exact way to be

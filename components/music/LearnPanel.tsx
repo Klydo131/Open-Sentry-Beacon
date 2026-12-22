@@ -19,6 +19,7 @@ import { BOOKS, starsFor, type Lesson } from '@/lib/music/lessons';
 import type { PracticeRecord } from '@/lib/music/practice';
 import { recordOf, records } from '@/lib/music/practice-store';
 import { scoreFromText } from '@/lib/music/score-file';
+import { dayNumber, todaysMix, type MixPart } from '@/lib/music/today';
 import { musicXmlOf, type Tune } from '@/lib/music/tunes';
 
 // The six books, in cloth of their own colour with a stamped emblem.
@@ -35,6 +36,22 @@ const SHELF: { id: string; title: string; about: string; tunes: Tune[]; cloth: s
   { id: 'hymns', title: 'Hymns', about: 'Begin with the tune alone. Play it well and the choir joins you.', tunes: HYMNS, ...COVER.hymns },
 ];
 const LESSONS: Lesson[] = BOOKS.flatMap((b) => b.lessons);
+/** Everything there is to play, in the order it is taught: lessons, then hymns. */
+const TUNES: Tune[] = SHELF.flatMap((b) => b.tunes);
+const GAMES = {
+  read: { title: 'Read the note', kept: ['game-read-five', 'game-read-treble', 'game-read-bass'] },
+  echo: { title: 'Echo the tune', kept: ['game-echo', 'game-echo-ear'] },
+};
+const WHY: { [kind in MixPart['kind']]: string } = { game: 'Warm up', again: 'Again', new: 'New' };
+
+function timesOf(id: string, all: { [piece: string]: PracticeRecord }): number {
+  const r = recordOf(id, all);
+  return (r.play?.times ?? 0) + (r.learn?.times ?? 0);
+}
+/** How often a part of the mix has been played to its end. */
+const playedOf = (part: MixPart, all: { [piece: string]: PracticeRecord }) =>
+  part.kind === 'game' ? GAMES[part.id as 'read' | 'echo'].kept.reduce((n, id) => n + timesOf(id, all), 0) : timesOf(part.id, all);
+const titleOf = (part: MixPart) => (part.kind === 'game' ? GAMES[part.id as 'read' | 'echo'].title : TUNES.find((t) => t.id === part.id)!.title);
 
 function starsOf(id: string, all: { [piece: string]: PracticeRecord }): number {
   const r = recordOf(id, all);
@@ -56,6 +73,12 @@ export function LearnPanel() {
   const [error, setError] = useState('');
   const refresh = () => setAll(records());
 
+  // TODAY'S MIX (lib/music/today.ts): chosen when it is started, and kept until
+  // the room is left. A part is done when it has been played to its end.
+  const [mix, setMix] = useState<{ part: MixPart; before: number }[] | null>(null);
+  const done = mix?.map((m) => playedOf(m.part, all) > m.before) ?? [];
+  const upNext = mix ? mix[done.indexOf(false)]?.part ?? null : null;
+
   const nextLesson = useMemo(() => LESSONS.find((l) => starsOf(l.id, all) === 0) ?? null, [all]);
   const [book, setBook] = useState(() => BOOKS.find((b) => b.lessons.some((l) => starsOf(l.id, all) === 0))?.id ?? 'hymns');
   const earned = LESSONS.reduce((n, l) => n + starsOf(l.id, all), 0);
@@ -65,6 +88,16 @@ export function LearnPanel() {
   const start = (tune: Tune) => {
     setError('');
     try { setOpen(opened(tune)); } catch { setError('This piece could not be opened.'); }
+  };
+  const play = (part: MixPart) => {
+    if (part.kind === 'game') setGame(part.id as 'read' | 'echo');
+    else start(TUNES.find((t) => t.id === part.id)!);
+  };
+  const startMix = () => {
+    const now = records();
+    const parts = todaysMix(dayNumber(new Date()), TUNES.map((t) => ({ id: t.id, stars: starsOf(t.id, now), times: timesOf(t.id, now) })));
+    setMix(parts.map((part) => ({ part, before: playedOf(part, now) })));
+    if (parts[0]) play(parts[0]);
   };
   const after = open ? LESSONS[LESSONS.findIndex((l) => l.id === open.tune.id) + 1] : undefined;
   const isLesson = !!open && LESSONS.some((l) => l.id === open.tune.id);
@@ -80,8 +113,25 @@ export function LearnPanel() {
               : `${earned} of ${LESSONS.length * 3} stars. Now make a hymn your own.`}
           </p>
         </div>
-        {nextLesson && <Button variant="gold" onClick={() => start(nextLesson)}>▶ {earned === 0 ? 'Start the first lesson' : 'Next lesson'}</Button>}
+        {earned === 0 && nextLesson && <Button variant="gold" onClick={() => start(nextLesson)}>▶ Start the first lesson</Button>}
+        {earned > 0 && !mix && <Button variant="gold" onClick={startMix}>▶ Today&rsquo;s mix</Button>}
+        {earned > 0 && nextLesson && <Button variant="ghost" onClick={() => start(nextLesson)}>Next lesson</Button>}
       </div>
+      {mix && (
+        <section className="stage mix" aria-label="Today's mix" data-mix>
+          <ol className="mix-parts">
+            {mix.map(({ part }, i) => (
+              <li key={part.id} data-done={done[i] ? '' : undefined} aria-current={part === upNext ? 'step' : undefined}>
+                <span className="mix-dot" aria-hidden>{done[i] ? '✓' : i + 1}</span>
+                <span className="min-w-0"><span className="block text-xs font-bold text-white/75">{WHY[part.kind]}{done[i] && <span className="sr-only">, done</span>}</span><strong className="block leading-tight">{titleOf(part)}</strong></span>
+              </li>
+            ))}
+          </ol>
+          {upNext
+            ? <button type="button" className="music-go mix-go" onClick={() => play(upNext)}>▶ Go on</button>
+            : <p role="status" className="mix-end">🎉 That is today&rsquo;s mix.</p>}
+        </section>
+      )}
       {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
 
       <div className="music-shelf">

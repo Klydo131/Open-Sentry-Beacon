@@ -2655,6 +2655,20 @@ body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
 .music-contents { border-radius: 24px; box-shadow: var(--lift-1); }
 .music-contents .leader { flex: 1; min-width: 16px; border-bottom: 2px dotted #aab4cb; translate: 0 -5px; }
 .music-contents button:hover { background: #eef3ff; }
+/* TODAY'S MIX (components/music/LearnPanel.tsx): three parts and one button. */
+.mix { display: grid; gap: 14px; padding: 16px; }
+.mix-parts { display: grid; gap: 10px; }
+.mix-parts li { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mix-dot { display: grid; flex-shrink: 0; width: 40px; height: 40px; place-items: center; border-radius: 999px; background: var(--ink-2); font-weight: 800; }
+.mix-parts [aria-current] .mix-dot { background: var(--sun); color: #17213c; }
+.mix-parts [data-done] .mix-dot { background: var(--mint); color: #17213c; }
+.mix-go { min-height: 52px; padding: 0 22px; border-radius: 18px; font-weight: 800; }
+.mix-end { text-align: center; font-size: 1.125rem; font-weight: 800; }
+@container music-room (min-width: 560px) {
+  .mix { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .mix-parts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 /* LISTEN: A RECORD PLAYER (components/music/PlayerPanel.tsx). */
 .record-player { display: grid; gap: 16px; }
 .deck { display: grid; gap: 12px; padding: 18px; }

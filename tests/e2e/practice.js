@@ -227,6 +227,30 @@ const WATCH = () => {
       await page.getByText(/Yes! 3 notes/).waitFor();
       await page.getByRole('button', { name: 'Close the game' }).click();
 
+      // 3b. TODAY'S MIX: a part is ticked when it was played to its end, and only then
+      await page.getByRole('button', { name: /Today.s mix/ }).click();
+      await page.locator('dialog[data-game]').waitFor();
+      const parts = page.locator('[data-mix] li');
+      await page.getByRole('button', { name: 'Close the game' }).click();
+      ok((await parts.count()) === 3 && !(await page.locator('[data-mix] [data-done]').count()), `${size}: today's mix has three parts, and one closed unplayed is not ticked`);
+      await page.getByRole('button', { name: /Go on/ }).click();
+      await page.locator('dialog[data-game]').waitFor();
+      await page.evaluate(() => {
+        const all = JSON.parse(localStorage.getItem('beacon:music-practice'));
+        for (const id of ['game-read-five', 'game-echo']) all[id] = { best: 90, last: 90, times: (all[id]?.times ?? 0) + 1 };
+        localStorage.setItem('beacon:music-practice', JSON.stringify(all));
+      });
+      await page.getByRole('button', { name: 'Close the game' }).click();
+      await page.locator('[data-mix] li[data-done]').first().waitFor({ timeout: 3000 }).catch(() => {});
+      ok((await parts.nth(0).getAttribute('data-done')) !== null && (await parts.nth(1).getAttribute('aria-current')) === 'step', `${size}: played, it is ticked, and the next part is up`);
+      await page.locator('[data-mix]').scrollIntoViewIfNeeded();
+      await shot('mix');
+      await page.getByRole('button', { name: /Go on/ }).click();
+      await sheetReady();
+      ok((await box.getAttribute('aria-label')).startsWith('Practise '), `${size}: and it opens on its sheet`);
+      await page.keyboard.press('Escape');
+      await box.waitFor({ state: 'detached' });
+
       // 4. SOMEBODY'S OWN MUSIC
       await page.goto(`${BASE}/music?room=pieces`, { waitUntil: 'networkidle' });
       for (const [name, kind] of [['four-parts.musicxml', 'xml'], ['hymn-in-g.pdf', 'pdf']]) {
