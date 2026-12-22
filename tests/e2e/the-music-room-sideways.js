@@ -32,6 +32,28 @@ function flatD() {
   return b;
 }
 
+// What does not fit. Run once in the machine's own font and once in a wide one:
+// this passed here in a narrow font and spilled on GitHub's machine, and a
+// phone's font is nobody's to choose.
+const measure = () => {
+  const wide = document.documentElement.scrollWidth - window.innerWidth;
+  const tiles = [...document.querySelectorAll('.music-thing, .music-bar > button')].filter((b) => b.offsetParent !== null || getComputedStyle(b).display !== 'none').map((b) => ({ r: b.getBoundingClientRect(), over: b.scrollWidth - b.clientWidth, t: b.textContent.trim() })).filter((b) => b.r.height);
+  const tight = [...document.querySelectorAll('.stage button')].filter((b) => {
+    const words = document.createRange();
+    words.selectNodeContents(b);
+    const w = words.getBoundingClientRect();
+    const r = b.getBoundingClientRect();
+    return r.width && b.textContent.trim() && (w.left < r.left - 1 || w.right > r.right + 1) && getComputedStyle(b).overflow === 'visible';
+  }).map((b) => b.textContent.trim());
+  const out = [...document.querySelectorAll('.stage :is(button, input)')].filter((b) => {
+    const r = b.getBoundingClientRect();
+    const s = b.closest('.stage').getBoundingClientRect();
+    return r.width > 1 && !b.closest('[style*="overflow"], .overflow-x-auto') && (r.left < s.left - 1 || r.right > s.right + 1);
+  }).map((b) => b.getAttribute('aria-label') || b.textContent.trim() || b.type);
+  return { wide, out, tight, small: tiles.filter((b) => b.r.height < 43.5 || b.over > 1).map((b) => b.t), below: tiles.filter((b) => b.r.bottom > window.innerHeight + 1).map((b) => b.t) };
+};
+const WIDE_FONT = "*, *::before, *::after { font-family: 'DejaVu Sans', Verdana, sans-serif !important; }";
+
 const DEVICES = [
   ['a phone, upright', 390, 844, true, 'phone'],
   ['a small phone on its side', 667, 331, true, 'side'],
@@ -69,19 +91,15 @@ const DEVICES = [
       await page.locator(`[data-room="${id}"]`).click();
       await page.locator(`[data-room="${id}"][aria-current="page"]`).waitFor();
       await page.waitForTimeout(500);
-      const bad = await page.evaluate(() => {
-        const wide = document.documentElement.scrollWidth - window.innerWidth;
-        const tiles = [...document.querySelectorAll('.music-thing, .music-bar > button')].filter((b) => b.offsetParent !== null || getComputedStyle(b).display !== 'none').map((b) => ({ r: b.getBoundingClientRect(), over: b.scrollWidth - b.clientWidth, t: b.textContent.trim() })).filter((b) => b.r.height);
-        const tight = [...document.querySelectorAll('.stage button')].filter((b) => {
-          const words = document.createRange();
-          words.selectNodeContents(b);
-          const w = words.getBoundingClientRect();
-          const r = b.getBoundingClientRect();
-          return r.width && b.textContent.trim() && (w.left < r.left - 1 || w.right > r.right + 1) && getComputedStyle(b).overflow === 'visible';
-        }).map((b) => b.textContent.trim());
-        return { wide, tight, small: tiles.filter((b) => b.r.height < 43.5 || b.over > 1).map((b) => b.t), below: tiles.filter((b) => b.r.bottom > window.innerHeight + 1).map((b) => b.t) };
-      });
+      const bad = await page.evaluate(measure);
+      const wideFont = await page.addStyleTag({ content: WIDE_FONT });
+      await page.waitForTimeout(100);
+      const wider = await page.evaluate(measure);
+      await wideFont.evaluate((el) => el.remove());
+      const spills = [...new Set([...wider.tight, ...wider.small, ...wider.out])];
+      ok(!spills.length && wider.wide <= 1, `${name}: ${id}: and in a phone's wider font${spills.length || wider.wide > 1 ? ` (${spills}${wider.wide > 1 ? ` page ${wider.wide}px wide` : ''})` : ''}`);
       ok(!bad.tight.length, `${name}: ${id}: every button's words are inside it${bad.tight.length ? ` (${bad.tight})` : ''}`);
+      ok(!bad.out.length, `${name}: ${id}: every control is inside its panel${bad.out.length ? ` (${bad.out})` : ''}`);
       ok(bad.wide <= 1 && !bad.small.length && (kind !== 'side' || !bad.below.length),
          `${name}: ${id}: nothing spills, every tile fits its name and a finger${bad.wide > 1 ? ` (${bad.wide}px wide)` : ''}${bad.small.length ? ` (${bad.small})` : ''}${bad.below.length && kind === 'side' ? ` (below: ${bad.below})` : ''}`);
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `side-${width}-${id}.png`) });

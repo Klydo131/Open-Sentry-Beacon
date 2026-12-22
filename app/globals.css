@@ -2505,10 +2505,10 @@ dialog.practice { margin: 0 !important; }
 .podium-path { width: 100%; max-width: 19rem; margin: 0 auto; }
 .podium-beat { fill: var(--sky); }
 .podium-beat[data-lit] { fill: var(--sun); }
-.podium-desk { display: grid; gap: 14px; }
+.podium-desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .podium-step { width: 56px; height: 56px; font-size: 1.75rem; line-height: 1; }
 .podium-step:disabled { opacity: 0.4; }
-.podium-tap { white-space: nowrap; --edge: var(--sky-edge); background: var(--sky); }
+.podium-tap { line-height: 1.15; text-wrap: balance; --edge: var(--sky-edge); background: var(--sky); }
 @container music-room (min-width: 560px) { .podium { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
 .piece-way { display: flex; min-height: 96px; flex-direction: column; justify-content: center; border-radius: 22px; padding: 12px 14px; background: var(--tile); color: #17213c; text-align: left; font-size: 1.0625rem; font-weight: 800; line-height: 1.25; }
 .piece-way small { margin-top: 4px; font-size: 0.8125rem; font-weight: 600; }
@@ -2560,9 +2560,9 @@ body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
 .music-stage .music-thing[aria-current] { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px #ffffff; }
 @media (orientation: portrait) and (max-width: 560px) {
   .music-stage .music-things { gap: 8px; }
-  .music-stage .music-thing { min-height: 52px; flex-direction: row; justify-content: flex-start; gap: 4px; border-radius: 16px; padding: 0 7px; font-size: 0.8125rem; letter-spacing: -0.015em; }
-  .music-stage .music-thing svg { flex-shrink: 0; width: 26px; }
-  .music-stage .music-thing span { margin: 0; }
+  .music-stage .music-thing { min-height: 62px; justify-content: center; border-radius: 16px; padding: 5px 3px; font-size: 0.875rem; line-height: 1.2; }
+  .music-stage .music-thing svg { flex-shrink: 0; width: 34px; }
+  .music-stage .music-thing span { margin: 2px 0 0; }
   .music-stage .music-thing[aria-current] { border-radius: 16px; box-shadow: 0 0 0 3px #ffffff; }
 }
 @media (orientation: portrait) and (max-width: 560px) and (pointer: coarse) {
@@ -2592,8 +2592,8 @@ body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
   .music-bar { gap: 4px; }
   .music-bar > button { padding: 0 6px; font-size: 0.875rem; }
   .music-stage .music-things { gap: 4px; }
-  .music-stage .music-thing { flex-direction: row; justify-content: flex-start; gap: 5px; border-radius: 14px; padding: 0 5px; font-size: 0.8125rem; letter-spacing: -0.01em; }
-  .music-stage .music-thing svg { flex-shrink: 0; width: 26px; height: auto; }
+  .music-stage .music-thing { flex-direction: row; justify-content: flex-start; gap: 4px; border-radius: 14px; padding: 0 3px 0 5px; font-size: 0.8125rem; letter-spacing: -0.01em; }
+  .music-stage .music-thing svg { flex-shrink: 0; width: 23px; height: auto; }
   .music-stage .music-thing span { margin: 0; }
   .music-stage .music-thing[aria-current] { border-radius: 14px; box-shadow: inset 0 0 0 3px #17213c, 0 0 0 2px #ffffff; }
   /* The tuner: the face on the left, what it says and the strings beside it. */
@@ -2608,6 +2608,8 @@ body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
   .tuner-main [data-tuner-hz] { grid-area: hz; }
   .podium { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); min-height: 0; padding: 12px; }
   .podium-path { max-width: 17rem; }
+  .podium { column-gap: 8px; }
+  .podium-step { flex-shrink: 0; width: 48px; height: 48px; }
   .podium-desk { gap: 8px; }
   .podium-desk label .text-sm, .band h2 + p { display: none; }
 }

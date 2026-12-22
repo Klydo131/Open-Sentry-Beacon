@@ -47,6 +47,9 @@ the part that goes wrong when nobody reads past the headline.
 - **The tuner tunes strings:** guitar, ukulele, bass and violin. It finds the
   string, says tighten or loosen, and ticks it when it holds. Stripes crawl
   until the note is right. It now hears a bass's lowest string.
+- **Words that fit in any phone's font:** the six tiles and the Conductor's
+  buttons spilled where a phone's own font is wide. The browser walk now measures
+  every button in a wide font as well.
 - **Today's mix in Learn:** a game, an old piece and a new one, one button. It
   keeps nothing new on the device and counts no days in a row.
 - **Listen is a record player,** and the calming sounds sit side by side.
