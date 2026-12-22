@@ -10,6 +10,16 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 22 December 2026 (later): Bold comes back over a chosen word
+
+- **To do for a copy:** run `npm ci` with the update. No database update.
+- **The bar over a chosen word in the Study Room has Bold, Italic and Link
+  again.** They were missing whenever a word was chosen in one go, such as a
+  double click on another line. The editor redraws its bar in a way that a
+  newer `@preact/signals-core` (1.14) began to skip, so `package.json` now holds
+  that package at 1.13.0. `tests/the-editor-redraws-its-bar.mjs` says when the
+  pin may move.
+
 ## 22 December 2026: the server key, explained
 
 - **To do for a copy:** if `notify_service_key` in your Vault was refused (a 401

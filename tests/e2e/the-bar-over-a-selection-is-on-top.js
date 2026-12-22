@@ -99,6 +99,25 @@ async function walk(browser, label, options) {
   const z = await page.locator('.sr-formatbar').evaluate((el) => getComputedStyle(el).zIndex);
   ok(!(await theBar(page)) && z === '10', `${label}: with nothing selected, the insert bar is back in its place (z-index ${z})`);
 
+  // WRITING ON ONE LINE, THEN A DOUBLE CLICK ON ANOTHER, which selects in one
+  // jump. The bar is drawn before the line knows it is selected, so Bold comes
+  // from AFFiNE drawing it again a moment later. That stopped with
+  // signals-core 1.14 and nobody saw it: the selection above is made letter by
+  // letter, so it usually hid it, and failed about 1 time in 15 (December
+  // 2026, tests/the-editor-redraws-its-bar.mjs).
+  await page.locator('affine-paragraph').nth(1).click();
+  await page.keyboard.press('End');
+  await page.waitForTimeout(400);
+  await page.mouse.dblclick(letter.x + 4, letter.y);
+  let jumped = null;
+  for (let waited = 0; waited < 6000; waited += 250) {
+    await page.waitForTimeout(250);
+    jumped = await theBar(page);
+    if (jumped?.labels.includes('Bold')) break;
+  }
+  ok(['Bold', 'Italic', 'Link', 'More menu'].every((l) => jumped?.labels.includes(l)),
+     `${label}: a word double-clicked on another line has them too (${jumped?.labels.filter(Boolean).join(', ')})`);
+
   const errors = caught.list();
   ok(errors.length === 0, `${label}: no page errors${errors.length ? `: ${errors.slice(0, 2).join(' | ')}` : ''}`);
   await context.close();
