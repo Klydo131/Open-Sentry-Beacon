@@ -10,6 +10,29 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 22 December 2026 (evening): learning to play, on real sheet music
+
+- **To do for a copy:** run `npm ci` with the update. No database update and no
+  setting to change.
+- **A new Learn folder in Music:** thirty short lessons, twelve public-domain
+  hymns and two games, played on a piano on the screen. It waits for you, or
+  counts you in and says how it went. Scores stay on the device.
+- **Bright and made to be touched:** a colour for each note, big buttons that go
+  down, a metronome with a weight to slide. Right notes light candles, the night
+  turns to sunrise, and each candle brings another voice of the choir in.
+- **A band in Play:** four players to tap in and out, and ten bells that always
+  fit. What is rung comes round again, so anybody can build a tune.
+- **A new way into the Music room:** six moving tiles instead of a
+  list. Links into a folder (`/music?room=tuner`) are unchanged.
+- **Pieces show real sheet music**, a PDF as its own pages, with a line that
+  follows the music and a **Practise** button. The strip is still there.
+- **PDFs are read far better:** on 49 harder pieces it had never seen, 94.5% of
+  notes exactly right where the old reader had 43.3%. A PDF that cannot be read
+  is now kept as pages.
+- **A new dependency, `opensheetmusicdisplay` 3.0.0** (BSD-3-Clause), loaded
+  only when a sheet is drawn. The security policy is unchanged. Why it was
+  refused in October and not now: `docs/MUSIC-RESEARCH.md`.
+
 ## 22 December 2026 (later): Bold comes back over a chosen word
 
 - **To do for a copy:** run `npm ci` with the update. No database update.

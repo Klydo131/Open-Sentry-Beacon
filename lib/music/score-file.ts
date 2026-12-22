@@ -7,6 +7,8 @@
 // Every refusal is a sentence a person can act on.
 
 import { readScore, refuseHostileText, ScoreError, type Score, type XmlNode } from '@/lib/music/musicxml';
+import type { PdfPlaces } from '@/lib/music/pdf-score';
+import type { SheetSource } from '@/lib/music/sheet-map';
 import { scoreFromMxl } from '@/lib/music/zip';
 
 /** A score file on the phone. A hymn in MusicXML is about 100 KB; .mxl about 15 KB. */
@@ -25,10 +27,10 @@ export function isScoreName(name: string): boolean {
 const isPdfName = (name: string) => /\.pdf$/i.test(name);
 
 /** Read a music PDF. Its bytes are handed over to pdf.js, so a copy goes. */
-export async function scoreFromPdfBytes(bytes: Uint8Array, title: string): Promise<{ score: Score; uneven: number }> {
+export async function scoreFromPdfBytes(bytes: Uint8Array, title: string): Promise<{ score: Score; uneven: number; places: PdfPlaces }> {
   const { scoreFromPdf } = await import('@/lib/music/pdf-read');
-  const { score, report } = await scoreFromPdf(bytes.slice(), title);
-  return { score, uneven: report.unevenBars };
+  const { score, report, places } = await scoreFromPdf(bytes.slice(), title);
+  return { score, uneven: report.unevenBars, places };
 }
 
 /** The browser's element, as the small shape the reader walks. */
@@ -51,12 +53,39 @@ export function scoreFromText(text: string, title: string): Score {
   return readScore(adapt(doc.documentElement), title);
 }
 
+export interface ReadScore {
+  /** Null when a PDF's notes could not be read: it is kept as pages to read from. */
+  score: Score | null;
+  keep: Blob;
+  /** Its page to show: the PDF itself, or the MusicXML to draw. */
+  sheet?: SheetSource;
+  uneven: number;
+  /** Why the notes could not be read. */
+  why?: string;
+}
+
+/**
+ * A PDF as a score, or as pages alone when its notes cannot be read (a scan,
+ * a photo, a music font the reader does not know). Throws only for a file
+ * that is not a PDF at all or will not open.
+ */
+export async function readPdf(blob: Blob, title: string): Promise<ReadScore> {
+  try {
+    const { score, uneven, places } = await scoreFromPdfBytes(new Uint8Array(await blob.arrayBuffer()), title);
+    return { score, keep: blob, uneven, sheet: { kind: 'pdf', blob, places } };
+  } catch (cause) {
+    if (!(cause instanceof Error)) throw new ScoreError('This PDF could not be read.');
+    if (cause.name !== 'PdfScoreError') throw new ScoreError(cause.message);
+    return { score: null, keep: blob, uneven: 0, why: cause.message };
+  }
+}
+
 /**
  * Read a chosen file into a Score, or throw ScoreError. `keep` is what the
  * room stores: a MusicXML score's text, or the PDF itself, read again each
  * time it is opened.
  */
-export async function readScoreFile(file: File): Promise<{ score: Score; keep: Blob; uneven: number }> {
+export async function readScoreFile(file: File): Promise<ReadScore> {
   if (!isScoreName(file.name)) {
     throw new ScoreError('Choose a score: a MusicXML file (.musicxml, .xml or .mxl) or a PDF from a notation program.');
   }
@@ -65,12 +94,7 @@ export async function readScoreFile(file: File): Promise<{ score: Score; keep: B
     if (file.size > MAX_PDF_BYTES) {
       throw new ScoreError('This PDF is larger than 12 MB, which is more than the room reads on a phone. Check it is the right file.');
     }
-    try {
-      const { score, uneven } = await scoreFromPdfBytes(new Uint8Array(await file.arrayBuffer()), title);
-      return { score, keep: new Blob([file], { type: PDF_MIME }), uneven };
-    } catch (cause) {
-      throw new ScoreError(cause instanceof Error ? cause.message : 'This PDF could not be read.');
-    }
+    return readPdf(new Blob([file], { type: PDF_MIME }), title);
   }
   if (file.size > MAX_SCORE_BYTES) {
     throw new ScoreError('This score is larger than 3 MB, which is more than a choir score ever is. Check it is the right file.');
@@ -82,5 +106,5 @@ export async function readScoreFile(file: File): Promise<{ score: Score; keep: B
   } catch (cause) {
     throw new ScoreError(cause instanceof Error ? cause.message : 'This file could not be opened.');
   }
-  return { score: scoreFromText(text, title), keep: new Blob([text], { type: 'text/xml' }), uneven: 0 };
+  return { score: scoreFromText(text, title), keep: new Blob([text], { type: 'text/xml' }), sheet: { kind: 'xml', text }, uneven: 0 };
 }

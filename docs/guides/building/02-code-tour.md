@@ -99,8 +99,8 @@ put together.
    room in `LiveAppShell` or `AppShell`. The room needs nothing from the
    database, so the two branches draw the same component.
 3. **Its folders.** `components/music/MusicRoom.tsx` calls
-   `useRoom(ROOMS, 'beacon:music-room')` with Listen, Tuner, Conductor and
-   Pieces. Only Listen is in the page itself; the other three are loaded with
+   `useRoom(ROOMS, 'beacon:music-room')` with Listen, Learn, Tuner, Conductor,
+   Pieces and Play. Only Listen is in the page itself; the others are loaded with
    `next/dynamic` once the room has opened and the phone is idle, so opening
    Music costs no more than opening any room.
 4. **Its work.** Everything that is not drawing is in `lib/music/`: note

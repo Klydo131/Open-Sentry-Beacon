@@ -18,6 +18,22 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-22-learn-to-play',
+    date: '2026-12-22',
+    title: 'Learn to play, in the Music room',
+    items: [
+      'A new Learn folder teaches the piano a minute at a time, with the keys on your screen. No piano needed.',
+      'It lights the next key and waits for you, or counts you in and shows how it went, in stars.',
+      'Play well and candles light on the piano. In a hymn, each one brings another choir voice in to sing with you.',
+      'In Play, a band joins you: tap players in, ring bells that always fit, and hear your own tune come round again.',
+      'The way into Music is now six bright tiles that move, and every note has its own colour.',
+      'Twelve hymns with their words and all four parts, and two games: Read the note, and Echo the tune.',
+      'Your own scores now open as real sheet music, with a line that follows the playing and a Practise button.',
+      'Music PDFs are read much more accurately, and one that cannot be read is kept as pages.',
+      'In the Study Room, Bold, Italic and Link are back whenever you choose a word.',
+    ],
+  },
+  {
     id: '2026-12-16-calls-in-the-chat',
     date: '2026-12-16',
     title: 'Video and voice calls in the chat',

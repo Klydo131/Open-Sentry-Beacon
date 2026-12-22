@@ -53,7 +53,7 @@ reason comes from what the project says about itself.
 
 | For | Project | Licence | Why not | Measured here? |
 |---|---|---|---|---|
-| Showing a score | OpenSheetMusicDisplay | BSD-3 | Installing it brought 82 packages, including an optional one (`gl`) with a native install script; about 1.3 MB of code; and code paths that use `eval`/`new Function`, which the security policy forbids. | Measured here |
+| Showing a score | OpenSheetMusicDisplay | BSD-3 | *Version 1, in October. Version 3 is used since 22 December 2026: see [Sheet music and practice](#sheet-music-and-practice-22-december-2026).* Installing it brought 82 packages, including an optional one (`gl`) with a native install script; about 1.3 MB of code; and code paths that use `eval`/`new Function`, which the security policy forbids. | Measured here |
 | Showing a score | Verovio | LGPL-3.0 | C++ compiled to WebAssembly, so it needs `wasm-unsafe-eval` in the security policy. | From its documentation |
 | Showing a score | VexFlow | MIT | Draws notation, but does not read MusicXML on its own; reading and laying out a score on top of it is the large part of the work. | From its documentation |
 | Pitch | aubio | GPL-3.0 | A C library; in a browser it means WebAssembly. | From its documentation |
@@ -149,18 +149,75 @@ PDF must read exactly as its MusicXML does.
 
 **What it does not read, and says so.** A scan or a photo saved as a PDF has
 no music characters, and is told so. The fonts of programs that do not use
-SMuFL (older Sibelius and Finale) are not known yet. Tuplets, repeats (it plays
+SMuFL (older Sibelius and Finale) are not known yet; such a PDF is kept as pages
+to read from. Tuplets inside tuplets, repeats (it plays
 straight through, as the MusicXML reader does), lyrics beyond the first verse
 and notes that cross between staves are not read. Grace notes are left out on
 purpose: they take no time of their own. Every PDF score says it was read from
 the print and should be checked against the page, and says how many bars did
 not add up, if any.
 
+**Measured again, on harder music (22 December 2026).** Chorales are tidy. The
+reader was tried on 100 other pieces from the same corpus: string quartets,
+piano music, songs, madrigals, medieval masses, engraved the same way. It was
+improved on 51 of them, then read the 49 it had never seen, once.
+
+| 49 pieces never seen, 49,300 notes | Exactly right | Refused outright |
+|---|---|---|
+| The reader of October | 43.3% | 6 pieces |
+| The reader now | **94.5%** | none |
+
+What changed: a part resting for a whole line and left off the page keeps its
+place; the voices on a staff are worked out bar by bar; triplets and other
+tuplets are read; a bar's length is agreed by all its voices; and a slur drawn
+just above a staff is no longer taken for one of its lines. What still goes
+wrong: tuplets inside tuplets, a printed time signature that is itself wrong,
+and very dense piano writing.
+
 **What it costs.** Nothing for anybody who never opens a PDF. Opening one
 downloads the reader (9 KB compressed), pdf.js (148 KB) and its worker
 (379 KB), once; the service worker keeps them for offline use after that. The
 PDF itself is kept on the phone as it is, and read again each time it opens,
 so a better reader later improves every kept piece.
+
+## Sheet music and practice (22 December 2026)
+
+Asked for: a room that is fun and educational, where the music moves on the
+page and the app says how it went, and open source.
+
+**What was looked for first.** A ready-made open-source project that runs in a
+browser, shows real notation, waits for the player and scores them. None was
+found that does all four. [Blattspiel](https://codeberg.org/ksolovev/blattspiel)
+waits for the player but is a desktop program; others show falling blocks and
+not notation. So the practice screen is this app's own
+(`components/music/Practice.tsx`), on a library that draws notation.
+
+**OpenSheetMusicDisplay, looked at again.** It was refused in October. Version
+3.0.0 is different, measured here: 13 packages new to this app, none with an
+install script, BSD-3-Clause, about 390 KB compressed, downloaded the first
+time a sheet is drawn. Two places in it build code from strings; both are
+fallbacks for older browsers and never run (the walk `tests/e2e/practice.js`
+fails if the browser reports the policy broken). The policy is unchanged. The
+library is given a parsed document, never text, because text could be taken for
+a web address and fetched.
+
+**A PDF is its own sheet.** Its pages are shown as printed, and the reader's
+knowledge of where each note sits puts the moving line and the marks on them.
+
+**How a note is judged** (`lib/music/practice.ts`). In Learn the music waits.
+In Play a key counts within a quarter of a second of its moment, at any speed.
+The score is the notes caught, less the keys that are not in the music, so
+pressing everything earns nothing. The microphone cannot tell a chord, so it is
+offered only for one note at a time, counts in any octave, and never marks a
+note wrong.
+
+**The hymns.** Twelve, from the [Open Hymnal Project](http://openhymnal.org),
+which marks each of these scores as public domain. The lessons were written for
+this app.
+
+**Not checked:** a real piano or voice in Play with a person's timing (the
+walks press keys), Bluetooth headphones, which delay sound by up to a fifth of
+a second, and any iPhone.
 
 ## How exact the tuner is (14 October 2026)
 
@@ -301,11 +358,9 @@ the founder's.
 
 ## What is not done, and why
 
-- **The score is shown as notes on a strip, not as printed music.** Printed
-  notation needs one of the engraving projects above, and each failed the rules
-  at the top. The strip shows what a singer learning a part needs: where the
-  line goes up and down, how long each note is, and where the music has got to.
-  The printed page is what the scanner is for.
+- **A piano plugged in by cable** (MIDI) would be the most exact way to be
+  heard. The security policy turns it off for this site, and turning it on is
+  the founder's decision. The microphone does the job for one note at a time.
 - **Turning a photo, or a scanned PDF, into notes that play** (optical music
   recognition) is not built. Every working approach either sends the picture
   to a server (Audiveris, oemer) or runs a model on the phone that needs the
@@ -317,3 +372,88 @@ the founder's.
   walks can feed a tone into Chromium's microphone; WebKit offers no such thing,
   so on Safari the walk checks only that Start either listens or says why it
   cannot.
+
+## Why the practice screen is an instrument
+
+Looked into on 22 December 2026, after the first version read as one more page
+of boxes and buttons.
+
+- **Feedback while playing helps beginners keep what they learn, and takes their
+  eyes off the music while it does**
+  ([Blanco, Tassani and Ramirez, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8297736)).
+  So Learn answers every note, and Play says nothing about a slip until the end.
+- **Live help suits short things, and a review afterwards suits long ones**
+  ([Heyen, Gleicher and Sedlmair, 2026](https://arxiv.org/html/2601.16708v1);
+  read partly in summary). So the red pencil comes out when the music stops.
+- **An instrument becomes an extension of the player when its parts are the
+  controls** ([Magnusson, Of Epistemic Tools](https://cris.brighton.ac.uk/ws/files/217297/Of_epistemic_tools.pdf)).
+  So the metronome's own weight sets the speed and the tuning fork gives the
+  note, rather than a panel beside a picture of them.
+
+The candles are the reward that is part of the music: each one adds a voice
+(`candlesFor` and `voicesFor` in `lib/music/practice.ts`; `join` in
+`lib/music/score-player.ts` lets a voice in without a break in the others).
+Nothing is taken away for a mistake.
+
+## Why there is a band, and no points
+
+Looked into on 22 December 2026: what makes a music tool a pleasure to use for
+somebody who does not play. Read from search summaries, not whole papers.
+
+- **Points alone do not last.** A meta-analysis of games in teaching finds a
+  mixed effect on wanting to do a thing for its own sake, held back when people
+  feel no choice or no skill
+  ([Springer, 2023](https://link.springer.com/article/10.1007/s11423-023-10337-7)),
+  and a review finds the lift can fade
+  ([systematic review](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10448467/)).
+  So the band has choices and no score.
+- **Tools that anybody enjoys make it hard to go wrong**, begin at a tap, and
+  build up in layers, as [Chrome Music Lab](https://experiments.withgoogle.com/song-maker)
+  does with its grid. That is reviewers' and teachers' opinion; no study of it
+  was found.
+- **Making music up is its own reward.** According to PubMed, children of 9 to 11
+  with no training needed, improvising on a small keyboard, used the brain's
+  reward areas more than when playing a set pattern (Barrett and others, 2025,
+  [DOI](https://doi.org/10.1038/s41598-025-95619-1)). Read as its summary.
+
+So the bells are the five notes of the key twice over, and the band's chords
+stay in that key (`lib/music/band.ts`). No people have tried it yet: whether it
+is fun is for a church to say.
+
+## Why it is bright and flat
+
+The first instrument was walnut and brass, and read as old. Looked into again on
+22 December 2026.
+
+- **Bold shape, size and colour help people find the main action.** Google
+  reports a study of 48 people on 10 apps whose eyes reached the right thing 33%
+  sooner, and that such screens are called playful and friendly
+  ([Google Research](https://research.google/pubs/usability-hasnt-peaked-exploring-how-expressive-design-overcomes-the-usability-plateau/),
+  [Google Design](https://design.google/library/expressive-material-design-google-research)).
+  It also warns that breaking what people already know makes a screen harder.
+  Both are Google's own work about its own design system, read in summary.
+  So the three ways to practise are the largest and brightest things, and they
+  are still plain buttons with words on them.
+- **Music classrooms share a colour for each note**, C red to B violet
+  ([Soundslice's list](https://www.soundslice.com/help/en/player/advanced/336/boomwhackers-colors/)).
+  So the same colour is on a key, a bell and a tune (`NOTE_COLOUR` in
+  `lib/music/notes.ts`), always with the letter.
+
+## Why things move
+
+- **Motion that answers a success is what helps.** In an experiment with 1,699
+  players, feedback tied to doing well raised curiosity, competence and the sense
+  of having an effect; the same feedback turned up louder lowered them, and
+  curiosity was the strongest sign of enjoyment (Kao and others, CHI 2024,
+  [record](https://spiral.imperial.ac.uk/entities/publication/253c32f5-d124-4a23-88b5-9aaaf114608d),
+  read as its summary; it was an action game, not a music lesson).
+  So a right key throws one small note, a wrong key throws nothing, and more
+  stars throw more.
+- **Short, and shorter the more often it is seen.** 100 to 500 ms for most
+  movement, and too long is the commoner mistake
+  ([Nielsen Norman Group](https://nngroup.com/articles/animation-duration)).
+  So a note is gone in 420 ms. Only the handful at the very end takes longer.
+- **Never over the page being read, never in the way of a finger.** A note rises
+  over the keys and stops below the music. Only pictures move, never the button
+  round them. A phone set to reduce motion gets none of it
+  (`lib/music/sparks.ts`).

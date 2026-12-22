@@ -1,16 +1,14 @@
 'use client';
 
-// A score to learn a part from: every line of a MusicXML file, drawn as notes
-// on a strip (higher notes higher, longer notes longer) and played by the
-// phone, with your own part louder, any part silent, at any tempo, from any
-// point you tap.
+// A score to learn a part from: its sheet, or every line drawn as notes on a
+// strip (higher notes higher, longer notes longer), played by the phone, with
+// your own part louder, any part silent, at any tempo, from any point you tap.
 //
-// NOT PRINTED NOTATION, AND THAT IS A DECISION WITH A REASON. Drawing real
-// staves, clefs and beams needs an engraving library, and the one built for
-// the web (OpenSheetMusicDisplay) brings 82 packages, a megabyte and a half
-// of code, and evaluated code this app's security rules forbid
-// (docs/MUSIC-RESEARCH.md). A singer learning a part needs to hear it and
-// see where it goes; the printed page is what the scanner is for.
+// THE SHEET CAME LATER, AND WHY. Until 22 December 2026 there was only the
+// strip: the library that draws notation brought 82 packages then. Its third
+// version does not (docs/MUSIC-RESEARCH.md), and a PDF is its own sheet. The
+// strip stays, a tap away: it shows one part against the others, which a
+// person who does not read music can follow, and it needs no download.
 //
 // Everything a person wrote into the file (titles, part names) reaches the
 // screen as text, never as markup.
@@ -20,6 +18,9 @@ import { Button, Card } from '@/components/ui';
 import { useScorePlayer, TRANSPOSE_MAX, type Mix } from '@/lib/music/score-player';
 import { TIMBRES, TIMBRE_NAME, type Timbre } from '@/lib/music/audio';
 import { AdvancedToggle, useAdvanced } from '@/components/music/Advanced';
+import { Practice } from '@/components/music/Practice';
+import { SheetMusic, type SheetHandle } from '@/components/music/SheetMusic';
+import type { SheetSource } from '@/lib/music/sheet-map';
 import { PieceExplained, type ConductSet } from '@/components/music/PieceExplained';
 import { midiName } from '@/lib/music/notes';
 import { TEMPO_MAX, TEMPO_MIN } from '@/lib/music/beat';
@@ -90,8 +91,12 @@ const NoteLayer = memo(function NoteLayer({ lines, mine, mix, high }: {
   );
 });
 
-export function ScoreView({ score, onClose, onConduct, note }: {
+export function ScoreView({ score, sheet, piece, onClose, onConduct, note }: {
   score: Score;
+  /** Its page: the PDF itself, or the MusicXML to draw. */
+  sheet?: SheetSource;
+  /** What practice is kept under. */
+  piece: string;
   onClose: () => void;
   onConduct?: (set: ConductSet) => void;
   /** A word about where the notes came from: a PDF is read from its print. */
@@ -103,6 +108,9 @@ export function ScoreView({ score, onClose, onConduct, note }: {
   const [from, setFrom] = useState(0);
   const head = useRef<SVGLineElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  const page = useRef<SheetHandle>(null);
+  const [seen, setSeen] = useState<'sheet' | 'strip'>(sheet ? 'sheet' : 'strip');
+  const [practising, setPractising] = useState(false);
   const [advanced, keepAdvanced] = useAdvanced('pieces');
   // Turning Advanced off plays the score as written again.
   const setAdvanced = (on: boolean) => {
@@ -125,11 +133,12 @@ export function ScoreView({ score, onClose, onConduct, note }: {
   // The playhead, every frame while playing, and the strip scrolled to keep it in view.
   useEffect(() => {
     const line = head.current;
-    if (!playing || !line) { line?.setAttribute('visibility', 'hidden'); return; }
+    if (!playing) { line?.setAttribute('visibility', 'hidden'); page.current?.show(from > 0 ? from : null); return; }
     let frame = 0;
     const draw = () => {
       const at = position();
-      if (at !== null) {
+      if (at !== null) page.current?.show(at);
+      if (at !== null && line) {
         const x = String(xOf(at));
         line.setAttribute('x1', x);
         line.setAttribute('x2', x);
@@ -144,7 +153,7 @@ export function ScoreView({ score, onClose, onConduct, note }: {
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [playing, position]);
+  }, [playing, position, seen, from]);
 
   const chooseMine = (id: string) => {
     const changes: Record<string, Mix> = {};
@@ -188,12 +197,11 @@ export function ScoreView({ score, onClose, onConduct, note }: {
         <Button variant="ghost" onClick={() => { player.stop(); onClose(); }}>Close</Button>
       </div>
 
-      <PieceExplained score={score} mine={mine} onConduct={onConduct ? (set) => { player.stop(); onConduct(set); } : undefined} />
-
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {playing
           ? <Button variant="ghost" onClick={player.stop}>■ Stop</Button>
           : <Button onClick={() => { player.play(from); }}>▶ Play{from > 0 ? ` from beat ${from + 1}` : ''}</Button>}
+        <Button variant="gold" onClick={() => { player.stop(); setPractising(true); }}>🎹 Practise</Button>
         {from > 0 && <Button variant="ghost" onClick={() => setFrom(0)}>Back to the start</Button>}
       </div>
       {advanced && (loop || player.transpose !== 0) && (
@@ -230,8 +238,22 @@ export function ScoreView({ score, onClose, onConduct, note }: {
         </div>
       </div>
 
-      <p className="mt-4 text-sm text-gray-600">Tap the notes, or use the slider under them, to start from that beat. Your part is drawn in green.</p>
-      <div ref={scroller} className="mt-2 overflow-x-auto rounded-xl bg-gray-50 ring-1 ring-navy/10">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        {sheet && (
+          <div className="flex gap-1" role="group" aria-label="How the notes are shown">
+            {(['sheet', 'strip'] as const).map((k) => (
+              <button key={k} type="button" aria-pressed={seen === k} onClick={() => setSeen(k)} className={`tap-sm rounded-lg px-3 text-sm font-bold ring-1 ${seen === k ? 'bg-navy text-white ring-navy' : 'bg-white text-navy ring-navy/20 hover:bg-sky-50'}`}>
+                {k === 'sheet' ? 'Sheet music' : 'Note strip'}
+              </button>
+            ))}
+          </div>
+        )}
+        <p className="min-w-0 flex-1 basis-60 text-sm text-gray-600">Tap the notes, or use the slider under them, to start from that beat.{seen === 'strip' ? ' Your part is drawn in green.' : ''}</p>
+      </div>
+      {sheet && seen === 'sheet' && (
+        <SheetMusic source={sheet} title={score.title} handle={page} onPick={(at) => startFrom(Math.floor(at + 1e-6))} className="mt-2 h-[60dvh] min-h-72 overflow-hidden rounded-xl ring-1 ring-navy/10" />
+      )}
+      {seen === 'strip' && <div ref={scroller} className="mt-2 overflow-x-auto rounded-xl bg-gray-50 ring-1 ring-navy/10">
         <svg
           width={width}
           height={height}
@@ -254,7 +276,7 @@ export function ScoreView({ score, onClose, onConduct, note }: {
           {/* The playhead in the look's own ink, not a colour of its own. */}
           <line ref={head} x1={PAD} x2={PAD} y1={0} y2={height} stroke="currentColor" strokeWidth={2.5} visibility="hidden" data-playhead />
         </svg>
-      </div>
+      </div>}
 
       <label className="mt-3 block">
         <span className="text-sm font-bold text-navy">Start from beat {from + 1}</span>
@@ -268,6 +290,8 @@ export function ScoreView({ score, onClose, onConduct, note }: {
           className="mt-1 w-full accent-teal-700"
         />
       </label>
+
+      <PieceExplained score={score} mine={mine} onConduct={onConduct ? (set) => { player.stop(); onConduct(set); } : undefined} />
 
       <ul className="mt-5 space-y-3">
         {score.lines.map((line) => {
@@ -397,6 +421,7 @@ export function ScoreView({ score, onClose, onConduct, note }: {
           </div>
         </div>
       )}
+      {practising && <Practice score={score} sheet={sheet} piece={piece} onClose={() => setPractising(false)} />}
     </Card>
   );
 }

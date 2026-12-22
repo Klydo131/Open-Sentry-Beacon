@@ -1250,29 +1250,8 @@ body:has([role='dialog']) [data-install-prompt='card'] {
   }
 }
 
-/* The Music room's title and its folder button share one row once there is
-   room, instead of three blocks stacked above every folder. */
 [data-music-room] {
   container: music-room / inline-size;
-}
-.music-head {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-@container music-room (min-width: 760px) {
-  .music-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "title folders" "about about";
-    align-items: center;
-    column-gap: 1.5rem;
-    row-gap: 0.25rem;
-  }
-  .music-title { display: contents; }
-  .music-title h1 { grid-area: title; }
-  .music-title p { grid-area: about; margin-top: 0; }
-  .music-folders { grid-area: folders; }
 }
 
 /* ---- Things that hang off a button ----
@@ -2384,4 +2363,195 @@ body:has([data-conversation-screen]) .tab-bar {
   .sticker-bounce, .sticker-wiggle, .sticker-pulse, .sticker-float { animation: none; }
   .expression-emoji, .sticker-pick, .look-swatch { transition: none; }
   .expression-emoji:active, .sticker-pick:active:not(:disabled), .sticker-pick:hover:not(:disabled) { transform: none; }
+}
+
+/* PRACTICE, full screen (components/music/Practice.tsx). Its own dark bars in
+   every look, like the PDF reader: the sheet is white paper, and the controls
+   must not be mistaken for it. */
+/* THE MUSIC ROOM: bright, flat and round, so it asks to be touched
+   (22 December 2026; the reasons are in docs/MUSIC-RESEARCH.md). One dark ink,
+   one white, and a colour for each note that is the same on a bell, on a key
+   and in a tune. It looks the same under every look: it is an instrument. */
+@font-face {
+  font-family: 'By hand';
+  src: url('/excalidraw/fonts/Excalifont/Excalifont-Regular-a88b72a24fb54c9f94e3b5fdaa7481c9.woff2') format('woff2');
+  font-display: swap;
+}
+.by-hand { font-family: 'By hand', 'Segoe Print', 'Bradley Hand', cursive; }
+.pencil { color: #3f4652; }
+.practice, .band, .music-stage, .music-shelf {
+  --ink: #17213c; --ink-2: #24325a; --sun: #ffd23f; --sun-edge: #c99700; --coral: #ff9583; --coral-edge: #cf5f4c; --sky: #86ccff; --sky-edge: #4394cf; --mint: #74dfb4; --lilac: #cdb9ff; --peach: #ffbe6b;
+}
+.practice { background: var(--ink); color: #ffffff; padding-top: env(safe-area-inset-top); transition: background-color 0.9s; }
+/* Whatever list the screen is written in must not space it (.space-y-5 did). */
+dialog.practice { margin: 0 !important; }
+.sheet-paper { background: #ffffff; color: #17213c; }
+.sheet-size { background: #ffffff; color: #17213c; box-shadow: 0 0 0 2px #d5dbea; }
+/* Light on the notes, and in time a thin line where the beat is. */
+.sheet-lamp { background: radial-gradient(50% 55% at 50% 50%, rgba(255, 200, 30, 0.8), rgba(255, 214, 80, 0.4) 60%, transparent); mix-blend-mode: multiply; }
+.sheet-lamp::before { content: ''; position: absolute; left: 50%; top: -2px; border: 7px solid transparent; border-top: 9px solid #8a5a00; translate: -50% 0; }
+.sheet-lamp[data-sheet-line='moving']::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; border-radius: 3px; background: #8a5a00; translate: -50% 0; }
+.desk { padding: 10px 10px 0; }
+.desk > div:first-child .sheet-paper { border-radius: 20px; }
+.fallboard { flex-shrink: 0; min-height: 56px; }
+.piece-name { font-size: 1.0625rem; font-weight: 800; line-height: 1.25; }
+/* A button that goes down when it is pressed: its edge is its depth. */
+.music-go, .music-round { --edge: var(--sun-edge); background: var(--sun); color: #17213c; border-radius: 16px; box-shadow: 0 4px 0 var(--edge); transition: translate 0.08s, box-shadow 0.08s; }
+.music-round { border-radius: 999px; font-size: 1.125rem; font-weight: 800; }
+.music-go:active, .music-round:active, .pedal[aria-pressed='true'] { translate: 0 3px; box-shadow: 0 1px 0 var(--edge); }
+.music-round:disabled { opacity: 0.45; }
+.pedals { flex-shrink: 0; padding: 12px 0 calc(16px + env(safe-area-inset-bottom, 0px)); }
+.pedal { display: flex; width: clamp(70px, 19.5vw, 88px); height: 60px; flex-direction: column; align-items: center; justify-content: center; border-radius: 20px; }
+.pedal[data-pedal='listen'] { --edge: var(--sky-edge); background: var(--sky); }
+.pedal[data-pedal='play'] { --edge: var(--coral-edge); background: var(--coral); }
+.pedal-side { display: flex; min-width: 54px; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 16px; font-size: 0.8125rem; font-weight: 700; }
+.pedal-side svg { flex-shrink: 0; width: 26px; height: 26px; }
+.pedal-side:disabled { opacity: 0.45; }
+.pedal-side[aria-pressed='true'] { background: var(--mint); color: #17213c; }
+.pedal-side[data-rings] svg { animation: fork-rings 0.09s linear 14 alternate; }
+@keyframes fork-rings { from { transform: translateX(-1px); } to { transform: translateX(1px); } }
+.teachers-line { font-size: 1.05rem; }
+.metronome-box { display: block; width: 100%; }
+.speed-card { width: 168px; }
+/* A candle, and a flame once it is lit. */
+.candle { position: relative; display: block; width: 14px; height: 38px; }
+.candle > b { position: absolute; bottom: 2px; left: 2px; width: 10px; height: 19px; border-radius: 4px; background: #ffffff; opacity: 0.55; }
+.candle > i { position: absolute; left: 1px; bottom: 23px; width: 12px; height: 14px; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: var(--sun); box-shadow: 0 0 16px 5px rgba(255, 210, 63, 0.6); opacity: 0; transform-origin: 50% 100%; }
+.candle[data-lit] > b { opacity: 1; }
+.candle[data-lit] > i { opacity: 1; animation: candle-lit 0.5s ease-out, candle-flame 1.1s ease-in-out 0.5s infinite alternate; }
+.candle:nth-child(2)[data-lit] > i { animation-duration: 0.5s, 1.4s; }
+@keyframes candle-lit { from { transform: scale(0.1); opacity: 0; } 60% { transform: scale(1.7); } }
+@keyframes candle-flame { from { transform: skewX(-4deg) scaleY(0.94); } to { transform: skewX(5deg) scaleY(1.08); } }
+/* Night turns to sunrise, a flame at a time. White reads on every one. */
+.practice[data-flames='1'] { background-color: #38295c; }
+.practice[data-flames='2'] { background-color: #652f63; }
+.practice[data-flames='3'] { background-color: #8e3a58; }
+.practice[data-flames='4'] { background-color: #ab4540; }
+.drawer { flex-shrink: 0; margin: 0 10px; border-radius: 20px; background: var(--ink-2); }
+.speed-card, .counting { background: var(--ink); color: #ffffff; border-radius: 20px; box-shadow: var(--lift-3); }
+.counting { padding: 14px 26px; }
+.note-slip { position: relative; flex-shrink: 0; padding: 16px 12px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0; }
+.practice-choice { background: transparent; color: inherit; border-radius: 14px; box-shadow: inset 0 0 0 2px currentColor; }
+.practice-choice[aria-pressed='true'] { background: var(--sun); color: #17213c; box-shadow: none; }
+.practice-field { background: #ffffff; color: #17213c; }
+.practice-keys { height: clamp(8rem, 27dvh, 15rem); padding: 0 6px; }
+/* A key shows itself the moment it is pressed: some looks fade buttons. */
+.practice-keys button { transition: none !important; }
+.pkey-white { height: calc(100% - 5px); padding-bottom: 8px; border-radius: 0 0 14px 14px; color: #17213c; background-color: #ffffff; background-clip: padding-box; border: 0 solid transparent; border-width: 0 2px; box-shadow: 0 5px 0 -1px #b9c3dc; }
+.pkey-black { padding-bottom: 6px; border-radius: 0 0 10px 10px; color: #ffffff; background-color: #17213c; box-shadow: 0 4px 0 #0a1022, 0 0 0 2px #ffffff22; }
+.pkey-white[data-press] { height: 100%; box-shadow: none; }
+.pkey-black[data-press] { height: calc(62% + 4px); box-shadow: none; }
+.pkey-white[data-want], .pkey-black[data-want] { background-color: var(--sun); color: #17213c; }
+.pkey-white[data-press='good'], .pkey-black[data-press='good'] { background-color: var(--note, var(--sun)); color: #17213c; }
+.pkey-white[data-press='wrong'], .pkey-black[data-press='wrong'] { background-color: #b3261e; color: #ffffff; }
+.pkey-dot { width: 12px; height: 12px; border-radius: 999px; background: #17213c; }
+.pkey-white[data-want] .pkey-dot, .pkey-black[data-want] .pkey-dot { animation: next-key 0.9s ease-in-out infinite; }
+@keyframes next-key { 0%, 100% { transform: none; } 40% { transform: translateY(-9px) scale(1.12, 0.94); } }
+.music-spark { position: absolute; z-index: 30; display: grid; width: 1.5em; height: 1.5em; place-items: center; border-radius: 99px; pointer-events: none; color: #17213c; font-weight: 900; line-height: 1; box-shadow: 0 0 0 2px #17213c; }
+.pkey-name { min-width: 26px; padding: 3px 5px; border-radius: 999px; background: var(--note); color: #17213c; line-height: 1.2; }
+.flash-card { border-radius: 28px; box-shadow: var(--lift-3); rotate: -2deg; }
+.practice button:focus-visible, .practice [tabindex]:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+.practice .sheet-paper button:focus-visible, .practice .sheet-size button:focus-visible, .practice .pkey:focus-visible { outline-color: #1d4ed8; outline-offset: -3px; }
+/* A phone on its side: every line of height goes to the paper. While it plays
+   the pedals go, and Stop is beside the name. */
+@media (max-height: 480px) {
+  .practice-keys { height: 6.25rem; }
+  .fallboard { min-height: 50px; }
+  .desk { padding-top: 5px; }
+  .pedals { padding-block: 5px 9px; }
+  .pedals-running { display: none; }
+  .pedal { height: 46px; border-radius: 16px; }
+  .pedal-side { flex-direction: row; }
+  .note-slip { padding-block: 8px; }
+  .speed-card { padding: 6px 12px; }
+  .speed-card .metronome { display: flex; align-items: center; gap: 12px; }
+  .speed-card .metronome-box { flex-shrink: 0; width: 17dvh; }
+  .speed-card { width: auto; }
+  .teachers-line, .game-count { display: none; }
+}
+@media (min-height: 481px) { .fallboard > .music-go { display: none; } }
+.gold-star { animation: gold-star 0.45s ease-out; }
+@keyframes gold-star { from { transform: scale(2.4); opacity: 0; } 60% { transform: scale(0.9); } }
+
+/* THE WAY IN (components/music/MusicStage.tsx): six bright tiles, one for each
+   part of the Music room. The one in use has the ring, and moves. */
+.music-things { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@container music-room (min-width: 560px) { .music-things { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.music-thing { position: relative; display: flex; min-width: 0; flex-direction: column; align-items: center; padding: 14px 4px 12px; border-radius: 24px; color: #17213c; background: var(--tile); font-size: 1rem; font-weight: 800; transition: translate 0.15s, border-radius 0.25s; }
+.music-thing:hover { translate: 0 -3px; }
+.music-thing:active { translate: 0 2px; }
+.music-thing svg { width: 68px; overflow: visible; }
+.music-thing span { margin-top: 8px; }
+.music-thing[aria-current] { border-radius: 38px; box-shadow: inset 0 0 0 4px #17213c; }
+.music-thing:focus-visible, .bell:focus-visible, .music-book:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.music-stage-plate { margin: 10px 0 0; text-align: center; font-weight: 600; }
+/* A short window, a small laptop or a phone on its side: the tiles lie down, so
+   what they open is still on the first screen. */
+@media (max-height: 760px) and (min-width: 700px) {
+  .music-head { display: flex; align-items: center; gap: 16px; }
+  .music-head { margin-bottom: 8px; }
+  .music-head h1 { white-space: nowrap; }
+  .music-stage .music-thing { flex-direction: row; justify-content: center; gap: 8px; padding: 4px; border-radius: 18px; font-size: 0.85rem; }
+  .music-stage .music-thing svg { flex-shrink: 0; width: 30px; }
+  .music-stage .music-thing span { margin: 0; }
+  .music-stage-plate { display: none; }
+}
+.music-thing g, .music-thing .key-a, .music-thing .key-b, .music-thing .key-c { transform-box: fill-box; transform-origin: 50% 100%; }
+.music-thing .turns { transform-origin: 50% 50%; }
+.music-thing :is(.waves, .key-a, .key-b, .key-c) { opacity: 0; }
+.music-thing[aria-current] .turns { animation: thing-turns 2.4s linear infinite; }
+.music-thing[aria-current] .tips { animation: thing-tips 2.6s ease-in-out infinite; }
+.music-thing[aria-current] .rings { animation: fork-rings 0.09s linear infinite alternate; }
+.music-thing[aria-current] .waves { animation: thing-waves 1.2s ease-out infinite; }
+.music-thing[aria-current] .beats { animation: thing-beats 1.6s ease-in-out infinite; transform-origin: 0 100%; }
+.music-thing[aria-current] .lifts { animation: thing-lifts 3s ease-in-out infinite; transform-origin: 0 50%; }
+.music-thing[aria-current] .key-a { animation: thing-key 1.8s linear infinite; }
+.music-thing[aria-current] .key-b { animation: thing-key 1.8s linear 0.6s infinite; }
+.music-thing[aria-current] .key-c { animation: thing-key 1.8s linear 1.2s infinite; }
+@keyframes thing-turns { to { transform: rotate(360deg); } }
+@keyframes thing-tips { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-7px); } }
+@keyframes thing-waves { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes thing-beats { 0%, 100% { transform: rotate(-14deg); } 25% { transform: rotate(12deg); } 50% { transform: rotate(-24deg); } 75% { transform: rotate(4deg); } }
+@keyframes thing-lifts { 0%, 55%, 100% { transform: none; } 28% { transform: scaleX(0.35) skewY(-9deg); } }
+@keyframes thing-key { 0%, 30% { opacity: 1; } 34%, 100% { opacity: 0; } }
+
+/* THE BAND (components/music/Band.tsx): four players and ten handbells. */
+.band { border-radius: 28px; overflow: hidden; color: #ffffff; background: var(--ink); }
+.band-players { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.band-player { padding: 12px 0 10px; font-size: 0.75rem; }
+@container music-room (min-width: 560px) { .band-player { font-size: 1rem; } }
+.band-player svg { width: 58px; }
+.band-player small { font-size: 0.75rem; font-weight: 600; }
+.band-player[aria-pressed='false'] { background: color-mix(in srgb, var(--tile) 30%, #ffffff); }
+.band-player[aria-pressed='true'] { border-radius: 34px; box-shadow: inset 0 0 0 3px #17213c; }
+.bells { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 4px; padding: 16px 8px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+@container music-room (min-width: 560px) { .bells { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+.bell { display: flex; min-height: 88px; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; border-radius: 16px; font-weight: 800; color: #ffffff; }
+.bell svg { width: calc(56px * var(--size)); max-width: 100%; overflow: visible; transform-origin: 50% 5%; }
+.bell[data-rung] svg { animation: bell-swings 0.9s ease-out; }
+.band-page { height: 84px; border-radius: 14px; background: #ffffff; }
+@keyframes bell-swings { 0% { transform: rotate(0); filter: brightness(1.3) drop-shadow(0 0 12px var(--note)); } 15% { transform: rotate(-22deg) scale(1.12); } 40% { transform: rotate(15deg); } 65% { transform: rotate(-7deg); } 100% { transform: rotate(0); } }
+.music-thing[data-moves] .sticks { animation: player-beats calc(var(--beat) / 2) ease-in-out infinite; }
+.music-thing[data-moves] .shakes { transform-origin: 50% 50%; animation: player-shakes calc(var(--beat) / 2) ease-in-out infinite; }
+.music-thing[data-moves] .sways { animation: player-sways calc(var(--beat) * 2) ease-in-out infinite; }
+.music-thing[data-moves] .pipes { animation: player-sings var(--beat) ease-in-out infinite; }
+@keyframes player-beats { 0%, 100% { transform: none; } 50% { transform: translateY(-7px); } }
+@keyframes player-shakes { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes player-sways { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes player-sings { 0%, 100% { transform: none; } 50% { transform: scaleY(1.07); } }
+
+/* THE SHELF (components/music/LearnPanel.tsx): six bright books. */
+.music-book { position: relative; display: flex; width: 100%; aspect-ratio: 4 / 5; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 6px 12px 12px; border-radius: 10px 22px 22px 10px; text-align: center; color: #17213c; background: linear-gradient(90deg, rgba(23, 33, 60, 0.16) 0 8px, transparent 8px), var(--cloth); transition: translate 0.15s; }
+.music-book:hover { translate: 0 -4px; }
+.music-book[aria-expanded='true'] { translate: 0 -6px; box-shadow: inset 0 0 0 4px #17213c; }
+.music-book strong { font-size: 0.95rem; font-weight: 800; line-height: 1.15; }
+.music-book svg { width: 46%; max-width: 64px; }
+.music-book-bar { display: block; width: 78%; height: 8px; margin-top: 4px; border-radius: 9px; overflow: hidden; background: rgba(23, 33, 60, 0.2); }
+.music-book-bar > i { display: block; height: 100%; border-radius: 9px; background: #17213c; }
+.music-ribbon { position: absolute; right: 6px; top: -10px; padding: 2px 9px; border-radius: 99px; background: #17213c; color: #ffffff; font-size: 0.75rem; font-weight: 800; }
+.music-contents { border-radius: 24px; box-shadow: var(--lift-1); }
+.music-contents .leader { flex: 1; min-width: 16px; border-bottom: 2px dotted #aab4cb; translate: 0 -5px; }
+.music-contents button:hover { background: #eef3ff; }
+@media (prefers-reduced-motion: reduce) { .gold-star, .pkey-white[data-want] .pkey-dot, .pkey-black[data-want] .pkey-dot, .pedal-side[data-rings] svg, .candle[data-lit] > i, .candle:nth-child(2)[data-lit] > i { animation: none; }
+  .bell[data-rung] svg, .music-thing[data-moves] .sticks, .music-thing[data-moves] .shakes, .music-thing[data-moves] .sways, .music-thing[data-moves] .pipes, .music-thing[aria-current] .turns, .music-thing[aria-current] .tips, .music-thing[aria-current] .rings, .music-thing[aria-current] .waves, .music-thing[aria-current] .beats, .music-thing[aria-current] .lifts, .music-thing[aria-current] .key-a, .music-thing[aria-current] .key-b, .music-thing[aria-current] .key-c { animation: none; }
 }

@@ -10,7 +10,7 @@
 // is fetched from anywhere else, and nothing about the PDF leaves the phone.
 
 import { readPdfInk, type PdfJs } from '@/lib/music/pdf-ink';
-import { readPdfScore, type PdfReadReport } from '@/lib/music/pdf-score';
+import { readPdfScore, type PdfPlaces, type PdfReadReport } from '@/lib/music/pdf-score';
 import type { Score } from '@/lib/music/musicxml';
 import { loadPdfJs as loadShared } from '@/lib/pdfjs';
 
@@ -18,7 +18,7 @@ const loadPdfJs = () => loadShared<PdfJs>();
 
 
 /** Read a music PDF's bytes into a Score. Throws with a sentence a person can act on. */
-export async function scoreFromPdf(bytes: Uint8Array, title: string): Promise<{ score: Score; report: PdfReadReport }> {
+export async function scoreFromPdf(bytes: Uint8Array, title: string): Promise<{ score: Score; report: PdfReadReport; places: PdfPlaces }> {
   let pdfjs: PdfJs;
   try {
     pdfjs = await loadPdfJs();

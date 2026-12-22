@@ -229,6 +229,15 @@ async function openRoom(page, label) {
       await page.waitForTimeout(400);
       return true;
     }
+    // The Music room's way in is six things on a piano, each a button
+    // (components/music/MusicStage.tsx, 22 December 2026).
+    const thing = page.getByRole('navigation', { name: 'The Music room' }).getByRole('button', { name: label }).first();
+    if ((await thing.count()) > 0) {
+      if ((await thing.getAttribute('aria-current')) === 'page') return true;
+      await thing.click({ timeout: 5000 });
+      await page.waitForTimeout(400);
+      return true;
+    }
     // EVERY SET OF SUB-ROOMS IS A DROP-DOWN since 30 September 2026
     // (components/SubroomMenu.tsx). Its button names the room you are in; the
     // rooms themselves are options in a list that is only there once it is

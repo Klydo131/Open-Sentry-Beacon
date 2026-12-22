@@ -149,7 +149,8 @@ const contrast = (a, b) => {
   ok(face > 0 && form > 0 && (face < form || face > formEnd),
     'the smiling face is outside the message form, so the form still holds one box and one button');
   const css = read('app/globals.css');
-  const calm = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+  // The block that names the stickers, wherever in the file it stands, and only that block.
+  const calm = css.split('@media (prefers-reduced-motion: reduce)').slice(1).map((b) => b.slice(0, b.search(/\n\}|\}\s*\}/) + 2)).find((b) => b.includes('.sticker-bounce')) ?? '';
   ok(['.sticker-bounce', '.sticker-wiggle', '.sticker-pulse', '.sticker-float'].every((c) => calm.includes(c)) && /animation: none/.test(calm),
     'a sticker does not move for somebody who asked for less motion');
   const motions = new Set(x.STICKERS.map((s) => s.motion));

@@ -229,3 +229,11 @@ export function trailLines<P extends { t: number; s: number }>(points: P[]): P[]
   if (line.length >= TRAIL_LEAST) lines.push(line);
   return lines;
 }
+
+/**
+ * A colour for each note, C to B, the same on a key, a bell and in a tune: the
+ * order music classrooms use (C red, D orange, E yellow, F green, G teal,
+ * A blue, B violet), light enough for dark letters. Never the only sign: the
+ * name is always written too. A black key takes a shade between its neighbours.
+ */
+export const NOTE_COLOUR = ['#ff8f8a', '#ff9f74', '#ffb25e', '#ffca5a', '#ffe066', '#9fe08a', '#7edba8', '#5fd6c6', '#7fc4e4', '#9fb4ff', '#c4aaf8', '#eaa0f0'] as const;

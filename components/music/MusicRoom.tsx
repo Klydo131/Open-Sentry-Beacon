@@ -2,7 +2,7 @@
 
 // The Music room: for everybody who sings, plays, or only listens.
 //
-// Asked for on 4 October 2026. Four
+// Asked for on 4 October 2026. Six
 // folders, one per job:
 //
 //   Listen     the media player, playlists and calming sounds, moved here
@@ -13,6 +13,8 @@
 //              part so a singer can learn theirs
 //   Play       a keyboard; with Advanced, chords in any key and a beat maker
 //              (asked for on 5 October 2026.)
+//   Learn      lessons, hymns and games at the piano, on the sheet itself
+//              (asked for on 22 December 2026)
 //
 // EVERYTHING HAPPENS ON THE PHONE. Nothing in this room talks to the church's
 // database or to anybody else: the microphone is measured and thrown away, a
@@ -26,7 +28,8 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { RoomTabs, useRoom, type Room } from '@/components/Rooms';
+import { useRoom, type Room } from '@/components/Rooms';
+import { MusicStage } from '@/components/music/MusicStage';
 import { Listen } from '@/components/music/Listen';
 import { BeaconSpinner } from '@/components/BeaconLoader';
 import type { RoomTheme } from '@/lib/room-theme';
@@ -42,18 +45,21 @@ const loadTuner = () => import('@/components/music/TunerPanel').then((m) => m.Tu
 const loadConductor = () => import('@/components/music/ConductorPanel').then((m) => m.ConductorPanel);
 const loadPieces = () => import('@/components/music/PiecesPanel').then((m) => m.PiecesPanel);
 const loadPlay = () => import('@/components/music/PlayPanel').then((m) => m.PlayPanel);
+const loadLearn = () => import('@/components/music/LearnPanel').then((m) => m.LearnPanel);
 const opening = () => <BeaconSpinner inline label="Opening" />;
 const TunerPanel = dynamic(loadTuner, { ssr: false, loading: opening });
 const ConductorPanel = dynamic(loadConductor, { ssr: false, loading: opening });
 const PiecesPanel = dynamic(loadPieces, { ssr: false, loading: opening });
 const PlayPanel = dynamic(loadPlay, { ssr: false, loading: opening });
+const LearnPanel = dynamic(loadLearn, { ssr: false, loading: opening });
 
 const ROOMS: Room[] = [
-  { id: 'listen', label: '🎧 Listen' },
-  { id: 'tuner', label: '🎯 Tuner' },
-  { id: 'conductor', label: '🎼 Conductor' },
-  { id: 'pieces', label: '📄 Pieces' },
-  { id: 'play', label: '🎹 Play' },
+  { id: 'listen', label: 'Listen' },
+  { id: 'learn', label: 'Learn' },
+  { id: 'tuner', label: 'Tuner' },
+  { id: 'conductor', label: 'Conductor' },
+  { id: 'pieces', label: 'Pieces' },
+  { id: 'play', label: 'Play' },
 ];
 
 export function MusicRoom({ theme }: { theme?: RoomTheme }) {
@@ -67,6 +73,7 @@ export function MusicRoom({ theme }: { theme?: RoomTheme }) {
       void loadConductor().catch(() => {});
       void loadPieces().catch(() => {});
       void loadPlay().catch(() => {});
+      void loadLearn().catch(() => {});
     };
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
     if (w.requestIdleCallback) {
@@ -79,18 +86,17 @@ export function MusicRoom({ theme }: { theme?: RoomTheme }) {
 
   return (
     <div className="space-y-5" data-music-room>
-      <div className="music-head">
-        <div className="music-title min-w-0">
+      <div>
+        <div className="music-head mb-3 min-w-0">
           <h1 className="text-3xl font-extrabold text-room">🎵 Music</h1>
           <p className="mt-1 text-room-soft">
             For the choir and for anybody who loves music. Everything here works on this phone, and nothing is sent anywhere.
           </p>
         </div>
-        <div className="music-folders shrink-0">
-          <RoomTabs rooms={ROOMS} room={room} onChoose={choose} />
-        </div>
+        <MusicStage room={room} onChoose={choose} />
       </div>
       {room === 'listen' && <Listen theme={theme} />}
+      {room === 'learn' && <LearnPanel />}
       {room === 'tuner' && <TunerPanel />}
       {room === 'conductor' && <ConductorPanel preset={conduct} />}
       {room === 'pieces' && <PiecesPanel onConduct={(set) => { setConduct(set); choose('conductor'); }} />}

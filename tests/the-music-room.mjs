@@ -618,7 +618,7 @@ function zip(files) {
   ok(/blobs\.put\(stored, piece\.id\)/.test(store) && !/blobs\.put\(blob/.test(store) && /new Blob\(\[stored\.bytes\]/.test(store),
      'pieces are kept as bytes, not Blobs, which WebKit (Safari) refuses to store');
   const pieces = code('components/music/PiecesPanel.tsx');
-  ok(/scoreFromText\(await blob\.text\(\)/.test(pieces), 'a score kept on the phone is checked again every time it is opened');
+  ok(/const text = await blob\.text\(\);\s*setOpen\(\{ kind: .score., piece, score: scoreFromText\(text,/.test(pieces), 'a score kept on the phone is checked again every time it is opened');
 
   // FAST: opening Music costs no more than another room. Only Listen is in the
   // page; the rest arrive in idle time and are kept for offline use.
@@ -728,7 +728,7 @@ function wordsOnlyPdf(words) {
   const scoreFile = code('lib/music/score-file.ts');
   const staticImports = ['app', 'components', 'lib'].flatMap((d) => fs.readdirSync(path.join(root, d), { recursive: true })
     .filter((f) => /\.(tsx?|mjs)$/.test(f)).map((f) => path.join(d, f)))
-    .filter((f) => /^import [^;]*['"](pdfjs-dist[^'"]*|@\/lib\/music\/pdf-(read|ink|score))['"]/m.test(code(f)) && !/lib[\\/]music[\\/]pdf-/.test(f));
+    .filter((f) => /^import (?!type )[^;]*['"](pdfjs-dist[^'"]*|@\/lib\/music\/pdf-(read|ink|score))['"]/m.test(code(f)) && !/lib[\\/]music[\\/]pdf-/.test(f));
   ok(/await import\('@\/lib\/music\/pdf-read'\)/.test(scoreFile) && staticImports.length === 0,
      `pdf.js and the reader load only when somebody opens a PDF${staticImports.length ? ` (imported up front by ${staticImports.join(', ')})` : ''}`);
   ok(/new URL\('pdfjs-dist\/legacy\/build\/pdf\.worker\.min\.mjs', import\.meta\.url\)/.test(code('lib/pdfjs.ts')) && /loadPdfJs/.test(code('lib/music/pdf-read.ts')),
@@ -736,7 +736,8 @@ function wordsOnlyPdf(words) {
   ok(/"pdfjs-dist": "\d+\.\d+\.\d+"/.test(read('package.json')), 'pdf.js is pinned to one exact version');
   ok(/bytes\.slice\(\)/.test(scoreFile) && /new Blob\(\[file\]/.test(scoreFile),
      'the PDF kept on the phone is the file itself, not the bytes pdf.js takes over');
-  ok(/piece\.kind === 'score' && piece\.mime === PDF_MIME\) \{[\s\S]{0,200}?scoreFromPdfBytes\(new Uint8Array\(await blob\.arrayBuffer\(\)\)/.test(code('components/music/PiecesPanel.tsx')),
+  ok(/piece\.kind === 'score' && piece\.mime === PDF_MIME\) \{[\s\S]{0,200}?await readPdf\(blob,/.test(code('components/music/PiecesPanel.tsx'))
+     && /function readPdf\([\s\S]{0,300}?scoreFromPdfBytes\(new Uint8Array\(await blob\.arrayBuffer\(\)\)/.test(scoreFile),
      'a PDF kept on the phone is read again, and checked again, every time it is opened');
 }
 

@@ -210,3 +210,8 @@ export function settleIn(el: HTMLElement | null, way: 'forward' | 'back' | 'here
     { id: 'settle-in', duration: MOTION.base, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
   );
 }
+
+/** Play frames on an element, or nothing at all for somebody who asked for less movement. */
+export function play(el: Element, frames: Keyframe[], options: KeyframeAnimationOptions): Animation | null {
+  return prefersLessMotion() || typeof el.animate !== 'function' ? null : el.animate(frames, options);
+}

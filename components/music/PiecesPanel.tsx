@@ -14,17 +14,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Card, EmptyState } from '@/components/ui';
 import { PageScanner } from '@/components/music/PageScanner';
+import { PdfReader } from '@/components/PdfReader';
 import type { ConductSet } from '@/components/music/PieceExplained';
 import { ScoreView } from '@/components/music/ScoreView';
 import { deletePiece, listPieces, pieceBlob, savePiece, type Piece } from '@/lib/music/pieces';
-import { PDF_MIME, SCORE_ACCEPT, readScoreFile, scoreFromPdfBytes, scoreFromText } from '@/lib/music/score-file';
+import { PDF_MIME, SCORE_ACCEPT, readPdf, readScoreFile, scoreFromText } from '@/lib/music/score-file';
 import { humanSize } from '@/lib/localMedia';
 import { downloadBlob } from '@/lib/pdf';
 import type { Score } from '@/lib/music/musicxml';
+import type { SheetSource } from '@/lib/music/sheet-map';
 
 type Open =
   | { kind: 'page'; piece: Piece; blob: Blob; url: string }
-  | { kind: 'score'; piece: Piece; score: Score; note?: string };
+  /** A PDF whose notes could not be read: its pages, to read from. */
+  | { kind: 'pdf'; piece: Piece; blob: Blob }
+  | { kind: 'score'; piece: Piece; score: Score; sheet?: SheetSource; note?: string };
 
 /** What a person should know about notes read from a PDF's print. */
 function pdfNote(uneven: number): string {
@@ -65,10 +69,12 @@ export function PiecesPanel({ onConduct }: { onConduct?: (set: ConductSet) => vo
     const pdf = /\.pdf$/i.test(file.name);
     setBusy(pdf ? 'Reading the PDF…' : 'Opening the score…');
     try {
-      const { score, keep, uneven } = await readScoreFile(file);
-      const piece = await savePiece('score', score.title, keep);
+      const { score, keep, uneven, sheet, why } = await readScoreFile(file);
+      const piece = await savePiece('score', score?.title ?? file.name.replace(/\.pdf$/i, ''), keep);
       await refresh();
-      setOpen({ kind: 'score', piece, score: { ...score, title: piece.title }, note: pdf ? pdfNote(uneven) : undefined });
+      // Kept all the same: it is still the choir's music, to read from.
+      if (!score) setError(`“${piece.title}” is kept, and opens as pages to read. ${why ?? ''}`.trim());
+      else setOpen({ kind: 'score', piece, score: { ...score, title: piece.title }, sheet, note: pdf ? pdfNote(uneven) : undefined });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'This score could not be opened.');
     } finally {
@@ -84,10 +90,11 @@ export function PiecesPanel({ onConduct }: { onConduct?: (set: ConductSet) => vo
       if (!blob) throw new Error('This piece is no longer on this phone.');
       if (piece.kind === 'score' && piece.mime === PDF_MIME) {
         setBusy('Reading the PDF…');
-        const { score, uneven } = await scoreFromPdfBytes(new Uint8Array(await blob.arrayBuffer()), piece.title);
-        setOpen({ kind: 'score', piece, score: { ...score, title: piece.title }, note: pdfNote(uneven) });
+        const { score, uneven, sheet } = await readPdf(blob, piece.title);
+        setOpen(score ? { kind: 'score', piece, score: { ...score, title: piece.title }, sheet, note: pdfNote(uneven) } : { kind: 'pdf', piece, blob });
       } else if (piece.kind === 'score') {
-        setOpen({ kind: 'score', piece, score: scoreFromText(await blob.text(), piece.title) });
+        const text = await blob.text();
+        setOpen({ kind: 'score', piece, score: scoreFromText(text, piece.title), sheet: { kind: 'xml', text } });
       } else {
         setOpen({ kind: 'page', piece, blob, url: URL.createObjectURL(blob) });
       }
@@ -119,7 +126,9 @@ export function PiecesPanel({ onConduct }: { onConduct?: (set: ConductSet) => vo
     );
   }
 
-  if (open?.kind === 'score') return <ScoreView score={open.score} note={open.note} onClose={() => setOpen(null)} onConduct={onConduct} />;
+  if (open?.kind === 'score') return <ScoreView score={open.score} sheet={open.sheet} piece={open.piece.id} note={open.note} onClose={() => setOpen(null)} onConduct={onConduct} />;
+
+  if (open?.kind === 'pdf') return <PdfReader blob={open.blob} title={open.piece.title} onClose={() => setOpen(null)} />;
 
   if (open?.kind === 'page') {
     return (
@@ -160,8 +169,8 @@ export function PiecesPanel({ onConduct }: { onConduct?: (set: ConductSet) => vo
         </div>
         <p className="mt-3 text-xs text-gray-500">
           A score file is MusicXML (.musicxml, .xml or .mxl); MuseScore, Sibelius, Finale and Dorico can all save one.
-          A PDF that MuseScore or Dorico made is read note by note on this phone. A scanned page, or a PDF of a scan,
-          is a picture to read from; it does not play.
+          A PDF that MuseScore or Dorico made is read note by note on this phone, and plays. Any other PDF, a scan
+          included, is kept as pages to read from; it does not play.
         </p>
         {busy && <p role="status" className="mt-3 text-sm font-semibold text-navy">{busy}</p>}
         {error && <p role="alert" className="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">{error}</p>}

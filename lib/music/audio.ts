@@ -64,18 +64,23 @@ export function click(ctx: AudioContext, at: number, accent: boolean, volume = 0
  *   voice  a soft triangle, an "oo" rather than a beep (the default)
  *   organ  the note with its octave and twelfth above, like a few organ stops
  *   flute  a pure tone that breathes in more slowly
+ *   piano  struck, then dying away, the low notes slower than the high
  */
-export const TIMBRES = ['voice', 'organ', 'flute'] as const;
+export const TIMBRES = ['voice', 'organ', 'flute', 'piano'] as const;
 export type Timbre = (typeof TIMBRES)[number];
-export const TIMBRE_NAME: Record<Timbre, string> = { voice: 'Soft voice', organ: 'Organ', flute: 'Flute' };
+export const TIMBRE_NAME: Record<Timbre, string> = { voice: 'Soft voice', organ: 'Organ', flute: 'Flute', piano: 'Piano' };
 
 /** The partials of each sound: [multiple of the note, share of the level, wave]. */
 const PARTIALS: Record<Timbre, [number, number, OscillatorType][]> = {
   voice: [[1, 1, 'triangle']],
   organ: [[1, 0.6, 'sine'], [2, 0.3, 'sine'], [3, 0.15, 'sine']],
   flute: [[1, 1, 'sine']],
+  piano: [[1, 0.9, 'triangle'], [2, 0.3, 'sine'], [3, 0.12, 'sine'], [4.01, 0.06, 'sine']],
 };
-const ATTACK: Record<Timbre, number> = { voice: 0.04, organ: 0.02, flute: 0.09 };
+const ATTACK: Record<Timbre, number> = { voice: 0.04, organ: 0.02, flute: 0.09, piano: 0.006 };
+
+/** How long a struck string takes to die to a third, in seconds: longer the lower it is. */
+const dying = (hz: number) => Math.min(2.4, Math.max(0.35, 260 / hz));
 
 /** Oscillators for one note of a sound, into `gain`, started at `at`. */
 function voices(ctx: AudioContext, gain: GainNode, hz: number, at: number, timbre: Timbre): OscillatorNode[] {
@@ -103,10 +108,36 @@ export function note(ctx: AudioContext, out: AudioNode, hz: number, at: number, 
   const attack = ATTACK[timbre] ?? 0.04;
   gain.gain.setValueAtTime(0.0001, at);
   gain.gain.exponentialRampToValueAtTime(peak, at + attack);
+  if (timbre === 'piano') {
+    gain.gain.setTargetAtTime(0.0001, at + attack, dying(hz));
+    // The damper falls when the key comes up.
+    gain.gain.setTargetAtTime(0.0001, end, 0.05);
+    gain.connect(out);
+    for (const osc of voices(ctx, gain, hz, at, timbre)) osc.stop(end + 0.35);
+    return;
+  }
   gain.gain.setValueAtTime(peak, Math.max(at + attack, end - 0.08));
   gain.gain.exponentialRampToValueAtTime(0.0001, end);
   gain.connect(out);
   for (const osc of voices(ctx, gain, hz, at, timbre)) osc.stop(end + 0.02);
+}
+
+/**
+ * A handbell: its note, the twelfth above that a handbell is tuned to, and a
+ * little metal at the strike, each dying away sooner than the one below it.
+ */
+export function bell(ctx: AudioContext, out: AudioNode, hz: number, at: number, level: number): void {
+  for (const [multiple, share, seconds] of [[1, 1, 2.2], [3, 0.3, 0.9], [5.2, 0.12, 0.25]]) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = hz * multiple;
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, Math.min(1, level) * 0.24 * share), at + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + seconds);
+    osc.connect(gain).connect(out);
+    osc.start(at);
+    osc.stop(at + seconds + 0.02);
+  }
 }
 
 /**
@@ -119,7 +150,8 @@ export function sustain(ctx: AudioContext, out: AudioNode, hz: number, level: nu
   const at = ctx.currentTime;
   const peak = Math.max(0.0001, Math.min(1, level) * 0.22);
   gain.gain.setValueAtTime(0.0001, at);
-  gain.gain.exponentialRampToValueAtTime(peak, at + Math.max(0.03, ATTACK[timbre] ?? 0.04));
+  gain.gain.exponentialRampToValueAtTime(peak, at + (timbre === 'piano' ? ATTACK.piano : Math.max(0.03, ATTACK[timbre] ?? 0.04)));
+  if (timbre === 'piano') gain.gain.setTargetAtTime(0.0001, at + ATTACK.piano, dying(hz));
   gain.connect(out);
   const oscillators = voices(ctx, gain, hz, at, timbre);
   let released = false;

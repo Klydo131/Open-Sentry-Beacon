@@ -6,7 +6,7 @@
 // audio clock the same way the metronome's clicks are.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { closeAudio, note, openAudio, schedule, type Timbre } from '@/lib/music/audio';
+import { click, closeAudio, note, openAudio, schedule, type Timbre } from '@/lib/music/audio';
 import { midiToHz } from '@/lib/music/notes';
 import { clampTempo } from '@/lib/music/beat';
 import type { Score } from '@/lib/music/musicxml';
@@ -28,9 +28,14 @@ export interface ScorePlayer {
    * 'normal' }); while playing, carries on from where it is.
    */
   setMix: (changes: Record<string, Mix>) => void;
-  play: (fromQuarter?: number) => boolean;
+  play: (fromQuarter?: number, practice?: PracticeRun) => boolean;
+  /** In a practice run: this line joins in from here, without a break in the rest. */
+  join: (line: string) => void;
   stop: () => void;
-  /** Where playing has got to, in quarter notes; null when stopped. Read every frame. */
+  /**
+   * Where playing has got to, in quarter notes; null when stopped. Before the
+   * start while a count-in is running. Read every frame.
+   */
   position: () => number | null;
 
   // ADVANCED. Each leaves the score as written until changed, and each change
@@ -44,6 +49,20 @@ export interface ScorePlayer {
   /** How the notes sound. */
   timbre: Timbre;
   setTimbre: (t: Timbre) => void;
+}
+
+/** Playing for somebody to play along with (components/music/Practice.tsx). */
+export interface PracticeRun {
+  /** Quarter notes counted before the music starts. */
+  countIn: number;
+  /** One beat, in quarter notes, for the clicks. */
+  beat: number;
+  /** Keep clicking once the music has started. */
+  click: boolean;
+  /** Stop here rather than at the end of the piece. */
+  to?: number;
+  /** How each line is heard, for this run only. */
+  mix: Record<string, Mix>;
 }
 
 export interface Loop {
@@ -82,7 +101,8 @@ export function useScorePlayer(score: Score | null): ScorePlayer {
   const ctx = useRef<AudioContext | null>(null);
   const master = useRef<GainNode | null>(null);
   const halt = useRef<(() => void) | null>(null);
-  const clock = useRef<{ startAt: number; fromQuarter: number; tempo: number; loop: Loop | null }>({ startAt: 0, fromQuarter: 0, tempo: 90, loop: null });
+  const joined = useRef<Record<string, Mix>>({});
+  const clock = useRef<{ startAt: number; fromQuarter: number; tempo: number; loop: Loop | null; countIn: number }>({ startAt: 0, fromQuarter: 0, tempo: 90, loop: null, countIn: 0 });
 
   /** Silence what is scheduled, but keep the audio clock open. */
   const hush = useCallback(() => {
@@ -115,9 +135,10 @@ export function useScorePlayer(score: Score | null): ScorePlayer {
    * only inside a tap, so a restart that opened a new one from anywhere else
    * would be silent there.
    */
-  const run = useCallback((fromQuarter: number, bpm: number, heard: Record<string, Mix>, shift = 0, round: Loop | null = null, sound: Timbre = 'voice') => {
+  const run = useCallback((fromQuarter: number, bpm: number, heard: Record<string, Mix>, shift = 0, round: Loop | null = null, sound: Timbre = 'voice', practice: PracticeRun | null = null) => {
     if (!score) return false;
     hush();
+    joined.current = practice ? { ...practice.mix } : {};
     let audio = ctx.current;
     if (!audio || audio.state === 'closed') {
       audio = openAudio();
@@ -130,20 +151,22 @@ export function useScorePlayer(score: Score | null): ScorePlayer {
     master.current = out;
 
     const secondsPerQuarter = 60 / bpm;
-    const startAt = audio.currentTime + 0.15;
+    const startAt = audio.currentTime + 0.15 + (practice?.countIn ?? 0) * secondsPerQuarter;
     // A loop starts where it is, or at its beginning when that is outside it.
     const from = round && (fromQuarter < round.from || fromQuarter >= round.to) ? round.from : fromQuarter;
-    clock.current = { startAt, fromQuarter: from, tempo: bpm, loop: round };
+    clock.current = { startAt, fromQuarter: from, tempo: bpm, loop: round, countIn: practice?.countIn ?? 0 };
+    const end = Math.min(score.length, practice?.to ?? score.length);
     // Every note of every line that is heard, in time order. Looping: the notes
     // of the stretch, each cut at its end, played round and round; the first
     // time round starts at `from`, which may be part-way in.
-    const inLoop = (n: { start: number }) => !round || (n.start >= round.from && n.start < round.to);
+    const inLoop = (n: { start: number }) => (!round || (n.start >= round.from && n.start < round.to)) && n.start < end;
     const queue = score.lines
       .flatMap((line) => {
         const level = LEVEL[heard[line.id] ?? 'normal'];
-        return level === 0 ? [] : line.notes.filter(inLoop).map((n) => ({
+        return level === 0 && !practice ? [] : line.notes.filter(inLoop).map((n) => ({
           n: round ? { ...n, length: Math.min(n.length, round.to - n.start) } : n,
           level,
+          line: line.id,
         }));
       })
       .sort((a, b) => a.n.start - b.n.start);
@@ -153,7 +176,22 @@ export function useScorePlayer(score: Score | null): ScorePlayer {
     let roundAt = 0;
     const roundLength = round ? (round.to - round.from) * secondsPerQuarter : 0;
     const clockNow = audio;
+    // The clicks: the count-in, and through the music when asked. The first
+    // beat of a bar is the bright one.
+    const bars = score.bars ?? [];
+    let beat = practice ? from - practice.countIn : Infinity;
+    const clicksTo = practice ? (practice.click ? end : from) : -Infinity;
     halt.current = schedule(clockNow, (until) => {
+      while (practice && beat < clicksTo - 1e-6) {
+        const at = startAt + (beat - from) * secondsPerQuarter;
+        if (at >= until) break;
+        const first = beat < from ? beat <= from - practice.countIn + 1e-6 : bars.some((b) => Math.abs(b - beat) < 1e-3);
+        click(clockNow, Math.max(at, clockNow.currentTime), first);
+        const step = beat + practice.beat;
+        // A bar shorter than its time starts the count again.
+        const bar = beat < from - 1e-6 ? undefined : bars.find((b) => b > beat + 1e-3 && b < step - 1e-3);
+        beat = bar ?? step;
+      }
       for (;;) {
         if (next >= queue.length) {
           if (!round || !queue.length) break;
@@ -162,15 +200,16 @@ export function useScorePlayer(score: Score | null): ScorePlayer {
           next = 0;
           if (startAt + roundAt >= until) break;
         }
-        const { n, level } = queue[next];
+        const { n, line } = queue[next];
+        const level = practice ? LEVEL[joined.current[line] ?? 'normal'] : queue[next].level;
         const offset = round && roundAt > 0 ? roundAt + (n.start - round.from) * secondsPerQuarter : (n.start - from) * secondsPerQuarter;
         const at = startAt + offset;
         if (at >= until) break;
-        note(clockNow, out, midiToHz(n.midi + shift), at, n.length * secondsPerQuarter * 0.95, level, sound);
+        if (level > 0) note(clockNow, out, midiToHz(n.midi + shift), at, n.length * secondsPerQuarter * 0.95, level, sound);
         next++;
       }
       // The end of the piece, and a beat to let the last note ring. A loop plays until stopped.
-      if (!round && clockNow.currentTime > startAt + (score.length - from) * secondsPerQuarter + 1) stop();
+      if (!round && clockNow.currentTime > startAt + (end - from) * secondsPerQuarter + 1) stop();
     });
     setPlaying(true);
     return true;
@@ -179,14 +218,18 @@ export function useScorePlayer(score: Score | null): ScorePlayer {
   const position = useCallback(() => {
     const audio = ctx.current;
     if (!audio || !master.current) return null;
-    const { startAt, fromQuarter, tempo: t, loop: round } = clock.current;
-    const played = Math.max(0, audio.currentTime - startAt) * (t / 60);
+    const { startAt, fromQuarter, tempo: t, loop: round, countIn } = clock.current;
+    const played = Math.max(-countIn, (audio.currentTime - startAt) * (t / 60));
     if (!round) return fromQuarter + played;
     // Round and round: the first time round started at fromQuarter.
     return loopPosition(round, fromQuarter - round.from + played);
   }, []);
 
-  const play = useCallback((fromQuarter = 0) => run(fromQuarter, tempo, mix, transpose, loop, timbre), [run, tempo, mix, transpose, loop, timbre]);
+  const play = useCallback((fromQuarter = 0, practice?: PracticeRun) => (practice
+    ? run(fromQuarter, tempo, practice.mix, 0, null, timbre, practice)
+    : run(fromQuarter, tempo, mix, transpose, loop, timbre)), [run, tempo, mix, transpose, loop, timbre]);
+
+  const join = useCallback((line: string) => { joined.current[line] = 'normal'; }, []);
 
   // Hidden or left: silent, like the metronome.
   useEffect(() => {
@@ -215,6 +258,7 @@ export function useScorePlayer(score: Score | null): ScorePlayer {
       if (playing && at !== null) run(at, tempo, next, transpose, loop, timbre);
     },
     play,
+    join,
     stop,
     position,
     transpose,

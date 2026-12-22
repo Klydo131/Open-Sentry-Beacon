@@ -9,8 +9,14 @@ Two promises hold for the whole room:
 - **Nothing is sent anywhere.** Everything in it is worked out on the phone or
   computer you are holding. It never talks to the church's database, so it
   works the same in a church's own app and in the sample church.
-- **It works with no signal.** Once the room has been opened, all five of its
+- **It works with no signal.** Once the room has been opened, all six of its
   folders open again in a church hall with no connection.
+
+The way in is six bright tiles: a record (**Listen**), books (**Learn**), a
+tuning fork (**Tuner**), a baton (**Conductor**), a page of music (**Pieces**)
+and a piano (**Play**). Tap one to open it; the one you are in has a ring round
+it, and its picture moves. If your phone
+is set to show less movement, they keep still.
 
 Every folder opens simple. At the end of the Tuner, the Conductor, a score and
 Play there is a tick box, **Advanced settings**, that opens the rest. It is off
@@ -45,6 +51,59 @@ with their picture, and keep playing when you walk to another room.
 > What somebody listens to is nobody else's business. The vault and the
 > playlists live on the device and are never uploaded. Music you add here is
 > also listed in **My Files**, where each file has its own Play button.
+
+## Learn: play your first notes, and then a hymn
+
+**Learn** teaches the piano a minute at a time. The keys are on the screen, so
+you need no piano, and nothing is locked: if you already read music, go
+straight to the hymns.
+
+**A colour for each note.** C is red, D orange, E yellow, F green, G teal, A
+blue and B violet, on the keys, on the bells and in your tunes, much as in many
+music classrooms. The name is always written too.
+
+**It moves when you play.** A right key throws a note into the air, the bells
+swing, the players keep the beat, and stars throw a handful at the end. A wrong
+key throws nothing. If your phone is set to reduce motion, all of it is still.
+
+There are six books: First notes, Rhythm, Two hands, Scales and signs,
+Chords, and the hymnal, with twelve hymns in four parts and their words. Tap a
+book to see what is in it. **Next** marks the book with your next lesson.
+
+1. Tap **Start the first lesson**. The music opens with a piano under it,
+   and a line in handwriting says what the lesson teaches.
+2. Press one of the three big buttons:
+   - **Listen** plays it while a lamp moves over the notes.
+   - **Learn** waits for you. The next keys light up, a wrong key shows a cross,
+     and the music moves on when you have found the right one.
+   - **Play** counts you in and keeps time. The notes you catch turn green, and
+     nothing else is said until the end.
+3. Press the same button again to stop. At the end the teacher's red pencil shows
+   what to look at: a ring is a note you missed, a cross a key that is not in
+   the music. Two gold stars can be earned in Learn, the third by playing it in
+   time. **Learn bars** takes you back to the two bars that went worst.
+
+**The candles and the choir.** Right notes light the four candles on the piano,
+one at a time, and the night behind the piano turns to sunrise. None is ever
+blown out. In a hymn, each flame brings another
+voice in to sing with you, the bass first, until the whole choir is there. Play
+a whole hymn well and it ends with an Amen. In **Options**, *The other voices*
+can sing all the time instead, or stay silent.
+
+**The metronome.** Slide its weight down to go faster, up to go slower, or use
+**−** and **+**. On a phone, tap the speed beside the title to bring it out.
+
+**My note** is a tuning fork: it gives you your first note. **Options** holds
+the rest: which hand or part you play, which bars, the clicks and the sound. On
+a phone, turn it on its side to see more keys.
+
+**Sing it, or play your own instrument.** Tap **Sing**. The piano makes room for
+the music, and your voice is drawn over the notes as a line in blue pencil. It
+hears one note at a time, so choose one hand or one part. In Play, wear
+headphones, or it hears the phone as well as you. It keeps nothing.
+
+**Two games** are under the shelf: **Read the note** shows a card and asks for
+its key, and **Echo the tune** plays a few notes for you to play back.
 
 ## Tuner: which note, and is it in tune
 
@@ -227,8 +286,13 @@ the photo (such as where it was taken) is kept either.
    silenced.
 3. Slow it down to learn it, and tap any note to start from there.
 
-The score is drawn as notes on a strip, higher notes higher and longer notes
-longer: what a singer learning a part needs. It is not printed notation.
+The score opens as **Sheet music**, with a line that follows the playing. A PDF
+is shown as its own printed pages. **Note strip** shows it another way, higher
+notes higher and longer notes longer, with your part in green, for anybody who
+does not read music.
+
+**Practise** opens it on the whole screen with a piano under it, to Listen,
+Learn or Play exactly as in the **Learn** folder.
 
 A score read from a PDF says so under its title: *Read from the PDF's printed
 notes, on this phone. Check it against the page before the choir learns from
@@ -240,13 +304,13 @@ time you open it.
 >
 > A PDF exported by a notation program carries its notes as exact symbols, and
 > those are read. On 80 Bach chorales made with MuseScore that it had never
-> seen, it read 99.78% of the notes exactly right. A **scanned** PDF, or
-> a photo saved as a PDF, is only a picture: Pieces says so, and you can keep it
-> with **Scan a page** to read from instead. PDFs from older Sibelius and Finale
-> use their own music fonts and are not read yet. Tuplets, repeats, second
-> verses and grace notes are not read.
+> seen, it read 99.78% of the notes exactly right; on 49 much harder pieces
+> (quartets, piano music, madrigals), 94.5%. A **scanned** PDF, or a photo saved
+> as a PDF, is only a picture, and PDFs from older Sibelius and Finale use their
+> own music fonts: Pieces says so, and keeps them as pages to read from. Repeats,
+> second verses and grace notes are not read.
 
-**About this piece.** Above the strip, the score explains itself, from its own
+**About this piece.** Under the notes, the score explains itself, from its own
 markings:
 
 - one or two sentences on its character, such as *Unhurried and bright:
@@ -285,9 +349,24 @@ semitones*. Unticking Advanced plays the score as written again.
 > reading, and scores play from MusicXML files and from PDFs that notation
 > programs made.
 
-## Play: a keyboard, chords and your own beat
+## Play: a band, bells, a keyboard and your own beat
 
 **Play** is for making music, not only practising it.
+
+**The band.** For everybody, and most of all for somebody who plays nothing.
+
+1. Tap a player, **Drum**, **Shaker**, **Bass** or **Organ**, and they join
+   in. Tap again and they rest. **Start the band** brings in all four.
+2. Ring the ten **bells**. Every bell fits what the band is playing, so there is
+   no wrong one. Slide a finger along them to ring them all. On a computer, the
+   keys **1** to **0** ring them.
+3. What you ring comes round again every four bars, so you can add to it and
+   build a tune. It is drawn underneath, a mark for each bell. **Rub out my
+   tune** begins afresh.
+
+Choose the kind of music above the players: *Joyful*, *Gentle*, *Marching* or
+*Clapping*. Your tune stays and moves to the new key. Nothing is scored, and
+nothing is recorded: only where you rang each bell is kept, on this phone.
 
 ![Play on a phone: an octave of keys at the choir's concert pitch.](../../screenshots/complete/phone-guide-music-5-play.jpg)
 
@@ -334,6 +413,8 @@ Leaving Play, or locking the phone, stops every sound.
 | Your music, video and playlists | On this device | Only you, on this device |
 | Your clean pages and scores | On this device, in the Music room's own store | Only you, on this device |
 | Concert pitch, the conductor's settings, saved tempos and beats, the notes you chose to sing, and which folders have Advanced open | On this device | Only you |
+| Your tune in the band | On this device | Only you |
+| Your stars and best scores in Learn and Practise | On this device | Only you |
 | Sound from the microphone | Nowhere: measured and thrown away | Nobody |
 
 Because it is all on the device, a new phone starts with an empty Music room.

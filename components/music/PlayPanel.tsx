@@ -2,9 +2,9 @@
 
 // The Play folder: somewhere to make music, not only learn it.
 //
-// Asked for on 5 October 2026.. Simple is a keyboard: an octave
-// to pick out a tune, played by touch, several keys at once. Advanced adds a
-// choice of sound, chord buttons in the keys a church sings in, and a beat
+// Asked for on 5 October 2026.. Simple is a band to play with
+// (components/music/Band.tsx, 22 December 2026) and a keyboard: an octave to
+// pick out a tune, played by touch, several keys at once. Advanced adds a choice of sound, chord buttons in the keys a church sings in, and a beat
 // maker: sixteen steps of bass drum, snare and hi-hat, kept on the phone.
 //
 // One audio clock for the whole folder, opened by the first tap (an iPhone
@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Card } from '@/components/ui';
 import { AdvancedToggle, useAdvanced } from '@/components/music/Advanced';
+import { Band } from '@/components/music/Band';
 import { TIMBRES, TIMBRE_NAME, closeAudio, drum, note, openAudio, schedule, sustain, type Timbre } from '@/lib/music/audio';
 import { A4_DEFAULT, clampA4, midiName, midiToHz } from '@/lib/music/notes';
 import {
@@ -36,7 +37,7 @@ interface Clock {
    * Something is sounding (a held key, the beat maker): do not close for quiet
    * until every one of them has said it is done.
    */
-  busy: (who: 'keys' | 'beat', on: boolean) => void;
+  busy: (who: 'keys' | 'beat' | 'band', on: boolean) => void;
   /** A sound has finished: close after IDLE_MS of quiet. */
   idle: () => void;
   /** Bumped whenever the clock is closed, so whatever was using it stops. */
@@ -102,6 +103,7 @@ export function PlayPanel() {
 
   return (
     <div className="space-y-5" data-music-play>
+      <Band clock={clock} />
       <Keyboard clock={clock} a4={a4} timbre={sound} />
       <Card className="p-5">
         <AdvancedToggle

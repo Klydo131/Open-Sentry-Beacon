@@ -636,6 +636,8 @@ async function deskPhoto(page) {
       await page.locator('[data-panel="score-view"]').waitFor({ timeout: 8000 }).catch(() => {});
       const refused = await page.locator('[data-music-pieces] [role="alert"]').innerText().catch(() => '');
       ok(/Sing, my soul/.test(await say(page, '[data-score-title]')), `${size}: a MusicXML score opens with its own title${refused ? ` (it said: ${refused})` : ''}`);
+      // It opens on its sheet (22 December 2026; tests/e2e/practice.js walks that). The strip is a tap away.
+      await page.getByRole('button', { name: 'Note strip' }).click();
       // The parts to sing and mix; About this piece lists them again, and is not counted.
       const parts = await page.locator('[data-panel="score-view"] li').evaluateAll((els) => els.filter((e) => !e.closest('[data-piece-explained]')).length);
       ok(parts === 4, `${size}: every part is listed (${parts})`);
@@ -930,6 +932,7 @@ async function deskPhoto(page) {
           await page.getByRole('button', { name: '■ Stop' }).click();
           await openFolder(page, 'Pieces');
           await page.locator('[data-score-input]').setInputFiles(FIXTURE);
+          await page.getByRole('button', { name: 'Note strip' }).click();
           await page.locator('[data-score-roll]').waitFor({ timeout: 10000 });
           await page.locator('#score-mine').selectOption({ index: 1 });
           const yours = await shows(page, '[data-line][data-mine] rect', 'fill');
@@ -940,7 +943,10 @@ async function deskPhoto(page) {
           await page.getByRole('button', { name: /Stop/ }).first().click();
           ok(yours >= 3 && others >= 3 && head >= 3,
              `${look}: on the score, your part, the other parts and the playhead all show (${yours.toFixed(1)}, ${others.toFixed(1)}, ${head.toFixed(1)}:1)`);
-          await page.locator('[data-subroom-toggle]').click();
+          // The way into Music is things on a piano now, so the list of folders is Settings'.
+          ok((await page.locator('.music-thing').count()) === 6 && await shows(page, '.music-thing span', 'color') >= 4.5, `${look}: the names under the things on the piano can be read`);
+          await page.goto(`${BASE}/settings`, { waitUntil: 'networkidle' });
+          await page.locator('[data-subroom-toggle]').first().click();
           const list = page.locator('[data-subroom-menu] [role="listbox"]');
           await list.waitFor();
           const alpha = await list.evaluate((el) => {

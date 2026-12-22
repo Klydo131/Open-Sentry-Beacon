@@ -142,12 +142,16 @@ are in and how many there are; tap it to see them all, then tap one to go there.
 
 **Music**, in the Menu, is for everybody: the choir, and anybody who loves
 music. Everything in it happens on your phone, and nothing is sent anywhere. It
-has five folders. Each opens simple; tick **Advanced settings** at the end of a
+has six folders. Each opens simple; tick **Advanced settings** at the end of a
 folder for more, and untick it to put the folder back as it was.
 
 - **Listen** plays your own music and videos, in playlists if you like, and has
   calming sounds for the background. Your music is still in My Files as well,
   and each file there has its own Play button for a quick listen.
+- **Learn** teaches the piano a minute at a time, with the keys on the screen:
+  short lessons, twelve hymns and two games. It lights the next key and waits
+  for you, or counts you in and says how it went, in stars. Playing well lights
+  candles, and in a hymn each one brings another voice in to sing with you.
 - **Tuner** is a dial with the note in the middle. Tap the round **microphone**
   button and sing or play: the marker leans left when you are flat (♭), right
   when you are sharp (♯), and the dial says **✓ In tune** inside the green band.
@@ -174,7 +178,9 @@ folder for more, and untick it to put the folder back as it was.
   to start from anywhere. In **Advanced**: move it up or down to suit your
   voices, loop a hard passage, silence your own part to sing it, and choose
   the sound.
-- **Play** is a piano keyboard: press and hold a key to hear it. In
+- **Play** begins with a band: bring in the drum, shaker, bass and organ, and
+  ring the bells over them. Every bell fits, and your tune comes round again.
+  Under it is a piano keyboard: press and hold a key to hear it. In
   **Advanced**: the chords of any key a tap each, and a beat maker with a bass
   drum, snare and hi-hat, with your own beats saved by name.
 
