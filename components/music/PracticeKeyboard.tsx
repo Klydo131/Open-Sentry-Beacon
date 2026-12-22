@@ -15,8 +15,12 @@ import { noteRises } from '@/lib/music/sparks';
 
 /** A white key is never narrower than this: a fingertip. */
 const KEY_MIN = 38;
+/** While the piece plays by itself nobody presses: the whole piano fits, however narrow. */
+const KEY_SEEN = 8;
+/** Below this a key's name does not fit on it. */
+const KEY_NAMED = 30;
 
-export function PracticeKeyboard({ low, high, lit, near, onDown, onUp, names = true, className = '' }: {
+export function PracticeKeyboard({ low, high, lit, near, onDown, onUp, sounding, names = true, className = '' }: {
   low: number;
   high: number;
   /** The keys to press now. */
@@ -26,6 +30,8 @@ export function PracticeKeyboard({ low, high, lit, near, onDown, onUp, names = t
   /** Returns false for a wrong key, which is shown red. */
   onDown: (midi: number) => boolean;
   onUp: (midi: number) => void;
+  /** The piece is playing by itself, and these are the notes sounding: they go down as if played. */
+  sounding?: readonly number[];
   /** Write each key's name on it. */
   names?: boolean;
   className?: string;
@@ -45,7 +51,7 @@ export function PracticeKeyboard({ low, high, lit, near, onDown, onUp, names = t
 
   const keys = useMemo(() => Array.from({ length: high - low + 1 }, (_, i) => low + i), [low, high]);
   const whites = useMemo(() => keys.filter((k) => !isBlack(k)), [keys]);
-  const wide = Math.max(KEY_MIN, width / whites.length);
+  const wide = Math.max(sounding ? KEY_SEEN : KEY_MIN, width / whites.length);
   const leftOf = useCallback((midi: number) => whites.filter((w) => w < midi).length * wide, [whites, wide]);
 
   // The computer's letters play the octave the next note is in.
@@ -110,7 +116,7 @@ export function PracticeKeyboard({ low, high, lit, near, onDown, onUp, names = t
   const nudge = (by: number) => { if (box.current) box.current.scrollLeft += by * wide * 7; };
   const key = (midi: number) => {
     const black = isBlack(midi);
-    const pressed = down.find((d) => d.midi === midi);
+    const pressed = down.find((d) => d.midi === midi) ?? (sounding?.includes(midi) ? { good: true } : undefined);
     const want = lit.includes(midi);
     const letter = keyLetter(midi - base);
     return (
@@ -147,7 +153,7 @@ export function PracticeKeyboard({ low, high, lit, near, onDown, onUp, names = t
         <span className="key-hint" aria-hidden>{letter}</span>
         {want && !pressed && <span aria-hidden className="pkey-dot mb-1" />}
         {pressed && !pressed.good && <span aria-hidden className="text-lg leading-none">✕</span>}
-        {names && !black && <span className="pkey-name" aria-hidden>{midi % 12 === 0 ? midiName(midi) : midiName(midi).replace(/\d+$/, '')}</span>}
+        {names && !black && wide >= KEY_NAMED && <span className="pkey-name" aria-hidden>{midi % 12 === 0 ? midiName(midi) : midiName(midi).replace(/\d+$/, '')}</span>}
       </button>
     );
   };

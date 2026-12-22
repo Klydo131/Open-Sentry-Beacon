@@ -57,7 +57,7 @@ const WATCH = () => {
       await page.goto(`${BASE}/music?room=learn`, { waitUntil: 'networkidle' });
 
       // THE WAY IN: six bright tiles, one in use
-      const things = page.getByRole('navigation', { name: 'The Music room' }).getByRole('button');
+      const things = page.locator('.music-stage [data-room]');
       ok((await things.count()) === 6 && (await things.nth(1).getAttribute('aria-current')) === 'page', `${size}: the way in is six bright tiles, Learn the one in use`);
       ok((await things.evaluateAll((all) => all.every((b) => { const r = b.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && b.querySelector('span').getBoundingClientRect().width <= r.width; }))), `${size}: each is big enough to touch, its name whole`);
       await shot('room');
@@ -239,6 +239,25 @@ const WATCH = () => {
         await shot(`score-${kind}`);
         await page.getByRole('button', { name: /Practise$/ }).click();
         await sheetReady();
+        // Listening: the printed notes light as they sound, and the same keys go down, in the same colours.
+        await page.locator('[data-pedal="listen"]').click();
+        const seen = await page.evaluate(async () => {
+          let lit = 0; let agreed = 0; let most = 0;
+          const start = performance.now();
+          while (performance.now() - start < 7000 && agreed < 12) {
+            await new Promise((r) => setTimeout(r, 60));
+            const lamps = [...document.querySelectorAll('dialog [data-sheet-lights] ellipse')].filter((e) => e.style.display !== 'none').map((e) => e.getAttribute('fill').toLowerCase());
+            const down = [...document.querySelectorAll('dialog [data-pkey][data-press="good"]')].map((k) => k.style.getPropertyValue('--note').trim().toLowerCase());
+            if (lamps.length) lit += 1;
+            most = Math.max(most, down.length);
+            if (down.length && down.every((c) => lamps.includes(c))) agreed += 1;
+          }
+          const keys = document.querySelector('dialog [data-practice-keys] [role="group"]');
+          return { lit, agreed, most, whole: keys.scrollWidth <= keys.clientWidth + 2 };
+        });
+        ok(seen.agreed >= 12 && seen.most >= 2 && seen.whole, `${size}: ${name}: listening, the notes light on the sheet and the same keys go down on a whole piano (${JSON.stringify(seen)})`);
+        await shot(`listen-${kind}`);
+        await page.locator('dialog button:visible', { hasText: 'Stop' }).first().click();
         await page.locator('[data-pedal="learn"]').click();
         const count = async () => page.locator('[data-mark="right"]').count();
         for (let i = 0; i < 4; i++) await want.click();

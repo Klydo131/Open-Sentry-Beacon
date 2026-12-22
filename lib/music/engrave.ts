@@ -103,7 +103,8 @@ function mapOf(osmd: InstanceType<Osmd['OpenSheetMusicDisplay']>, zoom: number):
                 places.push({ at, x: x * px, sys });
                 // A tied note is one note, where it starts.
                 if (note.isRest() || (note.NoteTie && note.NoteTie.StartNote !== note)) continue;
-                map.spots.push({ at, midi: note.halfTone + 12, x: x * px, y: y * px, sp: px });
+                const held = note.NoteTie ? note.NoteTie.Duration : note.Length;
+                map.spots.push({ at, to: at + held.RealValue * 4, midi: note.halfTone + 12, x: x * px, y: y * px, sp: px });
               }
             }
           }

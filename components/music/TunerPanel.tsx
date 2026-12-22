@@ -18,17 +18,27 @@ import { Button, Card } from '@/components/ui';
 import { useTuner } from '@/lib/music/tuner';
 import {
   A4_DEFAULT, A4_MAX, A4_MIN, CONCERT_PITCHES, IN_TUNE_CENTS, STEADY_READINGS,
-  clampA4, heardA, midiName, midiToHz, pitchWords, writtenFor, type InstrumentKey,
+  NOTE_COLOUR, clampA4, heardA, midiName, midiToHz, pitchWords, toSemitones, writtenFor, type InstrumentKey,
 } from '@/lib/music/notes';
 import { closeAudio, note, openAudio } from '@/lib/music/audio';
 import { AdvancedToggle, useAdvanced } from '@/components/music/Advanced';
 import { Drone, InstrumentChoice, PitchTrail } from '@/components/music/TunerAdvanced';
 import { SingTheNote } from '@/components/music/SingTheNote';
+import { OctaveLamp, Strings, Stripes } from '@/components/music/TunerStrings';
+import { handful } from '@/lib/music/sparks';
+import { BASS_LOWEST_HZ, STRINGED, STRING_IN_TUNE, StringTicks, pegWords, stringHeard, type StringedId } from '@/lib/music/strings';
 
 /** The calibration a choir chose, remembered on this phone. A convenience only. */
 const A4_KEY = 'beacon:music-a4';
 /** The instrument whose notes the tuner shows (Advanced), remembered on this phone. */
 const INSTRUMENT_KEY = 'beacon:music-instrument';
+/** What is being tuned, a voice or a stringed instrument, remembered on this phone. */
+const TUNING_KEY = 'beacon:music-tuning';
+/** A string's note, played to tune by, and how long after it the tuner is deaf to the phone's own sound. */
+const STRING_SECONDS = 2;
+const DEAF_MS = 350;
+/** What a black key is also called. */
+const FLAT_NAME: Record<string, string> = { 'C♯': 'D♭', 'D♯': 'E♭', 'F♯': 'G♭', 'G♯': 'A♭', 'A♯': 'B♭' };
 
 /** The pitch pipe's notes: low C for the basses to high C for the sopranos. */
 const PIPE_NOTES = Array.from({ length: 25 }, (_, i) => 48 + i);
@@ -123,8 +133,67 @@ export function TunerPanel() {
   const matching = match.state === 'listening';
 
   const listening = status === 'listening';
-  const cents = reading?.cents ?? 0;
-  const inTune = reading !== null && Math.abs(cents) <= IN_TUNE_CENTS;
+  // TUNING STRINGS. The nearest string is found, or the one tapped is waited
+  // for; the dial then shows how far from THAT note, however far it is.
+  const [tuning, setTuningState] = useState<StringedId | null>(null);
+  const strings = STRINGED.find((x) => x.id === tuning) ?? null;
+  const [chosen, setChosen] = useState<number | null>(null);
+  const [done, setDone] = useState<ReadonlySet<number>>(new Set());
+  const ticks = useRef(new StringTicks());
+  const stage = useRef<HTMLElement>(null);
+  const [deaf, setDeaf] = useState(false);
+  const hears = useRef(0);
+  useEffect(() => () => window.clearTimeout(hears.current), []);
+  const { setLowest } = tuner;
+  const setTuning = useCallback((id: StringedId | null) => {
+    setTuningState(id);
+    setChosen(null);
+    ticks.current = new StringTicks();
+    setDone(new Set());
+    setLowest(id === 'bass' ? BASS_LOWEST_HZ : undefined);
+  }, [setLowest]);
+  useEffect(() => {
+    try {
+      const kept = localStorage.getItem(TUNING_KEY);
+      const was = STRINGED.find((x) => x.id === kept);
+      if (was) setTuning(was.id);
+    } catch { /* a convenience only */ }
+  }, [setTuning]);
+  const chooseTuning = (id: StringedId | null) => {
+    setTuning(id);
+    try { localStorage.setItem(TUNING_KEY, id ?? ''); } catch { /* a convenience only */ }
+  };
+  const chooseString = (i: number) => {
+    if (!strings) return;
+    if (chosen === i) { setChosen(null); return; }
+    setChosen(i);
+    // The phone's own note is not the string's: nothing is judged while it sounds.
+    setDeaf(true);
+    window.clearTimeout(hears.current);
+    hears.current = window.setTimeout(() => setDeaf(false), STRING_SECONDS * 1000 + DEAF_MS);
+    tone.play([{ hz: midiToHz(strings.strings[i], a4), seconds: STRING_SECONDS, label: midiName(strings.strings[i]) }]);
+  };
+  const semitones = reading ? toSemitones(reading.hz, a4) : null;
+  const heardString = strings && semitones !== null && !deaf ? stringHeard(strings.strings, semitones, chosen) : null;
+  useEffect(() => {
+    if (!strings || !reading || deaf) return;
+    const s = toSemitones(reading.hz, a4);
+    if (held || s === null) { ticks.current.rest(); return; }
+    const { index, cents: off } = stringHeard(strings.strings, s, chosen);
+    const before = ticks.current.done.size;
+    const now = ticks.current.hear(index, off, performance.now());
+    if (now || ticks.current.done.size !== before) setDone(new Set(ticks.current.done));
+    if (now) handful(stage.current, ticks.current.done.size === strings.strings.length ? 3 : 1, NOTE_COLOUR);
+  }, [reading, held, deaf, strings, chosen, a4]);
+
+  // How far off, exactly, and as it is written.
+  const exact = strings ? heardString?.cents ?? null : reading && semitones !== null ? (semitones - reading.midi) * 100 : null;
+  const cents = strings ? Math.round(exact ?? 0) : reading?.cents ?? 0;
+  const inTune = exact !== null && Math.abs(cents) <= (strings ? STRING_IN_TUNE : IN_TUNE_CENTS);
+  const target = strings && heardString ? strings.strings[heardString.index] : null;
+  const face = target !== null ? { name: midiName(target).replace(/\d+$/, ''), octave: Number(midiName(target).match(/\d+$/)?.[0]) } : strings ? null : shown;
+  const also = !strings && reads === null && reading ? FLAT_NAME[reading.name] : undefined;
+  const colour = exact === null ? undefined : NOTE_COLOUR[(((target ?? reading?.midi ?? 0) % 12) + 12) % 12];
   const [pitchOpen, setPitchOpen] = useState(false);
   const [more, setMore] = useState(false);
 
@@ -134,35 +203,44 @@ export function TunerPanel() {
     // beside Sing the note. tuner-shell and tuner-grid in app/globals.css.
     <div className="tuner-shell" data-music-tuner>
      <div className="tuner-grid" data-advanced={advanced ? 'true' : 'false'}>
-      <Card className="tuner-main p-5">
+      <section ref={stage} className="tuner-main stage relative p-4" data-in-tune={inTune ? '' : undefined}>
         <h2 className="sr-only">Tuner</h2>
+        <div className="chips" role="group" aria-label="What to tune">
+          {[{ id: null, name: 'Any' }, ...STRINGED].map((x) => (
+            <button key={x.name} type="button" className="chip" aria-pressed={tuning === x.id} onClick={() => chooseTuning(x.id)} data-tuning={x.id ?? 'any'}>{x.name}</button>
+          ))}
+        </div>
         <div className="flex flex-col items-center text-center" data-tuner-reading>
-          <Gauge cents={reading ? cents : null} inTune={inTune}>
-            <p className="text-7xl font-extrabold leading-none tabular-nums text-navy" aria-label={shown ? `${shown.name} ${shown.octave}` : 'No note'}>
-              {shown ? <>{shown.name}<span className="text-3xl text-gray-500">{shown.octave}</span></> : <span className="opacity-25">♪</span>}
+          <div className="tuner-face">
+            <Gauge cents={exact === null ? null : cents} inTune={inTune} />
+            <p className="tuner-note" style={{ background: colour }} data-lit={colour ? '' : undefined} aria-label={face ? `${face.name} ${face.octave}` : 'No note'}>
+              {face ? <>{face.name}<span>{face.octave}</span></> : listening ? '♪' : ''}
             </p>
-          </Gauge>
+            {/* The face is the button: tap it to listen, tap it again to stop. */}
+            <button
+              type="button"
+              onClick={() => (listening ? tuner.stop() : void tuner.start())}
+              disabled={status === 'asking'}
+              aria-label={listening ? 'Stop listening' : 'Start listening'}
+              className={`tuner-mic ${listening ? 'tuner-mic-on' : ''}`}
+              data-tuner-mic
+            >
+              {listening ? <i aria-hidden /> : <MicIcon />}
+            </button>
+          </div>
+          <Stripes cents={exact} inTune={inTune} />
           {reads !== null && reading && (
-            <p className="mt-1 text-sm font-semibold text-gray-600" data-tuner-sounds>Sounds as {reading.name}{reading.octave}</p>
+            <p className="mt-1 text-sm font-semibold" data-tuner-sounds>Sounds as {reading.name}{reading.octave}</p>
           )}
-          <p className={`mt-3 min-h-7 text-lg font-bold tabular-nums ${inTune ? 'text-[color:var(--music-accent)]' : 'text-navy'}`} data-tuner-verdict>
-            {!reading ? '' : inTune ? '✓ In tune' : cents < 0 ? `♭ ${Math.abs(cents)}` : `♯ ${cents}`}
+          <p className="mt-2 min-h-8 text-2xl font-extrabold tabular-nums" style={inTune ? { color: 'var(--mint)' } : undefined} data-tuner-verdict>
+            {!listening ? <span className="text-lg" aria-hidden data-tuner-mic-label>Tap to listen</span> : exact === null ? <span className="text-lg opacity-80">{!strings ? 'Listening' : deaf ? 'Hear it' : 'Play a string'}</span> : strings ? pegWords(exact) : inTune ? '✓ In tune' : cents < 0 ? `♭ ${Math.abs(cents)}` : `♯ ${cents}`}
           </p>
-          <p className="min-h-5 text-xs tabular-nums text-gray-500" data-tuner-hz>
-            {reading ? `${reading.hz.toFixed(1)} Hz` : ''}
-            {a4 !== A4_DEFAULT && <span className="font-semibold text-[color:var(--music-accent)]" data-tuner-against>{reading ? ' · ' : ''}A = {a4}</span>}
+          {strings && <Strings of={strings} sounding={heardString?.index ?? null} chosen={chosen} done={done} onChoose={chooseString} />}
+          {!strings && <OctaveLamp midi={reads ?? reading?.midi ?? null} />}
+          <p className="min-h-5 text-sm tabular-nums opacity-80" data-tuner-hz>
+            {reading ? `${also ? `${also} · ` : ''}${reading.hz.toFixed(1)} Hz` : ''}
+            {a4 !== A4_DEFAULT && <span className="font-semibold" data-tuner-against>{reading ? ' · ' : ''}A = {a4}</span>}
           </p>
-          <button
-            type="button"
-            onClick={() => (listening ? tuner.stop() : void tuner.start())}
-            disabled={status === 'asking'}
-            aria-label={listening ? 'Stop listening' : 'Start listening'}
-            className={`tap mt-3 grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full shadow-md transition-transform hover:scale-105 active:scale-95 disabled:opacity-50 motion-reduce:transition-none motion-reduce:hover:scale-100 ${listening ? 'tuner-mic-on' : 'bg-navy text-white'}`}
-            data-tuner-mic
-          >
-            {listening ? <span aria-hidden="true" className="block h-5 w-5 rounded-md bg-current" /> : <MicIcon />}
-          </button>
-          <p className="mt-2 text-xs font-semibold text-gray-500" aria-hidden="true" data-tuner-mic-label>{listening ? 'Listening' : 'Tap to listen'}</p>
         </div>
 
         {status === 'denied' && (
@@ -175,8 +253,8 @@ export function TunerPanel() {
             This browser cannot use a microphone here. Try another browser.
           </p>
         )}
-        <p className="mt-4 text-center text-xs text-gray-500">🔒 Nothing is recorded.</p>
-      </Card>
+        <p className="mt-2 text-center text-xs opacity-80">🔒 Nothing is recorded.</p>
+      </section>
 
       <div className="tuner-side">
       <PitchPipe a4={a4} />
@@ -389,12 +467,12 @@ const arc = (from: number, to: number, r: number) => {
   return `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} A ${r} ${r} 0 0 1 ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
 };
 
-function Gauge({ cents, inTune, children }: { cents: number | null; inTune: boolean; children: ReactNode }) {
+function Gauge({ cents, inTune }: { cents: number | null; inTune: boolean }) {
   const outer = onDial(cents ?? 0, DIAL.r + 10);
   const inner = onDial(cents ?? 0, DIAL.r - 22);
   return (
     <div
-      className="tuner-gauge relative w-full max-w-[20rem] text-navy"
+      className="tuner-gauge relative w-full max-w-[21rem]"
       role="meter"
       aria-label="How far off the note"
       aria-valuemin={-50}
@@ -407,8 +485,8 @@ function Gauge({ cents, inTune, children }: { cents: number | null; inTune: bool
         <path
           d={arc(-IN_TUNE_CENTS, IN_TUNE_CENTS, DIAL.r)}
           fill="none"
-          stroke="var(--music-accent)"
-          strokeOpacity={inTune ? 0.9 : 0.5}
+          stroke="var(--mint)"
+          strokeOpacity={inTune ? 1 : 0.55}
           strokeWidth="16"
           data-tuner-zone
         />
@@ -420,7 +498,7 @@ function Gauge({ cents, inTune, children }: { cents: number | null; inTune: bool
         {/* Perfect pitch: the bold line at the top. */}
         <line
           x1={onDial(0, DIAL.r + 12).x} y1={onDial(0, DIAL.r + 12).y} x2={onDial(0, DIAL.r - 24).x} y2={onDial(0, DIAL.r - 24).y}
-          stroke="currentColor" strokeWidth="4" strokeLinecap="round" className="text-navy" data-tuner-centre
+          stroke="currentColor" strokeWidth="4" strokeLinecap="round" data-tuner-centre
         />
         <text x={onDial(-50, DIAL.r).x - 6} y={DIAL.cy - 18} textAnchor="middle" className="fill-current text-[15px] font-bold" opacity="0.45">♭</text>
         <text x={onDial(50, DIAL.r).x + 6} y={DIAL.cy - 18} textAnchor="middle" className="fill-current text-[15px] font-bold" opacity="0.45">♯</text>
@@ -429,12 +507,11 @@ function Gauge({ cents, inTune, children }: { cents: number | null; inTune: bool
           <line
             x1={outer.x} y1={outer.y} x2={inner.x} y2={inner.y}
             stroke="currentColor" strokeWidth="9" strokeLinecap="round"
-            className={inTune ? 'text-[color:var(--music-accent)]' : 'text-navy'}
+            style={{ color: inTune ? 'var(--mint)' : 'var(--sun)' }}
             data-tuner-needle
           />
         )}
       </svg>
-      <div className="absolute inset-x-0 bottom-6 flex justify-center">{children}</div>
     </div>
   );
 }

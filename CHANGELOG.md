@@ -10,6 +10,51 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 22 December 2026 (night): the Bible beside the notes
+
+- **Nothing to do for a copy** beyond taking the update. No database update, no
+  new package, no new outside service, and the security policy is unchanged.
+- **A Bible button in the Study Room** opens the Bible next to the page, or over
+  the foot of the screen on a phone and a tablet. Tap verses to add them to the
+  page as a quote that says where it is from, to copy them, or to say them from
+  memory with more words hidden at each step.
+- **Two translations are in the repository**, the World English Bible and the
+  King James Version, as plain files in `public/bible/`. They are there, and not
+  fetched from a Bible website, so that no other company learns what a member
+  reads and a book once opened works with no signal. It adds 8 MB to a clone.
+- **Nobody downloads it by opening the app.** The panel arrives when it is first
+  opened, a book when it is first read, and all of it only when somebody asks.
+  The books have a cache of their own, so an update does not fetch them again.
+- **The words may not be changed:** the name World English Bible is a trademark
+  that asks for that. `tests/the-bible-beside-the-notes.mjs` holds a digest of
+  both texts. Where they come from, what each owner asks and how to make them
+  again: [docs/BIBLE-TEXTS.md](docs/BIBLE-TEXTS.md).
+- **The Study Room's four ways to start are smaller on a phone,** so the shelf
+  of pages is on the first screen.
+
+## 22 December 2026 (night): the Music room is a place of its own
+
+- **To do for a copy:** nothing. No database update and no setting to change.
+- **The installed app may turn sideways.** `app/manifest.ts` held it upright
+  (`orientation: 'portrait'`); it now follows the phone. Android picks the
+  change up when it refreshes the installed app, which can take a day.
+- **Music leaves the app's bars behind**, as the Study Room does: **Leave**, its
+  six parts, and the instrument. Across the top when held upright, down the left
+  sideways and on a computer. On a phone **Turn sideways** turns it.
+- **The piece plays itself, and shows you.** In Listen each printed note lights
+  as it sounds and the piano under the sheet goes down with it, timed to when
+  the sound leaves the speaker, not when it was asked for.
+- **The tuner tunes strings:** guitar, ukulele, bass and violin. It finds the
+  string, says tighten or loosen, and ticks it when it holds. Stripes crawl
+  until the note is right. It now hears a bass's lowest string.
+- **Listen is a record player,** and the calming sounds sit side by side.
+- **A PDF made to freeze the app is refused:** octave signs are capped, and a
+  reading that takes 12 seconds is given up. Signing out also forgets which Bible
+  books and chapter were open on the device.
+- **PDFs read better still:** clefs and keys that change in the middle of a
+  line, and the *8va* signs. Numbers in `docs/MUSIC-RESEARCH.md`.
+- **Play is fairer:** it learns whether you lean early or late, and says so.
+
 ## 22 December 2026 (evening): learning to play, on real sheet music
 
 - **To do for a copy:** run `npm ci` with the update. No database update and no

@@ -11,7 +11,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Card } from '@/components/ui';
-import { PlayerPanel } from '@/components/PlayerBar';
+import { PlayerPanel } from '@/components/music/PlayerPanel';
 import { Playlists } from '@/components/Playlists';
 import { listMedia, type MediaMeta } from '@/lib/localMedia';
 import { saveFilesFromInput, savedMessage } from '@/lib/save-media';

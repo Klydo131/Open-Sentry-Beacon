@@ -147,12 +147,8 @@ export function PiecesPanel({ onConduct }: { onConduct?: (set: ConductSet) => vo
 
   return (
     <div className="space-y-5" data-music-pieces>
-      <Card className="p-5">
-        <h2 className="text-xl font-bold text-navy">Pieces</h2>
-        <p className="mt-1 text-sm text-gray-600">
-          Your choir&rsquo;s music on this phone. Scan a printed page to read it clean, or open a score file or a
-          music PDF to hear every part and learn yours.
-        </p>
+      <section className="stage p-4" data-pieces-stage>
+        <h2 className="text-xl font-extrabold">Your music, and it plays</h2>
         <input
           ref={scoreRef}
           type="file"
@@ -163,18 +159,20 @@ export function PiecesPanel({ onConduct }: { onConduct?: (set: ConductSet) => vo
           aria-hidden
           data-score-input
         />
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button variant="gold" onClick={() => setScanning(true)}>📷 Scan a page</Button>
-          <Button onClick={() => scoreRef.current?.click()} disabled={!!busy}>🎼 Open a score or PDF</Button>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <button type="button" className="piece-way" style={{ ['--tile' as string]: '#cdb9ff' }} onClick={() => scoreRef.current?.click()} disabled={!!busy}>
+            🎼 Open a score or PDF<small>It plays, and teaches you your part</small>
+          </button>
+          <button type="button" className="piece-way" style={{ ['--tile' as string]: '#ffd23f' }} onClick={() => setScanning(true)}>
+            📷 Scan a page<small>A clean page to read from</small>
+          </button>
         </div>
-        <p className="mt-3 text-xs text-gray-500">
-          A score file is MusicXML (.musicxml, .xml or .mxl); MuseScore, Sibelius, Finale and Dorico can all save one.
-          A PDF that MuseScore or Dorico made is read note by note on this phone, and plays. Any other PDF, a scan
-          included, is kept as pages to read from; it does not play.
+        <p className="mt-3 text-sm opacity-90">
+          Plays: MusicXML from any notation app, and PDFs made by MuseScore or Dorico. A scanned PDF is kept as pages to read.
         </p>
-        {busy && <p role="status" className="mt-3 text-sm font-semibold text-navy">{busy}</p>}
+        {busy && <p role="status" className="mt-3 text-sm font-semibold">{busy}</p>}
         {error && <p role="alert" className="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">{error}</p>}
-      </Card>
+      </section>
 
       {pieces === null ? null : pieces.length === 0 ? (
         <EmptyState title="No pieces yet" hint="Scan a page or open a score file, and it is kept here on this phone." />
@@ -183,7 +181,7 @@ export function PiecesPanel({ onConduct }: { onConduct?: (set: ConductSet) => vo
           {pieces.map((piece) => (
             <li key={piece.id}>
               <Card className="flex flex-wrap items-center gap-3 p-4">
-                <span className="text-2xl" aria-hidden>{piece.kind === 'score' ? '🎼' : '📄'}</span>
+                <span className="piece-cover" style={{ ['--tile' as string]: piece.kind === 'score' ? '#cdb9ff' : '#ffd23f' }} aria-hidden>{piece.kind === 'score' ? '🎼' : '📄'}</span>
                 <div className="min-w-0 flex-1 basis-48">
                   <p className="truncate font-semibold text-navy">{piece.title}</p>
                   <p className="text-sm text-gray-500">{piece.mime === PDF_MIME ? 'Score from a PDF' : KIND_LABEL[piece.kind]} · {humanSize(piece.size)}</p>

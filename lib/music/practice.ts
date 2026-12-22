@@ -14,6 +14,7 @@
 // is never marked wrong: only a pressed key can be.
 
 import type { Score } from '@/lib/music/musicxml';
+import { Feel, type Timing } from '@/lib/music/timing';
 
 export interface Target {
   /** When, in quarter notes. */
@@ -128,10 +129,15 @@ export class Learner {
 /** How far from its moment a note may be and still be that note, in seconds. */
 export const EARLY_LATE_S = 0.25;
 
-/** PLAY: the music keeps going, and each note is judged. */
+/**
+ * PLAY: the music keeps going, and each note is judged. From where this
+ * player's notes have been falling, not from the bare beat, so a speaker that
+ * is late, or a steady lean, does not turn right notes into wrong ones.
+ */
 export class Judge {
   private readonly targets: (Target & { hit: boolean; over: boolean })[];
   readonly marks: Mark[] = [];
+  private readonly feel = new Feel();
   right = 0;
   missed = 0;
   wrong = 0;
@@ -142,35 +148,45 @@ export class Judge {
   }
 
   private get slack(): number { return (EARLY_LATE_S * this.tempo) / 60; }
+  private get lean(): number { return (this.feel.centre * this.tempo) / 60; }
   get total(): number { return this.targets.length; }
+  /** How early or late the right notes were. */
+  get timing(): Timing { return this.feel.timing; }
 
   /** A key was pressed at this moment of the piece. */
-  press(midi: number, at: number): Mark {
+  press(midi: number, moment: number): Mark {
+    const at = moment - this.lean;
     let best: (typeof this.targets)[number] | null = null;
     for (const t of this.targets) {
       if (t.at > at + this.slack) break;
       if (t.hit || t.over || t.midi !== midi || t.at < at - this.slack) continue;
       if (!best || Math.abs(t.at - at) < Math.abs(best.at - at)) best = t;
     }
-    if (best) return this.hit(best);
-    const mark: Mark = { at, midi, kind: 'wrong' };
+    if (best) return this.hit(best, moment);
+    const mark: Mark = { at: moment, midi, kind: 'wrong' };
     this.wrong++;
     this.marks.push(mark);
     return mark;
   }
 
-  /** The microphone heard this note at this moment: right for any note due or being held. */
-  hear(midi: number, at: number): Mark | null {
+  /**
+   * The microphone heard this note at this moment: right for any note due or
+   * being held. `began`: when that sound started, which is what was early or late.
+   */
+  hear(midi: number, moment: number, began = moment): Mark | null {
+    const at = moment - this.lean;
     for (const t of this.targets) {
       if (t.at > at + this.slack) break;
       if (t.hit || t.over || !samePitch(t.midi, midi)) continue;
-      if (at <= t.at + Math.max(this.slack, t.length)) return this.hit(t);
+      if (at <= t.at + Math.max(this.slack, t.length)) return this.hit(t, began);
     }
     return null;
   }
 
-  private hit(t: Target & { hit: boolean }): Mark {
+  private hit(t: Target & { hit: boolean }, moment: number): Mark {
     t.hit = true;
+    // A note still sounding from before was not begun for this one.
+    if (Math.abs(moment - t.at) <= this.slack + Math.abs(this.lean)) this.feel.add(((moment - t.at) * 60) / this.tempo);
     this.right++;
     const mark: Mark = { at: t.at, midi: t.midi, kind: 'right' };
     this.marks.push(mark);
@@ -178,7 +194,8 @@ export class Judge {
   }
 
   /** The music has got to `at`: whatever has gone by unplayed was missed. Returns the new misses. */
-  pass(at: number, heard = false): Mark[] {
+  pass(moment: number, heard = false): Mark[] {
+    const at = moment - this.lean;
     const out: Mark[] = [];
     for (const t of this.targets) {
       if (t.at > at) break;

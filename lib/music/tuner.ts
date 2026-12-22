@@ -19,7 +19,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { clampA4, readFrequency, A4_DEFAULT, type Reading } from '@/lib/music/notes';
-import { LONG_WINDOW, PitchTracker } from '@/lib/music/pitch-tracker';
+import { LONG_WINDOW, LOWEST_HZ, PitchTracker } from '@/lib/music/pitch-tracker';
 
 /**
  * The screen is told at most this often, about thirty times a second: as fast
@@ -46,6 +46,8 @@ export interface Tuner {
    * needle's smoothing: what Sing the note judges from. Returns the way to stop.
    */
   onReading: (listen: ReadingListener) => () => void;
+  /** Listen lower than a voice goes, for a bass guitar; with nothing, as usual. */
+  setLowest: (hz?: number) => void;
 }
 
 export function useTuner(): Tuner {
@@ -63,6 +65,8 @@ export function useTuner(): Tuner {
   const turn = useRef(0);
   const a4Now = useRef(a4);
   a4Now.current = a4;
+  const lowest = useRef(LOWEST_HZ);
+  const setLowest = useCallback((hz = LOWEST_HZ) => { lowest.current = hz; }, []);
   const listeners = useRef(new Set<ReadingListener>());
   const onReading = useCallback((listen: ReadingListener) => {
     listeners.current.add(listen);
@@ -114,7 +118,7 @@ export function useTuner(): Tuner {
     // Into the analyser only: nothing is connected to the speakers, so the
     // tuner never plays the room back to itself.
     audio.createMediaStreamSource(media).connect(analyser);
-    const tracker = new PitchTracker(audio.sampleRate);
+    let tracker = new PitchTracker(audio.sampleRate);
     const buffer = new Float32Array(LONG_WINDOW);
     stream.current = media;
     ctx.current = audio;
@@ -124,6 +128,7 @@ export function useTuner(): Tuner {
     const listen = () => {
       frame.current = requestAnimationFrame(listen);
       const now = performance.now();
+      if (tracker.lowest !== lowest.current) tracker = new PitchTracker(audio.sampleRate, lowest.current);
       analyser.getFloatTimeDomainData(buffer);
       const heard = tracker.push(buffer, now);
       listeners.current.forEach((listen) => listen(heard ? heard.raw : null, now));
@@ -158,5 +163,5 @@ export function useTuner(): Tuner {
   // Stable, so a screen can call it from an effect without running it again.
   const setA4 = useCallback((hz: number) => setA4State(clampA4(hz)), []);
 
-  return { status, reading, held, a4, setA4, start, stop, onReading };
+  return { status, reading, held, a4, setA4, start, stop, onReading, setLowest };
 }

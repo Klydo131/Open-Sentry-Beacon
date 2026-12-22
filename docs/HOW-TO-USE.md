@@ -145,9 +145,14 @@ music. Everything in it happens on your phone, and nothing is sent anywhere. It
 has six folders. Each opens simple; tick **Advanced settings** at the end of a
 folder for more, and untick it to put the folder back as it was.
 
-- **Listen** plays your own music and videos, in playlists if you like, and has
+- **Listen** is a record player. It plays your own music and videos, in playlists if you like, and has
   calming sounds for the background. Your music is still in My Files as well,
   and each file there has its own Play button for a quick listen.
+- **The room is a place of its own**, like the Study Room: the app's bars are
+  away, and **Leave** brings them back. On a phone tap **Turn sideways**, or turn
+  the phone on its side: the sheet is on top and the piano runs across the bottom.
+  An iPhone cannot be turned by a button, so turn it by hand, with its rotation
+  lock off.
 - **Learn** teaches the piano a minute at a time, with the keys on the screen:
   short lessons, twelve hymns and two games. It lights the next key and waits
   for you, or counts you in and says how it went, in stars. Playing well lights
@@ -156,7 +161,11 @@ folder for more, and untick it to put the folder back as it was.
   button and sing or play: the marker leans left when you are flat (♭), right
   when you are sharp (♯), and the dial says **✓ In tune** inside the green band.
   Your phone asks once whether the app may use the microphone; it records
-  nothing. Tap the button again to stop. **Starting note** plays a note for the
+  nothing. Tap the button again to stop. The stripes crawl while you are out and
+  stand still when you are right. To tune an instrument, tap **Guitar**,
+  **Ukulele**, **Bass** or **Violin** and play a string: it finds which one,
+  says **Tighten** or **Loosen**, and ticks it once it holds. Tap a string to
+  hear its note and tune only that one. **Starting note** plays a note for the
   choir, like a pitch pipe. **Concert pitch** (tap it to open) is where the
   choir's A sits: 440 is the standard; tap 442 or 432 and you hear the new A,
   and to match an organ or a piano, ask for its A and tap **Listen for the A**.
@@ -164,9 +173,8 @@ folder for more, and untick it to put the folder back as it was.
   it, and it says **Perfect**, **Close** or **Try again** (and what you sang),
   with a burst of notes for Perfect. On a computer, type the note (**A S D F G
   H J K** are C to C, **Z** and **X** the octave); on a tablet or a computer
-  the dial and the keyboard sit side by side, and on a computer the Music room
-  keeps the whole width (your desk waits in the tab on the right edge), so the
-  dial, both octaves and your grade fit one laptop screen. **More tools** holds a line drawing your
+  the dial and the keyboard sit side by side, so the dial, both octaves and your
+  grade fit one laptop screen. **More tools** holds a line drawing your
   voice over the last ten seconds, a **drone** to sing against, and the notes
   as a clarinet, trumpet, saxophone or horn reads them.
 - **Pieces** keeps your choir's music. **Scan a page**: take a photo of a printed
@@ -289,6 +297,12 @@ schedule and nothing you are behind on. Open one, read it, and mark it done when
 you have finished.
 
 ![Study. Your lessons, at your own pace.](screenshots/walkthrough/04-explorer-study.png)
+
+**The Study Room** is for your own notes. On a page, tap **Bible** to read beside
+what you are writing: the World English Bible or the King James Version. Type a
+place such as *John 3 16*, or a word to look for. Tap a verse, then **Add to my
+page** to put it in your notes, or **From memory** to say it with more words
+hidden each time.
 
 ### Church
 

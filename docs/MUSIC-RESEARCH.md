@@ -219,6 +219,66 @@ this app.
 walks press keys), Bluetooth headphones, which delay sound by up to a fifth of
 a second, and any iPhone.
 
+## Following the notes as they sound (22 December 2026)
+
+**What it takes.** Three things have to agree: when a note is meant, when it is
+heard, and where it is printed. The reader already knew the place of every note
+on the page (`lib/music/sheet-map.ts`); it now also knows when each one stops,
+ties included. So while a piece plays, each printed head lights in its note's
+colour for as long as it sounds, and the same key goes down on the piano below.
+
+**The delay nobody sees.** A phone hands sound to its speaker late: a few
+hundredths of a second, and up to a fifth of one over Bluetooth
+([web.dev](https://web.dev/articles/audio-output-latency)). A light drawn when
+the note is *asked for* is therefore early. The browser says how late it is, in
+`outputLatency` and
+[`getOutputTimestamp`](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/getOutputTimestamp);
+`lib/music/timing.ts` takes the light back by that much, never by more than half
+a second, because a browser that reports nonsense must not move the page.
+
+**Judging the player by the same clock.** A steady player who is always four
+hundredths late is playing in time with what they hear. After four notes Play
+takes the middle of how far they lean and judges from there, up to 0.15 s, and
+says so at the end instead of taking stars away.
+
+**The PDF reader, measured again,** on the same music as above. Added: clefs and
+keys that change in the middle of a line, *8va* and *8vb*, and a stem that
+decides a chord's direction as a whole. "In its bar" does not punish a piece
+whose answer file counts a pickup bar differently.
+
+| | Exactly right before | now | In its bar before | now |
+|---|---|---|---|---|
+| 51 pieces it was improved on | 87.5% | **89.6%** | 95.9% | **98.2%** |
+| 49 pieces it was not | 94.5% | **95.3%** | 94.7% | **95.6%** |
+
+Pitch alone is right for 99.7% and 99.9% of notes. The second set had been read
+once before, so it is no longer strictly unseen.
+
+**What comes next, if wanted:** the page following a player who wanders, slows
+and goes back ([Matchmaker](https://arxiv.org/html/2510.10087v1) is the open
+research tool for it). Learn already waits for each note, which is the useful
+half for a beginner.
+
+## Tuning strings (22 December 2026)
+
+**What good tuners do** is a needle to get close and stripes to finish: the eye
+sees a crawl long before it sees a needle move a hair. The stripes here run at
+three pixels a second for each cent, so one cent takes twelve seconds to pass
+and is still plainly moving.
+
+**Measured on made-up plucked strings** (stretched overtones, sharp at the
+pluck, as a full sound and as a phone's thin microphone hears it): guitar,
+ukulele and violin read within 2 cents and the first reading came within a tenth
+of a second, with no wrong note. Part of that error is the string's own: a stiff
+string sounds a little sharp of its length. A bass read within 3 cents, or 6.5
+through a thin microphone. Its lowest string, 41 Hz, was not heard at all before;
+the tuner now listens down to 36 Hz, but only with **Bass** chosen, because a
+lamp hums at 50 or 60. A real instrument has not been tried.
+
+**A model was looked at and left:** [SwiftF0](https://arxiv.org/html/2508.18440v1)
+and CREPE are better in loud noise, but each is a trained network to download and
+run, for a gain a quiet room does not need.
+
 ## How exact the tuner is (14 October 2026)
 
 Asked for with **Sing the note, then. So the tuner's ear was measured

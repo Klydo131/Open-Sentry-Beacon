@@ -476,17 +476,18 @@ async function deskPhoto(page) {
         const keys = await page.locator('[data-sing-keys] button').count();
         const now = await page.locator('[data-sing-now]').boundingBox();
         const ends = now ? Math.round(now.y + now.height) : null;
-        ok(deskTab && keys === 24 && await beside('.tuner-main', '[data-sing]') && ends !== null && ends <= 661,
-           `${size}, 1300 x 615: the desk waits in its drawer, and the dial, both octaves and the grade are on the first screen (desk tab ${deskTab}, ${keys} keys, the grade ends at ${ends}px of 661)`);
+        ok(!deskTab && keys === 24 && await beside('.tuner-main', '[data-sing]') && ends !== null && ends <= 661,
+           `${size}, 1300 x 615: the desk is put away, and the dial, both octaves and the grade are on the first screen (desk tab ${deskTab}, ${keys} keys, the grade ends at ${ends}px of 661)`);
         await page.setViewportSize({ width: 1680, height: 1050 });
         await page.waitForTimeout(400);
         ok(await beside('.tuner-main', '[data-sing]'), `${size}, wide: Sing the note sits beside the dial`);
-        ok(!(await page.locator('[data-desk-tab]').isVisible()), `${size}, 1680 wide: there is room for the desk beside the page again`);
+        ok(!(await page.locator('[data-desk-tab]').isVisible()), `${size}, 1680 wide: the room keeps the whole width`);
       }
       await page.locator('#music-advanced-tuner').uncheck();
       if (size === 'computer') {
         await page.waitForTimeout(300);
-        ok(await beside('.tuner-main', '[data-pitch-pipe]'), `${size}, wide: without Advanced, the settings sit beside the dial`);
+        const settings = await page.locator('[data-pitch-pipe]').boundingBox();
+        ok(settings && settings.y + settings.height <= page.viewportSize().height, `${size}, wide: without Advanced, the dial and its settings are on one screen`);
         await page.setViewportSize({ width, height });
         await page.waitForTimeout(300);
       }
@@ -515,7 +516,7 @@ async function deskPhoto(page) {
         b = await hand.evaluate((el) => `${el.getAttribute('cx')},${el.getAttribute('cy')}`);
       }
       ok(a !== b, `${size}: the baton moves (${a} then ${b})`);
-      ok(await page.locator('[data-baton] circle.fill-teal-700').count() === 1, `${size}: the beat it is on is lit`);
+      ok(await page.locator('[data-baton] circle[data-lit]').count() === 1, `${size}: the beat it is on is lit`);
       // Tap the beat five times, and check the tempo against when the taps
       // actually landed, not against the half second the walk meant: on a
       // busy CI machine a click can arrive hundreds of milliseconds late

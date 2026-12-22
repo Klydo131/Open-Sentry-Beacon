@@ -22,7 +22,7 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK  ' : 'FAIL'}  ${msg}`); if
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'beacon-practice-'));
 const file = path.join(out, 'p.mjs');
 await build({
-  stdin: { contents: ['practice', 'sheet-map', 'tunes', 'lessons', 'hymns', 'games', 'musicxml', 'band', 'play'].map((e) => `export * from './lib/music/${e}';`).join('\n'), resolveDir: root, loader: 'ts' },
+  stdin: { contents: ['practice', 'timing', 'sheet-map', 'tunes', 'lessons', 'hymns', 'games', 'musicxml', 'band', 'play'].map((e) => `export * from './lib/music/${e}';`).join('\n'), resolveDir: root, loader: 'ts' },
   alias: { '@': root }, outfile: file, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'silent',
 });
 const M = await import(pathToFileURL(file).href);
@@ -142,6 +142,21 @@ const star = scoreOf(lessons.find((l) => l.id === 'hands-star'));
   ok(silent.score === 0 && silent.missed === one.length, 'playing nothing earns nothing');
   const fast = new M.Judge(one, 240);
   ok(fast.press(one[0].notes[0].midi, 0.8).kind === 'right', 'the quarter of a second is real time, whatever the speed');
+
+  // A SPEAKER THAT IS LATE. Everything 0.2 s late, some a little more: those
+  // past the quarter of a second would be missed if the lateness were not learned.
+  const wobble = [0.18, 0.2, 0.19, 0.21, 0.28, 0.3, 0.27, 0.29];
+  const far = new M.Judge(one, 60);
+  one.forEach((x, i) => { far.pass(x.at + wobble[i % 8] - 0.01); far.press(x.notes[0].midi, x.at + wobble[i % 8]); });
+  ok(far.missed === 0 && far.wrong === 0 && M.timingWords(far.timing)?.startsWith('Steady, a little after'), `a steady lateness, as a Bluetooth speaker makes, is learned and not marked wrong (${far.missed} missed)`);
+  ok(M.timingWords(perfect.timing) !== null && M.timingWords({ n: 12, middle: 0.01, spread: 0.02 }) === 'Steady, and right on the beat.' && /moves about/.test(M.timingWords({ n: 12, middle: 0, spread: 0.1 })) && /ahead/.test(M.timingWords({ n: 12, middle: -0.1, spread: 0.02 })), 'the result says steady, early, late or unsteady');
+  ok(M.timingWords({ n: 3, middle: 0.2, spread: 0.2 }) === null && M.tuneWords(Array(5).fill(-40)) === null, 'and says nothing from too few notes');
+  const feel = new M.Feel();
+  for (let i = 0; i < 20; i++) feel.add(0.24);
+  ok(feel.centre === M.FEEL_MAX_S, 'but the beat never moves far to meet a player');
+  ok(M.soundDelay({ outputLatency: 0.18, baseLatency: 0.01 }) === 0.18 && M.soundDelay({ baseLatency: 0.01 }) === 0.01 && M.soundDelay({}) === 0 && M.soundDelay({ outputLatency: NaN }) === 0 && M.soundDelay({ outputLatency: 9 }) === M.DELAY_MAX_S, 'the delay a browser gives is used, and nonsense is not');
+  ok(Math.round(M.centsOff(47.8, 60)) === -20 && Math.round(M.centsOff(72.3, 60)) === 30, 'a voice is measured from its note in its own octave');
+  ok(/in tune/.test(M.tuneWords(Array(40).fill(-10))) && /low/.test(M.tuneWords(Array(40).fill(-25))) && /high/.test(M.tuneWords(Array(40).fill(25))), 'and is told low, high or in tune');
 }
 
 // ---------------------------------------------------------------------------
@@ -171,7 +186,7 @@ const star = scoreOf(lessons.find((l) => l.id === 'hands-star'));
     width: 200, height: 200,
     systems: [{ x0: 0, x1: 200, top: 0, bottom: 40 }, { x0: 0, x1: 200, top: 100, bottom: 140 }],
     places: [{ at: 0, x: 20, sys: 0 }, { at: 2, x: 120, sys: 0 }, { at: 4, x: 20, sys: 1 }],
-    spots: [{ at: 0, midi: 60, x: 20, y: 30, sp: 10 }, { at: 0, midi: 67, x: 20, y: 10, sp: 10 }],
+    spots: [{ at: 0, to: 2, midi: 60, x: 20, y: 30, sp: 10 }, { at: 0, to: 1, midi: 67, x: 20, y: 10, sp: 10 }],
   };
   ok(M.whereAt(map, 1).x === 70 && M.whereAt(map, 1).sys === 0 && M.whereAt(map, 4).sys === 1, 'the line glides between notes and drops to the next line of music');
   const near = M.whereAt(map, 3.99);
@@ -179,6 +194,9 @@ const star = scoreOf(lessons.find((l) => l.id === 'hands-star'));
   ok(M.momentAt(map, 118, 20) === 2 && M.momentAt(map, 25, 130) === 4, 'a tap finds the nearest note of the line tapped');
   const w = M.wouldBeAt(map, 0, 64);
   ok(w && w.y < 30 && w.y > 10, 'a wrong note is drawn between the notes around it, where it would have been');
+  const on = M.soundingAt(map, 0.5);
+  const after = M.soundingAt(map, 1);
+  ok(on.spots.length === 2 && on.until === 1 && after.spots.map((s) => s.midi).join() === '60' && after.until === 2 && M.soundingAt(map, 2).spots.length === 0, 'each note is lit from its start to its end, and no longer');
 }
 
 // ---------------------------------------------------------------------------

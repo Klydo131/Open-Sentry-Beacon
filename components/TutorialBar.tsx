@@ -66,6 +66,7 @@ export function TutorialBar() {
       `}</style>
 
       <div
+        data-tutorial-bar
         className="fixed inset-x-0 top-0 z-[60] flex items-center justify-between gap-3 px-3 text-white shadow-lg sm:px-4"
         style={{ height: TUTORIAL_BAR_HEIGHT, backgroundColor: TUTORIAL_PURPLE }}
         role="status"

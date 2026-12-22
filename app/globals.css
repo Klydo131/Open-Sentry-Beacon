@@ -1182,39 +1182,6 @@ body:has([role='dialog']) [data-install-prompt='card'] {
   }
 }
 
-/* THE MUSIC ROOM KEEPS THE WIDTH. Asked for on 15 October 2026, with a
-   picture of the Tuner, Sing the note and their settings side by side: "Can
-   we make a full set like this in desktop please. I dont like to scroll much
-   in desktop version." On a window about 1300px wide (a 1080p laptop at
-   140%) the desk beside the page left the room 640px, the Tuner fell back to
-   a phone's single column, and with Advanced on it was 1,891px tall. So on the
-   Music page the desk stays in its drawer (the cabinet tab on the right edge,
-   as on a pad) until the window has room for both: 1680px, where the Tuner
-   still has two octaves beside the desk. */
-@media (min-width: 1280px) and (max-width: 1679.98px) {
-  body:has([data-music-room]) .desk-drawer {
-    display: block;
-    visibility: hidden;
-  }
-  body:has([data-music-room]) .desk-drawer[data-open='true'] {
-    visibility: visible;
-  }
-  body:has([data-music-room]) .desk-tab {
-    display: flex;
-  }
-  body:has([data-music-room]) .desk-backdrop {
-    display: block;
-  }
-  body:has([data-music-room]) .desk-drawer-head {
-    display: flex;
-  }
-  /* The drawer's tab on the right edge clears the room instead of sitting
-     over its last column (it hid Concert pitch's arrow at 1280px). */
-  body:has([data-music-room]) [data-music-room] {
-    padding-inline-end: 1.5rem;
-  }
-}
-
 /* THE DESK TUCKED AWAY ON A COMPUTER (12 November 2026, DeskDrawer.tsx).
    The column's ››› is shown only where the desk is a column; once pressed,
    <html data-desk-tucked> makes the desk the pad's drawer at every width. */
@@ -2012,13 +1979,8 @@ body:has([data-conversation-screen]) .tab-bar {
   }
   /* Side by side, the dial card is no taller than it needs to be, so the
      dial, the keyboard and the grade fit one screen (, 15 October 2026). */
-  .tuner-main .tuner-gauge {
-    max-width: 15rem;
-  }
-  .tuner-main [data-tuner-mic] {
-    width: 3.75rem;
-    height: 3.75rem;
-    margin-top: 0.5rem;
+  .tuner-main .tuner-face {
+    max-width: 17rem;
   }
   .tuner-main [data-tuner-verdict] {
     margin-top: 0.25rem;
@@ -2044,28 +2006,24 @@ body:has([data-conversation-screen]) .tab-bar {
      1366 x 657 laptop. Without Advanced the big dial stays as it is. */
   .tuner-grid[data-advanced="true"] .tuner-main [data-tuner-reading] {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     grid-template-areas:
-      "gauge mic"
-      "gauge caption"
+      "gauge stripes"
       "gauge verdict"
       "gauge hz"
-      "sounds sounds";
-    grid-template-rows: auto auto auto auto;
+      "sounds sounds"
+      "strings strings";
+    grid-template-rows: auto;
     align-content: center;
     align-items: center;
     justify-items: center;
     column-gap: 1rem;
   }
-  .tuner-grid[data-advanced="true"] .tuner-main .tuner-gauge { grid-area: gauge; }
-  /* The note in the smaller dial, smaller with it: at full size it ran into
-     the dial's marks. */
-  .tuner-grid[data-advanced="true"] .tuner-main .tuner-gauge p { font-size: 3.25rem; }
-  .tuner-grid[data-advanced="true"] .tuner-main .tuner-gauge p span { font-size: 1.5rem; }
-  .tuner-grid[data-advanced="true"] .tuner-main [data-tuner-mic] { grid-area: mic; margin-top: 0; }
-  .tuner-grid[data-advanced="true"] .tuner-main [data-tuner-mic-label] { grid-area: caption; margin-top: 0.25rem; }
+  .tuner-grid[data-advanced="true"] .tuner-main .tuner-face { grid-area: gauge; }
+  .tuner-grid[data-advanced="true"] .tuner-main .stripes { grid-area: stripes; margin-top: 0; }
   .tuner-grid[data-advanced="true"] .tuner-main [data-tuner-sounds] { grid-area: sounds; }
   .tuner-grid[data-advanced="true"] .tuner-main [data-tuner-verdict] { grid-area: verdict; }
+  .tuner-grid[data-advanced="true"] .tuner-main .strings { grid-area: strings; }
   .tuner-grid[data-advanced="true"] .tuner-main [data-tuner-hz] { grid-area: hz; }
   .tuner-grid[data-advanced="true"] .tuner-main > p:last-child { margin-top: 0.5rem; }
   .tuner-grid[data-advanced="true"] .tuner-side { gap: 0.5rem; }
@@ -2379,7 +2337,7 @@ body:has([data-conversation-screen]) .tab-bar {
 }
 .by-hand { font-family: 'By hand', 'Segoe Print', 'Bradley Hand', cursive; }
 .pencil { color: #3f4652; }
-.practice, .band, .music-stage, .music-shelf {
+.practice, .band, .stage, .music-stage, .music-shelf {
   --ink: #17213c; --ink-2: #24325a; --sun: #ffd23f; --sun-edge: #c99700; --coral: #ff9583; --coral-edge: #cf5f4c; --sky: #86ccff; --sky-edge: #4394cf; --mint: #74dfb4; --lilac: #cdb9ff; --peach: #ffbe6b;
 }
 .practice { background: var(--ink); color: #ffffff; padding-top: env(safe-area-inset-top); transition: background-color 0.9s; }
@@ -2389,8 +2347,10 @@ dialog.practice { margin: 0 !important; }
 .sheet-size { background: #ffffff; color: #17213c; box-shadow: 0 0 0 2px #d5dbea; }
 /* Light on the notes, and in time a thin line where the beat is. */
 .sheet-lamp { background: radial-gradient(50% 55% at 50% 50%, rgba(255, 200, 30, 0.8), rgba(255, 214, 80, 0.4) 60%, transparent); mix-blend-mode: multiply; }
+/* In time, the notes themselves light: the glow behind the line only says where to look. */
+.sheet-lamp[data-sheet-line='moving'] { background: radial-gradient(40% 55% at 50% 50%, rgba(255, 214, 80, 0.45), transparent); }
 .sheet-lamp::before { content: ''; position: absolute; left: 50%; top: -2px; border: 7px solid transparent; border-top: 9px solid #8a5a00; translate: -50% 0; }
-.sheet-lamp[data-sheet-line='moving']::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; border-radius: 3px; background: #8a5a00; translate: -50% 0; }
+.sheet-lamp[data-sheet-line='moving']::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: rgba(138, 90, 0, 0.6); translate: -50% 0; }
 .desk { padding: 10px 10px 0; }
 .desk > div:first-child .sheet-paper { border-radius: 20px; }
 .fallboard { flex-shrink: 0; min-height: 56px; }
@@ -2484,18 +2444,6 @@ dialog.practice { margin: 0 !important; }
 .music-thing span { margin-top: 8px; }
 .music-thing[aria-current] { border-radius: 38px; box-shadow: inset 0 0 0 4px #17213c; }
 .music-thing:focus-visible, .bell:focus-visible, .music-book:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-.music-stage-plate { margin: 10px 0 0; text-align: center; font-weight: 600; }
-/* A short window, a small laptop or a phone on its side: the tiles lie down, so
-   what they open is still on the first screen. */
-@media (max-height: 760px) and (min-width: 700px) {
-  .music-head { display: flex; align-items: center; gap: 16px; }
-  .music-head { margin-bottom: 8px; }
-  .music-head h1 { white-space: nowrap; }
-  .music-stage .music-thing { flex-direction: row; justify-content: center; gap: 8px; padding: 4px; border-radius: 18px; font-size: 0.85rem; }
-  .music-stage .music-thing svg { flex-shrink: 0; width: 30px; }
-  .music-stage .music-thing span { margin: 0; }
-  .music-stage-plate { display: none; }
-}
 .music-thing g, .music-thing .key-a, .music-thing .key-b, .music-thing .key-c { transform-box: fill-box; transform-origin: 50% 100%; }
 .music-thing .turns { transform-origin: 50% 50%; }
 .music-thing :is(.waves, .key-a, .key-b, .key-c) { opacity: 0; }
@@ -2517,6 +2465,161 @@ dialog.practice { margin: 0 !important; }
 
 /* THE BAND (components/music/Band.tsx): four players and ten handbells. */
 .band { border-radius: 28px; overflow: hidden; color: #ffffff; background: var(--ink); }
+.stage { border-radius: 28px; color: #ffffff; background: var(--ink); --music-accent: var(--mint); }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.chip { min-height: 44px; min-width: 44px; border-radius: 999px; padding: 0 11px; font-size: 0.875rem; font-weight: 700; background: var(--ink-2); color: #ffffff; }
+.chip[aria-pressed='true'] { background: #ffffff; color: #17213c; }
+@media (max-width: 420px) { .chips { gap: 4px; } .tuner-main .chip { padding: 0 8px; font-size: 0.8125rem; } }
+
+/* THE TUNER'S FACE. The note in its key's colour; the stripes that crawl until
+   it is right; the strings, each as thick as it is on the instrument. */
+.tuner-main [data-tuner-reading] { padding-top: 14px; }
+.tuner-face { position: relative; width: 100%; max-width: 21rem; padding-bottom: 22px; }
+.tuner-note { position: absolute; bottom: 0; left: calc(50% - 56px); display: grid; width: 112px; height: 112px; align-items: center; align-content: center; justify-content: center; grid-auto-flow: column; border-radius: 999px; background: var(--ink-2); color: #93a0c4; font-size: 3.75rem; font-weight: 800; line-height: 1; transition: background-color 0.15s, box-shadow 0.15s; }
+.tuner-note span { align-self: end; font-size: 1.25rem; padding-bottom: 6px; }
+.tuner-note[data-lit] { color: #17213c; }
+.stage[data-in-tune] .tuner-note { box-shadow: 0 0 0 6px var(--ink), 0 0 0 12px var(--mint); }
+.stripes { width: min(100%, 21rem); height: 22px; margin-top: 18px; overflow: hidden; border-radius: 999px; background: var(--ink-2); }
+.stripes > div { width: calc(100% + 72px); height: 100%; margin-left: -36px; opacity: 0; background: repeating-linear-gradient(90deg, var(--sun) 0 18px, transparent 18px 36px); }
+.stripes[data-on] > div { opacity: 1; }
+.stripes[data-still] > div { background: repeating-linear-gradient(90deg, var(--mint) 0 18px, transparent 18px 36px); }
+.strings { display: flex; width: min(100%, 22rem); justify-content: space-between; margin: 10px 0 6px; }
+.string { position: relative; display: grid; min-width: 44px; flex: 1; justify-items: center; }
+.string > span { position: relative; z-index: 1; display: grid; width: 46px; height: 46px; place-items: center; border-radius: 999px; background: var(--ink-2); font-size: 1.25rem; font-weight: 800; }
+.string > i { width: var(--gauge); height: 54px; border-radius: 0 0 9px 9px; background: linear-gradient(90deg, #8d99bb, #dfe5f5, #8d99bb); }
+.string[aria-pressed='true'] > span { box-shadow: 0 0 0 3px #ffffff; }
+.string[data-sounding] > span { background: var(--note); color: #17213c; }
+.string[data-sounding] > i { background: var(--note); animation: string-shakes 0.09s linear infinite alternate; }
+.string[data-done]::after { content: '✓'; position: absolute; z-index: 2; right: calc(50% - 30px); top: -5px; display: grid; width: 22px; height: 22px; place-items: center; border-radius: 999px; background: var(--mint); color: #17213c; font-size: 0.875rem; font-weight: 900; }
+@keyframes string-shakes { from { transform: translateX(-1.5px); } to { transform: translateX(1.5px); } }
+.octave-lamp { width: min(100%, 13rem); margin: 8px 0 4px; }
+.tuner-mic { position: absolute; bottom: 0; left: calc(50% - 56px); display: grid; width: 112px; height: 112px; place-items: center; border-radius: 999px; background: var(--sun); color: #17213c; box-shadow: 0 6px 0 var(--sun-edge); }
+.tuner-mic svg { width: 46px; height: 46px; }
+.tuner-mic:active { translate: 0 3px; }
+.tuner-mic:focus-visible, .chip:focus-visible, .string:focus-visible, .piece-way:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
+.tuner-mic.tuner-mic-on { position: absolute; background: transparent; box-shadow: none; }
+.tuner-mic > i { position: absolute; right: -14px; bottom: -8px; width: 34px; height: 34px; border: 11px solid #ffffff; border-radius: 999px; background: #17213c; }
+
+/* THE CONDUCTOR'S STAND, and the ways to bring a piece in. */
+.podium { display: grid; gap: 14px; align-items: center; }
+.podium-path { width: 100%; max-width: 19rem; margin: 0 auto; }
+.podium-beat { fill: var(--sky); }
+.podium-beat[data-lit] { fill: var(--sun); }
+.podium-desk { display: grid; gap: 14px; }
+.podium-step { width: 56px; height: 56px; font-size: 1.75rem; line-height: 1; }
+.podium-step:disabled { opacity: 0.4; }
+.podium-tap { white-space: nowrap; --edge: var(--sky-edge); background: var(--sky); }
+@container music-room (min-width: 560px) { .podium { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
+.piece-way { display: flex; min-height: 96px; flex-direction: column; justify-content: center; border-radius: 22px; padding: 12px 14px; background: var(--tile); color: #17213c; text-align: left; font-size: 1.0625rem; font-weight: 800; line-height: 1.25; }
+.piece-way small { margin-top: 4px; font-size: 0.8125rem; font-weight: 600; }
+.piece-cover { display: grid; width: 52px; height: 60px; place-items: center; border-radius: 6px 14px 14px 6px; background: var(--tile); box-shadow: inset 5px 0 0 rgba(23, 33, 60, 0.25); font-size: 1.6rem; }
+
+/* ON A PAD AND A COMPUTER (22 December 2026). The room has the width, so it is
+   spent on the instrument: the tuner's face fills the left of its stage, what it
+   says and the strings or the octave fill the right, and its settings are one row
+   under it rather than a column beside it. The tiles name themselves. */
+@container music-room (min-width: 720px) {
+  .podium { min-height: 21rem; padding: 24px 32px; column-gap: 40px; }
+  .podium-path { max-width: 22rem; }
+  .podium-desk { gap: 20px; }
+  .piece-way { min-height: 128px; padding: 18px 22px; font-size: 1.25rem; }
+  .piece-way small { font-size: 0.9375rem; }
+}
+@container tuner (min-width: 720px) {
+  .tuner-grid[data-advanced='false'] { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'side'; }
+  .tuner-grid[data-advanced='false'] .tuner-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); align-items: start; }
+  .tuner-grid[data-advanced='false'] .tuner-main [data-tuner-reading] { display: grid; grid-template: 'face .' 1fr 'face stripes' auto 'face verdict' auto 'face strings' auto 'face hz' auto 'face ..' 1fr / minmax(0, 1fr) minmax(0, 1fr); align-items: center; justify-items: center; gap: 10px 32px; min-height: 20rem; padding: 8px 24px 0; }
+  .tuner-grid[data-advanced='false'] .tuner-face { grid-area: face; max-width: 25rem; }
+  .tuner-grid[data-advanced='false'] .stripes { grid-area: stripes; width: min(100%, 24rem); height: 30px; margin: 0; }
+  .tuner-grid[data-advanced='false'] [data-tuner-verdict] { grid-area: verdict; font-size: 1.75rem; }
+  .tuner-grid[data-advanced='false'] .strings { grid-area: strings; width: min(100%, 26rem); }
+  .tuner-grid[data-advanced='false'] .string > span { width: 56px; height: 56px; }
+  .tuner-grid[data-advanced='false'] .string > i { height: 72px; }
+  .tuner-grid[data-advanced='false'] .octave-lamp { grid-area: strings; width: min(100%, 17rem); }
+  .tuner-grid[data-advanced='false'] [data-tuner-hz] { grid-area: hz; }
+  .tuner-grid[data-advanced='true'] .octave-lamp { display: none; }
+}
+
+/* THE ROOM IS ITS OWN PLACE (22 December 2026), as the Study Room is, on every
+   device: the app's bars and its list of rooms are put away, and a dark stand
+   carries the way out and the six parts. Held upright the stand is across the
+   top; sideways, as a phone is held to play and a computer always is, it stands
+   down the left and the instrument has everything else. A call still rings: it
+   is drawn over the whole app (components/live/CallHost.tsx). */
+.music-turn-say, .music-sample { display: none; }
+body:has([data-music-room]) :is([data-app-header], [data-desktop-nav], .tab-bar, .desk-tab, .desk-drawer, .desk-rail, [data-talk-bubble], [data-steps-aside-for-chat]) { display: none !important; }
+body:has([data-music-room]) { padding-left: 0 !important; }
+body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
+.music-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.music-stage { margin-inline: -18px; padding: calc(10px + env(safe-area-inset-top)) 16px 16px; border-radius: 0 0 28px 28px; background: var(--ink); }
+.music-bar { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.music-bar > button { min-height: 44px; border-radius: 14px; padding: 0 14px; background: var(--ink-2); color: #ffffff; font-weight: 800; white-space: nowrap; }
+.music-bar > button:focus-visible, .music-stage .music-thing:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+.music-bar > .music-turn { display: none; align-items: center; gap: 8px; background: var(--sun); color: #17213c; }
+.music-turn svg { width: 26px; }
+.music-stage .music-thing[aria-current] { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px #ffffff; }
+@media (orientation: portrait) and (max-width: 560px) {
+  .music-stage .music-things { gap: 8px; }
+  .music-stage .music-thing { min-height: 52px; flex-direction: row; justify-content: flex-start; gap: 4px; border-radius: 16px; padding: 0 7px; font-size: 0.8125rem; letter-spacing: -0.015em; }
+  .music-stage .music-thing svg { flex-shrink: 0; width: 26px; }
+  .music-stage .music-thing span { margin: 0; }
+  .music-stage .music-thing[aria-current] { border-radius: 16px; box-shadow: 0 0 0 3px #ffffff; }
+}
+@media (orientation: portrait) and (max-width: 560px) and (pointer: coarse) {
+  .music-bar > .music-turn { display: flex; }
+  .music-turn-say { display: block; margin: 0 0 10px; border-radius: 14px; padding: 10px 14px; background: #ffffff; color: #17213c; font-weight: 600; }
+}
+@media (orientation: landscape) and (min-width: 560px) {
+  :root { --stand: 184px; }
+  body:has([data-music-room]) main { padding-top: 20px; }
+  [data-music-room] { max-width: 88rem; margin-left: calc(var(--stand) + env(safe-area-inset-left)); padding-right: env(safe-area-inset-right); }
+  [data-music-room] > * + * { margin-top: 0 !important; }
+  .music-stage { position: fixed; z-index: 30; inset: var(--beacon-chrome-top, 0px) auto 0 0; display: flex; width: calc(var(--stand) + env(safe-area-inset-left)); margin: 0; flex-direction: column; gap: 10px; border-radius: 0; padding: 12px 12px 12px calc(12px + env(safe-area-inset-left)); }
+  .music-bar { margin: 0; }
+  .music-bar > button { flex: 1; }
+  .music-bar > .music-turn { display: none; }
+  .music-stage .music-things { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 10px; }
+  .music-stage .music-thing { flex: 1; min-height: 44px; max-height: 132px; justify-content: center; border-radius: 22px; padding: 4px 10px; }
+  .music-stage .music-thing svg { width: auto; max-width: 68px; height: 56%; max-height: 58px; }
+  .music-stage .music-thing span { margin-top: 6px; }
+  .music-stage .music-thing[aria-current] { border-radius: 22px; }
+}
+/* A short window: a phone on its side, or a computer's window pulled low. */
+@media (orientation: landscape) and (max-height: 620px) and (min-width: 560px) {
+  :root { --stand: 128px; }
+  body:has([data-music-room]) main { padding-top: 10px; }
+  .music-stage { gap: 4px; padding: 5px 6px 5px calc(6px + env(safe-area-inset-left)); }
+  .music-bar { gap: 4px; }
+  .music-bar > button { padding: 0 6px; font-size: 0.875rem; }
+  .music-stage .music-things { gap: 4px; }
+  .music-stage .music-thing { flex-direction: row; justify-content: flex-start; gap: 5px; border-radius: 14px; padding: 0 5px; font-size: 0.8125rem; letter-spacing: -0.01em; }
+  .music-stage .music-thing svg { flex-shrink: 0; width: 26px; height: auto; }
+  .music-stage .music-thing span { margin: 0; }
+  .music-stage .music-thing[aria-current] { border-radius: 14px; box-shadow: inset 0 0 0 3px #17213c, 0 0 0 2px #ffffff; }
+  /* The tuner: the face on the left, what it says and the strings beside it. */
+  .tuner-grid, .tuner-grid[data-advanced='false'], .tuner-grid[data-advanced='true'] { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'sing' 'side'; grid-template-rows: none; }
+  .tuner-grid[data-advanced='false'] { grid-template-areas: 'main' 'side'; }
+  .tuner-main.stage { padding: 10px 14px; }
+  .tuner-grid[data-advanced] .tuner-main [data-tuner-reading] { display: grid; grid-template: 'face stripes' auto 'face verdict' auto 'face strings' auto 'face hz' auto / minmax(0, 1fr) minmax(0, 1fr); align-content: center; align-items: center; justify-items: center; gap: 0 18px; min-height: 230px; padding: 8px 0 0; }
+  .tuner-grid[data-advanced] .tuner-face { grid-area: face; max-width: 19rem; }
+  .tuner-main .stripes { grid-area: stripes; margin-top: 0; }
+  .tuner-main [data-tuner-verdict] { grid-area: verdict; }
+  .tuner-main .strings, .tuner-main .octave-lamp { grid-area: strings; }
+  .tuner-main [data-tuner-hz] { grid-area: hz; }
+  .podium { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); min-height: 0; padding: 12px; }
+  .podium-path { max-width: 17rem; }
+  .podium-desk { gap: 8px; }
+  .podium-desk label .text-sm, .band h2 + p { display: none; }
+}
+/* The shortest phones, with the browser's own bar showing. */
+@media (orientation: landscape) and (max-height: 346px) and (min-width: 560px) { .music-stage, .music-stage .music-things { gap: 2px; } .music-stage { padding-block: 3px; } }
+/* A phone on its side has nothing to spare for the tutorial's strip. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (pointer: coarse) {
+  body:has([data-music-room]) [data-tutorial-bar] { display: none; }
+  html body:has([data-music-room]) { padding-top: 0; }
+  .music-stage { top: 0; }
+  .music-sample { display: block; margin: -2px auto 0; width: fit-content; border-radius: 6px; padding: 0 6px; background: #ffffff; color: #17213c; font-size: 0.6875rem; line-height: 1.3; }
+}
 .band-players { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .band-player { padding: 12px 0 10px; font-size: 0.75rem; }
 @container music-room (min-width: 560px) { .band-player { font-size: 1rem; } }
@@ -2552,6 +2655,29 @@ dialog.practice { margin: 0 !important; }
 .music-contents { border-radius: 24px; box-shadow: var(--lift-1); }
 .music-contents .leader { flex: 1; min-width: 16px; border-bottom: 2px dotted #aab4cb; translate: 0 -5px; }
 .music-contents button:hover { background: #eef3ff; }
-@media (prefers-reduced-motion: reduce) { .gold-star, .pkey-white[data-want] .pkey-dot, .pkey-black[data-want] .pkey-dot, .pedal-side[data-rings] svg, .candle[data-lit] > i, .candle:nth-child(2)[data-lit] > i { animation: none; }
-  .bell[data-rung] svg, .music-thing[data-moves] .sticks, .music-thing[data-moves] .shakes, .music-thing[data-moves] .sways, .music-thing[data-moves] .pipes, .music-thing[aria-current] .turns, .music-thing[aria-current] .tips, .music-thing[aria-current] .rings, .music-thing[aria-current] .waves, .music-thing[aria-current] .beats, .music-thing[aria-current] .lifts, .music-thing[aria-current] .key-a, .music-thing[aria-current] .key-b, .music-thing[aria-current] .key-c { animation: none; }
+/* LISTEN: A RECORD PLAYER (components/music/PlayerPanel.tsx). */
+.record-player { display: grid; gap: 16px; }
+.deck { display: grid; gap: 12px; padding: 18px; }
+.deck-table { min-width: 0; align-self: center; }
+.deck-table > .aspect-video { margin-top: 0; }
+.deck-title { overflow: hidden; font-size: 1.5rem; font-weight: 800; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.deck-side { min-width: 0; align-self: center; }
+.deck-side .text-gray-500 { color: rgb(255 255 255 / 0.78); }
+.deck-side button.bg-gray-100 { background: var(--ink-2); color: #ffffff; }
+.turntable { display: block; width: 100%; max-width: 19rem; margin-inline: auto; }
+.turntable-record { transform-origin: 100px 100px; animation: record-turns 3.6s linear infinite paused; }
+.turntable[data-turning] .turntable-record { animation-play-state: running; }
+@keyframes record-turns { to { transform: rotate(360deg); } }
+.turntable-arm { transform-origin: 214px 34px; }
+.sleeves { display: grid; gap: 6px; }
+.record-player > .deck + * > :first-child { margin-top: 0; }
+@container music-room (min-width: 560px) {
+  .deck { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 24px; padding: 20px 28px; }
+  .sleeves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container music-room (min-width: 1000px) { .sleeves { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+@media (prefers-reduced-motion: no-preference) { .turntable-arm { transition: rotate 0.6s cubic-bezier(0.3, 0.7, 0.3, 1); } }
+@media (prefers-reduced-motion: reduce) { .gold-star, .turntable-record, .pkey-white[data-want] .pkey-dot, .pkey-black[data-want] .pkey-dot, .pedal-side[data-rings] svg, .candle[data-lit] > i, .candle:nth-child(2)[data-lit] > i { animation: none; }
+  .bell[data-rung] svg, .music-thing[data-moves] .sticks, .music-thing[data-moves] .shakes, .music-thing[data-moves] .sways, .music-thing[data-moves] .pipes, .music-thing[aria-current] .turns, .music-thing[aria-current] .tips, .music-thing[aria-current] .rings, .music-thing[aria-current] .waves, .music-thing[aria-current] .beats, .music-thing[aria-current] .lifts, .music-thing[aria-current] .key-a, .music-thing[aria-current] .key-b, .music-thing[aria-current] .key-c, .string[data-sounding] > i { animation: none; }
 }

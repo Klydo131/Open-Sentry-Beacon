@@ -18,6 +18,28 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-22-the-bible-beside-the-notes',
+    date: '2026-12-22',
+    title: 'The Bible, beside your notes',
+    items: [
+      'On a page in the Study Room, tap Bible to read beside it. Tap a verse to add it to your page, or say it from memory.',
+    ],
+  },
+  {
+    id: '2026-12-22-music-sideways',
+    date: '2026-12-22',
+    title: 'The Music room, sideways',
+    items: [
+      'Music is now a place of its own, with nothing but your instruments. Tap Leave to come back.',
+      'On a phone, tap Turn sideways: the sheet sits on top and the piano runs right across the bottom.',
+      'Press Listen on a piece and watch: every note lights as it sounds, and the piano keys go down with it.',
+      'The Tuner tunes a guitar, ukulele, bass or violin. Play a string, and it says tighten or loosen.',
+      'Stripes on the Tuner crawl while a note is out and stand still when it is right.',
+      'Listen is a record player now. It turns while there is sound, and the arm shows how far along you are.',
+      'After Play, you are told if you tend to come in early or late, or sing a little low or high.',
+    ],
+  },
+  {
     id: '2026-12-22-learn-to-play',
     date: '2026-12-22',
     title: 'Learn to play, in the Music room',

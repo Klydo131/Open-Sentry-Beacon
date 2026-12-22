@@ -14,7 +14,8 @@ import { MinusGlyph, PlusGlyph } from '@/components/Glyph';
 import { loadPdfJs } from '@/lib/pdfjs';
 import type { Engraved } from '@/lib/music/engrave';
 import type { Mark } from '@/lib/music/practice';
-import { momentAt, sheetFromPdf, whereAt, wouldBeAt, type SheetMap, type SheetSource } from '@/lib/music/sheet-map';
+import { NOTE_COLOUR } from '@/lib/music/notes';
+import { momentAt, sheetFromPdf, soundingAt, whereAt, wouldBeAt, type SheetMap, type SheetSource, type SheetSpot } from '@/lib/music/sheet-map';
 
 interface Viewport { width: number; height: number }
 interface PdfPage {
@@ -32,6 +33,9 @@ const LARGEST = 1.7;
 /** The least space between two lines of a staff that reads well, in pixels. */
 const READABLE = 4;
 
+/** The most notes lit at once: a full chord in both hands and a choir over it. */
+const LAMPS = 24;
+
 const ZOOMS = [0.75, 1, 1.25, 1.5, 2] as const;
 
 /**
@@ -47,8 +51,12 @@ function fitting(map: SheetMap, scale: number, width: number): number {
 }
 
 export interface SheetHandle {
-  /** Put the line at this moment, or take it off with null. `wide`: a band over the notes to play now. */
-  show: (at: number | null, wide?: boolean) => void;
+  /**
+   * Put the line at this moment, and light the notes sounding, or take both
+   * off with null. `wide`: a band over the notes to play now. `only`: light
+   * just these notes, those of the parts being practised.
+   */
+  show: (at: number | null, wide?: boolean, only?: readonly number[]) => void;
   /** A pencil line of what was sung: another point of it, or null to rub it out. */
   trace: (point: { at: number; midi: number } | null) => void;
 }
@@ -69,6 +77,7 @@ export function SheetMusic({ source, title, marks, onPick, handle, note, classNa
   const head = useRef<HTMLDivElement>(null);
   const music = useRef<HTMLDivElement>(null);
   const pencil = useRef<SVGPathElement>(null);
+  const lights = useRef<SVGGElement>(null);
   const [width, setWidth] = useState(0);
   const [chosen, setZoom] = useState<number | null>(null);
   const [engraved, setEngraved] = useState<Engraved | null>(null);
@@ -138,7 +147,36 @@ export function SheetMusic({ source, title, marks, onPick, handle, note, classNa
   const map: SheetMap | null = pdf ?? xmlMap;
 
   const at = useRef<{ at: number | null; wide: boolean; sys: number }>({ at: null, wide: false, sys: -1 });
-  const show = useCallback((moment: number | null, wide = false) => {
+  // Each note lights where it is printed while it sounds, in the colour its key
+  // has on the piano. Worked out only when a note starts or stops.
+  const lit = useRef<{ map: SheetMap | null; from: number; until: number; spots: SheetSpot[] }>({ map: null, from: 0, until: 0, spots: [] });
+  const light = useCallback((moment: number | null, only?: readonly number[]) => {
+    const lamps = lights.current?.children;
+    if (!lamps) return;
+    let spots: SheetSpot[] = [];
+    if (map && moment !== null) {
+      const now = lit.current;
+      if (now.map !== map || moment < now.from || moment >= now.until) lit.current = { map, from: moment, ...soundingAt(map, moment) };
+      spots = only ? lit.current.spots.filter((s) => only.includes(s.midi)) : lit.current.spots;
+    }
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (let i = 0; i < lamps.length; i++) {
+      const lamp = lamps[i] as SVGEllipseElement;
+      const s = spots[i];
+      if (!s) { if (lamp.style.display !== 'none') lamp.style.display = 'none'; continue; }
+      // It opens wide as the note is struck and settles while it is held.
+      const struck = still || moment === null ? 0 : Math.max(0, 1 - (moment - s.at) / 0.3);
+      const r = s.sp * (1 + 0.45 * struck * struck);
+      lamp.style.display = '';
+      lamp.setAttribute('cx', s.x.toFixed(1));
+      lamp.setAttribute('cy', s.y.toFixed(1));
+      lamp.setAttribute('rx', (r * 1.3).toFixed(2));
+      lamp.setAttribute('ry', (r * 1.1).toFixed(2));
+      lamp.setAttribute('fill', NOTE_COLOUR[((s.midi % 12) + 12) % 12]);
+    }
+  }, [map]);
+  const show = useCallback((moment: number | null, wide = false, only?: readonly number[]) => {
+    light(moment, only);
     const line = head.current;
     const box = scroller.current;
     if (!line) return;
@@ -165,7 +203,7 @@ export function SheetMusic({ source, title, marks, onPick, handle, note, classNa
       }
     }
     at.current = { at: moment, wide, sys: place.sys };
-  }, [map, scale]);
+  }, [map, scale, light]);
   // What was sung, as a pencil line over the notes. It starts again at a rest
   // and at each new line of music.
   const drawnTo = useRef<{ at: number; sys: number } | null>(null);
@@ -203,6 +241,11 @@ export function SheetMusic({ source, title, marks, onPick, handle, note, classNa
           {source.kind === 'pdf' && pdf && width > 0
             ? <PdfPages source={source} crop={pdf.crop} tops={pdf.pageTops} scale={scale} title={title} />
             : <div ref={drawn} />}
+          {map && (
+            <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible mix-blend-multiply" aria-hidden data-sheet-lights>
+              <g ref={lights} transform={`scale(${scale})`}>{Array.from({ length: LAMPS }, (_, i) => <ellipse key={i} style={{ display: 'none' }} />)}</g>
+            </svg>
+          )}
           {map && <Marks map={map} marks={marks ?? []} scale={scale} />}
           {map && (
             <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>

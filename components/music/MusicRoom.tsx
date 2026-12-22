@@ -90,7 +90,7 @@ export function MusicRoom({ theme }: { theme?: RoomTheme }) {
         <div className="music-head mb-3 min-w-0">
           <h1 className="text-3xl font-extrabold text-room">🎵 Music</h1>
           <p className="mt-1 text-room-soft">
-            For the choir and for anybody who loves music. Everything here works on this phone, and nothing is sent anywhere.
+            For the choir and anybody who loves music. Nothing leaves this device.
           </p>
         </div>
         <MusicStage room={room} onChoose={choose} />

@@ -43,6 +43,7 @@ const bundle = async (entries, name) => {
 const M = await bundle(['lib/music/notes', 'lib/music/beat', 'lib/music/musicxml', 'lib/music/zip', 'lib/music/page-scan', 'lib/music/play', 'lib/music/explain', 'lib/music/computer-keys'], 'music');
 const SP = await bundle(['lib/music/score-player'], 'score-player');
 const PT = await bundle(['lib/music/pitch-tracker'], 'pitch-tracker');
+const ST = await bundle(['lib/music/strings'], 'strings');
 
 // ---------------------------------------------------------------------------
 // 1. NOTES: frequencies, names and cents
@@ -57,6 +58,43 @@ const PT = await bundle(['lib/music/pitch-tracker'], 'pitch-tracker');
   ok(M.readFrequency(0) === null && M.readFrequency(-5) === null && M.readFrequency(NaN) === null, 'no note for silence or nonsense');
   ok(Math.abs(M.midiToHz(60) - 261.626) < 0.01 && M.midiName(60) === 'C4' && M.midiName(70) === 'A♯4', 'MIDI numbers name and sound right');
   ok(M.clampA4(1000) === M.A4_MAX && M.clampA4(1) === M.A4_MIN && M.clampA4(NaN) === 440, 'a reference A outside 400 to 480 is not taken');
+}
+
+// ---------------------------------------------------------------------------
+// 1a. TUNING STRINGS: which string, which way to turn it, and when it is done.
+// ---------------------------------------------------------------------------
+{
+  const guitar = ST.STRINGED.find((x) => x.id === 'guitar').strings;
+  ok(ST.STRINGED.map((x) => x.strings.map((m) => M.midiName(m)).join(' ')).join(' | ') === 'E2 A2 D3 G3 B3 E4 | G4 C4 E4 A4 | E1 A1 D2 G2 | G3 D4 A4 E5',
+     'the guitar, the ukulele, the bass and the violin have their usual strings, in the order they lie');
+  const near = ST.stringHeard(guitar, 49.4);
+  ok(near.index === 2 && Math.abs(near.cents + 60) < 1e-6, 'the string played is found, and how flat it is');
+  const slack = ST.stringHeard(guitar, 46, 2);
+  ok(slack.index === 2 && Math.abs(slack.cents + 400) < 1e-6, 'a string somebody tapped is the one tuned, even when it is slack and nearer its neighbour');
+  ok(ST.pegWords(-40) === '↑ Tighten a little' && ST.pegWords(8) === '↓ Loosen a hair' && ST.pegWords(-300) === '↑ Tighten' && ST.pegWords(2) === '✓ In tune' && /^Too tight/.test(ST.pegWords(400)),
+     'flat says tighten, sharp says loosen, and far too tight is a warning, not an instruction to break the string');
+  const t = new ST.StringTicks();
+  const through = [-40, -20, 0, 20].map((c, i) => t.hear(2, c, i * 100));
+  ok(!through.some(Boolean) && t.done.size === 0, 'a peg turned through the note does not tick the string');
+  let ticked = 0;
+  for (let at = 1000; at <= 2000; at += 50) ticked += t.hear(2, 1, at) ? 1 : 0;
+  ok(ticked === 1 && t.done.has(2), 'a string held in tune is ticked, once');
+  t.hear(2, 30, 2100);
+  ok(!t.done.has(2), 'and unticked if it is turned away again');
+
+  // A bass guitar's bottom string is 41 Hz, below anything sung: heard only
+  // when a bass is being tuned, so a voice's tuner still leaves a hum alone.
+  const SR = 48000;
+  const low = Float32Array.from({ length: SR }, (_, i) => [0.08, 0.3, 0.2, 0.12, 0.08].reduce((v, a, k) => v + a * Math.sin(2 * Math.PI * 41.2 * (k + 1) * i / SR + k), 0));
+  const first = (lowest) => {
+    const tracker = new PT.PitchTracker(SR, lowest);
+    const seen = [];
+    for (let i = 4096; i < low.length; i += 800) { const h = tracker.push(low.slice(i - 4096, i), (i / SR) * 1000); if (h) seen.push(h.hz); }
+    return seen;
+  };
+  const bass = first(ST.BASS_LOWEST_HZ);
+  ok(bass.length > 40 && bass.every((hz) => Math.abs(1200 * Math.log2(hz / 41.2)) < 3), `the bass guitar's low E is heard, within 3 cents (${bass.length} readings, ${bass.at(-1)?.toFixed(2)} Hz)`);
+  ok(!first().some((hz) => hz < 50), 'and only when a bass is being tuned');
 }
 
 // ---------------------------------------------------------------------------
@@ -686,6 +724,20 @@ function wordsOnlyPdf(words) {
   const markText = (marks) => marks.filter((m) => m.kind !== 'tempo').map((m) => `${m.at}:${m.kind}:${m.text}`).sort().join(' ');
   ok(markText(hymn.marks ?? []) === markText(truthMarks), `the hymn's loud and soft read where they are written (${markText(hymn.marks ?? [])})`);
 
+  // What a pianist's page does that a hymn's does not: the left hand's clef
+  // changes in the middle of a line, the key changes, notes stand under an
+  // 8va and over an 8vb, octaves share one stem, and a slur joins an E flat
+  // to an E natural, which is not a tie.
+  {
+    const truth = fromXml('tests/fixtures/music/two-hands.musicxml');
+    const { score, places } = await fromPdf('tests/fixtures/music/two-hands.pdf');
+    const wrong = truth.lines.flatMap((l, i) => l.notes.filter((n) => !score.lines[i]?.notes.some((m) => m.start === n.start && m.midi === n.midi && m.length === n.length)));
+    ok(wrong.length === 0 && score.lines.every((l, i) => l.notes.length === truth.lines[i].notes.length),
+       `two-hands.pdf: clefs and keys that change, 8va, 8vb, octaves and a slur read as the MusicXML has them${wrong.length ? `: not ${wrong.slice(0, 6).map((n) => `${n.start}:${n.midi}/${n.length}`).join(' ')}` : ''}`);
+    ok(places.spots.length === truth.lines.reduce((n, l) => n + l.notes.length, 0) && places.spots.every((s) => score.lines.some((l) => l.notes.some((n) => n.start === s.at && n.midi === s.midi && n.start + n.length === s.to))),
+       'two-hands.pdf: every note knows its place on the page, and when it starts and stops sounding');
+  }
+
   // Refusals, in sentences a person can act on.
   const refused = async (work) => { try { await work(); return ''; } catch (e) { return e instanceof Error ? e.message : String(e); } };
   ok(/could not be opened as a PDF/.test(await refused(() => PDF.readPdfInk(pdfjs, new TextEncoder().encode('<score-partwise/>')))),
@@ -712,6 +764,25 @@ function wordsOnlyPdf(words) {
   const line = new Float32Array([0, 0, 0, 1, 10, 10]);
   const many = { fnArray: Array(PDF.PDF_LIMITS.perPage + 1).fill(pdfjs.OPS.constructPath), argsArray: Array(PDF.PDF_LIMITS.perPage + 1).fill([pdfjs.OPS.stroke, [line], null]) };
   ok(/more than the room can read/.test(await refused(() => PDF.readPdfInk(fake(1, many), new Uint8Array(8)))), `a page of more than ${PDF.PDF_LIMITS.perPage} marks is refused`);
+  const heads = { fnArray: [pdfjs.OPS.setFont, pdfjs.OPS.showText], argsArray: [['f', 10], [Array(PDF.PDF_LIMITS.perPage + 1).fill({ unicode: String.fromCodePoint(0xE0A4), width: 1 })]] };
+  ok(/more than the room can read/.test(await refused(() => PDF.readPdfInk(fake(1, heads), new Uint8Array(8)))), 'and so is a page of that many notes with no line after them');
+  // Pages made to be slow: each is within the limits above, and was minutes of a still app.
+  const staff = [0, 6, 12, 18, 24].map((dy) => ({ x1: 40, x2: 560, y1: 400 + dy, y2: 400 + dy }));
+  const clef = { cp: 0xE050, x: 45, y: 418, size: 24 };
+  const tangled = async (glyphs, strokes) => {
+    const from = performance.now();
+    const said = await refused(async () => PDF.readPdfScore([{ width: 600, height: 800, glyphs: [clef, ...glyphs], words: [], strokes: [...staff, ...strokes], shapes: [], curves: [] }]));
+    return { said, ms: Math.round(performance.now() - from) };
+  };
+  const dashes = Array.from({ length: 20000 }, (_, i) => ({ x1: 50 + (i % 500), x2: 51 + (i % 500), y1: 380, y2: 380 }));
+  const note = { cp: 0xE0A4, x: 200, y: 412, size: 24 };
+  const signs = (n) => Array.from({ length: n }, (_, i) => ({ cp: 0xE510, x: 50 + (i % 400), y: 380, size: 24 }));
+  const thousands = await tangled([note, ...signs(20000)], dashes);
+  ok(/too tangled/.test(thousands.said) && thousands.ms < 3000, `a page of 20,000 octave signs is refused quickly (${thousands.ms} ms)`);
+  const some = await tangled([note, ...signs(200)], dashes);
+  ok(some.ms < 3000, `and one of 200 among 20,000 lines is read quickly (${some.ms} ms)`);
+  const chord = await tangled(Array.from({ length: 4000 }, (_, i) => ({ ...note, y: 395 + (i % 40) })), [{ x1: 207, x2: 207, y1: 380, y2: 440 }]);
+  ok(chord.ms < 3000, `and so is one of 4,000 notes on one stem (${chord.ms} ms)`);
   ok(/larger than/.test(await refused(() => PDF.readPdfInk(fake(1, { fnArray: [], argsArray: [] }), new Uint8Array(PDF.PDF_LIMITS.bytes + 1)))), 'a PDF larger than the room keeps is refused');
 
   // The promises that keep it safe and light.

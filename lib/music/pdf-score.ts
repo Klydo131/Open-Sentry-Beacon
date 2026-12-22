@@ -11,7 +11,7 @@
 // tests/the-music-room.mjs reads PDFs MuseScore made from scores whose notes
 // are known, and counts what it gets right.
 //
-// What it does not read yet, and says so: tuplets, repeats (it plays
+// What it does not read yet, and says so: repeats (it plays
 // straight through, as the MusicXML reader does), lyrics beyond the first
 // verse, cross-staff notes, and the fonts of programs that do not use SMuFL
 // (older Sibelius and Finale). Grace notes are left out on purpose: they take
@@ -234,14 +234,44 @@ export function readStaff(staff: Staff, glyphs: Glyph[], strokes: Stroke[], shap
     .sort((a, b) => a - b)
     .filter((x, i, all) => i === 0 || x - all[i - 1] > 1.5 * sp);
 
+  // A clef changed on the way, as when a pianist's left hand climbs: the notes
+  // after it are read by it.
+  const clefs: { x: number; clef: Clef }[] = [{ x: -Infinity, clef }];
+  for (const g of sorted) if (g.x > firstHeadX && CLEF[g.cp]) clefs.push({ x: g.x, clef: { ...CLEF[g.cp], pos: posOf(g.y) } });
+
+  // A key changed on the way: sharps or flats in a key signature's own order,
+  // straight after a barline, and none of them belonging to a note.
+  const keysAlong: { x: number; key: number }[] = [{ x: -Infinity, key }];
+  for (const bar of bars) {
+    const run: Glyph[] = [];
+    for (const g of sorted) {
+      if (g.x <= bar || CLEF[g.cp]) continue;
+      if (ACCIDENTAL[g.cp] === undefined || ownSign(g) || g.x - (run[run.length - 1]?.x ?? bar) > 2.5 * sp) break;
+      run.push(g);
+    }
+    if (!run.length) continue;
+    const at = lastAt(clefs, run[0].x).clef;
+    const steps = (list: Glyph[]) => list.map((g) => (stepOf(posOf(g.y), at) % 7 + 7) % 7);
+    const inOrder = (list: Glyph[], order: number[]) => steps(list).every((k, i) => k === order[i]);
+    // Naturals first, to cancel the old key, then the new one.
+    const signs = run.filter((g) => ACCIDENTAL[g.cp] !== 0);
+    const kind = signs.length ? ACCIDENTAL[signs[0].cp] : 0;
+    if (Math.abs(kind) > 1 || signs.some((g) => ACCIDENTAL[g.cp] !== kind)) continue;
+    const before = keysAlong[keysAlong.length - 1].key;
+    if (signs.length ? inOrder(signs, kind > 0 ? SHARP_ORDER : FLAT_ORDER) : run.length === Math.abs(before)) keysAlong.push({ x: run[0].x, key: kind * signs.length });
+  }
+
   // Stems: vertical lines from a notehead, at least nearly two spaces long (a
   // second voice below the staff can have one that short).
   const stems = strokes.filter((s) => near(s.x1, s.x2, 0.3) && Math.abs(s.y2 - s.y1) >= 1.8 * sp && !(Math.min(s.y1, s.y2) <= staff.top + 0.5 && Math.max(s.y1, s.y2) >= bottom - 0.5 && Math.abs(s.y2 - s.y1) > 3.9 * sp && Math.abs(s.y2 - s.y1) < 4.1 * sp));
   const w = headWidth(sp);
   const heads: Head[] = [];
+  /** Which way a chord's stem points, asked once a stem. */
+  const waysOf = new Map<Stroke, 1 | -1>();
   for (const g of sorted) {
     const value = HEAD[g.cp];
     if (value === undefined) continue;
+    stillTime();
     const head: Head = { x: g.x, y: g.y, pos: posOf(g.y), value, dir: 0, stemX: null, tip: null, dots: 0, alter: null };
     if (value <= 2) {
       // A stem up starts at the head's right edge and goes up; down, its left
@@ -270,7 +300,22 @@ export function readStaff(staff: Staff, glyphs: Glyph[], strokes: Stroke[], shap
         if (along) {
           const top = Math.min(along.y1, along.y2);
           const bot = Math.max(along.y1, along.y2);
-          head.dir = g.y - top > bot - g.y ? 1 : -1;
+          // The stem sticks out past the chord at the end its flags are on,
+          // so the whole chord says which way it points, not this one note.
+          let way = waysOf.get(along);
+          if (!way) {
+            let high = Infinity;
+            let low = -Infinity;
+            for (const o of sorted) {
+              if (HEAD[o.cp] === undefined || o.y < top - 0.6 * sp || o.y > bot + 0.6 * sp) continue;
+              if (!near(along.x1, o.x + w, 0.35 * sp) && !near(along.x1, o.x, 0.35 * sp)) continue;
+              high = Math.min(high, o.y);
+              low = Math.max(low, o.y);
+            }
+            way = high - top > bot - low ? 1 : -1;
+            waysOf.set(along, way);
+          }
+          head.dir = way;
           head.stemX = along.x1;
           head.tip = head.dir === 1 ? top : bot;
         }
@@ -313,7 +358,12 @@ export function readStaff(staff: Staff, glyphs: Glyph[], strokes: Stroke[], shap
   // A long stem can cross the whole staff; a line a notehead hangs from is a stem, not a barline.
   const barlines = bars.filter((x) => !heads.some((h) => h.stemX !== null && near(h.stemX, x, 0.3)));
 
-  return { clef, key, time, changes, bars: barlines, heads, rests, strokesAtTip };
+  return { clef, key, clefs, keysAlong, time, changes, bars: barlines, heads, rests, strokesAtTip };
+}
+
+/** The last of a list, kept left to right, that stands at or before x. */
+function lastAt<T extends { x: number }>(list: T[], x: number): T {
+  return list.reduce((a, c) => (c.x <= x ? c : a));
 }
 
 interface Clef { step: number; octave: number; pos: number }
@@ -397,12 +447,24 @@ export interface PdfPlaces {
   systems: { page: number; x0: number; x1: number; top: number; bottom: number }[];
   /** Each moment something is played or rested, on its system. */
   places: { at: number; x: number; sys: number }[];
-  /** Each note's head. */
-  spots: { at: number; midi: number; x: number; y: number; sp: number; page: number }[];
+  /** Each note's head, and when it starts and stops sounding. */
+  spots: { at: number; to: number; midi: number; x: number; y: number; sp: number; page: number }[];
 }
 
 /** Read a score from a PDF's ink. Throws PdfScoreError with a sentence a person can act on. */
+/**
+ * A page built to be slow must not hold the whole app still, calls and all: a
+ * reading that takes this long is given up. The longest real score tried took
+ * under two seconds.
+ */
+const READ_MS = 12_000;
+let giveUpAt = Infinity;
+function stillTime() {
+  if (performance.now() > giveUpAt) throw new PdfScoreError('This PDF is too tangled for the room to read as notes on this device.');
+}
+
 export function readPdfScore(input: PageInk[], fallbackTitle = 'Untitled piece'): { score: Score; report: PdfReadReport; places: PdfPlaces } {
+  giveUpAt = performance.now() + READ_MS;
   const pages = input.map(withoutGraceNotes);
   const allGlyphs = pages.reduce((n, p) => n + p.glyphs.length, 0);
   if (!allGlyphs) {
@@ -501,8 +563,11 @@ export function readPdfScore(input: PageInk[], fallbackTitle = 'Untitled piece')
   let notes = 0;
   let uneven = 0;
   const openTies = new Map<string, ScoreNote>();
+  /** Where each note is printed, so that a tie can lengthen it there too. */
+  const spotOf = new Map<ScoreNote, PdfPlaces['spots'][number]>();
 
   for (const { staves, ink } of systems) {
+    stillTime();
     const page = pages.indexOf(ink);
     const sys = places.systems.length;
     places.systems.push({ page, x0: staves[0].x0, x1: staves[0].x1, top: staves[0].top, bottom: staves[staves.length - 1].bottom });
@@ -515,10 +580,11 @@ export function readPdfScore(input: PageInk[], fallbackTitle = 'Untitled piece')
     const read = staves.map((st, i) => readStaff(st, glyphsOf(st, ink), ink.strokes, ink.shapes, clefs[partOf[i]], keys[partOf[i]]));
     if (read.some((r) => !r)) throw new PdfScoreError('A staff without a clef was found; this reader needs the clef at the start of every staff.');
     const r0 = read[0]!;
+    const octaves = octaveLines(ink, staves, flats.get(ink) ?? flatten(ink));
     if (firstKey === null) firstKey = r0.key;
     if (r0.time && !time) time = r0.time;
     if (r0.time) meter = r0.time;
-    read.forEach((r, i) => { clefs[partOf[i]] = r!.clef; keys[partOf[i]] = r!.key; });
+    read.forEach((r, i) => { clefs[partOf[i]] = r!.clefs[r!.clefs.length - 1].clef; keys[partOf[i]] = r!.keysAlong[r!.keysAlong.length - 1].key; });
 
     // Bar boundaries for the whole system: the barlines most of its staves
     // agree on, so one stray line on one staff cannot split a bar.
@@ -580,13 +646,13 @@ export function readPdfScore(input: PageInk[], fallbackTitle = 'Untitled piece')
       if (!sure) uneven++;
       if (bars.length < 4000) bars.push(at);
       for (const { si, voice, evs } of inBar) {
-        const r = { ...read[si]!, sp: staves[si].sp };
+        const { sp } = staves[si];
         const carried = new Map<number, number>();
         const lineId = `P${partOf[si] + 1}/${voice}`;
         for (const e of evs) {
           const t = at + e.start!;
           const len = e.length;
-          const half = headWidth(r.sp) / 2;
+          const half = headWidth(sp) / 2;
           if (places.places.length < 40_000) places.places.push({ at: t, x: e.x + half, sys });
           if (!e.rest) {
             if (!lines.has(lineId)) lines.set(lineId, { id: lineId, name: names[partOf[si]] ?? `Part ${partOf[si] + 1}`, notes: [] });
@@ -594,23 +660,31 @@ export function readPdfScore(input: PageInk[], fallbackTitle = 'Untitled piece')
               // A tie joins two notes on the same line or space. The second
               // keeps the first one's pitch: across a barline its sharp or
               // natural is not printed again.
-              const step = stepOf(h.pos, r.clef);
+              const clef = lastAt(read[si]!.clefs, h.x).clef;
+              const key = lastAt(read[si]!.keysAlong, h.x).key;
+              const step = stepOf(h.pos, clef);
+              const lift = octaves.reduce((n, o) => (o.si === si && h.x >= o.x0 - sp && h.x <= o.x1 ? n + o.by : n), 0);
               const tieKey = `${lineId}/${step}`;
               const held = openTies.get(tieKey);
-              if (held && Math.abs(held.start + held.length - t) < 1e-6) {
+              // An E flat curved to an E natural is a slur: a tie never changes the note.
+              const other = h.alter !== null && held !== undefined && pitchOf(h.pos, clef, key, new Map(), h.alter) + lift !== held.midi;
+              if (held && !other && Math.abs(held.start + held.length - t) < 1e-6) {
                 if (h.alter !== null) carried.set(step, h.alter);
                 h.midi = held.midi;
                 held.length += len;
+                const lit = spotOf.get(held);
+                if (lit) lit.to = t + len;
                 openTies.delete(tieKey);
                 if (tiedOn(h, ink, staves[si])) openTies.set(tieKey, held);
                 continue;
               }
-              const midi = pitchOf(h.pos, r.clef, r.key, carried, h.alter);
+              const midi = pitchOf(h.pos, clef, key, carried, h.alter) + lift;
               h.midi = midi;
               const note: ScoreNote = { start: t, length: len, midi };
               lines.get(lineId)!.notes.push(note);
               if (++notes > 40_000) throw new PdfScoreError('This PDF has more notes than the room can play on a phone.');
-              places.spots.push({ at: t, midi, x: h.x + half, y: h.y, sp: r.sp, page });
+              places.spots.push({ at: t, to: t + len, midi, x: h.x + half, y: h.y, sp, page });
+              spotOf.set(note, places.spots[places.spots.length - 1]);
               if (tiedOn(h, ink, staves[si])) openTies.set(tieKey, note);
             }
           }
@@ -793,6 +867,64 @@ function timeTheBar(voices: BarVoice[], barLen: number, marks: { n: number; x: n
     }
   }
   return { length, sure: !sums.length || votes(length) > 0 };
+}
+
+// ---- AN OCTAVE HIGHER, OR LOWER ----------------------------------------------
+
+const OCTAVE_SIGN: Record<number, 0 | 1 | -1> = { 0xe510: 0, 0xe511: 1, 0xe512: -1, 0xe513: -1, 0xe51c: -1 };
+
+/** A page's level lines and its upright ones, left to right, sorted once. */
+type Flat = { level: Stroke[]; upright: Stroke[] };
+const flats = new WeakMap<PageInk, Flat>();
+function flatten(ink: PageInk): Flat {
+  const flat = {
+    level: ink.strokes.filter((s) => near(s.y1, s.y2, 0.3)).sort((a, b) => Math.min(a.x1, a.x2) - Math.min(b.x1, b.x2)),
+    upright: ink.strokes.filter((s) => near(s.x1, s.x2, 0.3)).sort((a, b) => a.x1 - b.x1),
+  };
+  flats.set(ink, flat);
+  return flat;
+}
+
+/**
+ * The "8" or "8va" and the line that runs from it: the notes under the line
+ * sound an octave higher than written, over it an octave lower.
+ */
+function octaveLines(ink: PageInk, staves: Staff[], { level: levels, upright }: Flat): { si: number; x0: number; x1: number; by: number }[] {
+  const signs = ink.glyphs.filter((g) => OCTAVE_SIGN[g.cp] !== undefined).map((g) => ({ x: g.x, y: g.y, way: OCTAVE_SIGN[g.cp] as number }));
+  for (const w of ink.words) {
+    const said = w.text.trim().match(/^\(?8(va|vb|ba)\b/i);
+    if (said) signs.push({ x: w.x, y: w.y, way: /^va$/i.test(said[1]) ? 1 : -1 });
+  }
+  // No page of music has this many; a page made to be slow does.
+  if (signs.length > 200) throw new PdfScoreError('This PDF is too tangled for the room to read as notes on this device.');
+  return signs.flatMap(({ x, y, way }) => {
+    stillTime();
+    const gap = (st: Staff) => (y < st.top ? st.top - y : y > st.bottom ? y - st.bottom : 0);
+    const sp = staves[0].sp;
+    const fits = staves.map((st, i) => ({ st, i })).filter(({ st }) => gap(st) > 0 && gap(st) < 10 * sp && (way ? (way > 0) === y < st.top : true));
+    if (!fits.length) return [];
+    // Its line: level with it, in one stroke or in dashes.
+    let x1 = x;
+    let level = y;
+    for (const s of levels) {
+      if (!near(s.y1, y, 1.5 * sp) || Math.max(s.x1, s.x2) <= x) continue;
+      if (staves.some((st) => s.y1 > st.top - 0.3 && s.y1 < st.bottom + 0.3)) continue;
+      if (Math.min(s.x1, s.x2) - x1 > 4 * sp || (x1 > x && !near(s.y1, level, 0.4))) continue;
+      x1 = Math.max(x1, s.x1, s.x2);
+      level = s.y1;
+    }
+    if (x1 - x < 2 * sp) return [];
+    // The first hook ends it: a high note's ledger line can lie level with it, just beyond.
+    const hook = upright.find((s) => s.x1 > x + sp && s.x1 <= x1 + 0.6 * sp && Math.abs(s.y1 - s.y2) < 4 * sp && (near(s.y1, level, 0.4) || near(s.y2, level, 0.4)));
+    if (hook) x1 = hook.x1;
+    const down = hook ? (hook.y1 + hook.y2) / 2 > level : null;
+    // The nearest; about as near to two, the one the hook points at. (Some
+    // programs draw the hook the other way, so it is only asked then.)
+    const nearest = Math.min(...fits.map((f) => gap(f.st)));
+    const close = fits.filter((f) => gap(f.st) <= 1.6 * nearest + 0.5 * sp);
+    const to = close.find((f) => down === y < f.st.top) ?? close.reduce((a, c) => (gap(c.st) < gap(a.st) ? c : a));
+    return [{ si: to.i, x0: x, x1, by: 12 * (way || (y < to.st.top ? 1 : -1)) }];
+  });
 }
 
 // ---- WHICH PART A STAFF IS ---------------------------------------------------

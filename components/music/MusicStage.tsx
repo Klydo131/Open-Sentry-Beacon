@@ -8,8 +8,11 @@
 // It is still six buttons with their names under them, in the order and with
 // the ids every link into the room uses (?room=tuner).
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useTutorialMode } from '@/lib/tutorial';
 import { dealIn, hop } from '@/lib/music/sparks';
+import { isInstalledPhone, keepUpright, keptUpright, turnBack, turnSideways } from '@/lib/music/sideways';
 
 const INK = '#17213c';
 
@@ -77,8 +80,37 @@ export function MusicStage({ room, onChoose }: { room: string; onChoose: (id: st
   const now = THINGS.find((t) => t.id === room) ?? THINGS[0];
   const nav = useRef<HTMLElement | null>(null);
   useEffect(() => { dealIn(nav.current); }, []);
+  const router = useRouter();
+  const [turned, setTurned] = useState(false);
+  const [byHand, setByHand] = useState(false);
+  // On a phone the room is held sideways, like the instruments in it. The
+  // installed app can turn by itself as the room opens; a browser turns only
+  // when somebody presses the button. Leaving lets the phone turn as it likes.
+  useEffect(() => {
+    let gone = false;
+    if (isInstalledPhone() && !keptUpright()) void turnSideways(false).then((did) => { if (gone) turnBack(); else setTurned(did); });
+    return () => { gone = true; turnBack(); };
+  }, []);
+  const turn = async () => {
+    keepUpright(false);
+    const did = await turnSideways();
+    setTurned(did);
+    setByHand(!did);
+  };
+  const upright = () => { keepUpright(true); turnBack(); setTurned(false); };
+  const { tutorial } = useTutorialMode();
+  const leave = () => { if (window.history.length > 1) router.back(); else router.push('/'); };
   return (
     <nav ref={nav} className="music-stage" aria-label="The Music room">
+      <div className="music-bar" data-music-bar>
+        <button type="button" onClick={leave} data-music-leave>‹ Leave{tutorial && <small className="music-sample">Tutorial</small>}</button>
+        <button type="button" className="music-turn" onClick={() => void turn()} data-music-turn>
+          <svg viewBox="0 0 32 32" aria-hidden><rect x="4" y="11" width="24" height="13" rx="3" fill="currentColor" /><path d="M9 7a10 10 0 0 1 14 0m0-4v4h-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          Turn sideways
+        </button>
+        {turned && <button type="button" className="music-upright" onClick={upright} aria-label="Turn the room upright">↻</button>}
+      </div>
+      {byHand && <p className="music-turn-say" role="status">Turn your phone on its side. If the room stays upright, switch off your phone&rsquo;s rotation lock.</p>}
       <div className="music-things">
         {THINGS.map((t) => (
           <button key={t.id} type="button" className="music-thing" style={{ ['--tile' as string]: t.tile }} aria-current={t.id === now.id ? 'page' : undefined} aria-label={`${t.label}: ${t.about}`} onClick={(e) => { hop(e.currentTarget.querySelector('svg')); onChoose(t.id); }} data-room={t.id} data-quest={`room-${t.id}`}>
@@ -87,7 +119,6 @@ export function MusicStage({ room, onChoose }: { room: string; onChoose: (id: st
           </button>
         ))}
       </div>
-      <p className="music-stage-plate text-room-soft" aria-hidden>{now.label}: {now.about}</p>
     </nav>
   );
 }

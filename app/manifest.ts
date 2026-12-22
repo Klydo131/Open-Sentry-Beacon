@@ -51,7 +51,10 @@ export default function manifest(): MetadataRoute.Manifest {
     display: 'standalone',
     background_color: NAVY,
     theme_color: NAVY,
-    orientation: 'portrait',
+    // However the phone is held. It was 'portrait' until 22 December 2026, which
+    // held the installed app upright: a piano, a score and a lyric sheet are all
+    // wider than they are tall. The phone's own rotation lock still decides.
+    orientation: 'any',
     // PNG first, then SVG.
     //
     // SVG alone is why the installed icon never changed: a home-screen shortcut

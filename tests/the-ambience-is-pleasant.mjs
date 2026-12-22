@@ -217,12 +217,13 @@ for (const v of VOICES) {
      'and its own description warns that it is the harsh one');
 }
 {
-  const ui = read('components/PlayerBar.tsx');
-  ok((ui.match(/track\.blurb/g) || []).length >= 2,
+  // One in the rail and one in the Music room, each in its own file.
+  const both = ['components/PlayerBar.tsx', 'components/music/PlayerPanel.tsx'].map(read);
+  ok(both.every((ui) => /track\.blurb/.test(ui)),
      'both places the player is drawn show the description');
-  ok((ui.match(/AMBIENCE_GROUPS\.map/g) || []).length >= 2,
+  ok(both.every((ui) => /AMBIENCE_GROUPS\.map/.test(ui)),
      'and both draw the sounds in their groups rather than as one list');
-  ok((ui.match(/group\.heading/g) || []).length >= 2, 'with the heading visible in each');
+  ok(both.every((ui) => /group\.heading/.test(ui)), 'with the heading visible in each');
 }
 
 // ---------------------------------------------------------------------------

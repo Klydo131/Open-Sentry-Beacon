@@ -145,11 +145,11 @@ class Ear {
   private readonly shortest: number;
   private readonly longest: number;
 
-  constructor(private readonly size: number, private readonly rate: number) {
+  constructor(private readonly size: number, private readonly rate: number, lowest: number) {
     this.auto = Autocorrelator.forFloat64Array(size);
     this.curve = new Float64Array(size);
     this.shortest = Math.max(2, Math.floor(rate / HIGHEST_HZ / 1.06));
-    this.longest = Math.min(size >> 1, Math.ceil((rate / LOWEST_HZ) * 1.06));
+    this.longest = Math.min(size >> 1, Math.ceil((rate / lowest) * 1.06));
   }
 
   /** The pitch in a window of `size` samples, and how clear it is; [0, 0] for none. */
@@ -205,9 +205,10 @@ export class PitchTracker {
   /** The last VIBRATO_MS of readings, in cents from A4, for the average. */
   private recent: { at: number; cents: number }[] = [];
 
-  constructor(sampleRate: number) {
-    this.short = new Ear(SHORT_WINDOW, sampleRate);
-    this.long = new Ear(LONG_WINDOW, sampleRate);
+  /** `lowest`: how low to listen. Lower than a voice only when asked, or the hum of a lamp is read as a note. */
+  constructor(sampleRate: number, readonly lowest = LOWEST_HZ) {
+    this.short = new Ear(SHORT_WINDOW, sampleRate, lowest);
+    this.long = new Ear(LONG_WINDOW, sampleRate, lowest);
   }
 
   /** Forget everything: a new start. */
@@ -228,10 +229,10 @@ export class PitchTracker {
     const [quick, quickClarity] = this.short.hear(samples.subarray(samples.length - SHORT_WINDOW));
     if (quickClarity >= CLARITY_SHORT && quick >= SHORT_ENOUGH_HZ && quick <= HIGHEST_HZ) return [quick, quickClarity];
     const [slow, slowClarity] = this.long.hear(samples.subarray(samples.length - LONG_WINDOW));
-    if (slowClarity >= CLARITY_LONG && slow >= LOWEST_HZ && slow <= HIGHEST_HZ) return [slow, slowClarity];
+    if (slowClarity >= CLARITY_LONG && slow >= this.lowest && slow <= HIGHEST_HZ) return [slow, slowClarity];
     // A low note under a vibrato bends further across the long window than
     // across the short one: when the long one cannot say, a clear short one may.
-    if (quickClarity >= CLARITY_SHORT && quick >= LOWEST_HZ && quick <= HIGHEST_HZ) return [quick, quickClarity];
+    if (quickClarity >= CLARITY_SHORT && quick >= this.lowest && quick <= HIGHEST_HZ) return [quick, quickClarity];
     return null;
   }
 

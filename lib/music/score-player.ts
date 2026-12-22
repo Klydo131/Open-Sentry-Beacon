@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { click, closeAudio, note, openAudio, schedule, type Timbre } from '@/lib/music/audio';
+import { soundDelay } from '@/lib/music/timing';
 import { midiToHz } from '@/lib/music/notes';
 import { clampTempo } from '@/lib/music/beat';
 import type { Score } from '@/lib/music/musicxml';
@@ -215,15 +216,17 @@ export function useScorePlayer(score: Score | null): ScorePlayer {
     return true;
   }, [score, hush, stop]);
 
-  const position = useCallback(() => {
+  /** Where the music is: as `heard` from the speaker, or as it is being made. */
+  const where = useCallback((heard: boolean) => {
     const audio = ctx.current;
     if (!audio || !master.current) return null;
     const { startAt, fromQuarter, tempo: t, loop: round, countIn } = clock.current;
-    const played = Math.max(-countIn, (audio.currentTime - startAt) * (t / 60));
+    const played = Math.max(-countIn, (audio.currentTime - (heard ? soundDelay(audio) : 0) - startAt) * (t / 60));
     if (!round) return fromQuarter + played;
     // Round and round: the first time round started at fromQuarter.
     return loopPosition(round, fromQuarter - round.from + played);
   }, []);
+  const position = useCallback(() => where(true), [where]);
 
   const play = useCallback((fromQuarter = 0, practice?: PracticeRun) => (practice
     ? run(fromQuarter, tempo, practice.mix, 0, null, timbre, practice)
@@ -246,14 +249,14 @@ export function useScorePlayer(score: Score | null): ScorePlayer {
     tempo,
     setTempo: (bpm) => {
       const next = clampTempo(bpm);
-      const at = position();
+      const at = where(false);
       setTempoState(next);
       if (playing && at !== null) run(at, next, mix, transpose, loop, timbre);
     },
     mix,
     setMix: (changes) => {
       const next = { ...mix, ...changes };
-      const at = position();
+      const at = where(false);
       setMixState(next);
       if (playing && at !== null) run(at, tempo, next, transpose, loop, timbre);
     },
@@ -264,20 +267,20 @@ export function useScorePlayer(score: Score | null): ScorePlayer {
     transpose,
     setTranspose: (semitones) => {
       const next = clampTranspose(semitones);
-      const at = position();
+      const at = where(false);
       setTransposeState(next);
       if (playing && at !== null) run(at, tempo, mix, next, loop, timbre);
     },
     loop,
     setLoop: (wanted) => {
       const next = score ? cleanLoop(wanted, score.length) : null;
-      const at = position();
+      const at = where(false);
       setLoopState(next);
       if (playing && at !== null) run(next ? next.from : at, tempo, mix, transpose, next, timbre);
     },
     timbre,
     setTimbre: (t) => {
-      const at = position();
+      const at = where(false);
       setTimbreState(t);
       if (playing && at !== null) run(at, tempo, mix, transpose, loop, t);
     },

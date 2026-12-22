@@ -44,6 +44,7 @@ import { keepResult, recordOf } from '@/lib/music/practice-store';
 import { useScorePlayer, type Mix } from '@/lib/music/score-player';
 import type { SheetSource } from '@/lib/music/sheet-map';
 import { handful } from '@/lib/music/sparks';
+import { HEARD_LATE_S, centsOff, timingWords, tuneWords } from '@/lib/music/timing';
 import { useTuner } from '@/lib/music/tuner';
 
 type Way = 'listen' | 'learn' | 'play';
@@ -55,7 +56,7 @@ const WAYS: { id: Way; label: string; about: string }[] = [
 /** How many readings in a row must agree before the microphone's note counts. */
 const STEADY = 3;
 
-interface Result { way: Way; score: number; right: number; missed: number; wrong: number; kept: boolean; hard: { first: number; last: number } | null }
+interface Result { way: Way; score: number; right: number; missed: number; wrong: number; kept: boolean; hard: { first: number; last: number } | null; said: string[] }
 
 export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLabel, onNext, onClose, onKept }: {
   score: Score;
@@ -108,10 +109,13 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
   const range = useMemo(() => barsStretch(score, stretch.first, stretch.last), [score, stretch]);
   const steps = useMemo(() => stepsOf(score, parts, range), [score, parts, range]);
   const { low, high } = useMemo(() => keysFor(steps), [steps]);
+  const every = useMemo(() => keysFor(stepsOf(score, score.lines.map((l) => l.id))), [score]);
   const single = useMemo(() => oneAtATime(steps), [steps]);
   const hearing = tuner.status === 'listening';
   const bpm = Math.max(TEMPO_MIN, Math.round((score.tempo * percent) / 100));
 
+  /** How far each reading of the voice was from its note, in hundredths of a semitone. */
+  const tuned = useRef<number[]>([]);
   const learner = useRef<Learner | null>(null);
   const judge = useRef<Judge | null>(null);
 
@@ -154,7 +158,7 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
   const noAmen = () => { amen.current.forEach((t) => window.clearTimeout(t)); amen.current = []; };
   useEffect(() => noAmen, []);
 
-  const finish = useCallback((of: Way, value: number, all: readonly Mark[], counts: { right: number; missed: number; wrong: number }) => {
+  const finish = useCallback((of: Way, value: number, all: readonly Mark[], counts: { right: number; missed: number; wrong: number }, said: (string | null)[] = []) => {
     setRunning(false);
     setWanted([]);
     setNear([]);
@@ -172,7 +176,7 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
       const home = [...score.lines.flatMap((l) => l.notes)].sort((a, b) => b.start - a.start || a.midi - b.midi)[0]?.midi;
       if (home !== undefined) amen.current = [[5, 9, 12, 17], [0, 7, 12, 16]].map((chord, i) => window.setTimeout(() => chord.forEach((n) => keySound.strike(home + n, i ? 3.5 : 1.6)), 500 + i * 1500));
     }
-    setResult({ way: of, score: value, ...counts, kept: full, hard: whole || stretch.last - stretch.first > 1 ? hardBars(score, all) : null });
+    setResult({ way: of, score: value, ...counts, kept: full, hard: whole || stretch.last - stretch.first > 1 ? hardBars(score, all) : null, said: said.filter((x) => x !== null) });
   }, [whole, score, parts, piece, onKept, stretch, range, keySound]);
 
   const halt = useCallback(() => {
@@ -201,7 +205,7 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
     }
     setWanted(l.wanted);
     setProgress(l.marks.length);
-    line.current?.show(l.step!.at, true);
+    line.current?.show(l.step!.at, true, l.wanted);
   }, [finish]);
 
   const begin = (of: Way = way, over: { first: number; last: number } = stretch) => {
@@ -213,6 +217,7 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
     setSpeed(false);
     setFork('');
     line.current?.trace(null);
+    tuned.current = [];
     setResult(null);
     setMarks([]);
     setFlames(0);
@@ -254,13 +259,17 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
 
   // Following the music, every frame.
   const at = useRef(-Infinity);
+  // Listening, the piano under the sheet plays itself: the keys sounding now.
+  const [sounding, setSounding] = useState<readonly number[]>([]);
   useEffect(() => {
     if (!running || way === 'learn') return undefined;
     let frame = 0;
     let shown = -1;
     let upcoming = -1;
+    let ringing = '';
     at.current = range.from - 1;
     const beat = beatOf(score.time);
+    const mineAt = (t: number) => steps.flatMap((x) => (x.at > t ? [] : x.notes.filter((n) => n.at + n.length > t).map((n) => n.midi)));
     const follow = () => {
       const now = position();
       if (now === null) {
@@ -271,7 +280,7 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
         if (!j) { halt(); return; }
         j.pass(Infinity);
         setMarks([...j.marks]);
-        finish('play', j.score, j.marks, j);
+        finish('play', j.score, j.marks, j, [timingWords(j.timing), tuneWords(tuned.current)]);
         return;
       }
       at.current = now;
@@ -279,7 +288,13 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
       if (left !== shown) { shown = left; setCounting(left); }
       standing.current?.swing((now - range.from) / beat);
       counted.current?.swing((now - range.from) / beat);
-      line.current?.show(Math.max(range.from, Math.min(now, range.to)));
+      const here = Math.max(range.from, Math.min(now, range.to));
+      // Listening, every note lights; playing, only those that are yours.
+      line.current?.show(here, false, way === 'play' ? (now < range.from ? [] : mineAt(here)) : undefined);
+      if (way === 'listen') {
+        const on = now < range.from ? [] : score.lines.flatMap((l) => l.notes.filter((n) => n.start <= here && here < n.start + n.length - Math.min(0.08, n.length / 4)).map((n) => n.midi));
+        if (on.join() !== ringing) { ringing = on.join(); setSounding(on); }
+      }
       const j = judge.current;
       if (j) {
         if (j.pass(now, hearing).length) setMarks([...j.marks]);
@@ -290,7 +305,7 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
       frame = requestAnimationFrame(follow);
     };
     frame = requestAnimationFrame(follow);
-    return () => cancelAnimationFrame(frame);
+    return () => { cancelAnimationFrame(frame); setSounding([]); };
   }, [running, way, position, range, steps, score, hearing, finish, halt]);
 
   const down = (midi: number): boolean => {
@@ -315,25 +330,31 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
     if (!hearing || !running) return undefined;
     let same = 0;
     let last = 0;
+    let began: number | null = null;
+    const late = (HEARD_LATE_S * bpm) / 60;
     return onReading((hz, now) => {
       if (!hz) { same = 0; return; }
       const sung = 69 + 12 * Math.log2(hz / 440);
       const midi = Math.round(sung);
       same = midi === last ? same + 1 : 1;
+      if (same === 1) began = position();
       last = midi;
       if (same < STEADY) return;
       const l = learner.current;
       if (l) { if (l.hear(midi, now) !== 'nothing') { same = 0; wait(); } return; }
       const j = judge.current;
-      const where = j ? position() : null;
+      const now2 = j ? position() : null;
+      const where = now2 === null ? null : now2 - late;
       if (where !== null && where >= range.from) {
         // In the octave of the part, so a man reading a soprano line sees it on the notes.
         const target = [...steps].reverse().find((x) => x.at <= where)?.notes[0].midi ?? sung;
         line.current?.trace({ at: where, midi: sung + 12 * Math.round((target - sung) / 12) });
+        const off = centsOff(sung, target);
+        if (Math.abs(off) < 60 && tuned.current.length < 20_000) tuned.current.push(off);
       }
-      if (j && where !== null && where >= range.from - 0.5 && j.hear(midi, where)) setMarks([...j.marks]);
+      if (j && where !== null && where >= range.from - 0.5 && j.hear(midi, where, began === null ? where : began - late)) setMarks([...j.marks]);
     });
-  }, [hearing, running, onReading, wait, position, range, steps]);
+  }, [hearing, running, onReading, wait, position, range, steps, bpm]);
   useEffect(() => { if (hearing && !single) stopListening(); }, [hearing, single, stopListening]);
 
   const pickBar = (moment: number) => {
@@ -357,7 +378,8 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
     void listenIn();
   };
 
-  const showKeys = keys && !hearing && way !== 'listen' && !options && !result;
+  const showKeys = keys && !hearing && !options && !result;
+  const listening = running && way === 'listen';
   const lit = running && way === 'learn' && hints ? wanted : [];
   const bestStars = Math.max(starsFor(kept.play?.best ?? 0), Math.min(2, starsFor(kept.learn?.best ?? 0)));
   // In time, only what went right is shown until the end.
@@ -412,7 +434,7 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
       </header>
 
       {showKeys && (
-        <PracticeKeyboard low={low} high={high} lit={lit} near={near.length ? near : steps[0]?.notes.map((n) => n.midi)} onDown={down} onUp={keySound.up} className="practice-keys shrink-0" />
+        <PracticeKeyboard key={listening ? 'all' : 'mine'} sounding={listening ? sounding : undefined} low={listening ? every.low : low} high={listening ? every.high : high} lit={lit} near={near.length ? near : steps[0]?.notes.map((n) => n.midi)} onDown={down} onUp={keySound.up} className="practice-keys shrink-0" />
       )}
 
       {options && !running && (
@@ -528,7 +550,7 @@ function TeachersNote({ result, next, onAgain, onPlay, onHard, onDone }: {
   onHard: (bars: { first: number; last: number }) => void;
   onDone: () => void;
 }) {
-  const { way, score, right, missed, wrong, kept, hard } = result;
+  const { way, score, right, missed, wrong, kept, hard, said: heard } = result;
   const stars = way === 'learn' ? Math.min(2, starsFor(score)) : starsFor(score);
   const slip = useRef<HTMLElement | null>(null);
   useEffect(() => { handful(slip.current, stars, NOTE_COLOUR); }, [stars]);
@@ -551,6 +573,7 @@ function TeachersNote({ result, next, onAgain, onPlay, onHard, onDone }: {
               : `${right} right, ${missed} missed, ${wrong} not in the music.`}
             {!kept && ' Play the whole piece to keep a score.'}
           </p>
+          {heard.map((line) => <p key={line} className="text-sm font-semibold" data-practice-said>{line}</p>)}
         </div>
       </div>
       <div className="mt-2 flex flex-wrap justify-center gap-2">

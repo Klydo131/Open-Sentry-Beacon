@@ -13,7 +13,7 @@
 // only the beat number does, once a beat.
 
 import { useEffect, useRef, useState } from 'react';
-import { Button, Card } from '@/components/ui';
+import { Card } from '@/components/ui';
 import { useMetronome } from '@/lib/music/metronome';
 import { METERS, PATTERNS, TEMPO_MAX, TEMPO_MIN, batonAt, defaultAccents, tap, tempoName, type Meter } from '@/lib/music/beat';
 import { AdvancedToggle, useAdvanced } from '@/components/music/Advanced';
@@ -97,30 +97,11 @@ export function ConductorPanel({ preset }: { preset?: ConductSet | null } = {}) 
 
   return (
     <div className="space-y-5" data-music-conductor>
-      <Card className="p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-bold text-navy">Conductor</h2>
-            <p className="mt-1 text-sm text-gray-600">Keeps the beat, and shows it the way a conductor&rsquo;s hand does.</p>
-            {setFor && (
-              <p className="mt-1 text-sm font-semibold text-[color:var(--music-accent)]" data-conductor-preset>
-                Set for {setFor.title}: {setFor.meter} beats at {setFor.bpm} a minute.
-              </p>
-            )}
-          </div>
-          {running
-            ? <Button variant="ghost" onClick={metronome.stop}>■ Stop</Button>
-            : <Button onClick={() => { metronome.start(); }}>▶ Start</Button>}
-        </div>
-
-        <div className="mt-4 grid items-center gap-5 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
+      <section className="stage podium p-4">
+        <h2 className="sr-only">Conductor</h2>
           <svg
             viewBox="0 0 100 100"
-            // text-navy is the look's own ink (navy here, near-white in a dark
-            // look), and the hand and its path are drawn in it, so they show on
-            // every look's panel. A fixed navy vanished on Focus and Dark Aero
-            // (reported 6 October 2026, with a picture).
-            className="mx-auto aspect-square w-full max-w-72 rounded-2xl bg-gray-50 text-navy"
+            className="podium-path"
             role="img"
             aria-label={`${METER_LABEL[meter]} beat pattern${beat !== null ? `, beat ${beat + 1}` : ''}`}
             data-baton
@@ -130,84 +111,80 @@ export function ConductorPanel({ preset }: { preset?: ConductSet | null } = {}) 
               points={[...points, points[0]].map(([x, y]) => `${x},${y}`).join(' ')}
               fill="none"
               stroke="currentColor"
-              opacity={0.35}
-              strokeWidth="1"
+              opacity={0.45}
+              strokeWidth="1.4"
               strokeDasharray="2 2"
             />
             {points.map(([x, y], i) => (
               <g key={i}>
-                <circle cx={x} cy={y} r="5.5" className={beat === i ? 'fill-teal-700' : 'fill-white'} stroke="currentColor" strokeWidth="0.8" opacity={silentBeat(i) ? 0.4 : 1} />
+                <circle cx={x} cy={y} r={beat === i ? 9 : 7} className="podium-beat" data-lit={beat === i ? '' : undefined} opacity={silentBeat(i) ? 0.4 : 1} />
                 <text
                   x={x}
-                  y={y + 2.2}
+                  y={y + 2.5}
                   textAnchor="middle"
-                  fontSize="6"
+                  fontSize="7"
                   fontWeight="700"
-                  className={beat === i ? 'fill-white' : 'fill-navy'}
+                  fill="#17213c"
                 >
                   {i + 1}
                 </text>
               </g>
             ))}
-            <circle ref={hand} cx={restX} cy={restY} r="4.5" fill="currentColor" opacity={running ? 1 : 0} data-baton-hand />
+            <circle ref={hand} cx={restX} cy={restY} r="4" fill="#ffffff" opacity={running ? 1 : 0} data-baton-hand />
           </svg>
 
-          <div className="space-y-4">
-            <div>
-              <p className="text-5xl font-extrabold tabular-nums text-navy" data-tempo>{bpm}</p>
-              <p className="text-sm font-semibold text-gray-600">beats a minute · <span className="italic">{tempoName(bpm)}</span></p>
+        <div className="podium-desk">
+          {setFor && (
+            <p className="text-sm font-semibold" data-conductor-preset>
+              Set for {setFor.title}: {setFor.meter} beats at {setFor.bpm} a minute.
+            </p>
+          )}
+          <div className="flex items-center justify-center gap-4">
+            <button type="button" className="chip podium-step" onClick={() => setBpm(bpm - 1)} disabled={bpm <= TEMPO_MIN} aria-label="One beat a minute slower">−</button>
+            <div className="min-w-28 text-center">
+              <p className="text-6xl font-extrabold leading-none tabular-nums" data-tempo>{bpm}</p>
+              <p className="mt-1 text-sm font-semibold"><span className="sr-only">beats a minute, </span>{tempoName(bpm)}</p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button variant="ghost" onClick={() => setBpm(bpm - 1)} disabled={bpm <= TEMPO_MIN}>− 1</Button>
-              <Button variant="ghost" onClick={() => setBpm(bpm + 1)} disabled={bpm >= TEMPO_MAX}>+ 1</Button>
-              <Button variant="gold" className="whitespace-nowrap" onClick={onTap}>👆 Tap the beat</Button>
-            </div>
-            <label className="block">
-              <span className="sr-only">Tempo</span>
-              <input
-                id="conductor-tempo"
-                type="range"
-                min={TEMPO_MIN}
-                max={TEMPO_MAX}
-                value={bpm}
-                onChange={(e) => setBpm(Number(e.target.value))}
-                className="w-full accent-teal-700"
-              />
-            </label>
-            <p className="text-sm text-gray-600">Tap the beat a few times and the tempo follows your taps.</p>
+            <button type="button" className="chip podium-step" onClick={() => setBpm(bpm + 1)} disabled={bpm >= TEMPO_MAX} aria-label="One beat a minute faster">+</button>
           </div>
+          <label className="block">
+            <span className="sr-only">Tempo</span>
+            <input
+              id="conductor-tempo"
+              type="range"
+              min={TEMPO_MIN}
+              max={TEMPO_MAX}
+              value={bpm}
+              onChange={(e) => setBpm(Number(e.target.value))}
+              className="w-full accent-[color:var(--sun)]"
+            />
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            {running
+              ? <button type="button" className="music-go min-h-14 text-lg font-extrabold" onClick={metronome.stop}>■ Stop</button>
+              : <button type="button" className="music-go min-h-14 text-lg font-extrabold" onClick={() => { metronome.start(); }}>▶ Start</button>}
+            <button type="button" className="music-go podium-tap min-h-14 text-base font-extrabold" onClick={onTap}>Tap the beat</button>
+          </div>
+          <div className="chips" role="group" aria-label="Time signature">
+            {METERS.map((m) => (
+              <button key={m} type="button" className="chip" onClick={() => setMeter(m)} aria-pressed={meter === m}>{METER_LABEL[m]}</button>
+            ))}
+          </div>
+          <label className="mt-3 flex items-start gap-3">
+            <input
+              id="conductor-sound"
+              type="checkbox"
+              checked={sound}
+              onChange={(e) => setSound(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[color:var(--sun)]"
+            />
+            <span>
+              <span className="block font-semibold">Sound the clicks</span>
+              <span className="block text-sm opacity-80">Off, the baton keeps time in silence, for following during a service.</span>
+            </span>
+          </label>
         </div>
-      </Card>
-
-      <Card className="p-5">
-        <h2 className="text-xl font-bold text-navy">Time signature</h2>
-        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Time signature">
-          {METERS.map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => setMeter(m)}
-              aria-pressed={meter === m}
-              className={`tap-sm rounded-xl px-4 font-bold ring-1 ${meter === m ? 'bg-navy text-white ring-navy' : 'bg-white text-navy ring-navy/20 hover:bg-sky-50'}`}
-            >
-              {METER_LABEL[m]}
-            </button>
-          ))}
-        </div>
-        <label className="mt-4 flex items-start gap-3 text-navy">
-          <input
-            id="conductor-sound"
-            type="checkbox"
-            checked={sound}
-            onChange={(e) => setSound(e.target.checked)}
-            className="mt-0.5 h-5 w-5 shrink-0 accent-teal-700"
-          />
-          <span>
-            <span className="block font-semibold">Sound the clicks</span>
-            <span className="block text-sm text-gray-500">Off, the baton keeps time in silence, for following during a service.</span>
-          </span>
-        </label>
-      </Card>
+      </section>
 
       <Card className="p-5">
         <AdvancedToggle

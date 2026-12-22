@@ -15,7 +15,8 @@ export type SheetSource =
 
 export interface SheetSystem { x0: number; x1: number; top: number; bottom: number }
 export interface SheetPlace { at: number; x: number; sys: number }
-export interface SheetSpot { at: number; midi: number; x: number; y: number; sp: number }
+/** A note's head on the page, sounding from `at` to `to`. */
+export interface SheetSpot { at: number; to: number; midi: number; x: number; y: number; sp: number }
 
 /** A whole piece laid out on one long sheet, in its own units. */
 export interface SheetMap {
@@ -58,7 +59,7 @@ export function sheetFromPdf(places: PdfPlaces): SheetMap & { crop: Crop; pageTo
     height: Math.max(0, y - PAGE_GAP),
     systems: places.systems.map((s) => ({ x0: s.x0 - crop.x, x1: s.x1 - crop.x, top: s.top + pageTops[s.page], bottom: s.bottom + pageTops[s.page] })),
     places: tidyPlaces(places.places.map((p) => ({ ...p, x: p.x - crop.x }))),
-    spots: places.spots.map((s) => ({ at: s.at, midi: s.midi, x: s.x - crop.x, y: s.y + pageTops[s.page], sp: s.sp })),
+    spots: places.spots.map((s) => ({ at: s.at, to: s.to, midi: s.midi, x: s.x - crop.x, y: s.y + pageTops[s.page], sp: s.sp })),
   };
 }
 
@@ -113,6 +114,17 @@ export function momentAt(map: SheetMap, x: number, y: number): number | null {
   return at;
 }
 
+/** The notes sounding at a moment, and the next moment at which that changes. */
+export function soundingAt(map: SheetMap, at: number): { spots: SheetSpot[]; until: number } {
+  const spots: SheetSpot[] = [];
+  let until = Infinity;
+  for (const s of map.spots) {
+    if (s.at > at + 1e-6) until = Math.min(until, s.at);
+    else if (s.to > at + 1e-6) { spots.push(s); until = Math.min(until, s.to); }
+  }
+  return { spots, until };
+}
+
 /** Lines and spaces above C-1 in the ordinary way of writing each black key. */
 const STEP = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
 const lineOf = (midi: number) => 7 * Math.floor(midi / 12) + STEP[((midi % 12) + 12) % 12];
@@ -134,5 +146,5 @@ export function wouldBeAt(map: SheetMap, at: number, midi: number): SheetSpot | 
     if (d < best) { best = d; near = spot; }
   }
   if (!near) return null;
-  return { at, midi, x: here.x, y: near.y - ((lineOf(midi) - lineOf(near.midi)) * near.sp) / 2, sp: near.sp };
+  return { at, to: at, midi, x: here.x, y: near.y - ((lineOf(midi) - lineOf(near.midi)) * near.sp) / 2, sp: near.sp };
 }

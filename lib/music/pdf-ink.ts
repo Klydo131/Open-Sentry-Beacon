@@ -127,7 +127,9 @@ export async function readPdfInk(pdfjs: PdfJs, data: Uint8Array): Promise<PageIn
 async function readPage(pdfjs: PdfJs, page: PdfPage): Promise<PageInk> {
   const { width, height } = page.getViewport({ scale: 1 });
   const ink: PageInk = { width, height, glyphs: [], words: [], strokes: [], shapes: [], curves: [] };
-  const full = () => ink.glyphs.length + ink.words.length + ink.strokes.length + ink.shapes.length + ink.curves.length > PDF_LIMITS.perPage;
+  const notTooMuch = () => {
+    if (ink.glyphs.length + ink.words.length + ink.strokes.length + ink.shapes.length + ink.curves.length > PDF_LIMITS.perPage) throw new PdfInkError('A page of this PDF holds more than the room can read on a phone.');
+  };
 
   // Words, from the text layer, which joins letters into runs. Music
   // characters are left to the drawing operations below, which place each
@@ -139,7 +141,7 @@ async function readPage(pdfjs: PdfJs, page: PdfPage): Promise<PageInk> {
     if (!words.trim()) continue;
     const [a, b, , , e, f] = item.transform;
     ink.words.push({ text: words.trim(), x: e, y: height - f, size: Math.hypot(a, b), width: item.width ?? 0 });
-    if (full()) throw new PdfInkError('A page of this PDF holds more than the room can read on a phone.');
+    notTooMuch();
   }
 
   // Lines and shapes, from the drawing operations.
@@ -171,6 +173,7 @@ async function readPage(pdfjs: PdfJs, page: PdfPage): Promise<PageInk> {
       const advance = ((glyph.width ?? 0) / 1000) * fontSize + charSpacing + (glyph.isSpace ? wordSpacing : 0);
       tm = multiply([1, 0, 0, 1, advance * hScale, 0], tm);
     }
+    notTooMuch();
   };
   for (let i = 0; i < ops.fnArray.length; i++) {
     const fn = ops.fnArray[i];
@@ -213,7 +216,7 @@ async function readPage(pdfjs: PdfJs, page: PdfPage): Promise<PageInk> {
       const filled = paint === OPS.fill || paint === OPS.eoFill || both.includes(paint);
       if (!stroked && !filled) continue;
       readPath(data, ctm, flip, stroked, filled, lineWidth, ink);
-      if (full()) throw new PdfInkError('A page of this PDF holds more than the room can read on a phone.');
+      notTooMuch();
     }
   }
   return ink;
