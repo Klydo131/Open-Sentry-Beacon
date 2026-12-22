@@ -112,10 +112,12 @@ export async function forgetEverythingKept(): Promise<void> {
   // The study room's copy on this device goes too: a shared tablet must not
   // keep somebody's study notes after they sign out (lib/study/local-names.ts).
   await forgetEveryLocalRoom().catch(() => undefined);
+  // And where they were reading in the Bible (components/study/StudyBible.tsx).
+  try { for (const k of Object.keys(sessionStorage)) if (k.startsWith('beacon.bible.')) sessionStorage.removeItem(k); } catch { /* refused: nothing kept */ }
   if (!hasCaches()) return;
   try {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k.startsWith(PREFIX)).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k.startsWith(PREFIX) || k.startsWith('bible-')).map((k) => caches.delete(k)));
   } catch {
     // Storage refused: there is nothing to delete that could be read either.
   }

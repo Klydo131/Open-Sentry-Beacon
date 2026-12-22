@@ -1,0 +1,491 @@
+'use client';
+
+// The Bible beside the notes: read a chapter, tap verses, put them on the page,
+// say them from memory.
+//
+// The words come from lib/study/bible.ts, which reads them from the app's own
+// files. This panel is fetched the first time somebody presses Bible
+// (StudyRoomEditor), so nobody pays for it before that. What is read stays on
+// this device: the place is kept only until the tab is closed, under the
+// person's own id, so a shared tablet does not show the next person where the
+// last one was reading.
+
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { ChevronLeftGlyph, CloseGlyph, SearchGlyph } from '@/components/Glyph';
+import { copyText } from '@/lib/share';
+import {
+  BOOKS, FOUND_MAX, MEMORY_STEPS, VERSIONS,
+  bookOf, booksKept, flat, hideWords, nameOf, parsePlace, quoteOf, readAll, readBook, search,
+  type Found, type Version,
+} from '@/lib/study/bible';
+
+type Open = { version: Version; book: string; chapter: number };
+type Results = { typed: string; found: Found[]; total: number };
+
+const START: Open = { version: 'web', book: 'JHN', chapter: 1 };
+const isVersion = (v: unknown): v is Version => v === 'web' || v === 'kjv';
+const NO_SIGNAL = 'This book is not on this device yet. Open it once with a signal and it stays here.';
+
+function whereLeftOff(key: string): Open {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(key) ?? 'null') as Partial<Open> | null;
+    const book = BOOKS.find((b) => b.code === kept?.book);
+    const chapter = Number(kept?.chapter);
+    if (kept && book && isVersion(kept.version) && chapter >= 1 && chapter <= book.chapters) {
+      return { version: kept.version, book: book.code, chapter };
+    }
+  } catch { /* storage refused: start at the start */ }
+  return START;
+}
+
+/** The chapter before or after this one, across books. */
+function beside(at: Open, step: 1 | -1): Open | null {
+  const chapter = at.chapter + step;
+  if (chapter >= 1 && chapter <= bookOf(at.book).chapters) return { ...at, chapter };
+  const next = BOOKS[BOOKS.findIndex((b) => b.code === at.book) + step];
+  return next ? { ...at, book: next.code, chapter: step > 0 ? 1 : next.chapters } : null;
+}
+
+export function StudyBible({ who, onAdd, onClose }: {
+  /** Whose reading this is. */
+  who: string;
+  /** Puts a quote on the page; gives back the way to take it off, or null. */
+  onAdd: (quote: string) => (() => void) | null;
+  onClose: () => void;
+}) {
+  const key = `beacon.bible.${who}`;
+  const [at, setAt] = useState<Open>(() => whereLeftOff(key));
+  // The chapter on the screen, with the place it belongs to: until the next
+  // one arrives, the last one stays, and nothing can be picked from the wrong one.
+  const [text, setText] = useState<{ at: Open; verses: string[]; above: Record<string, string> } | null>(null);
+  const [trouble, setTrouble] = useState('');
+  const [again, setAgain] = useState(0);
+  const [picked, setPicked] = useState<number[]>([]);
+  const [cursor, setCursor] = useState(1);
+  const [typed, setTyped] = useState('');
+  const [results, setResults] = useState<Results | null>(null);
+  const [busy, setBusy] = useState('');
+  const [kept, setKept] = useState<number | null>(null);
+  const [memory, setMemory] = useState(false);
+  const [said, setSaid] = useState<{ words: string; button?: { label: string; press: () => void } } | null>(null);
+
+  const panel = useRef<HTMLElement | null>(null);
+  const page = useRef<HTMLDivElement | null>(null);
+  const alive = useRef(true);
+  /** The verse a reference asked for, once its chapter is on the screen. */
+  const goTo = useRef<{ from: number; to: number } | null>(null);
+  const showVerse = useRef(0);
+
+  useEffect(() => {
+    alive.current = true;
+    panel.current?.focus({ preventScroll: true });
+    return () => { alive.current = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!said) return;
+    const t = setTimeout(() => setSaid(null), 8000);
+    return () => clearTimeout(t);
+  }, [said]);
+
+  const { version } = at;
+  const countKept = useCallback(() => {
+    booksKept(version).then((n) => { if (alive.current) setKept(n); }, () => { if (alive.current) setKept(null); });
+  }, [version]);
+
+  useEffect(() => {
+    let current = true;
+    setTrouble('');
+    try { sessionStorage.setItem(key, JSON.stringify(at)); } catch { /* storage refused */ }
+    readBook(at.version, at.book).then((book) => {
+      if (!current) return;
+      const verses = book.c[at.chapter - 1] ?? [];
+      const want = goTo.current;
+      goTo.current = null;
+      setText({ at, verses, above: book.h ?? {} });
+      if (want) {
+        const asked = verses.map((_, n) => n).filter((n) => n >= want.from && n <= want.to && verses[n]);
+        setPicked(asked);
+        setCursor(asked[0] ?? 1);
+        showVerse.current = want.from;
+      } else setPicked((was) => was.filter((n) => verses[n]));
+      countKept();
+    }, () => { if (current) { setTrouble(NO_SIGNAL); setText(null); setPicked([]); } });
+    return () => { current = false; };
+  }, [at, key, again, countKept]);
+
+  // Once the chapter is drawn: a long one is not there yet when it is set.
+  useEffect(() => {
+    const verse = showVerse.current;
+    showVerse.current = 0;
+    if (verse) page.current?.querySelector(`[data-verse="${verse}"], [data-verse-none="${verse}"]`)?.scrollIntoView({ block: 'center' });
+  }, [text]);
+
+  const move = (to: Open, verses?: { from: number; to: number }) => {
+    goTo.current = verses ?? null;
+    setPicked([]);
+    setCursor(1);
+    setMemory(false);
+    setResults(null);
+    setSaid(null);
+    page.current?.scrollTo({ top: 0 });
+    setAt({ ...to });
+  };
+
+  // --- Finding -----------------------------------------------------------------
+
+  const lookFor = async (words: string) => {
+    setMemory(false);
+    setResults(null);
+    setSaid(null);
+    setBusy('Looking…');
+    try {
+      // Every book has to be here to look through it; said only when it is slow.
+      let quick = true;
+      const t = setTimeout(() => { quick = false; }, 400);
+      await readAll(version, (n) => {
+        if (!quick && alive.current) setBusy(`Fetching the Bible, once: ${n} of ${BOOKS.length} books`);
+      }, () => !alive.current);
+      clearTimeout(t);
+      const { found, total } = await search(version, words);
+      if (!alive.current) return;
+      setResults({ typed: words, found, total });
+      page.current?.scrollTo({ top: 0 });
+    } catch {
+      if (alive.current) setSaid({ words: 'Looking for words needs the whole Bible on this device. Try again with a signal.' });
+    }
+    if (alive.current) { setBusy(''); countKept(); }
+  };
+
+  const find = (e: React.FormEvent) => {
+    e.preventDefault();
+    const words = typed.trim();
+    if (!words || busy) return;
+    // The keyboard goes away, or it covers what was found.
+    (document.activeElement as HTMLElement | null)?.blur();
+    const place = parsePlace(words);
+    if (!place) { void lookFor(words); return; }
+    setTyped('');
+    move({ version, book: place.book, chapter: place.chapter }, place.from ? { from: place.from, to: place.to ?? place.from } : undefined);
+    // "mark" and "judge" are books and words. The book opens; the word is one tap away.
+    if (!/\d/.test(words)) {
+      setSaid({ words: `Opened ${bookOf(place.book).name}.`, button: { label: `Find “${words}” instead`, press: () => void lookFor(words) } });
+    }
+  };
+
+  const keepAll = async () => {
+    setBusy('Keeping the Bible on this device…');
+    try {
+      await readAll(version, (n) => { if (alive.current) setBusy(`Keeping ${n} of ${BOOKS.length} books`); }, () => !alive.current);
+    } catch { /* the count below says how far it got */ }
+    if (!alive.current) return;
+    setBusy('');
+    const n = await booksKept(version).catch(() => 0);
+    if (!alive.current) return;
+    setKept(n);
+    if (n < BOOKS.length) setSaid({ words: `${n} of ${BOOKS.length} books are kept. Try again with a better signal, or free some space.` });
+  };
+
+  // --- Verses --------------------------------------------------------------------
+
+  const ready = text && text.at.book === at.book && text.at.chapter === at.chapter && text.at.version === version;
+  const chosen = useMemo(() => [...picked].sort((a, b) => a - b), [picked]);
+  const here = nameOf(at.book, at.chapter);
+
+  const toggle = (n: number) => {
+    // Somebody selecting words to copy is not choosing a verse.
+    if (window.getSelection()?.toString()) return;
+    setCursor(n);
+    setSaid(null);
+    setPicked((was) => (was.includes(n) ? was.filter((v) => v !== n) : [...was, n]));
+  };
+
+  /** One stop for Tab, and the arrows from verse to verse: a psalm of 176 is not 176 stops. */
+  const onVerseKey = (e: React.KeyboardEvent, n: number) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(n); return; }
+    const all = (text?.verses ?? []).map((_, i) => i).filter((i) => i && text!.verses[i]);
+    const i = all.indexOf(n);
+    const to = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? all[i + 1]
+      : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? all[i - 1]
+        : e.key === 'Home' ? all[0] : e.key === 'End' ? all.at(-1) : undefined;
+    if (!to) return;
+    e.preventDefault();
+    setCursor(to);
+    page.current?.querySelector<HTMLElement>(`[data-verse="${to}"]`)?.focus();
+  };
+
+  const add = () => {
+    if (!ready || !chosen.length) return;
+    const undo = onAdd(quoteOf(text.verses, at.book, at.chapter, chosen, version));
+    if (!undo) return;
+    setSaid({
+      words: `${nameOf(at.book, at.chapter, chosen)} is on your page.`,
+      button: { label: 'Undo', press: () => { undo(); setSaid({ words: 'Taken off your page.' }); } },
+    });
+    if (!memory) setPicked([]);
+  };
+
+  const copy = async () => {
+    if (!ready || !chosen.length) return;
+    const done = await copyText(quoteOf(text.verses, at.book, at.chapter, chosen, version));
+    setSaid({ words: done ? 'Copied.' : 'This device did not let the app copy. Hold a finger on the words to copy them.' });
+  };
+
+  const before = beside(at, -1);
+  const after = beside(at, 1);
+
+  return (
+    <aside
+      ref={panel}
+      tabIndex={-1}
+      aria-label="The Bible"
+      className="sr-bible"
+      data-study-bible
+      onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}
+    >
+      <div className="sr-bible-head">
+        <div className="sr-bible-row">
+          <div role="group" aria-label="Which translation" className="sr-seg sr-bible-versions">
+            {(Object.keys(VERSIONS) as Version[]).map((v) => (
+              <button
+                key={v}
+                type="button"
+                className="tap-sm"
+                aria-pressed={version === v}
+                aria-label={`${VERSIONS[v].short}, ${VERSIONS[v].name}`}
+                title={`${VERSIONS[v].name}. ${VERSIONS[v].about}.`}
+                onClick={() => { setResults(null); setAt({ ...at, version: v }); }}
+              >
+                {VERSIONS[v].short}
+              </button>
+            ))}
+          </div>
+          <form role="search" className="sr-search sr-bible-find" onSubmit={find}>
+            <SearchGlyph size={18} />
+            <input
+              type="search"
+              enterKeyHint="search"
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              placeholder="Verse or word"
+              aria-label="Find a place or a word in the Bible"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={80}
+            />
+          </form>
+          <button type="button" className="sr-icon-btn tap-sm shrink-0" onClick={onClose} aria-label="Close the Bible">
+            <CloseGlyph size={20} />
+          </button>
+        </div>
+        <div className="sr-bible-row">
+          <button type="button" className="sr-icon-btn tap-sm shrink-0" disabled={!before} onClick={() => before && move(before)} aria-label="The chapter before">
+            <ChevronLeftGlyph size={22} />
+          </button>
+          <select
+            className="sr-bible-select sr-bible-select--book"
+            aria-label="Book"
+            value={at.book}
+            onChange={(e) => move({ version, book: e.target.value, chapter: 1 })}
+          >
+            <optgroup label="Old Testament">
+              {BOOKS.slice(0, 39).map((b) => <option key={b.code} value={b.code}>{b.name}</option>)}
+            </optgroup>
+            <optgroup label="New Testament">
+              {BOOKS.slice(39).map((b) => <option key={b.code} value={b.code}>{b.name}</option>)}
+            </optgroup>
+          </select>
+          <select
+            className="sr-bible-select"
+            aria-label="Chapter"
+            value={at.chapter}
+            onChange={(e) => move({ ...at, chapter: Number(e.target.value) })}
+          >
+            {Array.from({ length: bookOf(at.book).chapters }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+          </select>
+          <button type="button" className="sr-icon-btn sr-bible-next tap-sm shrink-0" disabled={!after} onClick={() => after && move(after)} aria-label="The next chapter">
+            <ChevronLeftGlyph size={22} />
+          </button>
+        </div>
+      </div>
+
+      <div ref={page} className="sr-bible-page thin-scroll" data-bible-page>
+        {results ? (
+          <FoundList
+            results={results}
+            onOpen={(f) => move({ version, book: f.book, chapter: f.chapter }, { from: f.verse, to: f.verse })}
+            onBack={() => setResults(null)}
+          />
+        ) : memory && ready && chosen.length ? (
+          <FromMemory
+            words={chosen.map((n) => flat(text.verses[n])).join(' ')}
+            place={nameOf(at.book, at.chapter, chosen)}
+            onBack={() => setMemory(false)}
+          />
+        ) : trouble ? (
+          <div className="sr-bible-quiet" role="status">
+            <p>{trouble}</p>
+            <button type="button" className="sr-bible-button tap-sm mt-4" onClick={() => setAgain((n) => n + 1)}>Try again</button>
+          </div>
+        ) : !ready ? (
+          <p className="sr-bible-quiet" role="status">Opening {here}…</p>
+        ) : (
+          <>
+            <h2 className="sr-bible-title">{here}</h2>
+            {text.verses[0] && <p className="sr-bible-above">{flat(text.verses[0])}</p>}
+            <div role="group" aria-label={`${here}. Choose verses.`} className="sr-bible-text" data-bible-text>
+              {text.verses.map((verse, n) => (n === 0 ? null : (
+                <Fragment key={n}>
+                  {verse.startsWith('\n') && n > 1 && <span aria-hidden className="sr-verse-gap" />}
+                  {text.above[`${at.chapter}:${n}`] && <span className="sr-verse-above">{text.above[`${at.chapter}:${n}`]}</span>}
+                  {verse ? (
+                    <>
+                      <span
+                        role="button"
+                        tabIndex={cursor === n ? 0 : -1}
+                        aria-pressed={picked.includes(n)}
+                        data-verse={n}
+                        className="sr-verse"
+                        onClick={() => toggle(n)}
+                        onKeyDown={(e) => onVerseKey(e, n)}
+                      >
+                        <VerseWords verse={verse} number={n} />
+                      </span>
+                      {' '}
+                    </>
+                  ) : (
+                    <span className="sr-verse-none" data-verse-none={n}>
+                      <sup className="sr-verse-n">{n}</sup>not in this translation{' '}
+                    </span>
+                  )}
+                </Fragment>
+              )))}
+            </div>
+            <div className="sr-bible-foot-note">
+              <p>{VERSIONS[version].name}. {VERSIONS[version].about}. In the public domain.</p>
+              {kept === BOOKS.length ? (
+                <p data-bible-kept>The whole translation is on this device, ready for no signal.</p>
+              ) : kept !== null && (
+                <button type="button" className="sr-bible-button tap-sm mt-3" disabled={Boolean(busy)} onClick={() => void keepAll()} data-bible-keep>
+                  Keep the whole Bible on this device
+                </button>
+              )}
+              {kept !== null && kept < BOOKS.length && <p className="mt-2">So it opens with no signal. It takes about 4 MB.</p>}
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="sr-bible-foot">
+        <p className="sr-bible-say" role="status" aria-live="polite">
+          <span className="min-w-0 flex-1">
+            {busy || said?.words || (ready && chosen.length ? nameOf(at.book, at.chapter, chosen) : 'Tap a verse to choose it.')}
+          </span>
+          {!busy && said?.button && (
+            <button type="button" className="sr-bible-link tap-sm" onClick={said.button.press}>{said.button.label}</button>
+          )}
+          {!busy && !said && !memory && chosen.length > 0 && (
+            <button type="button" className="sr-bible-link tap-sm" onClick={() => setPicked([])}>Clear</button>
+          )}
+        </p>
+        {ready && chosen.length > 0 && !results && (
+          <div className="sr-bible-actions">
+            <button type="button" className="sr-bible-button sr-bible-button--main tap-sm" onClick={add}>Add to my page</button>
+            <button type="button" className="sr-bible-button tap-sm" onClick={() => void copy()}>Copy</button>
+            {!memory && <button type="button" className="sr-bible-button tap-sm" onClick={() => { setSaid(null); setMemory(true); page.current?.scrollTo({ top: 0 }); }}>From memory</button>}
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+/** A verse as it is set in the Bible: its paragraphs, and its lines of poetry. */
+function VerseWords({ verse, number }: { verse: string; number: number }) {
+  // Splitting on the marks but keeping them: ['', '\t', 'The LORD is...', '\t', 'I shall...'].
+  const parts = verse.split(/([\n\t])/);
+  let numbered = false;
+  return parts.map((part, i) => {
+    if (part === '\n') return i > 1 ? <span key={i} className="sr-verse-gap" /> : null;
+    if (part === '\t') return <span key={i} className="sr-verse-line" />;
+    if (!part) return null;
+    const first = !numbered;
+    numbered = true;
+    return <Fragment key={i}>{first && <sup className="sr-verse-n">{number}</sup>}{part}</Fragment>;
+  });
+}
+
+function FoundList({ results, onOpen, onBack }: { results: Results; onOpen: (f: Found) => void; onBack: () => void }) {
+  const { typed, found, total } = results;
+  return (
+    <div data-bible-found>
+      <button type="button" className="sr-bible-link sr-bible-back tap-sm" onClick={onBack}><ChevronLeftGlyph size={18} /> Back to the chapter</button>
+      <h2 className="sr-bible-title">
+        {total === 0 ? `Nothing for “${typed}”` : `${total.toLocaleString()} ${total === 1 ? 'verse' : 'verses'} with “${typed}”`}
+      </h2>
+      {total === 0 && <p className="sr-bible-above">Try one or two words from the verse, or the other translation. The two use different words.</p>}
+      {total > FOUND_MAX && <p className="sr-bible-above">The first {FOUND_MAX} are here. Another word narrows it.</p>}
+      <ul className="sr-bible-results">
+        {found.map((f) => (
+          <li key={`${f.book}${f.chapter}:${f.verse}`}>
+            <button type="button" onClick={() => onOpen(f)}>
+              <span className="sr-bible-ref">{nameOf(f.book, f.chapter, [f.verse])}</span>
+              <span className="sr-bible-snip">{f.words}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The verses with words left out, more at each step. A gap shows its word when tapped. */
+function FromMemory({ words, place, onBack }: { words: string; place: string; onBack: () => void }) {
+  const [step, setStep] = useState(0);
+  const [seen, setSeen] = useState<ReadonlySet<number>>(new Set());
+  const list = useMemo(() => hideWords(words, step), [words, step]);
+  const gaps = list.flatMap((w, i) => (w.hidden ? [i] : []));
+  const allSeen = gaps.every((i) => seen.has(i));
+  const peek = (i: number) => setSeen((was) => {
+    const next = new Set(was);
+    if (!next.delete(i)) next.add(i);
+    return next;
+  });
+  return (
+    <div data-bible-memory>
+      <button type="button" className="sr-bible-link sr-bible-back tap-sm" onClick={onBack}><ChevronLeftGlyph size={18} /> Back to the chapter</button>
+      <h2 className="sr-bible-title">{place}</h2>
+      <p className="sr-bible-above">Say it out loud. Tap a gap to see its word.</p>
+      <div role="group" aria-label="How much is hidden" className="sr-seg sr-bible-steps">
+        {MEMORY_STEPS.map((label, i) => (
+          <button key={label} type="button" className="tap-sm" aria-pressed={step === i} onClick={() => { setStep(i); setSeen(new Set()); }}>{label}</button>
+        ))}
+      </div>
+      <p className="sr-bible-text sr-bible-text--memory">
+        {list.map((w, i) => (
+          <Fragment key={i}>
+            {w.hidden ? (
+              <span
+                role="button"
+                tabIndex={0}
+                aria-pressed={seen.has(i)}
+                aria-label={seen.has(i) ? w.word : step === 1 ? `Hidden word, begins with ${w.show.replace(/[^\p{L}\p{N}]/gu, '').charAt(0)}` : 'Hidden word'}
+                className="sr-gap"
+                onClick={() => peek(i)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); peek(i); } }}
+              >
+                {seen.has(i) ? w.word : w.show}
+              </span>
+            ) : w.word}
+            {' '}
+          </Fragment>
+        ))}
+      </p>
+      <button type="button" className="sr-bible-button tap-sm mt-4" onClick={() => setSeen(allSeen ? new Set() : new Set(gaps))}>
+        {allSeen ? 'Hide the words again' : 'Show every word'}
+      </button>
+    </div>
+  );
+}

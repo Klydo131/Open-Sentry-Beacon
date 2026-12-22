@@ -1,0 +1,72 @@
+# The Bible texts in the Study Room
+
+The Study Room can open the Bible beside a page of notes. The words are in this
+repository, as plain files in `public/bible/`, so reading asks no other company
+for anything, costs a church nothing, and works with no signal once a book has
+been opened.
+
+## What is here, and what its owners ask
+
+| Text | Name to print | Rights | What that asks of a copy |
+|---|---|---|---|
+| `public/bible/web/` | World English Bible (WEB) | Public domain. The **name** is a trademark of eBible.org. | Change nothing in the words. A changed text may not be called the World English Bible. |
+| `public/bible/kjv/` | King James Version (KJV) | Public domain, except in the United Kingdom. | In the United Kingdom, printing it needs permission from the holders of the royal patent. |
+
+Both are the 66 books. The WEB files are eBible.org's updated edition; the KJV
+files are the standard text of 1769.
+
+**Only add a text you may give away.** Most modern translations, including most
+in Filipino languages, belong to a publisher who has to agree in writing before
+a word goes in a public repository. A church's own licence to use one in
+worship does not cover that.
+
+## What we leave out, and what we never touch
+
+The files eBible.org publishes hold more than the text: footnotes,
+cross-references, word numbers, paragraph signs and headings added by editors.
+Those are left out, and so are the italics the King James Version prints on
+words its translators supplied. Every word and every mark of the text stays.
+
+A few verses in the King James Version are not in the text the World English
+Bible follows: Luke 17:36, Acts 8:37, Acts 15:34 and Acts 24:7. The WEB prints
+Romans 16:25-27 at Romans 14:24-26 instead. The app shows those numbers with
+**not in this translation**, so nobody thinks a verse was lost.
+
+## The files
+
+One file a book, named by its three letter code:
+
+```json
+{ "n": "John", "c": [["", "\nIn the beginning was the Word, ..."]] }
+```
+
+`c` is the chapters in order. In a chapter, item 0 is the words above verse 1 (a
+psalm's title) and item 16 is verse 16. Inside a verse, `\n` starts a new
+paragraph and `\t` a new line of poetry. An empty verse is one this translation
+does not have. The WEB's Psalms also have `h`, the Hebrew letter above each part
+of Psalm 119: `{ "119:9": "BETH" }`.
+
+Together they are about 8 MB, or 2.5 MB as sent. Nobody downloads them by
+opening the app: a book is fetched when it is first read and then stays on the
+device, and all 66 come when somebody presses **Keep the whole Bible on this
+device** or looks for a word.
+
+## Making them again
+
+1. From [ebible.org](https://ebible.org), download the USFM zips `engwebp`
+   (World English Bible Updated, 66 books) and `eng-kjv2006` (King James
+   Version). Unpack each into a folder of its own.
+2. Run:
+
+   ```sh
+   node scripts/build-bible.mjs web=<folder> kjv=<folder>
+   ```
+
+   It stops at any mark it does not know, rather than guess.
+3. Read the differences with `git diff --word-diff public/bible`.
+4. Run `node tests/the-bible-beside-the-notes.mjs`. It fails and prints the new
+   digest. Put that in the test, and raise the number in `KEPT` in
+   `lib/study/bible.ts` so devices that kept the old text fetch the new one.
+
+The files in use now were made on 22 December 2026, from eBible.org's files
+dated 21 December 2026 (WEB) and 15 November 2026 (KJV).

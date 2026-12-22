@@ -46,7 +46,8 @@ import { StudyFiling } from '@/components/study/StudyFiling';
 import { StudyBoardTools } from '@/components/study/StudyBoardTools';
 import type { BoardApi } from '@/lib/study/board-actions';
 import { StudyWorkspaceShell } from '@/components/study/StudyWorkspaceShell';
-import { Ribbon } from '@/components/study/StudyFurniture';
+import { BibleGlyph, Ribbon } from '@/components/study/StudyFurniture';
+import type { StudyBible } from '@/components/study/StudyBible';
 
 /** How long after somebody stops typing the shelf is brought up to date. */
 const SETTLE_MS = 1200;
@@ -121,6 +122,12 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
   // True while the editor chunk is loading, so the page says it is coming.
   const [drawing, setDrawing] = useState(false);
   const [titleDraft, setTitleDraft] = useState('');
+  // The Bible beside the page: its code is fetched the first time it is opened.
+  const [bible, setBible] = useState<typeof StudyBible | null>(null);
+  const [bibleOpen, setBibleOpen] = useState(false);
+  const bibleButton = useRef<HTMLButtonElement | null>(null);
+  // The block last written in or last added: where the next quote belongs.
+  const lastBlock = useRef('');
   // The title textarea grows with its words; re-measured on input and on resize.
   const titleBox = useRef<HTMLTextAreaElement | null>(null);
   useEffect(() => {
@@ -357,6 +364,13 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
 
       const std = new BlockStdScope({ store, extensions: studyViewExtensions(mode) });
       editing.current = { std, store };
+      // Remembered, because the caret is gone by the time somebody has been
+      // reading in the Bible beside the page and picks a verse.
+      lastBlock.current = '';
+      const caret = std.selection.slots.changed.subscribe(() => {
+        const at = std.selection.find(TextSelection);
+        if (at) lastBlock.current = at.from.blockId;
+      });
       render(std.render(), host.current);
       setDrawing(false);
 
@@ -414,6 +428,7 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
 
       letGo = () => {
         stopBar();
+        caret.unsubscribe();
         if (screen) delete screen.dataset.affineBar;
         setBoardApi(null);
         doc.spaceDoc.off('update', onEdit);
@@ -501,6 +516,81 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
       setHiccup(humanError(cause, 'That could not be added to the page.'));
     }
   }, []);
+
+  /** The Bible, opened beside the page. A fetch that fails is a line above the room, not the end of it. */
+  const toggleBible = useCallback(async () => {
+    if (bibleOpen) { setBibleOpen(false); return; }
+    try {
+      if (!bible) {
+        const { StudyBible: panel } = await import('@/components/study/StudyBible');
+        setBible(() => panel);
+      }
+      setBibleOpen(true);
+    } catch (cause) {
+      setHiccup(humanError(cause, 'The Bible could not be opened. Try again when you have a signal.'));
+    }
+  }, [bible, bibleOpen]);
+
+  /**
+   * A verse on the page as a quote, after the block last written in or added,
+   * and the caret left alone. Gives back the way to take it off again: a phone
+   * has no Ctrl+Z.
+   */
+  const addQuote = useCallback((quote: string): (() => void) | null => {
+    const store = editing.current?.store;
+    const note = store?.getBlocksByFlavour('affine:note')[0]?.model;
+    if (!store || !note) return null;
+    try {
+      // Up out of a list, a table or a box, to the line of the page it is in.
+      let at = lastBlock.current ? store.getBlock(lastBlock.current)?.model ?? null : null;
+      while (at && store.getParent(at)?.flavour !== 'affine:note') at = store.getParent(at);
+      const parent = (at && store.getParent(at)) || note;
+      const last = parent.children.at(-1);
+      const beside = at ?? last;
+      const blank = (block?: { flavour: string; text?: { length: number } } | null) =>
+        block?.flavour === 'affine:paragraph' && !block.text?.length;
+      // An empty line stays below the quote, ready to be written on.
+      const index = beside ? parent.children.findIndex((c) => c.id === beside.id) + (blank(beside) ? 0 : 1) : 0;
+      const needsLine = index === parent.children.length;
+
+      // One step for Undo, and never the same step as the typing before it.
+      store.captureSync();
+      let id = '';
+      let line = '';
+      store.transact(() => {
+        id = store.addBlock('affine:paragraph', { type: 'quote', text: new Text(quote) }, parent, index);
+        if (needsLine) line = store.addBlock('affine:paragraph', {}, parent, index + 1);
+      });
+      store.captureSync();
+      const before = lastBlock.current;
+      lastBlock.current = id;
+      requestAnimationFrame(() => {
+        // Into sight: between the bars above the page and, on a phone, the
+        // sheet over the foot of it. The browser's own scrollIntoView knows neither.
+        const added = host.current?.querySelector(`[data-block-id="${CSS.escape(id)}"]`)?.getBoundingClientRect();
+        const box = host.current?.closest<HTMLElement>('[data-study-scroll]');
+        if (!added || !box || mode === 'edgeless') return;
+        const bars = (box.querySelector<HTMLElement>('.sr-formatbar')?.offsetHeight ?? 0)
+          + (box.firstElementChild as HTMLElement).offsetHeight + 8;
+        const sheet = document.querySelector('.sr-bible')?.getBoundingClientRect();
+        const until = sheet && sheet.left <= 0 ? sheet.top : window.innerHeight;
+        if (added.top < bars || added.bottom > until) box.scrollBy({ top: added.top - bars });
+      });
+      return () => {
+        const added = store.getBlock(id)?.model;
+        const under = line ? store.getBlock(line)?.model : null;
+        store.captureSync();
+        store.transact(() => {
+          if (added) store.deleteBlock(added);
+          if (blank(under)) store.deleteBlock(under!);
+        });
+        if (lastBlock.current === id) lastBlock.current = before;
+      };
+    } catch (cause) {
+      setHiccup(humanError(cause, 'That verse could not be added to the page.'));
+      return null;
+    }
+  }, [mode]);
 
   /**
    * Pictures chosen from the insert bar, put on the page after the line with
@@ -769,9 +859,17 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
     }
     closedByBack.current = false;
   }, [openPage]);
+  const bibleIsOver = useRef(false);
+  bibleIsOver.current = bibleOpen && Boolean(openPage);
   useEffect(() => {
     const onBack = () => {
       if (!pageStep.current) return;
+      // On a phone the Bible lies over the page, so Back puts it away first.
+      if (bibleIsOver.current && !window.matchMedia('(min-width: 1100px)').matches) {
+        window.history.pushState(window.history.state, '');
+        setBibleOpen(false);
+        return;
+      }
       closedByBack.current = true;
       setOpenPage('');
     };
@@ -945,7 +1043,7 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
         {/* WRITE OR WHITEBOARD: one page, two views, for everybody. It was
             Advanced only until 27 October 2026, when drawing was asked to be
             something a five-year-old can find. */}
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="sr-page-ways mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
           <div role="group" aria-label="How to look at this page" className="sr-seg sr-seg--inline">
             {([['page', 'Write', DocGlyph], ['edgeless', 'Whiteboard', BoardGlyph]] as const).map(([id, label, Icon]) => (
               <button
@@ -960,6 +1058,17 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
               </button>
             ))}
           </div>
+          <button
+            ref={bibleButton}
+            type="button"
+            onClick={() => void toggleBible()}
+            aria-expanded={bibleOpen}
+            className="sr-filing-button tap-sm"
+            data-study-bible-button
+          >
+            <BibleGlyph />
+            Bible
+          </button>
         </div>
 
         {/* Filing, behind one button that says what it is for
@@ -1026,6 +1135,7 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
     );
   };
 
+  const Bible = bible;
   return (
     <StudyWorkspaceShell
       view={view}
@@ -1039,6 +1149,13 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
       action={!ready || view === 'trash' ? undefined
         : view === 'journal' ? { label: "Today's page", onClick: openToday }
           : { label: 'New page', onClick: addPage }}
+      aside={Bible && bibleOpen && openPage ? (
+        <Bible
+          who={ownerId}
+          onAdd={addQuote}
+          onClose={() => { setBibleOpen(false); bibleButton.current?.focus(); }}
+        />
+      ) : null}
     >
       {hiccup && (
         <div className="sticky top-2 z-30 mx-auto mt-2 w-full max-w-[46rem] px-4" role="alert">

@@ -22,3 +22,16 @@ export function Ribbon({ className = '' }: { className?: string }) {
     </svg>
   );
 }
+
+/** A book with a cross on its cover, for the Bible button. */
+export function BibleGlyph({ size = 17 }: { size?: number }) {
+  return (
+    <svg
+      width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
+      strokeLinecap="round" strokeLinejoin="round" className="inline-block shrink-0" aria-hidden="true" focusable="false"
+    >
+      <path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5A1.5 1.5 0 0 1 5 19.5V4a1 1 0 0 1 1-1z" />
+      <path d="M12 7v8M9.5 9.8h5" />
+    </svg>
+  );
+}

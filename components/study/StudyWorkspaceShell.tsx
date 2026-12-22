@@ -58,6 +58,7 @@ export function StudyWorkspaceShell({
   pageTitle,
   scene,
   action,
+  aside,
   children,
 }: {
   view: ShelfView;
@@ -81,6 +82,8 @@ export function StudyWorkspaceShell({
    * beside the large title. Wider screens show it beside the title instead.
    */
   action?: { label: string; onClick: () => void };
+  /** Something open beside the page: the Bible (components/study/StudyBible.tsx). */
+  aside?: React.ReactNode;
   children: React.ReactNode;
 }) {
   // A ROOM THAT TAKES THE SCREEN MUST NOT LEAVE THE PAGE BEHIND IT SCROLLING.
@@ -242,6 +245,9 @@ export function StudyWorkspaceShell({
             {children}
           </div>
         </div>
+        {/* Beside the page where there is room, over the foot of it on a phone.
+            Outside the box that settles in, so it stays put as pages change. */}
+        {aside}
       </div>
     </div>
   );

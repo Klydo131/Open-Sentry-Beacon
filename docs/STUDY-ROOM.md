@@ -51,7 +51,7 @@ moves and the screens simply change (`lib/motion.ts`, `settleIn`).
 The room starts **Simple**, and Simple has the whole room: all four places
 (**All pages**, **Starred**, the **Journal** and the **Bin**), folders, tags and
 saved views, the star on each page, **File this page**, and taking a copy of
-your pages as Markdown, or bringing Markdown in. On a page you get its name, **Write** and **Whiteboard**, and
+your pages as Markdown, or bringing Markdown in. On a page you get its name, **Write**, **Whiteboard** and **Bible**, and
 the bar for adding things: four basics, a heading, a list, a to-do and a quote,
 each with a picture and a word, and **More** for everything else. That is the
 same in Simple and Advanced, so nothing has to be found twice.
@@ -167,6 +167,41 @@ paragraph into a heading or a list.
 | Underline | Ctrl+U |
 | Link | Ctrl+K |
 | Undo | Ctrl+Z |
+
+---
+
+## The Bible, beside your page
+
+On an open page, tap **Bible**, beside **Write** and **Whiteboard**. On a
+computer it opens next to the page. On a phone or a tablet it comes up over the
+foot of the screen, with the page still showing above it. Tap the cross, or the
+phone's own Back, to put it away.
+
+- **Go to a place** with the book and chapter boxes, or the arrows either side of
+  them. Or type it: `John 3:16`, `1 cor 13`, `Ps 23`. Tagalog names work too:
+  `Juan 3:16`, `Mga Awit 23`.
+- **Look for a word** by typing it in the same box. The first time, this fetches
+  the whole translation, about 1.5 MB, so it needs a signal.
+- **Tap a verse** to choose it, and tap more to add them. Then:
+  - **Add to my page** puts them on the page as a quote, with the place and the
+    translation written under it. It goes after the line you last wrote on.
+    **Undo** takes it off again.
+  - **Copy** takes them to paste somewhere else.
+  - **From memory** shows them with some words hidden, then only first letters,
+    then nothing. Tap a gap to see its word.
+
+On a computer, the arrow keys move from verse to verse and the space bar chooses.
+
+**WEB** is the World English Bible, in today's English. **KJV** is the King James
+Version. Where a verse is in one and not the other, the app says **not in this
+translation**.
+
+**With no signal**, any book you have opened before still opens. To have all of
+it, scroll to the end of a chapter and tap **Keep the whole Bible on this
+device**. No Bible website is asked for
+anything, and which chapter you read, which verses you pick and what you look for
+stay on your device. Whoever runs the site can see only that a book was fetched,
+the first time it is opened; keeping the whole Bible at once hides even that.
 
 ---
 
