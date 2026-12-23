@@ -282,6 +282,14 @@ OUR OWN WORDS, for a church in the Philippines, not adapted from any other servi
 
 ## A.2 Components
 
+#### `components/AddToCalendar.tsx`
+
+"Add to calendar" on an agreed appointment (lib/appointment-calendar.ts), the same in the live app and the sample church.
+
+#### `components/AfterMeeting.tsx`
+
+"Did you meet?", then "Same time next week?" (lib/after-meeting.ts), the same for a Guide and an Explorer, in the live app and the sample church.
+
 #### `components/AgreementBox.tsx`
 
 The box that agrees to the Terms of Use and the Privacy Notice.
@@ -1218,6 +1226,10 @@ Puts the look chosen on this device onto the page, once it has loaded.
 
 The server always sends <html data-ui-theme="classic">, so Classic is there from the first paint and nothing moves for anybody who has not chosen otherwise. A look added later is applied here, after the first paint; if one ever needs to be there before it, that is a small script in the head, and the Content-Security-Policy in next.config.mjs has to allow it. See lib/ui-themes.ts.
 
+#### `components/UsedBefore.tsx`
+
+Rooms and places these two have used before (lib/used-before.ts).
+
 #### `components/VersionWatch.tsx`
 
 *No header comment.*
@@ -1794,6 +1806,16 @@ The church activity billboard — "what's happening", composed from real demo da
 
 The hard rule here is the same one the /church board has always kept: the shared feed shows NO individual seeker's private journey. A milestone is celebrated in the aggregate — "someone reached the Care stage" — never "John reached Care". A seeker glancing at the billboard learns the church is moving, not who is where. Anything that needs a name to be useful (a new sign-up to vouch for, an approval to grant) is not in the shared feed at all; it lives in the privileged strip below, which only Admin and Executive ever see, and only because acting on it is their job.
 
+#### `lib/after-meeting.ts`
+
+What comes after a time together: "Did you meet?", then "Same time next week?"
+
+MEETING AGAIN IS THE HARD PART (23 December 2026). People who keep meeting are the ones who keep walking together, and the moment somebody says "we met" is the moment the next one is easiest to agree. Until now the question was folded away inside the Appointment record, and nothing was asked after.
+
+NOTHING IS SENT FOR ANYBODY. The offer fills the form in. A person looks at it, changes what they like and presses the button, and the other person still says yes or no. IT GOES QUIET. Once something is arranged, or after three weeks, the offer is gone. It is never a reproach.
+
+Both halves of the app use this one file (components/AfterMeeting.tsx).
+
 #### `lib/alert-sound.ts`
 
 Beacon's own notification sound.
@@ -1823,6 +1845,14 @@ THE ASK, from the owner.
 They are right, and the code already half knew it. InstallPrompt carries the note "Apple has no programmatic install, so Install now cannot install", and the button was labelled Install anyway. On an iPhone or iPad the control is called Add to Home Screen; on a Mac it is Add to Dock. Neither menu contains the word Install anywhere, so somebody told to press Install goes looking through a Share sheet for a word that is not in it, and concludes the app is broken rather than that the instruction was wrong.
 
 THE THREE ARE NOT ONE. An iPhone and an iPad were treated as a single case and they are not: the Share button is at the BOTTOM of Safari on an iPhone and at the TOP, in the toolbar, on an iPad. A Mac has no Share button in the steps at all, it has a menu bar. So they get three sets of words.
+
+#### `lib/appointment-calendar.ts`
+
+One appointment on somebody's own calendar.
+
+Asked for on 23 December 2026. Two ways, the same two as a night of meetings (lib/calendar.ts): a calendar file, made on the device and sent nowhere, and a Google Calendar page with it filled in, for the person to save.
+
+THE EXACT MOMENT, unlike a church program. Two people may be in different countries, so the time is written in UTC and each calendar shows its own. TWO REMINDERS, a day and an hour before, in the file. Reviews of clinics' reminders found more than one works better than one. NO NAME AND NO NOTE. Calendars are shared with families and employers, and who somebody meets with about faith is theirs to tell. The title is what the two of them wrote.
 
 #### `lib/auto-update.ts`
 
@@ -3198,6 +3228,14 @@ WHY (9 November 2026). Most attacks on a web app that get past the server end th
 
 * HTML: only React's own empty `<script></script>`, which it uses to make a script element, and the exact text of an inline script or style the server already sent in this page (React writes those again as the page wakes up; Next.js's own not-found page does the same with its style). Writing what is already there gives an attacker nothing. * a script address: only this site's own code (`/_next/static/`) and its offline helper (`/sw.js`). No other origin, no data: or blob: URL. * a script from a string: never.
 
+#### `lib/turn-first.ts`
+
+Who a Guide could turn to first today, and why, in one plain line.
+
+A REASON, NEVER A SCORE (23 December 2026). Somebody walking with five people opens the app with ten minutes to spare. The list was in the order they were paired, so the person who wrote last night could be at the bottom.
+
+ONLY WHAT IS WAITING ON THE GUIDE moves anybody up: something an Explorer asked, or something the two of them agreed. How often a person opens the app is not here and never decides anything. ONE REASON EACH, in a fixed order that anybody can read below. No number, no colour for "at risk", nothing kept, and nobody else sees it. NOTHING TO SAY IS SAID BY SAYING NOTHING. The rest stay in their own order.
+
 #### `lib/tutorial.tsx`
 
 THE TUTORIAL IS NOT PART OF THE LIVE APP. This file is what keeps that true.
@@ -3267,6 +3305,14 @@ Only allow http(s) links to become clickable. A material's external_url is enter
 Running lib/plan-sync.ts for a screen: when it opens, when the signal comes back, when another device changes something (the account's copy is published, so a change on the phone reaches the laptop while it is open), and a moment after each change here.
 
 With no store (the sample church, a page opened with no signal) or a database that has no account copy yet, it does nothing and says so: the device's copy is all there is, as before.
+
+#### `lib/used-before.ts`
+
+The rooms and places two people have met in before, to tap and not to type.
+
+Asked for on 23 December 2026. They were offered already, but only inside the browser's own suggestion list, which most phones hide until somebody types.
+
+ONLY WHAT THESE TWO USED TOGETHER. A Guide's room for one person is never offered for another: two people sent the same call link can walk in on each other, and a place may be somebody's home.
 
 #### `lib/uuid.ts`
 

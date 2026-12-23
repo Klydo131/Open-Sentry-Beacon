@@ -2194,6 +2194,16 @@ export async function listMeetingTimes(): Promise<Pick<Meeting, 'pairing_id' | '
   return (data ?? []) as Pick<Meeting, 'pairing_id' | 'starts_at' | 'status'>[];
 }
 
+/** What is arranged with everybody this Guide walks with, for the reason beside each name. */
+export async function listRosterMeetings(): Promise<Pick<Meeting, 'pairing_id' | 'starts_at' | 'status' | 'created_by'>[]> {
+  const { data, error } = await db().from('meetings')
+    .select('pairing_id, starts_at, status, created_by')
+    .in('status', ['proposed', 'confirmed'])
+    .gte('starts_at', new Date(Date.now() - 21 * 86_400_000).toISOString());
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Pick<Meeting, 'pairing_id' | 'starts_at' | 'status' | 'created_by'>[];
+}
+
 /** Everything arranged for this pairing, soonest first. */
 export async function listMeetings(pairingId: string): Promise<Meeting[]> {
   const { data, error } = await db()

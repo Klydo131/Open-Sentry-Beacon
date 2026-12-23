@@ -18,6 +18,17 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-23-meeting-again',
+    date: '2026-12-23',
+    title: 'Meeting again is easier',
+    items: [
+      'After a time together, Appointments asks "Did you meet?", then offers the same time next week. You look it over and send it yourself.',
+      'Planning another? The call links and places you two used before are there to tap.',
+      'Put an agreed appointment on your own calendar, with a reminder a day before and an hour before.',
+      'Guides: My Explorers puts whoever is waiting on you first, and says why in a few words.',
+    ],
+  },
+  {
     id: '2026-12-23-read-and-remember',
     date: '2026-12-23',
     title: 'Read a book, and remember it',

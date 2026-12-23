@@ -351,6 +351,8 @@ const staticChecks = [
   ['the Bible beside the notes', 'tests/the-bible-beside-the-notes.mjs'],
   ['what you keep comes back', 'tests/what-you-keep-comes-back.mjs'],
   ['the place for a church\u2019s own tools is empty', 'tests/the-church-tools-place-is-empty.mjs'],
+  ['meeting again is easy', 'tests/meeting-again-is-easy.mjs'],
+  ['an appointment goes on your calendar', 'tests/an-appointment-goes-on-your-calendar.mjs'],
   ['a page turns like paper', 'tests/a-page-turns-like-paper.mjs'],
   ['the app works with no signal', 'tests/the-app-works-with-no-signal.mjs'],
   ['the owner sees it first', 'tests/the-owner-sees-it-first.mjs'],

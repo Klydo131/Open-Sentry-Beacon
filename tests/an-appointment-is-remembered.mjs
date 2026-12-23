@@ -120,7 +120,7 @@ const rules = strip(read('lib/meeting-record.ts'));
 // ---------------------------------------------------------------------------
 {
   // EVERY APPOINTMENT IS IN THE RECORD, each with how it ended.
-  ok(/<MeetingRecord/.test(code) && /meetings=\{all\.map\(/.test(code),
+  ok(/<MeetingRecord[^/]*meetings=\{record\}/.test(code) && /const record = useMemo\(\(\) => \(rows \?\? \[\]\)\.map\(/.test(code),
      'meetings that happened are gathered instead of being filtered away (all of them reach the record)');
 
   // A CANCELLED ONE IS NOT A MEETING THAT TOOK PLACE: met counts only what was

@@ -373,6 +373,34 @@ Everyone you walk with, and what needs you today.
 
 ![A Guide's desk. Who you walk with, and what is waiting.](screenshots/walkthrough/08-guide-desk.png)
 
+### Who to turn to first
+
+**My Explorers** puts anybody who is waiting on you at the top, with the reason
+in a few words: they asked for prayer, they would like to meet on Saturday, they
+wrote to you, you meet today, or you said you would follow up. Only you see it.
+Nobody is given a score, and it never says how often somebody opens the app.
+
+### Meeting again
+
+When a time you agreed has passed, **Appointments** asks **Did you meet?** Tap
+**Yes, we met**, and if nothing else is arranged it offers **Same time next
+week?** **Fill it in for me** writes the day and the time in the form. Change
+what you like, then send it. Nothing is sent until you do, and the other person
+still answers yes or no. An Explorer sees the same.
+
+**The same room or the same place.** When you plan an appointment, **Used
+before** shows the call links and the places the two of you have already used.
+Tap one and it is filled in, passcode and all. Only what you used with this
+person is shown.
+
+**On your own calendar.** Once a time is agreed, tap **Add to calendar**.
+**This phone or computer** saves a small file: open it and your calendar adds
+the appointment, with a reminder a day before and an hour before. **Google
+Calendar** opens it there, ready for you to save. Their name and your notes are
+left out, because calendars are often shared with family or work. If the
+appointment is called off later, the app reminds you to take it off your
+calendar too.
+
 ### Talking with somebody
 
 Open a person and press **Message**, or use the round **Talk** button in the

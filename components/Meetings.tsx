@@ -1,14 +1,18 @@
 'use client';
 
 import { scrollMotion } from '@/lib/motion';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useDemo } from '@/lib/demo/store';
 import { Card, Button } from '@/components/ui';
 import type { Meeting } from '@/lib/types';
 import { PlaceSearch } from '@/components/PlaceSearch';
+import { AfterMeeting } from '@/components/AfterMeeting';
+import { AddToCalendar } from '@/components/AddToCalendar';
+import { UsedBefore } from '@/components/UsedBefore';
+import { usedBefore } from '@/lib/used-before';
 import { MeetingRecord } from '@/components/MeetingRecord';
 import { searchSamplePlaces } from '@/lib/demo/sample-places';
-import { hasLink, placeLabel, placeUrl, wordsBesideLink } from '@/lib/live/meeting-link';
+import { hasLink, joinLabel, joinUrl, placeLabel, placeUrl, wordsBesideLink } from '@/lib/live/meeting-link';
 
 // Shared scheduling card for a pairing — used by both the missionary and the
 // seeker. Schedule a call or an in-person study time, see what's coming up
@@ -38,15 +42,23 @@ export function Meetings({ pairingId }: { pairingId: string }) {
   // Change an appointment: the form fills with it, and sending books the new
   // time and calls the old one off, as the live app does (LiveMeetings.tsx).
   const [changing, setChanging] = useState<Meeting | null>(null);
-  const startChange = (m: Meeting) => {
-    const at = new Date(m.when);
-    setChanging(m);
+  const form = useRef<HTMLDivElement>(null);
+  const fillIn = (m: Meeting, at: Date) => {
     setTitle(m.title ?? '');
     setWhen(new Date(at.getTime() - at.getTimezoneOffset() * 60_000).toISOString().slice(0, 16));
     setMode(m.mode);
     setLocation(m.location ?? '');
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: scrollMotion() });
+    form.current?.scrollIntoView({ block: 'center', behavior: scrollMotion() });
+    form.current?.querySelector('input')?.focus({ preventScroll: true });
   };
+  const startChange = (m: Meeting) => { setChanging(m); fillIn(m, new Date(m.when)); };
+  const record = useMemo(() => db.meetings
+    .filter((m) => m.pairing_id === pairingId)
+    .map((m) => ({
+      id: m.id, title: m.title, startsAt: m.when, mode: m.mode,
+      status: m.status === 'scheduled' ? 'confirmed' as const : m.status,
+      byName: m.answer_name, at: m.answered_at, note: m.answer_note,
+    })), [db.meetings, pairingId]);
 
   // Places this pair met before, most recent first, offered back as you type.
   const history = useMemo(() => {
@@ -58,6 +70,10 @@ export function Meetings({ pairingId }: { pairingId: string }) {
       .filter((v) => { const k = v.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
       .slice(0, 8);
   }, [db.meetings, pairingId]);
+
+  const before = useMemo(() => usedBefore(db.meetings
+    .filter((m) => m.pairing_id === pairingId)
+    .map((m) => ({ title: m.title, startsAt: m.when, mode: m.mode, location: m.location })), mode), [db.meetings, pairingId, mode]);
 
   const upcoming = db.meetings
     .filter(
@@ -74,7 +90,7 @@ export function Meetings({ pairingId }: { pairingId: string }) {
       title,
       when: new Date(when).toISOString(),
       mode,
-      location: mode === 'in_person' ? location : undefined,
+      location: location.trim() || undefined,
     });
     // A CHANGE IS KEPT AS A MOVE: the old one is called off with a note saying
     // where it went, as the live app does, so the record shows it moved.
@@ -95,7 +111,14 @@ export function Meetings({ pairingId }: { pairingId: string }) {
         Book a call or an in-person study time. You’ll both be notified.
       </p>
 
-      <div className="grid grid-cols-1 gap-2 rounded-xl bg-gray-50 p-3 sm:grid-cols-2">
+      {!changing && (
+        <AfterMeeting
+          meetings={record}
+          onMark={markMeeting}
+          onAgain={(id, at) => { const m = db.meetings.find((x) => x.id === id); if (m) fillIn(m, at); }}
+        />
+      )}
+      <div ref={form} className="mt-4 grid grid-cols-1 gap-2 rounded-xl bg-gray-50 p-3 sm:grid-cols-2">
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -119,7 +142,7 @@ export function Meetings({ pairingId }: { pairingId: string }) {
             <button
               key={m}
               type="button"
-              onClick={() => setMode(m)}
+              onClick={() => { setMode(m); setLocation(''); }}
               aria-pressed={mode === m}
               className={`tap-sm rounded-xl px-3 py-2.5 text-sm font-bold ${
                 mode === m ? 'bg-navy text-white' : 'bg-gray-100 text-navy hover:bg-gray-200'
@@ -129,8 +152,22 @@ export function Meetings({ pairingId }: { pairingId: string }) {
             </button>
           ))}
         </div>
+        {mode === 'online' && (
+          <div className="sm:col-span-2">
+            <UsedBefore list={before} value={location} onPick={setLocation} />
+            <input
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              inputMode="url"
+              placeholder="Link to join (optional)"
+              aria-label="Link to join the call"
+              className="tap w-full min-w-0 rounded-xl bg-white px-4 text-base outline-none ring-1 ring-black/5 focus:ring-2 focus:ring-gold"
+            />
+          </div>
+        )}
         {mode === 'in_person' && (
           <div className="sm:col-span-2">
+            <UsedBefore list={before} value={location} onPick={setLocation} />
             {/* The same place box as the live app. Here it searches a short list
                 of sample landmarks, because the sample app talks to nothing. */}
             <PlaceSearch
@@ -171,7 +208,7 @@ export function Meetings({ pairingId }: { pairingId: string }) {
             return (
               <div
                 key={m.id}
-                className="flex items-start gap-3 rounded-xl bg-gray-50 px-4 py-3"
+                className="flex flex-wrap items-start gap-3 rounded-xl bg-gray-50 px-4 py-3"
               >
                 <span className="text-2xl" aria-hidden>
                   {m.mode === 'in_person' ? '📍' : '📞'}
@@ -209,6 +246,17 @@ export function Meetings({ pairingId }: { pairingId: string }) {
                       </div>
                     );
                   })()}
+                  {m.mode === 'online' && joinUrl('online', m.location) && (
+                    <a
+                      href={joinUrl('online', m.location)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-meeting-join
+                      className="tap-sm mt-1 inline-flex items-center rounded-lg bg-navy px-3 text-sm font-semibold text-white"
+                    >
+                      {joinLabel(joinUrl('online', m.location)!)}
+                    </a>
+                  )}
                   {m.mode === 'in_person' && mapsUrl(m.location) && (
                     <a
                       href={mapsUrl(m.location)!}
@@ -235,6 +283,9 @@ export function Meetings({ pairingId }: { pairingId: string }) {
                     Cancel
                   </button>
                 </div>
+                <div className="-mt-1 w-full">
+                  <AddToCalendar on appointment={{ id: m.id, title: m.title, startsAt: m.when, mode: m.mode, location: m.location }} />
+                </div>
               </div>
             );
           })
@@ -243,13 +294,7 @@ export function Meetings({ pairingId }: { pairingId: string }) {
 
       {/* THE APPOINTMENT RECORD, the same as the live app's (MeetingRecord.tsx). */}
       <MeetingRecord
-        meetings={db.meetings
-          .filter((m) => m.pairing_id === pairingId)
-          .map((m) => ({
-            id: m.id, title: m.title, startsAt: m.when, mode: m.mode,
-            status: m.status === 'scheduled' ? 'confirmed' as const : m.status,
-            byName: m.answer_name, at: m.answered_at, note: m.answer_note,
-          }))}
+        meetings={record}
         onMark={markMeeting}
       />
     </Card>

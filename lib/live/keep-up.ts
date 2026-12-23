@@ -90,6 +90,9 @@ export const KEEP_UP_REACTIONS = ['message_reactions'] as const;
 export const KEEP_UP_FOLLOW_UPS =
   ['follow_ups', 'recommendations', 'lesson_series'] as const;
 
+/** What can move somebody up a Guide's list, with the reason (lib/turn-first.ts). */
+export const KEEP_UP_REASONS = ['messages', 'meetings', 'follow_ups'] as const;
+
 /** A Director's roster: who is waiting, who is approved, who walks with whom. */
 export const KEEP_UP_ROSTER =
   ['profiles', 'pairings', 'pairing_requests', 'invites', 'recommendations', 'churches'] as const;

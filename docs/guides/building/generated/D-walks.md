@@ -1,6 +1,6 @@
 # Appendix D. Every browser walk
 
-109 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
+110 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
 
 #### `a-book-opens-in-the-library.js`
 
@@ -341,6 +341,12 @@ Booking a meet-up: type part of a place, see which one it is, tap it, and the ap
 Asked for on 26 September 2026. This walks it in the sample app, on a phone-sized screen, where the place box searches a short list of sample landmarks instead of the map service -- the same component the live app uses.
 
 npm run build && node scripts/run-next.mjs start -p 4382 node tests/e2e/meet-up-place.js 4382
+
+#### `meeting-again.js`
+
+"Did you meet?", "Same time next week?" and the reasons on a Guide's list, in the sample church, on every shape of device.
+
+npm run build && node scripts/run-next.mjs start -p 4412 node tests/e2e/meeting-again.js 4412 [folder for pictures]
 
 #### `mobile-devices.js`
 

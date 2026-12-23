@@ -1,6 +1,6 @@
 # Appendix C. Every check in the gate
 
-`npm run verify` runs these 230 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
+`npm run verify` runs these 232 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
 
 #### no secrets
 
@@ -2197,6 +2197,22 @@ Checked without a browser: the days themselves, across the end of a month and a 
 This project has a place for a church's own tools and nothing in it, and the place gives an Explorer nothing (docs/CHURCH-TOOLS.md).
 
 node tests/the-church-tools-place-is-empty.mjs
+
+#### meeting again is easy
+
+`tests/meeting-again-is-easy.mjs`
+
+"Did you meet?", "Same time next week?", and the one reason beside a name on a Guide's list (lib/after-meeting.ts, lib/turn-first.ts).
+
+node tests/meeting-again-is-easy.mjs
+
+#### an appointment goes on your calendar
+
+`tests/an-appointment-goes-on-your-calendar.mjs`
+
+"Used before" and "Add to calendar" on an appointment (lib/used-before.ts, lib/appointment-calendar.ts).
+
+node tests/an-appointment-goes-on-your-calendar.mjs
 
 #### a page turns like paper
 

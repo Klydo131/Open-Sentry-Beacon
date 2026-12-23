@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { MinorBadge } from '@/components/MinorBadge';
 import { useParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
-import { useKeepUp, KEEP_UP_MY_PAIRING, KEEP_UP_ROSTER, KEEP_UP_PRAYER, KEEP_UP_TALK } from '@/lib/live/keep-up';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useKeepUp, KEEP_UP_MY_PAIRING, KEEP_UP_ROSTER, KEEP_UP_REASONS, KEEP_UP_PRAYER, KEEP_UP_TALK } from '@/lib/live/keep-up';
 import { stageInfo, previousStage, STAGES, nextStage } from '@/lib/brand';
+import { TURN_MARK, turnFirst, whyTurnTo, type Turn } from '@/lib/turn-first';
 import { useLiveSession } from '@/lib/live/session';
 import * as live from '@/lib/live/data';
 import type { Profile, Stage } from '@/lib/types';
@@ -107,6 +108,33 @@ export function LiveGuidePage() {
   useKeepUp(KEEP_UP_ROSTER, loadRoster);
   useKeepUp(KEEP_UP_PRAYER, loadRoster);
 
+  // WHO TO TURN TO FIRST, AND WHY (lib/turn-first.ts, 23 December 2026). Each of
+  // the three is an aid: one that cannot be read is left out, and the list
+  // stays in its own order.
+  const [facts, setFacts] = useState<{ threads: live.Thread[]; meetings: Awaited<ReturnType<typeof live.listRosterMeetings>>; follow: live.FollowUp[] }>({ threads: [], meetings: [], follow: [] });
+  const loadFacts = useCallback(async () => {
+    const [threads, meetings, follow] = await Promise.all([
+      live.listMyThreads().catch(() => []), live.listRosterMeetings().catch(() => []), live.listFollowUps().catch(() => []),
+    ]);
+    setFacts({ threads, meetings, follow });
+  }, []);
+  useEffect(() => { void loadFacts(); }, [loadFacts]);
+  useKeepUp(KEEP_UP_REASONS, loadFacts);
+  const reasons = useMemo(() => {
+    const now = Date.now();
+    const out: Record<string, Turn | null> = {};
+    for (const r of rows) {
+      out[r.id] = whyTurnTo({
+        prayers: unprayed[r.ds_id] ?? 0,
+        unread: facts.threads.find((t) => t.pairing_id === r.id)?.unread ?? 0,
+        meetings: facts.meetings.filter((m) => m.pairing_id === r.id).map((m) => ({ startsAt: m.starts_at, status: m.status, theirs: m.created_by === r.ds_id })),
+        due: facts.follow.filter((f) => f.pairing_id === r.id && f.owner_id === profile?.id && !f.done_at).map((f) => f.due_on),
+      }, now);
+    }
+    return out;
+  }, [rows, unprayed, facts, profile?.id]);
+  const ordered = useMemo(() => turnFirst(rows, reasons), [rows, reasons]);
+
   // FOUR FOLDERS. The Guide's home was the greeting, the announcements, the
   // picture prompt, the summary, five Explorer cards, the follow-ups, every
   // prayer request and the whole congregation's writing, one below the other.
@@ -186,12 +214,6 @@ export function LiveGuidePage() {
         </Card>
       )}
 
-      {/* HOW MANY, AT WHAT LEVEL, AND HOW MANY HAVE FINISHED.
-          A Guide could see a list of cards and nothing else: answering "where
-          are my people up to" meant reading every card and counting. These are
-          the same rows, added up. */}
-      {room === 'people' && rows.length > 0 && <MyExplorersAtAGlance rows={rows} waiting={unprayed} />}
-
       {/* Cases moved to their own room, /cases, reachable from the rail on
           every screen. A formal hearing does not belong as one card among a
           Guide's Explorers. */}
@@ -206,9 +228,12 @@ export function LiveGuidePage() {
           where the reference design puts it and where a scan for "who is at
           Commission" actually looks. */}
       {room === 'people' && <div className="mt-6 space-y-2.5">
-        {rows.map((row) => {
+        {ordered.some((r) => reasons[r.id]) && ordered.length > 1 && (
+          <p className="text-sm text-room-soft" data-turn-first>Anybody waiting on you is first, with the reason.</p>
+        )}
+        {ordered.map((row) => {
           const stage = stageInfo(row.journey_stage);
-          const waiting = unprayed[row.ds_id] ?? 0;
+          const why = reasons[row.id];
           return (
             <Link key={row.id} href={`/dm/${row.id}`} className="block">
               <Card className="p-4 transition hover:-translate-y-0.5 hover:shadow-md sm:p-5">
@@ -230,23 +255,29 @@ export function LiveGuidePage() {
                         is anything. A prayer request waiting is the one thing
                         on this row that is asking something of the Guide, so it
                         takes the line; the path is context and yields to it. */}
-                    {waiting > 0 ? (
-                      <p className="mt-0.5 text-sm font-semibold" style={{ color: '#7C3AED' }}>
-                        🙏 Asked for prayer{waiting > 1 ? ` ×${waiting}` : ''}
+                    {why ? (
+                      <p className="mt-0.5 break-words text-sm font-semibold text-navy" data-turn-why={why.kind}>
+                        <span aria-hidden>{TURN_MARK[why.kind]}</span> {why.words}
                       </p>
                     ) : (
-                      <p className="mt-0.5 text-sm text-gray-500">{row.track} path</p>
+                      <p className="mt-0.5 hidden text-sm text-gray-500 sm:block">{row.track} path</p>
                     )}
+                    {/* ON A NARROW SCREEN the step and the path go under the
+                        words, so the reason has the whole width to be read in. */}
+                    <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-gray-500 sm:hidden">
+                      <span className="rounded-full px-2.5 py-0.5 font-bold" style={{ backgroundColor: `${stage.color}20`, color: stage.color }}>{stage.label}</span>
+                      {row.track} path
+                    </p>
                   </div>
 
-                  <div className="shrink-0 text-right">
+                  <div className="hidden shrink-0 text-right sm:block">
                     <span
                       className="inline-block rounded-full px-3 py-1 text-xs font-bold"
                       style={{ backgroundColor: `${stage.color}20`, color: stage.color }}
                     >
                       {stage.label}
                     </span>
-                    {waiting > 0 && (
+                    {why && (
                       <p className="mt-1 text-xs text-gray-500">{row.track} path</p>
                     )}
                   </div>
@@ -256,6 +287,14 @@ export function LiveGuidePage() {
           );
         })}
       </div>}
+      {/* HOW MANY, AT WHAT LEVEL, AND HOW MANY HAVE FINISHED.
+          A Guide could see a list of cards and nothing else: answering "where
+          are my people up to" meant reading every card and counting. These are
+          the same rows, added up. Below the people since 23 December 2026: on a
+          phone the counts filled the first screen and the person waiting was on
+          the second. */}
+      {room === 'people' && rows.length > 0 && <MyExplorersAtAGlance rows={rows} waiting={unprayed} />}
+
       {/* `ready` as well as `!error`: still fetching is not the same as nobody,
           and this card was the second place saying so. */}
       {room === 'people' && rows.length === 0 && ready && !error && <Card className="mt-6 p-6 text-center text-gray-500">No active pairing yet.</Card>}

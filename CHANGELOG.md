@@ -10,6 +10,26 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 23 December 2026: meeting again is easier
+
+- **Nothing to do for a copy** beyond taking the update. No database update, no
+  new package, no new outside service.
+- **Appointments asks "Did you meet?"** once an agreed time has passed, then
+  offers the same time next week. It fills the form in; a person sends it
+  (`lib/after-meeting.ts`).
+- **Used before**: the call links and places this pair has met in, as buttons
+  (`lib/used-before.ts`). Never taken from another pair.
+- **Add to calendar** on an agreed appointment (`lib/appointment-calendar.ts`): a
+  file made on the device, or a Google Calendar link the person saves. No name
+  and no note goes with it. The privacy notice says so; the agreed version date
+  was not changed, so nobody is asked to agree again.
+- **A Guide's list puts whoever is waiting on them first, with one reason**
+  (`lib/turn-first.ts`). New rule: only what an Explorer asked for, or what the
+  two agreed, moves anybody up. Never a score, never how often they open the app.
+- **A Guide's counts are now under the people**, not above them.
+
+---
+
 ## 23 December 2026: read, and remember
 
 - **Nothing to do for a copy** beyond taking the update. No database update, no

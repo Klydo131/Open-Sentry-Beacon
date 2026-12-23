@@ -8,6 +8,7 @@ import { RoomTabs, useRoom, type Room } from '@/components/Rooms';
 import { Avatar, Badge, Button, Card, EmptyState } from '@/components/ui';
 import { STAGES, stageInfo, trackColor } from '@/lib/brand';
 import { emitQuest } from '@/lib/quest';
+import { TURN_MARK, turnFirst, whyTurnTo } from '@/lib/turn-first';
 import {
   seekerEngagement,
   seekerUrgency,
@@ -55,13 +56,21 @@ function Dashboard() {
   // One pass over the missionary's pairings, decorated with everything the
   // dashboard and the list both need.
   const rows = useMemo(() => {
-    return db.pairings
+    const list = db.pairings
       .filter((p) => p.dm_id === me.id && p.status === 'active')
       .map((p) => {
         const ds = db.profiles.find((x) => x.id === p.ds_id);
         return {
+          id: p.id,
           pairing: p,
           ds,
+          // One plain reason to turn to them first, as the live app gives.
+          why: whyTurnTo({
+            prayers: db.prayer_requests.filter((r) => r.ds_id === p.ds_id && prayerAuthor(r) === p.ds_id && r.status === 'open').length,
+            unread: db.messages.filter((m) => m.pairing_id === p.id && m.sender_id === p.ds_id && !m.read_at).length,
+            meetings: db.meetings.filter((m) => m.pairing_id === p.id).map((m) => ({ startsAt: m.when, status: m.status === 'scheduled' ? 'confirmed' : m.status, theirs: m.created_by === p.ds_id })),
+            due: db.follow_ups.filter((f) => f.pairing_id === p.id && f.owner_id === me.id && !f.done_at).map((f) => f.due_on ?? null),
+          }, Date.now()),
           urgency: seekerUrgency(db, p, me.id),
           engagement: seekerEngagement(db, p.ds_id, p.id),
           lastMessage: db.messages
@@ -74,6 +83,7 @@ function Dashboard() {
       // have thrown instead of degrading.
       .filter((r) => r.ds !== undefined)
       .sort((a, b) => b.urgency.score - a.urgency.score);
+    return turnFirst(list, Object.fromEntries(list.map((r) => [r.id, r.why])));
   }, [db, me.id]);
 
   const totals = useMemo(
@@ -199,36 +209,6 @@ function Dashboard() {
         )}
       </Card>}
 
-      {/* Where everyone sits on the journey */}
-      {room === 'people' && <Card className="p-5">
-        {/* "Your flock" was a shepherd's word for the church's people. It reads
-            as a group somebody owns, and this list is the opposite of that:
-            individuals, one at a time, each on their own journey. */}
-        <h2 className="mb-3 text-xl font-bold text-navy">Your Explorers</h2>
-        {/* Six across only works when there is room for six labels. On a
-            phone the columns ended up sized by their words — uneven boxes and
-            "CreateConnectCareCall" run together — so it wraps to two rows of
-            three instead and every label stays whole. */}
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-1">
-          {stageSpread.map((s) => (
-            <div key={s.key} className="min-w-0 text-center">
-              <div
-                className="grid h-12 place-items-center rounded-xl text-lg font-extrabold"
-                style={{
-                  backgroundColor: s.count > 0 ? s.color : '#E5E7EB',
-                  color: s.count > 0 ? '#fff' : '#9CA3AF',
-                }}
-              >
-                {s.count}
-              </div>
-              <p className="mt-1 truncate text-[11px] font-semibold text-gray-500">
-                {s.label}
-              </p>
-            </div>
-          ))}
-        </div>
-      </Card>}
-
       {/* The week ahead */}
       {room === 'week' && upcoming.length > 0 && (
         <Card className="p-5">
@@ -281,7 +261,7 @@ function Dashboard() {
           <EmptyState title="Nobody matches that filter" />
         ) : (
           <div className="space-y-3">
-            {visible.map(({ pairing: p, ds, urgency, engagement, lastMessage }) => {
+            {visible.map(({ pairing: p, ds, urgency, engagement, lastMessage, why }) => {
               const info = stageInfo(p.journey_stage);
               const openFollowUps = db.follow_ups.filter(
                 (f) => f.pairing_id === p.id && f.owner_id === me.id && !f.done_at,
@@ -299,11 +279,7 @@ function Dashboard() {
               // `open` is the state nobody has responded to yet — once a Guide
               // presses "I'm praying" it stops nagging, which is what makes the
               // badge worth reading rather than permanent furniture.
-              // The Explorer's own requests: what the Guide asked THEM is
-              // waiting on the Explorer, not on the Guide.
-              const unprayed = db.prayer_requests.filter(
-                (r) => r.ds_id === ds!.id && prayerAuthor(r) === ds!.id && r.status === 'open',
-              );
+              // So it is the first reason lib/turn-first.ts gives.
               return (
                 <Card key={p.id}>
                   <Link
@@ -324,9 +300,15 @@ function Dashboard() {
                           </span>
                         )}
                       </div>
-                      <p className="truncate text-sm text-gray-500">
-                        {lastMessage ? lastMessage.body : 'No messages yet'}
-                      </p>
+                      {why ? (
+                        <p className="break-words text-sm font-semibold text-navy" data-turn-why={why.kind}>
+                          <span aria-hidden>{TURN_MARK[why.kind]}</span> {why.words}
+                        </p>
+                      ) : (
+                        <p className="truncate text-sm text-gray-500">
+                          {lastMessage ? lastMessage.body : 'No messages yet'}
+                        </p>
+                      )}
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs font-semibold">
                         {urgency.overdue > 0 && (
                           <span style={{ color: '#DC2626' }}>
@@ -346,15 +328,6 @@ function Dashboard() {
                               {openFollowUps.length === 1 ? '' : 's'}
                             </span>
                           )}
-                        {/* Ahead of the follow-up counts in visual weight,
-                            because it is a person asking for something rather
-                            than a task the Guide set themselves. */}
-                        {unprayed.length > 0 && (
-                          <span className="font-semibold" style={{ color: '#7C3AED' }}>
-                            🙏 asked for prayer
-                            {unprayed.length > 1 ? ` ×${unprayed.length}` : ''}
-                          </span>
-                        )}
                         <span
                           style={{ color: engagement.quiet ? '#B8860B' : '#9AA3B2' }}
                         >
@@ -402,6 +375,35 @@ function Dashboard() {
         )}
       </div>)}
 
+      {/* Where everyone sits on the journey, under the people as in the live app. */}
+      {room === 'people' && <Card className="p-5">
+        {/* "Your flock" was a shepherd's word for the church's people. It reads
+            as a group somebody owns, and this list is the opposite of that:
+            individuals, one at a time, each on their own journey. */}
+        <h2 className="mb-3 text-xl font-bold text-navy">Your Explorers</h2>
+        {/* Six across only works when there is room for six labels. On a
+            phone the columns ended up sized by their words — uneven boxes and
+            "CreateConnectCareCall" run together — so it wraps to two rows of
+            three instead and every label stays whole. */}
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-1">
+          {stageSpread.map((s) => (
+            <div key={s.key} className="min-w-0 text-center">
+              <div
+                className="grid h-12 place-items-center rounded-xl text-lg font-extrabold"
+                style={{
+                  backgroundColor: s.count > 0 ? s.color : '#E5E7EB',
+                  color: s.count > 0 ? '#fff' : '#9CA3AF',
+                }}
+              >
+                {s.count}
+              </div>
+              <p className="mt-1 truncate text-[11px] font-semibold text-gray-500">
+                {s.label}
+              </p>
+            </div>
+          ))}
+        </div>
+      </Card>}
     </div>
   );
 }

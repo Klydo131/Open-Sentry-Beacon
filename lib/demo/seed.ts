@@ -492,6 +492,7 @@ export function makeSeed(): DB {
         title: 'Reading Mark together',
         when: new Date(now - 7 * 24 * 60 * 60_000).toISOString(),
         mode: 'online',
+        location: 'https://calls.example.org/maria-and-john',
         created_by: 'dm-maria',
         status: 'scheduled',
         created_at: iso(60 * 24 * 9),

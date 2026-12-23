@@ -49,8 +49,8 @@ export function InstallChip({ onDark = false }: { onDark?: boolean }) {
   if (!show || installed) return null;
 
   const className = onDark
-    ? 'tap-sm shrink-0 rounded-full bg-white/10 px-3 text-xs font-bold hover:bg-white/20'
-    : 'tap-sm shrink-0 rounded-full bg-navy/5 px-3 text-xs font-bold text-navy hover:bg-navy/10';
+    ? 'tap-sm inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-3 text-xs font-bold hover:bg-white/20'
+    : 'tap-sm inline-flex shrink-0 items-center gap-1 rounded-full bg-navy/5 px-3 text-xs font-bold text-navy hover:bg-navy/10';
 
   // With a real prompt available, install here and now. Without one — Safari,
   // Firefox, or a Chrome that has not decided you are engaged enough yet —

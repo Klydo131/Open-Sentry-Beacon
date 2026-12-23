@@ -274,9 +274,11 @@ export default function PrivacyPage() {
             with no signal.
           </p>
           <p className="mt-2 text-gray-700">
-            <strong>When you press Google Calendar</strong> on a night of meetings, Google
-            Calendar opens with that night&rsquo;s name, time, place and what is shared about it
-            filled in, so Google receives them, as it would if you typed them there.{' '}
+            <strong>When you press Google Calendar</strong> on a night of meetings or on one of
+            your appointments, Google Calendar opens with its name, time, place or link, and what is
+            shared about it filled in, so Google receives them, as it would if you typed them there. On an
+            appointment it also carries your own address if that is a Gmail one, to open the right
+            account; it never carries the other person&rsquo;s name or your notes.{' '}
             <strong>Add to calendar</strong> sends nothing anywhere: it makes a file on your
             phone or computer.
           </p>

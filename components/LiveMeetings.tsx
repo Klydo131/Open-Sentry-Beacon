@@ -18,6 +18,10 @@
 // the policies already allowed. Somebody who can only ever be summoned is not
 // walking alongside anyone.
 
+import { AfterMeeting } from '@/components/AfterMeeting';
+import { AddToCalendar } from '@/components/AddToCalendar';
+import { UsedBefore } from '@/components/UsedBefore';
+import { usedBefore } from '@/lib/used-before';
 import { MeetingRecord } from '@/components/MeetingRecord';
 import { scrollMotion } from '@/lib/motion';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -50,7 +54,7 @@ function soon(iso: string): boolean {
 }
 
 export function LiveMeetings({ pairingId, withName }: { pairingId: string; withName?: string }) {
-  const { profile } = useLiveSession();
+  const { profile, session } = useLiveSession();
   const me = profile?.id ?? '';
   const [rows, setRows] = useState<live.Meeting[] | null>(null);
   const [title, setTitle] = useState('');
@@ -90,6 +94,12 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
     return out;
   }, [rows, mode]);
 
+  // The same, as buttons to tap (lib/used-before.ts): phones hide a browser's
+  // own suggestion list until somebody types.
+  const before = useMemo(() => usedBefore((rows ?? []).map((m) => ({
+    title: m.title, startsAt: m.starts_at, mode: m.mode, location: m.location,
+  })), mode), [rows, mode]);
+
   // Where to prefer suggestions near: the last place this pair pinned, rounded
   // to the nearest town inside nearOf before it goes anywhere.
   const near = useMemo(() => nearOf(
@@ -115,10 +125,8 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
   // is called off with a note saying where it moved, in one press.
   const [changing, setChanging] = useState<live.Meeting | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
-  const startChange = (m: live.Meeting) => {
-    const at = new Date(m.starts_at);
+  const fillIn = (m: live.Meeting, at: Date) => {
     const local = new Date(at.getTime() - at.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-    setChanging(m);
     setTitle(m.title ?? '');
     setStartsAt(local);
     setMode(m.mode);
@@ -127,6 +135,9 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
     formRef.current?.scrollIntoView({ behavior: scrollMotion(), block: 'start' });
     formRef.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
   };
+  const startChange = (m: live.Meeting) => { setChanging(m); fillIn(m, new Date(m.starts_at)); };
+  // The same again a week on: a new one to propose, with last time's note left out.
+  const startAgain = (m: live.Meeting, at: Date) => { setChanging(null); fillIn({ ...m, notes: null }, at); };
   const stopChange = () => {
     setChanging(null);
     setTitle(''); setStartsAt(''); setLocation(''); setNotes('');
@@ -204,6 +215,10 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
   // deliver on somebody's behalf.
   const missed = all.filter((m) => m.status === 'proposed' && past(m));
 
+  const record = useMemo(() => (rows ?? []).map((m) => ({
+    id: m.id, title: m.title, startsAt: m.starts_at, mode: m.mode, status: m.status,
+    byName: m.answer_name, at: m.answered_at, note: m.answer_note, notes: m.notes,
+  })), [rows]);
 
   return (
     <Card className="overflow-hidden p-0">
@@ -224,6 +239,15 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
 
       {error && (
         <p className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200">{error}</p>
+      )}
+
+      {!changing && (
+        <AfterMeeting
+          busy={busy}
+          meetings={record}
+          onMark={(id, how) => act(() => live.markMeeting(id, how))}
+          onAgain={(id, at) => { const m = all.find((x) => x.id === id); if (m) startAgain(m, at); }}
+        />
       )}
 
       {/* grid-cols-1: ONE COLUMN AS WIDE AS THE CARD, and no wider. Without it
@@ -297,6 +321,7 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
             maps to every church hall in the country. */}
         {mode === 'in_person' && (
           <div>
+            <UsedBefore list={before} value={location} onPick={setLocation} />
             {/* TYPE, SEE, TAP. Suggestions arrive as you type, each with its
                 street and barangay, and tapping one pins that exact place.
                 Typing an address by hand, or pasting a map link, still works:
@@ -322,6 +347,7 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
             where, and it is kept and shown as written rather than refused. */}
         {mode === 'online' && (
           <div>
+            <UsedBefore list={before} value={location} onPick={setLocation} />
             <input
               value={location}
               onChange={(e) => setLocation(e.target.value)}
@@ -334,8 +360,7 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
             <p className="mt-1 text-xs text-gray-500">
               {location.trim() && !joinUrl('online', location)
                 ? 'That is not a link, so it will be shown as written rather than as a button. Paste a link starting with https:// to make it one tap.'
-                : `Paste the Zoom, Meet, Teams or Messenger link. It becomes a Join button for both of you. Leave it empty if you are ringing each other.${
-                    history.length > 0 ? ' A link you have used before will be offered as you type.' : ''}`}
+                : `Paste the Zoom, Meet, Teams or Messenger link. It becomes a Join button for both of you. Leave it empty if you are ringing each other.`}
             </p>
           </div>
         )}
@@ -625,6 +650,14 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
                 )}
               </div>
 
+              {m.status !== 'proposed' && (
+                <AddToCalendar
+                  on={stillOn(m)}
+                  email={session?.user?.email}
+                  appointment={{ id: m.id, title: m.title, startsAt: m.starts_at, mode: m.mode, location: m.location }}
+                />
+              )}
+
               {/* SAYING WHY, IF THERE IS A WHY WORTH SAYING. Optional on
                   purpose. Requiring a reason turns "I am working that
                   afternoon" into a form somebody abandons, and an unanswered
@@ -729,10 +762,7 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
             sample church's record. */}
         <MeetingRecord
           busy={busy}
-          meetings={all.map((m) => ({
-            id: m.id, title: m.title, startsAt: m.starts_at, mode: m.mode, status: m.status,
-            byName: m.answer_name, at: m.answered_at, note: m.answer_note, notes: m.notes,
-          }))}
+          meetings={record}
           onMark={(id, how) => act(() => live.markMeeting(id, how))}
         />
       </div>
