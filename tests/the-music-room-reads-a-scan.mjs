@@ -219,7 +219,9 @@ const middle = (s) => s.mid[s.mid.length >> 1];
 // ---------------------------------------------------------------------------
 {
   spawnSync(process.execPath, ['scripts/pdf-decoders.mjs'], { cwd: root });
-  const decoders = path.join(root, 'public/pdfjs/');
+  const folder = path.join(root, 'public/pdfjs');
+  // As an address, which is what the app gives and what Windows needs.
+  const decoders = `${pathToFileURL(folder).href}/`;
   const task = pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(path.join(root, 'public/music/hosanna.pdf'))), useWasm: false, wasmUrl: decoders, isOffscreenCanvasSupported: false, isImageDecoderSupported: false, verbosity: 0 });
   const page = await (await task.promise).getPage(1);
   const { fnArray, argsArray } = await page.getOperatorList();
@@ -232,9 +234,11 @@ const middle = (s) => s.mid[s.mid.length >> 1];
   await task.destroy();
   const pkg = JSON.parse(text('package.json'));
   ok([pkg.scripts.prebuild, pkg.scripts.predev].every((s) => /node scripts\/pdf-decoders\.mjs/.test(s)), 'every build and dev server puts the decoders in place');
-  ok(['LICENSE_JBIG2.txt', 'LICENSE_OPENJPEG.txt'].every((f) => fs.existsSync(decoders + f)), 'with their licences beside them');
+  ok(['LICENSE_JBIG2.txt', 'LICENSE_OPENJPEG.txt'].every((f) => fs.existsSync(path.join(folder, f))), 'with their licences beside them');
   const drawn = ['components/PdfReader.tsx', 'components/music/SheetMusic.tsx', 'lib/music/picture-read.ts'];
-  ok(drawn.every((f) => text(f).split('getDocument({').slice(1).every((c) => c.slice(0, 500).includes('...PICTURE_DECODERS()'))), 'and everything that draws a PDF is told where they are');
+  ok(drawn.every((f) => /openPdf<\w+>\(/.test(text(f)) && !text(f).includes('getDocument(')), 'and everything that draws a PDF opens it the one way that knows them');
+  const opener = text('lib/pdfjs.ts').split('getDocument({')[1]?.slice(0, 400) ?? '';
+  ok(/\.\.\.pictures\(\)/.test(opener) && /maxImageSize: LARGEST_PICTURE/.test(opener) && /\bworker,/.test(opener), 'which limits the size of a picture, and can end its own thread');
   ok(/useWasm: false/.test(text('lib/pdfjs.ts')), 'and none of them runs WebAssembly');
 }
 
