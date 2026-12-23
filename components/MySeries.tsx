@@ -2,6 +2,7 @@
 
 import { useDemo } from '@/lib/demo/store';
 import { Card } from '@/components/ui';
+import { StudyThis } from '@/components/StudyThis';
 import { Linked } from '@/components/Linked';
 import { seriesProgress } from '@/lib/lessons';
 import { safeExternalUrl } from '@/lib/url';
@@ -142,6 +143,9 @@ export function MySeries() {
                       </p>
                       {isNext && (
                         <div className="mt-2 flex flex-wrap gap-2">
+                          {assignment && (
+                            <StudyThis who={me.id} lesson={{ id: lesson.id, title: lesson.title, series: series.title, body: lesson.description }} />
+                          )}
                           {url && (
                             <a
                               href={url}

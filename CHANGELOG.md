@@ -10,10 +10,24 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
-## 23 December 2026: a calendar in the side panel
+## 23 December 2026: a lesson can be studied
 
 - **Nothing to do for a copy** beyond taking the update. No database update, no
   new package, no new outside service.
+- **Study this** on every lesson (`components/StudyThis.tsx`) opens it on a page
+  of the reader's own Study Room with open questions under it
+  (`lib/lesson-to-study.ts`). The page remembers its lesson, so a second press
+  opens the same one.
+- **Make it a lesson** on a Study Room page, for those who may write studies,
+  takes its words to the New series form (`lib/study/page-to-lesson.ts`). It is
+  carried in memory only, and shared only when the writer presses Save and share.
+
+---
+
+## 23 December 2026: a calendar in the side panel
+
+- **Run `npm install`** when taking the update. No database update, no new
+  package, no new outside service.
 - **The side panel opens on a calendar** of the person's own appointments
   (`components/CalendarCard.tsx`), for every role. It took the place of the
   desk's three-line Coming up. The database rules are unchanged, and it never
@@ -24,7 +38,6 @@ the part that goes wrong when nobody reads past the headline.
 - **A link pressed in the side drawer now puts the drawer away.**
 - **Two packages updated for published advisories**: es-toolkit (used by the
   drawing board's diagrams) and postcss-selector-parser (used only to build).
-  Run `npm install` after taking the update.
 
 ---
 

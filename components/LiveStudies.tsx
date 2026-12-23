@@ -19,6 +19,8 @@ import { uuid } from '@/lib/uuid';
 import { useKeepUp, KEEP_UP_STUDIES } from '@/lib/live/keep-up';
 import { ReadingBar } from '@/components/live/ReadingProgress';
 import type { Role } from '@/lib/types';
+import { StudyThis } from '@/components/StudyThis';
+import { takePage, type CarriedPage } from '@/lib/lesson-to-study';
 
 /**
  * Who may write studies: Guides, Directors and Executive Directors. Mirrors
@@ -353,6 +355,12 @@ function SeriesBody({ series, mine, ownSeries }: {
                   </ul>
                 )}
                 <div className="mt-2 flex flex-wrap items-center gap-3">
+                  {profile && (
+                    <StudyThis
+                      who={profile.id}
+                      lesson={{ id: lesson.id, title: lesson.title, series: series.title, body: lesson.body ?? '' }}
+                    />
+                  )}
                   {/* Reading is marked by a button, never by scrolling past. */}
                   <button
                     type="button"
@@ -635,15 +643,17 @@ const blankStudy = (): DraftStudy => ({ key: uuid(), title: '', body: '', files:
  * each study, its files) and shared only once all of it is saved, so a failure
  * leaves a private draft.
  */
-function NewSeries({ onSaved, onCancel }: {
+function NewSeries({ from, onSaved, onCancel }: {
+  /** A page brought from the writer's Study Room, to start from. */
+  from: CarriedPage | null;
   /** The series now exists: open it, and say what happened (or what did not). */
   onSaved: (id: string, said: { flash?: string; error?: string }) => void;
   onCancel: () => void;
 }) {
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(from?.title ?? '');
   const [topic, setTopic] = useState('');
   const [desc, setDesc] = useState('');
-  const [studies, setStudies] = useState<DraftStudy[]>([blankStudy()]);
+  const [studies, setStudies] = useState<DraftStudy[]>(() => [{ ...blankStudy(), title: from?.title ?? '', body: from?.body ?? '' }]);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState('');
   const advanced = useWritingMode() === 'advanced';
@@ -705,6 +715,12 @@ function NewSeries({ onSaved, onCancel }: {
           <WritingModeSwitch />
         </div>
         <WritingModeNote />
+        {from && (
+          <p data-from-study-room className="rounded-xl bg-blue-50 p-3 text-sm text-blue-900">
+            From your Study Room. Nobody else sees it until you press Save and share, so take out
+            anything private first.{from.leftBehind > 0 && ' Pictures and tables stayed on your page. Add them below if you need them.'}
+          </p>
+        )}
       </div>
       <div>
         <label className="text-sm font-semibold text-navy" htmlFor="new-series-title">Name of the series</label>
@@ -866,6 +882,12 @@ export function LiveStudies({ openSeries = '', readOnly = false, note }: {
   useEffect(() => { if (openSeries) setOpen(openSeries); }, [openSeries]);
   // The new-series form is closed until asked for.
   const [creating, setCreating] = useState(false);
+  const [from, setFrom] = useState<CarriedPage | null>(null);
+  const who = profile?.id;
+  useEffect(() => {
+    const page = who && canWrite ? takePage(who) : null;
+    if (page) { setFrom(page); setCreating(true); }
+  }, [who, canWrite]);
   const [flash, setFlash] = useState('');
   // The series being renamed; one at a time.
   const [renaming, setRenaming] = useState('');
@@ -922,9 +944,11 @@ export function LiveStudies({ openSeries = '', readOnly = false, note }: {
       {flash && <p className="mb-3 rounded-xl bg-green-50 p-3 text-sm font-semibold text-green-800">{flash}</p>}
       {canWrite && creating && (
         <NewSeries
-          onCancel={() => setCreating(false)}
+          from={from}
+          onCancel={() => { setCreating(false); setFrom(null); }}
           onSaved={(id, said) => {
             setCreating(false);
+            setFrom(null);
             setOpen(id);
             setFlash(said.flash ?? '');
             setError(said.error ?? '');

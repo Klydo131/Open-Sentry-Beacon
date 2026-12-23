@@ -125,7 +125,7 @@ const SHOTS = [
     go: async (p) => { await signIn(p, /John/i); await p.goto(`${BASE}/ds`, { waitUntil: 'networkidle' }); await settle(p, 1600); } },
 
   { file: '04-explorer-study.png', what: 'An Explorer: Study', size: PHONE,
-    go: async (p) => { await signIn(p, /John/i); await p.goto(`${BASE}/ds`, { waitUntil: 'networkidle' }); await settle(p); await room(p, /Study/i); } },
+    go: async (p) => { await signIn(p, /John/i); await p.goto(`${BASE}/ds`, { waitUntil: 'networkidle' }); await settle(p); await room(p, /Study/i); await p.locator('[data-study-this]').first().evaluate((el) => el.scrollIntoView({ block: 'center' })); await settle(p, 400); } },
 
   { file: '05-explorer-church.png', what: 'An Explorer: Church', size: PHONE,
     go: async (p) => { await signIn(p, /John/i); await p.goto(`${BASE}/ds`, { waitUntil: 'networkidle' }); await settle(p); await room(p, /Church/i); } },
@@ -588,6 +588,14 @@ const SHOTS = [
       await p.getByRole('button', { name: 'Say what it means' }).click();
       await p.locator('[data-say-it] textarea').fill('Anybody can start here, without an app store.');
       await settle(p, 400);
+    } },
+  { file: '53-study-a-lesson.png', what: 'A lesson on a page of the Study Room, with questions to answer', size: PHONE,
+    go: async (p) => {
+      await signIn(p, /John/i);
+      await p.goto(`${BASE}/ds?room=study`, { waitUntil: 'networkidle' });
+      await p.locator('[data-study-this]').first().click();
+      await p.locator('editor-host affine-paragraph').first().waitFor({ timeout: 40000 });
+      await settle(p, 1200);
     } },
   { file: '52-read-on-a-computer.png', what: 'The same book on a computer: two pages open, and Find beside them', size: WIDE,
     go: async (p) => {

@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
 import { useKeepUp, KEEP_UP_MY_PAIRING, KEEP_UP_PRAYER, KEEP_UP_TALK } from '@/lib/live/keep-up';
 import { NAVY } from '@/lib/brand';
@@ -10,7 +11,6 @@ import { LiveAppShell } from '@/components/LiveAppShell';
 import { LiveAskForPrayer } from '@/components/LivePrayer';
 import { LiveMeetings } from '@/components/LiveMeetings';
 import { LiveSharedWithMe, LiveLibraryForGuide } from '@/components/LiveLibrary';
-import { LiveStudies } from '@/components/LiveStudies';
 import { Avatar, Card } from '@/components/ui';
 import { Notice, errorText } from '@/components/live/shared';
 import { MessageButton } from '@/components/talk/MessageButton';
@@ -20,6 +20,9 @@ import { StudyRoom } from '@/components/study/StudyRoom';
 import { JourneyBar } from '@/components/live/JourneyBar';
 import { LiveAnnouncements } from '@/components/LiveAnnouncements';
 import { LiveBlogFeed } from '@/components/LiveBlog';
+
+// The lessons arrive when their folder is opened (tests/the-door-is-light.mjs).
+const LiveStudies = dynamic(() => import('@/components/LiveStudies').then((m) => m.LiveStudies), { ssr: false });
 
 // SPLIT OUT OF components/LiveCorePages.tsx, which had grown to three thousand
 // lines holding nineteen components: the signed-out door, the Director's whole

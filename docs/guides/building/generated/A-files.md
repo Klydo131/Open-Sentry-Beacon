@@ -1172,6 +1172,10 @@ A browser's own answer to a file let go over a page that did not ask for it is t
 
 Every place that takes files marks the drop as handled (FileDrop, DropArea, the Resources card, the bulk-invite list), and this listens on the window, after all of them, so it only ever sees a drop nobody took. It then does the one thing the browser would not: nothing. While a file is dragged over such a place the pointer says "not here" rather than inviting a drop.
 
+#### `components/StudyThis.tsx`
+
+"Study this": a lesson opened on a page of the reader's own Study Room, with questions to answer under it (lib/lesson-to-study.ts). Pressing it again opens the same page, never a second one.
+
 #### `components/SubroomMenu.tsx`
 
 Every sub-room of a room, in one drop-down, on every device.
@@ -2083,6 +2087,16 @@ The Terms of Use and the Privacy Notice: which version is current, and whether s
 ASKED FOR on 28 October 2026.
 
 WHAT "PROFESSIONALLY" MEANS HERE, point by point: * BOTH DOCUMENTS ARE ONE TAP AWAY FROM THE BOX, as links that open beside the form, so nobody agrees to something they could not read. * THE BOX STARTS UNTICKED and the button waits for it. A box that arrives ticked is not agreement. * AGREEING TO THE TERMS IS SEPARATE FROM THE PERMISSION TO KEEP SENSITIVE INFORMATION (components/live/ConsentWording.tsx). The Data Privacy Act wants that consent specific and on its own, not folded into terms. * WHAT WAS AGREED IS RECORDED: the version of each document, and when, stamped by the database's own clock (20261028120000_what_was_agreed_is_recorded). * A CHANGED DOCUMENT IS ASKED ABOUT AGAIN. Raise a version below and everybody meets the agreement step once more, with what changed, before the app opens (components/live/ConsentStep.tsx, the sample's components/ConsentHost.tsx).
+
+#### `lib/lesson-to-study.ts`
+
+A lesson carried into the Study Room, and a page carried out of it.
+
+Asked for on 23 December 2026: a lesson could be read and ticked, and that was all. Now it can be studied: one press makes a page in the reader's own room with the lesson at the top and open questions to answer under it. A Guide can go the other way, from a page they wrote to a lesson to share.
+
+CARRIED IN MEMORY AND NOWHERE ELSE. Not in the address, which is kept in the browser's history and can be passed on; not on the device; not in the database. It is taken once, by the account that packed it, and is gone.
+
+ONLY WORDS ARE CARRIED. A lesson is written by somebody else, so it goes on the page as plain text: nothing in it can become a picture to fetch or a block of its own making.
 
 #### `lib/lessons.ts`
 
@@ -3107,6 +3121,12 @@ WHY THIS EXISTS, AND IT IS THE SAME ARGUMENT AS components/LiveExport.tsx: what 
 OBSIDIAN RATHER THAN "MARKDOWN" IN GENERAL, because the conventions are what make the files useful rather than merely readable. This room already has the four things Obsidian has, arrived at independently:
 
 a tag -> `tags:` in YAML front matter, which Obsidian reads natively a folder -> a folder the journal -> a daily note, named for its date a linked page-> [[wikilinks]]
+
+#### `lib/study/page-to-lesson.ts`
+
+A Study Room page as the words of a lesson (lib/lesson-to-study.ts carries it).
+
+In the few marks a lesson knows: **bold**, *slanted*, and a dash for a point. Pictures and tables have no place in a lesson's words, so they stay behind and the count is given back, for the writer to be told rather than surprised.
 
 #### `lib/study/review.ts`
 

@@ -18,6 +18,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-23-study-a-lesson',
+    date: '2026-12-23',
+    title: 'Study a lesson, not only read it',
+    items: [
+      'Every lesson now has a Study this button. It opens the lesson on a page of your own Study Room, with questions to answer in your own words.',
+      'What you write there is yours alone. Press Study this again and the same page opens.',
+      'Guides: on a page of your Study Room, Make it a lesson takes your words to the lesson form. Nobody sees it until you share it.',
+    ],
+  },
+  {
     id: '2026-12-23-calendar-in-the-side-panel',
     date: '2026-12-23',
     title: 'Your calendar, one tap away',

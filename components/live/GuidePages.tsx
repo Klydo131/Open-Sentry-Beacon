@@ -17,7 +17,6 @@ import { LiveMeetings } from '@/components/LiveMeetings';
 import { MemberReading } from '@/components/live/ReadingProgress';
 import { LiveLibraryForGuide, LiveSharedWithMe } from '@/components/LiveLibrary';
 import { LiveFollowUps, LiveNotes } from '@/components/LiveMinistry';
-import { LiveStudies } from '@/components/LiveStudies';
 import { NewBadge } from '@/components/NewBadge';
 import { Avatar, Button, Card, Tabs } from '@/components/ui';
 import { JourneyPath } from '@/components/JourneyPath';
@@ -28,6 +27,10 @@ import { LiveAnnouncements } from '@/components/LiveAnnouncements';
 import dynamic from 'next/dynamic';
 import { RoomTabs, useRoom, type Room } from '@/components/Rooms';
 import { MemberProfile } from '@/components/live/MemberProfile';
+
+// The lessons arrive when their folder is opened, so opening a person stays
+// light on a phone (tests/the-door-is-light.mjs).
+const LiveStudies = dynamic(() => import('@/components/LiveStudies').then((m) => m.LiveStudies), { ssr: false });
 
 // Fetched after the page is drawn, not with it.
 const AskForACall = dynamic(() => import('@/components/live/CallSettings').then((m) => m.AskForACall), { ssr: false });

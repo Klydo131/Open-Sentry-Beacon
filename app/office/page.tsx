@@ -58,7 +58,6 @@ import { useKeepUp, KEEP_UP_PEOPLE } from '@/lib/live/keep-up';
 import { Card } from '@/components/ui';
 import { churchRooms } from '@/lib/church-tools/rooms';
 import { RoomTabs, useRoom, type Room } from '@/components/Rooms';
-import { LiveStudies } from '@/components/LiveStudies';
 import { LiveLibraryForGuide } from '@/components/LiveLibrary';
 import { LiveRecommend, LiveRecommendationsForDirector } from '@/components/LiveMinistry';
 import {
@@ -72,6 +71,9 @@ import { officePlans } from '@/lib/live/office-plans';
 import { useDemo } from '@/lib/demo/store';
 import type { Role } from '@/lib/types';
 import dynamic from 'next/dynamic';
+
+// The lessons arrive when their folder is opened (tests/the-door-is-light.mjs).
+const LiveStudies = dynamic(() => import('@/components/LiveStudies').then((m) => m.LiveStudies), { ssr: false });
 
 // The numbers rooms arrive when they are opened (13 November 2026): their
 // charts were the one thing every other room of the office paid for, and the

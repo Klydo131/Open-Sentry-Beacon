@@ -12,6 +12,7 @@ import { NAVY } from '@/lib/brand';
 import { safeExternalUrl } from '@/lib/url';
 import { lessonById } from '@/lib/lessons';
 import { Meetings } from '@/components/Meetings';
+import { StudyThis } from '@/components/StudyThis';
 import { MySeries } from '@/components/MySeries';
 import { prayerAuthor, type MaterialType } from '@/lib/types';
 import { ReportDialog } from '@/components/ReportDialog';
@@ -203,6 +204,7 @@ function MyLessons() {
               </div>
               {!isDone && (
                 <div className="mt-2 flex flex-wrap gap-2">
+                  <StudyThis big who={me.id} lesson={{ id: lesson!.id, title: lesson!.title, series: '', body: lesson!.description }} />
                   {url && (
                     <a
                       href={url}

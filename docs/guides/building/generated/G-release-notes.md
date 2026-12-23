@@ -1,6 +1,14 @@
 # What changed, release by release
 
-The app's own release notes (`lib/release-notes.ts`), newest first: 96 releases, as members read them in Settings, What's new.
+The app's own release notes (`lib/release-notes.ts`), newest first: 97 releases, as members read them in Settings, What's new.
+
+### Study a lesson, not only read it
+
+*2026-12-23*
+
+- Every lesson now has a Study this button. It opens the lesson on a page of your own Study Room, with questions to answer in your own words.
+- What you write there is yours alone. Press Study this again and the same page opens.
+- Guides: on a page of your Study Room, Make it a lesson takes your words to the lesson form. Nobody sees it until you share it.
 
 ### Your calendar, one tap away
 

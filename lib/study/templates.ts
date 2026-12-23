@@ -346,7 +346,7 @@ function tableProps(head: string[], rows: string[][]) {
  * this has run, so this is the second guard rather than the only one; it keeps
  * holding if a template is ever laid onto a page already open.
  */
-export function writeTemplate(store: Store, template: StudyTemplate): void {
+export function writeTemplate(store: Store, template: Pick<StudyTemplate, 'lines'>): void {
   store.withoutTransact(() => {
     const rootId = store.root?.id ?? store.addBlock('affine:page', {});
     if (store.getBlocksByFlavour('affine:surface').length === 0) {

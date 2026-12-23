@@ -302,7 +302,15 @@ The lessons your Guide has sent you, in the order they sent them. There is no
 schedule and nothing you are behind on. Open one, read it, and mark it done when
 you have finished.
 
+**Study this** opens the lesson on a page of your own Study Room, with a few open
+questions under it: what stood out, what it teaches you about God, the lesson in
+your own words, one thing to do this week, and what to ask your Guide. Nothing is
+marked right or wrong, and nobody else can read it. Press it again another day and
+the same page opens, with what you wrote.
+
 ![Study. Your lessons, at your own pace.](screenshots/walkthrough/04-explorer-study.png)
+
+![A lesson opened with Study this: the lesson, then questions to answer in your own words.](screenshots/walkthrough/53-study-a-lesson.png)
 
 **The Study Room** is for your own notes. On a page, tap **Bible** to read beside
 what you are writing: the World English Bible or the King James Version. Type a
@@ -446,6 +454,11 @@ Everything that is your work rather than your conversation: lesson studies,
 the Sabbath program, evangelistic meetings, resources, the Guides' room,
 putting a name forward, and your progress report.
 Each is a subroom, so you tap once and you are there.
+
+**Write a lesson in your Study Room if you like.** On any page there, tap **Make it
+a lesson**. Your words arrive in the lesson form, where you read them over, take out
+anything private and press **Save and share**. Until then nobody else sees them.
+Pictures and tables stay on your page.
 
 ![The Office in the sample church, open on Numbers. The sample has five of its folders; your church's Office has them all.](screenshots/walkthrough/11-office.png)
 

@@ -32,7 +32,6 @@ import { LiveAppShell } from '@/components/LiveAppShell';
 import { LiveLibraryForGuide } from '@/components/LiveLibrary';
 import { LiveChurchOverview, LiveBoardReport } from '@/components/LiveExecutive';
 import { LiveRecommendationsForDirector } from '@/components/LiveMinistry';
-import { LiveStudies } from '@/components/LiveStudies';
 import { LiveBulkInvite } from '@/components/LiveBulkInvite';
 import { NewBadge } from '@/components/NewBadge';
 import { BeaconSpinner } from '@/components/BeaconLoader';
@@ -42,6 +41,9 @@ import { humanError } from '@/lib/live/errors';
 import { LiveAnnouncements } from '@/components/LiveAnnouncements';
 import { MemberProfile } from '@/components/live/MemberProfile';
 import { useFaces, faceOf } from '@/components/live/Face';
+
+// The lessons arrive when their folder is opened (tests/the-door-is-light.mjs).
+const LiveStudies = dynamic(() => import('@/components/LiveStudies').then((m) => m.LiveStudies), { ssr: false });
 
 // ROOMS THAT ARE OPENED NOW AND THEN ARE FETCHED WHEN THEY ARE OPENED, not
 // with the page: the Church room's call switch, the Security room's three

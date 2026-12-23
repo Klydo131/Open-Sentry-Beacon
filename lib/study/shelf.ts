@@ -16,6 +16,8 @@ export type ShelfMeta = DocMeta & {
   journalDate?: string;
   /** The page's folder, by name; one folder per page (tags cover the rest). Absent means none. */
   folder?: string;
+  /** The lesson this page studies (lib/lesson-to-study.ts), so pressing Study this again opens it. */
+  lessonId?: string;
 };
 
 /** A saved view of the shelf (tags and words). Pages match it; they are never put in it. */
@@ -45,6 +47,8 @@ export type ShelfEntry = {
   journalDate: string;
   /** The folder it is filed in, or empty for filed nowhere. */
   folder: string;
+  /** The lesson it studies, or ''. */
+  lessonId: string;
 };
 
 export function readShelf(meta: WorkspaceMeta): ShelfEntry[] {
@@ -63,6 +67,7 @@ export function readShelf(meta: WorkspaceMeta): ShelfEntry[] {
       trashed: typeof m.trashedAt === 'number',
       journalDate: typeof m.journalDate === 'string' ? m.journalDate : '',
       folder: typeof m.folder === 'string' ? m.folder : '',
+      lessonId: typeof m.lessonId === 'string' ? m.lessonId : '',
     };
   });
 }

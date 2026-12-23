@@ -40,6 +40,9 @@ import {
   picturesAsEmbeds, embedsAsPictures, picturesWanted, ASSET_FOLDER,
   type VaultFile,
 } from '@/lib/study/obsidian';
+import { carryPage, lessonPage, takeLesson, type CarriedLesson } from '@/lib/lesson-to-study';
+import { pageAsLesson } from '@/lib/study/page-to-lesson';
+import type { Role } from '@/lib/types';
 import { markdownFromPage, markdownIntoPage, type PageAsset } from '@/lib/study/vault-io';
 import { StudyShelf, type ShelfView } from '@/components/study/StudyShelf';
 import { StudyInsertBar, type InsertKind } from '@/components/study/StudyInsertBar';
@@ -79,11 +82,14 @@ export type StudySources = {
 
 const wait = (ms: number) => new Promise<false>((resolve) => setTimeout(() => resolve(false), ms));
 
-export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: {
+export function StudyRoomEditor({ makeSources, ownerId, role, demo = false, onExit, onMakeLesson }: {
   makeSources: () => Promise<StudySources>;
   ownerId: string;
+  role: Role;
   demo?: boolean;
   onExit: () => void;
+  /** For whoever may write lessons: take this page to the lesson form. */
+  onMakeLesson?: () => void;
 }) {
   const host = useRef<HTMLDivElement | null>(null);
   const workspace = useRef<StudyWorkspace | null>(null);
@@ -911,6 +917,48 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
     }
   }, [refresh, folder]);
 
+  // STUDY THIS (components/StudyThis.tsx): the lesson's own page, made once.
+  const carried = useRef<CarriedLesson | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    carried.current ??= takeLesson(ownerId);
+    const lesson = carried.current;
+    const room = workspace.current;
+    if (!lesson || !room) return;
+    let left = false;
+    void (async () => {
+      const look = () => readShelf(room.meta).find((e) => !e.trashed && e.lessonId === lesson.id);
+      let had = look();
+      // The list may still be arriving, and with it a page begun on another device.
+      for (let i = 0; i < 20 && !had && !left && remote.current && navigator.onLine && !room.everythingLoaded(); i += 1) { await wait(200); had = look(); }
+      if (left) return;
+      carried.current = null;
+      if (had) { open(had.id); return; }
+      try {
+        const made = room.createDoc();
+        made.load();
+        writeTemplate(made.getStore(), { lines: lessonPage(lesson, role) });
+        const title = lesson.title.trim().slice(0, 80);
+        room.meta.setDocMeta(made.id, { title, lessonId: lesson.id, folder: 'Lessons' } as Partial<DocMeta>);
+        refresh();
+        open(made.id);
+      } catch (cause) {
+        setHiccup(humanError(cause, 'That lesson could not be put on a page.'));
+      }
+    })();
+    return () => { left = true; };
+  }, [ready, ownerId, role, open, refresh]);
+
+  /** This page's words, taken to the lesson form. Nothing is shared by this. */
+  const makeLesson = () => {
+    const store = editing.current?.store;
+    if (!store || !onMakeLesson) return;
+    const { body, leftBehind } = pageAsLesson(store);
+    if (!body) { setHiccup('Write something on this page first.'); return; }
+    carryPage(ownerId, { title: titleDraft.trim(), body, leftBehind });
+    onMakeLesson();
+  };
+
   // READ (components/study/StudyReading.tsx): one page of notes for each book.
   const notesFor = (book: string) => entries.find((e) => !e.trashed && e.title.trim() === notesTitle(book));
   const noteOnBook = async (book: string, passage: string, page: number, words: string): Promise<{ kept: boolean; words: string }> => {
@@ -1232,6 +1280,11 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
             knownTags={knownTags}
             onTags={(next) => setMeta(openPage, { tags: next })}
           />
+        )}
+        {!board && onMakeLesson && (
+          <button type="button" onClick={makeLesson} className="sr-filing-button tap-sm" data-make-lesson>
+            Make it a lesson
+          </button>
         )}
         </div>
 

@@ -11,6 +11,7 @@ import { FollowUps } from '@/components/FollowUps';
 import { Avatar, Badge, Button, Card, Tabs } from '@/components/ui';
 import { nextStage, stageInfo, trackColor } from '@/lib/brand';
 import { emitQuest } from '@/lib/quest';
+import { StudyThis } from '@/components/StudyThis';
 import { lessonsForStage, offerableSeries, seriesProgress } from '@/lib/lessons';
 import {
   seekerEngagement,
@@ -370,7 +371,7 @@ function Detail() {
                 return (
                   <div
                     key={l.id}
-                    className="flex items-center gap-3 rounded-xl bg-gray-50 px-4 py-3"
+                    className="flex flex-wrap items-center gap-3 rounded-xl bg-gray-50 px-4 py-3"
                   >
                     <span className="text-2xl" aria-hidden>📖</span>
                     <div className="min-w-0 flex-1">
@@ -379,6 +380,9 @@ function Detail() {
                         {l.description}
                       </p>
                     </div>
+                    {currentUser && (
+                      <StudyThis who={currentUser.id} lesson={{ id: l.id, title: l.title, series: '', body: l.description }} />
+                    )}
                     {a ? (
                       a.status === 'completed' ? (
                         <span className="text-sm font-semibold text-green-600">

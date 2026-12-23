@@ -1,6 +1,6 @@
 # Appendix C. Every check in the gate
 
-`npm run verify` runs these 232 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
+`npm run verify` runs these 233 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
 
 #### no secrets
 
@@ -2009,6 +2009,14 @@ A study can have a drawing, and the drawing board costs nothing until it is used
 Asked for on 28 September 2026. tests/e2e/a-study-can-have-a- drawing.js is the "it works": a real board, a real drag, the drawing read back out of the saved picture. This file holds the rules around it that a walk cannot see.
 
 node tests/a-study-can-have-a-drawing.mjs
+
+#### a lesson can be studied
+
+`tests/a-lesson-can-be-studied.mjs`
+
+"Study this" and "Make it a lesson" (lib/lesson-to-study.ts, lib/study/page-to-lesson.ts).
+
+node tests/a-lesson-can-be-studied.mjs
 
 #### an invitation password runs out
 

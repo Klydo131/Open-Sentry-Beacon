@@ -332,6 +332,7 @@ const staticChecks = [
   ['the tutorial ring keeps up', 'tests/the-tutorial-ring-keeps-up.mjs'],
   ['a study takes files anywhere', 'tests/a-study-takes-files-anywhere.mjs'],
   ['a study can have a drawing', 'tests/a-study-can-have-a-drawing.mjs'],
+  ['a lesson can be studied', 'tests/a-lesson-can-be-studied.mjs'],
   ['an invitation password runs out', 'tests/an-invitation-password-runs-out.mjs'],
   ['an ended session ends at once', 'tests/an-ended-session-ends-at-once.mjs'],
   ['the toolkit is opt-in', 'tests/the-toolkit-is-opt-in.mjs'],

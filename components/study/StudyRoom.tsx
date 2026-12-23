@@ -97,7 +97,10 @@ export function StudyRoom({ me, demo = false }: {
     <StudyRoomEditor
       makeSources={makeSources}
       ownerId={me.id}
+      role={me.role}
       demo={demo}
+      // Whoever may write lessons. The sample church has no lesson form to take it to.
+      onMakeLesson={!demo && me.role !== 'ds' ? () => router.push('/office?room=studies') : undefined}
       onExit={() => router.push(HOME[me.role] ?? '/church')}
     />
   );
