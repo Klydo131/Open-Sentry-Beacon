@@ -18,6 +18,9 @@ async function walk(browser, [name, width, height]) {
   await context.addInitScript(() => localStorage.setItem('beacon-install-snoozed-until', String(Date.now() + 864e6)));
   const page = await context.newPage();
   const errors = pageErrors(page);
+  // Google is never really asked: the address it would have been given is kept.
+  const asked = [];
+  await context.route('https://calendar.google.com/**', (r) => { asked.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'text/html', body: 'ok' }); });
   const shot = async (n) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/again-${width}-${n}.png` }); };
   const fits = async (what) => ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, `${name}: ${what} fits, with nothing off the side`);
   try {
@@ -30,6 +33,29 @@ async function walk(browser, [name, width, height]) {
     await fits('the list');
     await reason.scrollIntoViewIfNeeded(); await shot('list');
 
+    // The calendar: beside the page on a computer, one tap away below that.
+    const edge = page.locator('[data-desk-tab]');
+    const drawer = await edge.isVisible();
+    ok(drawer === (width < 1280), `${name}: the side panel is ${width < 1280 ? 'one tap away' : 'beside the page'}`);
+    if (drawer) { await edge.click(); await page.waitForTimeout(500); }
+    const panel = page.locator('[data-calendar-card]');
+    await panel.locator('[data-calendar-row]').first().waitFor();
+    const top = await panel.boundingBox();
+    ok(top.y >= 0 && top.y < height - 80 && top.x >= 0 && top.x + top.width <= width, `${name}: the calendar is the first thing in it`);
+    const cells = panel.locator('[data-month] button');
+    ok(await cells.evaluateAll((all) => all.length >= 28 && all.every((b) => { const r = b.getBoundingClientRect(); return r.height >= 39.5 && r.width >= 32; })), `${name}: every day is big enough to press`);
+    await fits('the calendar'); await shot('month');
+    const busy = panel.locator('[data-month] button[aria-label*="appointment"]').first();
+    const said = await busy.getAttribute('aria-label');
+    await busy.click();
+    ok(await panel.locator('[data-calendar-row]').count() === Number(/(\d+) appointment/.exec(said)[1]), `${name}: a day shows its own (${said})`);
+    await panel.getByRole('button', { name: 'The month after' }).click();
+    await panel.getByRole('button', { name: 'Back to today' }).click();
+    ok(await panel.locator('[data-month] [aria-current="date"]').count() === 1, `${name}: Back to today comes back to today`);
+    await panel.locator('[data-calendar-where] summary').click();
+    ok(await panel.getByRole('checkbox').count() === 3, `${name}: and it asks where else they should go`);
+    await panel.locator('[data-calendar-where]').scrollIntoViewIfNeeded(); await shot('where');
+
     await page.goto(`${B}/dm/pair-john`, { waitUntil: 'networkidle' });
     const card = page.locator('[data-after-meeting]');
     await card.waitFor();
@@ -41,12 +67,26 @@ async function walk(browser, [name, width, height]) {
     // An agreed one goes on a calendar: a file from this device, or Google's page.
     const cal = page.locator('[data-add-to-calendar]').first();
     await cal.getByRole('button', { name: 'Add to calendar' }).click();
-    const google = await cal.getByRole('link', { name: 'Google Calendar' }).getAttribute('href');
-    ok(new URL(google).hostname === 'calendar.google.com' && !/Reyes|Santos/.test(google), `${name}: Google Calendar opens with it filled in, and no name in it`);
+    await cal.getByRole('checkbox', { name: /Google Calendar/ }).check();
+    ok(await cal.getByRole('checkbox', { name: /This phone or computer/ }).isChecked(), `${name}: it asks where, and either, both or neither can be ticked`);
     await fits('the calendar choice'); await cal.scrollIntoViewIfNeeded(); await shot('calendar');
-    const [file] = await Promise.all([page.waitForEvent('download'), cal.getByRole('button', { name: 'This phone or computer' }).click()]);
-    ok(file.suggestedFilename() === 'appointment.ics', `${name}: and a calendar file is saved`);
-    ok(await cal.getByRole('button', { name: 'On your calendar' }).count() === 1, `${name}: the card remembers it`);
+    const both = (press) => Promise.all([page.waitForEvent('download'), context.waitForEvent('page'), press()]);
+    const [file, tab] = await both(() => cal.getByRole('button', { name: 'Remember, and add it' }).click());
+    ok(file.suggestedFilename() === 'appointment.ics', `${name}: a calendar file is saved`);
+    ok(asked.length === 1 && !/Reyes|Santos/.test(asked[0]), `${name}: and Google Calendar opens with it filled in, and no name in it`);
+    await tab.close();
+    const [, again] = await both(() => cal.getByRole('button', { name: 'Added. Add again' }).click());
+    ok(asked.length === 2, `${name}: after that, one press does what they chose`);
+    await again.close();
+    await cal.getByRole('button', { name: 'Choose where' }).click();
+    for (const box of [/Google Calendar/, /This phone or computer/]) await cal.getByRole('checkbox', { name: box }).uncheck();
+    await cal.getByRole('button', { name: 'Keep it in this app only' }).click();
+    ok(await cal.getByRole('button', { name: 'See my calendar' }).count() === 1, `${name}: and it can stay in the app alone`);
+    await cal.getByRole('button', { name: 'See my calendar' }).click(); await page.waitForTimeout(500);
+    const seen = await page.locator('[data-calendar-card]').boundingBox();
+    ok(seen.x < width - 100 && seen.y > -seen.height / 2 && seen.y < height, `${name}: See my calendar shows it`);
+    if (width < 1280) await page.locator('[data-desk-close]').click();
+    await page.waitForTimeout(400);
 
     // The room they used before is one tap, and never offered as a place.
     const used = page.locator('[data-used-before] button');

@@ -27,6 +27,7 @@
 // <html> before paint (lib/look-before-paint.ts) so the column never flashes.
 
 import { useEffect, useRef, useState } from 'react';
+import { onOpenCalendar } from '@/lib/open-calendar';
 
 /** This device chose to keep the desk in its drawer on a computer too. */
 export const DESK_TUCKED_KEY = 'beacon-desk-tucked';
@@ -88,6 +89,9 @@ export function DeskDrawer({ label, children }: { label: string; children: React
     };
   }, [open]);
 
+  // Somebody asked for their calendar, which is in here.
+  useEffect(() => onOpenCalendar(() => { if (!asColumn()) setOpen(true); }), []);
+
   // Escape puts it away, and the keyboard goes back to the tab that opened it.
   useEffect(() => {
     if (!open) return;
@@ -138,6 +142,8 @@ export function DeskDrawer({ label, children }: { label: string; children: React
         data-desk-drawer
         role="region"
         aria-label={label}
+        // A link in it goes to a page, which may be the one behind the drawer.
+        onClick={(e) => { if ((e.target as HTMLElement).closest('a[href^="/"]')) setOpen(false); }}
       >
         {/* THE ARROWS THAT PUT IT AWAY, on the side it came in from. The card
             under them already says "My office", so the bar does not. */}

@@ -278,7 +278,7 @@ ok(joinUrl('in_person', 'Church cafe, 12 Rizal St') === null,
 // ---------------------------------------------------------------------------
 // target="_blank" without rel="noopener" hands the opened page a reference back
 // to this one through window.opener.
-for (const file of ['components/LiveMeetings.tsx', 'components/LiveDesk.tsx']) {
+for (const file of ['components/LiveMeetings.tsx', 'components/CalendarCard.tsx']) {
   const src = readFileSync(file, 'utf8');
   const anchors = src.split('data-meeting-join');
   ok(anchors.length > 1, `${file}: has at least one join link`);

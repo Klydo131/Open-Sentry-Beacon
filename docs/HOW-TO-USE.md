@@ -393,10 +393,17 @@ before** shows the call links and the places the two of you have already used.
 Tap one and it is filled in, passcode and all. Only what you used with this
 person is shown.
 
-**On your own calendar.** Once a time is agreed, tap **Add to calendar**.
-**This phone or computer** saves a small file: open it and your calendar adds
-the appointment, with a reminder a day before and an hour before. **Google
-Calendar** opens it there, ready for you to save. Their name and your notes are
+**Your calendar in the app.** Open the side panel: on a phone or a tablet, tap
+the small tab on the right edge. The month is at the top, with a mark on each
+day you have an appointment. Tap a day to see it. Appointments appear there by
+themselves.
+
+**On another calendar too.** Once a time is agreed, tap **Add to calendar**. The
+first time, it asks where your appointments should go. Tick one, both or
+neither. **This phone or computer** saves a small file: open it and your
+calendar adds the appointment, with a reminder a day before and an hour before.
+**Google Calendar** opens it there, ready for you to save. Your choice is
+remembered on that phone or computer. Their name and your notes are
 left out, because calendars are often shared with family or work. If the
 appointment is called off later, the app reminds you to take it off your
 calendar too.
@@ -573,7 +580,7 @@ On a phone, your desk is a drawer. Tap the small cabinet on the right edge, or
 swipe in from that edge: the date, what is waiting, a note to yourself, and a
 pocket of links. Tap **›››** to put it away.
 
-![The desk drawer, open: today's date, what is waiting, a note, and the pocket.](screenshots/walkthrough/21-desk-drawer.png)
+![The side panel, open on a phone: the month, with a mark on each day that has an appointment, and what is coming up.](screenshots/walkthrough/21-desk-drawer.png)
 
 The colour squares at the top of your desk change the colours of the whole
 app. They work in every look. The first square is the look's own colours, so

@@ -284,7 +284,7 @@ OUR OWN WORDS, for a church in the Philippines, not adapted from any other servi
 
 #### `components/AddToCalendar.tsx`
 
-"Add to calendar" on an agreed appointment (lib/appointment-calendar.ts), the same in the live app and the sample church.
+"Add to calendar" on an agreed appointment, the same in the live app and the sample church. The first time it asks where (components/CalendarChoice.tsx); after that, one press does what the person chose.
 
 #### `components/AfterMeeting.tsx`
 
@@ -367,6 +367,16 @@ STILL PAGES ARE ELEMENTS, A MOVING ONE IS A DRAWING. Each page is drawn once to 
 #### `components/BuildNotice.tsx`
 
 *No header comment.*
+
+#### `components/CalendarCard.tsx`
+
+My calendar: a person's own appointments, at the top of the side panel, so it is one glance away on a computer and one tap away on a phone, on every page.
+
+Asked for on 23 December 2026, as part of the side panel and not a room of its own. It took the place of the desk's three-line Coming up, which an Explorer never had. The month, then the day pressed or what is coming up, then where else appointments should go. The live app and the sample church hand it their rows (components/MyCalendar.tsx).
+
+#### `components/CalendarChoice.tsx`
+
+"Where should your appointments go?" This app always has them; a phone's own calendar and Google Calendar are ticks, so it can be either, both or neither.
 
 #### `components/Celebration.tsx`
 
@@ -724,15 +734,15 @@ The last two screens that still fell through to the placeholder.
 
 #### `components/LiveDesk.tsx`
 
-What is on your desk: what is coming, and what is waiting for you.
+What is on your desk: what is waiting for you.
 
 THE OLD ONE WAS ALWAYS EMPTY. The rail's desk card took a list of numbers and the live shell passed `[]`, hard-coded, so every signed-in person has always been told "Nothing waiting. A good place to be." whatever was actually waiting. It looked like a considered empty state and was a panel nobody had ever wired up.
 
-TWO HALVES, AND THE ORDER IS THE POINT.
-
-COMING UP is a fact about the calendar. It cannot be acted on now and it is the thing people forget, so it goes first and it is short.
+WHAT IS COMING UP IS ABOVE IT, in the calendar (components/CalendarCard.tsx).
 
 WAITING FOR YOU is work. Every line is something somebody is waiting on, it links to the screen that resolves it, and it disappears when it is done.
+
+EVERY LINE IS A LINK. A dashboard number you cannot press is a number that makes somebody go looking, and the looking is where things get dropped.
 
 #### `components/LiveExecutive.tsx`
 
@@ -925,6 +935,10 @@ THEY ARE TWO SEPARATE THINGS. Live keeps real people in a real database and is i
 It used to only DESCRIBE the mode, because the mode was fixed at build time by whether Supabase keys were present. A visitor to a deployed church app could not reach the tutorial by any route, and the one link this panel offered pointed at a query parameter nothing read. lib/tutorial.tsx moved the choice to runtime, so this now actually moves you.
 
 It can only ever move in the safe direction. Choosing the tutorial cannot touch a database; leaving it cannot conjure one that was never configured, which is why a deployment with no keys is told what it would take rather than given a button that looks like it worked.
+
+#### `components/MyCalendar.tsx`
+
+Whose appointments the side panel's calendar draws: the signed-in person's from their church, or the sample person's.
 
 #### `components/MySeries.tsx`
 
@@ -2394,6 +2408,10 @@ Deliberately NOT a build-time flag or a hand-set MODE variable. Somebody eventua
 
 Both variables are NEXT_PUBLIC_ because the browser makes the calls. The anon key is not a secret — see supabase/migrations/0001_core_schema.sql. What protects your congregation's data is row level security, not the obscurity of that string.
 
+#### `lib/month-grid.ts`
+
+The days of a month as a calendar draws them: whole weeks, Sunday first, so the Sabbath closes each one.
+
 #### `lib/motion.ts`
 
 Motion that needs JavaScript, in one place.
@@ -2707,6 +2725,10 @@ One way to say "open the notification panel", from anywhere on the screen.
 The bell is drawn once, in the app header. Everything else that wants to send somebody to their notifications — the desk's "Unread notifications" row today, anything else tomorrow — is somewhere else in the tree entirely, with no parent in common but the shell.
 
 The alternative was a `?bell=1` query parameter, and it does not work: the link points at the screen the person is already on, so Next.js changes the address without re-rendering anything, and `useSearchParams()` drags a Suspense boundary into every statically rendered page for the privilege. A window event costs nothing and cannot go stale in the URL afterwards.
+
+#### `lib/open-calendar.ts`
+
+One way to say "show me my calendar", from anywhere. The calendar is a card in the side panel (components/CalendarCard.tsx): on a phone or a pad the panel opens, on a computer the card is scrolled to. A window event, for the reasons in lib/open-bell.ts.
 
 #### `lib/oversight.ts`
 

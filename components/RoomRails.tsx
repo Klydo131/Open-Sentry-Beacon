@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { DeskTuck } from '@/components/DeskDrawer';
 import { useEffect, useRef, useState } from 'react';
 import type { Role } from '@/lib/types';
@@ -12,6 +13,10 @@ import { UI_THEMES, saveUiTheme } from '@/lib/ui-themes';
 import { useChosenLook } from '@/components/UiTheme';
 import { useLocale } from '@/lib/i18n';
 import { SIZES } from '@/lib/text-sizes';
+
+// Loaded after the page, so no page waits for it.
+const LiveCalendar = dynamic(() => import('@/components/MyCalendar').then((m) => m.LiveCalendar), { ssr: false });
+const SampleCalendar = dynamic(() => import('@/components/MyCalendar').then((m) => m.SampleCalendar), { ssr: false });
 
 // The room rails. railGroupsFor lists each role's rooms, which the Menu draws.
 // RightRail is the personal desk (timer or work desk, pocket, player, a note
@@ -149,6 +154,7 @@ export function RightRail({
   choose,
   today,
   desk,
+  live = false,
 }: {
   role: Role;
   name: string;
@@ -162,7 +168,10 @@ export function RightRail({
   today?: { label: string; value: string }[];
   /** Replaces the desk card: the live shell passes its own; the tutorial uses the simple list. */
   desk?: React.ReactNode;
+  /** The church's own app: whose appointments the calendar draws. */
+  live?: boolean;
 }) {
+  const Calendar = live ? LiveCalendar : SampleCalendar;
   const seeker = role === 'ds';
 
   // One instance at every width: below xl it stacks under the page (with the deep
@@ -174,6 +183,8 @@ export function RightRail({
       className="desk-rail compact-ui thin-scroll w-full space-y-3 pb-28 xl:sticky xl:w-72 xl:shrink-0 xl:overflow-y-auto"
     >
       <DeskTuck label={seeker ? 'My room' : 'My office'} />
+      {/* First, so it is what opening the panel shows (components/CalendarCard.tsx). */}
+      <Calendar theme={theme} inkOn={inkOn} />
       <RoomCard
         seeker={seeker}
         role={role}

@@ -8,6 +8,9 @@
 import { UI_THEMES } from '@/lib/ui-themes';
 import { faqSections } from '@/lib/faq';
 
+/** Not a page: it opens the calendar in the side panel. */
+export const CALENDAR = '#calendar';
+
 export interface Findable {
   /** What the result says. */
   title: string;
@@ -34,6 +37,7 @@ const ROOMS: Findable[] = [
   { title: 'Study Room', where: 'Room', href: '/study', words: 'notes whiteboard documents study board draw read book pdf review remember memorize memorise verse' },
   { title: 'Music', where: 'Room', href: '/music', words: 'tuner sing note playlist songs hymns pitch' },
   { title: 'My Files', where: 'Room', href: '/library', words: 'files library resources documents' },
+  { title: 'My calendar', where: 'Side panel', href: CALENDAR, words: 'calendar appointments month week today coming up google phone save reminder schedule' },
   { title: 'Appointments', where: 'My Explorers or My Journey', href: '/dm', words: 'meeting appointment schedule time place calendar change call off' },
   { title: 'Profile', where: 'Room', href: '/profile', words: 'my name photo account picture' },
   { title: 'Mail', where: 'Room', href: '/mail', words: 'email inbox messages' },

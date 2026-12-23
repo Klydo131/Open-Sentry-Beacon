@@ -34,19 +34,25 @@ function parts(a: Appointment) {
   };
 }
 
-export function appointmentFile(a: Appointment, app: string, now = Date.now()): Blob {
-  const e = parts(a);
-  const alarm = (before: string) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(e.title)}`, `TRIGGER:-${before}`, 'END:VALARM'];
+/** One file with every appointment given, so a calendar adds them all at once. */
+export function appointmentFile(list: readonly Appointment[], app: string, now = Date.now()): Blob {
+  const alarm = (title: string, before: string) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(title)}`, `TRIGGER:-${before}`, 'END:VALARM'];
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${icsText(app)}//Appointments//EN`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-    'BEGIN:VEVENT',
-    `UID:appointment-${a.id}`,
-    `DTSTAMP:${utc(now)}`, `DTSTART:${e.start}`, `DTEND:${e.end}`,
-    `SUMMARY:${icsText(e.title)}`,
-    ...(e.where ? [`LOCATION:${icsText(e.where)}`] : []),
-    `DESCRIPTION:${icsText(e.more)}`,
-    ...alarm('P1D'), ...alarm('PT1H'),
-    'END:VEVENT', 'END:VCALENDAR',
+    ...list.flatMap((a) => {
+      const e = parts(a);
+      return [
+        'BEGIN:VEVENT',
+        `UID:appointment-${a.id}`,
+        `DTSTAMP:${utc(now)}`, `DTSTART:${e.start}`, `DTEND:${e.end}`,
+        `SUMMARY:${icsText(e.title)}`,
+        ...(e.where ? [`LOCATION:${icsText(e.where)}`] : []),
+        `DESCRIPTION:${icsText(e.more)}`,
+        ...alarm(e.title, 'P1D'), ...alarm(e.title, 'PT1H'),
+        'END:VEVENT',
+      ];
+    }),
+    'END:VCALENDAR',
   ];
   return new Blob([`${lines.map(fold).join('\r\n')}\r\n`], { type: ICS_MIME });
 }
@@ -73,6 +79,25 @@ export function onMyCalendar(): Set<string> {
   } catch { return new Set(); }
 }
 
-export function rememberOnCalendar(id: string): void {
-  try { localStorage.setItem(KEY, JSON.stringify([...onMyCalendar().add(id)].slice(-200))); } catch { /* this visit only */ }
+export function rememberOnCalendar(ids: readonly string[]): void {
+  try { localStorage.setItem(KEY, JSON.stringify([...new Set([...onMyCalendar(), ...ids])].slice(-200))); } catch { /* this visit only */ }
+}
+
+// WHERE ELSE APPOINTMENTS GO. The app's own calendar always has them; a person
+// may also want them on their device, in Google Calendar, on both or on
+// neither. Asked for on 23 December 2026. Kept on this device, because which
+// calendar app somebody uses is a fact about the device.
+export interface CalendarChoice { device: boolean; google: boolean }
+const CHOICE = 'beacon-calendar-choice';
+
+/** What they chose, or null when they have never been asked. */
+export function calendarChoice(): CalendarChoice | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CHOICE) ?? 'null') as Partial<CalendarChoice> | null;
+    return raw && typeof raw === 'object' ? { device: raw.device === true, google: raw.google === true } : null;
+  } catch { return null; }
+}
+
+export function keepCalendarChoice(choice: CalendarChoice): void {
+  try { localStorage.setItem(CHOICE, JSON.stringify(choice)); } catch { /* this visit only */ }
 }

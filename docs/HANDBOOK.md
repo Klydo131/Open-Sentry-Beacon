@@ -290,13 +290,13 @@ Three things about it are worth knowing before you use it on twenty people.
 
 A Guide and an Explorer arrange a time together on the same card, and both see it. Either may propose one: a title, a date and time, and online or in person. The other person confirms it, and either can cancel. Nobody else in the church sees any of it.
 
-**A called-off time stays on the card, marked as off.** It says **Called off** (or **Not this time**, for a proposal somebody could not make), who said so and when, so the other person is not left wondering where it went. It is not counted under *Upcoming appointments* and has no **Join** button or map, here or in the desk's *Coming up*. Once you have seen it, **Clear from my list** takes it from your own list on that phone or computer; the other person still sees it until its time has passed.
+**A called-off time stays on the card, marked as off.** It says **Called off** (or **Not this time**, for a proposal somebody could not make), who said so and when, so the other person is not left wondering where it went. It is not counted under *Upcoming appointments* and has no **Join** button or map, here or in the side panel's calendar. Once you have seen it, **Clear from my list** takes it from your own list on that phone or computer; the other person still sees it until its time has passed.
 
 **After a time together, the next one is one tap away.** Once an agreed time has passed, the card asks both people **Did you meet?** When they did, and nothing is arranged, it offers **Same time next week?**, and **Fill it in for me** writes the same day and hour into the form. Nothing is sent until somebody presses the button, and the other person still answers. It goes quiet once something is arranged, or after three weeks.
 
 **Links and places they used before are one tap away.** Under the link box or the place box, **Used before** shows up to four rooms or places the two of them have met in, newest first. It never offers one Explorer's link or place to another: two people sent the same call link could walk in on each other, and a place may be somebody's home.
 
-**An agreed appointment can go on each person's own calendar.** **Add to calendar** offers a calendar file, made on the device and sent nowhere, with a reminder a day and an hour before; or Google Calendar with the appointment filled in, for the person to save. For a Gmail address it opens that person's own account. The other person's name and the notes are never included. A calendar does not follow the app: when an appointment is called off or moved, the card says to take the old one off, on the device it was added from.
+**An agreed appointment can go on each person's own calendar.** The app's own calendar, in the side panel, always has it. The first time somebody presses **Add to calendar**, it asks where else their appointments should go, and either, both or neither can be ticked: **This phone or computer**, a calendar file made on the device and sent nowhere, with a reminder a day and an hour before; or **Google Calendar**, opened with the appointment filled in, for the person to save. The answer is kept on that device, so after that it is one press; **Choose where** changes it. For a Gmail address it opens that person's own account. The other person's name and the notes are never included. A calendar does not follow the app: when an appointment is called off or moved, the card says to take the old one off, on the device it was added from.
 
 **A Guide's list says who to turn to first, and why.** In **My Explorers**, anybody waiting on the Guide is at the top with one plain reason: a prayer request, a time they suggested, a message, a meeting today or tomorrow, a follow-up that is due, or a time that passed. It is worked out on the Guide's own screen from what they can already read. There is no score, nothing is stored, leaders do not see it, and how often somebody opens the app plays no part in it.
 
@@ -1089,15 +1089,15 @@ Six of those rooms have **subrooms** inside them, offered as **one drop-down** a
 
 ### On the desk
 
-The right-hand column carries a panel for Guides and church leaders: what is **coming up**, and what is **waiting for you**.
+**The calendar is the first thing in the side panel, for everybody**, beside the page on a computer and one tap away on a phone or a tablet. It draws the month with a mark on every day that has an appointment, then the next three, or the ones on a day that is pressed: when, with whom, where, **Join** or the map, and whether it still waits for an answer. **Plan a time together** opens the place an appointment is made. **Save them somewhere else too** holds the choice of other calendars, and **Save all** puts every agreed one in a single file. Searching the app for "calendar" opens it. It shows only the person's own appointments, by the same database rules as the Appointments card, and never asks for the notes. It goes back three months.
 
-Coming up is the next three meetings, with the day and the time; pressing one opens the conversation it belongs to. Waiting for you is everything somebody is waiting on you for: unread notifications, prayer requests, people awaiting approval, Explorers with no Guide, open safeguarding reports, and Guides asking to be paired with somebody.
+Under it, Guides and church leaders have a panel of what is **waiting for you**. Waiting for you is everything somebody is waiting on you for: unread notifications, prayer requests, people awaiting approval, Explorers with no Guide, open safeguarding reports, and Guides asking to be paired with somebody.
 
 **Every line goes to the exact card, not the top of a page.** *Prayer requests waiting* opens the prayer card itself; *Waiting to be approved* opens Admin already on Approvals rather than on whichever tab you last used; *Guides asking to walk with somebody* opens the Office at that card. The card is marked briefly when you arrive, so you can see which one answered the press. *Unread notifications* is the one exception and it is not a link: the bell is in the header of every screen, so pressing that line opens the bell where you already are.
 
 Lines disappear when the work is done, so an empty panel means an empty desk.
 
-![The desk on a phone is a drawer that slides in from the right edge: the date, the counts that are waiting, a note, and the pocket.](screenshots/walkthrough/21-desk-drawer.png)
+![The side panel on a phone slides in from the right edge: the calendar first, with what is coming up under it.](screenshots/walkthrough/21-desk-drawer.png)
 
 > **NOTE** · This is what "it doesn't go to the feature" was
 >

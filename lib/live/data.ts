@@ -2204,6 +2204,17 @@ export async function listRosterMeetings(): Promise<Pick<Meeting, 'pairing_id' |
   return (data ?? []) as Pick<Meeting, 'pairing_id' | 'starts_at' | 'status' | 'created_by'>[];
 }
 
+/** Every appointment this person is in since a day, for the side panel's calendar. Never the notes. */
+export async function listMyMeetings(since: Date): Promise<Pick<Meeting, 'id' | 'pairing_id' | 'title' | 'starts_at' | 'mode' | 'location' | 'status'>[]> {
+  const { data, error } = await db().from('meetings')
+    .select('id, pairing_id, title, starts_at, mode, location, status')
+    .gte('starts_at', since.toISOString())
+    .order('starts_at', { ascending: false })
+    .limit(1000);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Pick<Meeting, 'id' | 'pairing_id' | 'title' | 'starts_at' | 'mode' | 'location' | 'status'>[];
+}
+
 /** Everything arranged for this pairing, soonest first. */
 export async function listMeetings(pairingId: string): Promise<Meeting[]> {
   const { data, error } = await db()

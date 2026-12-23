@@ -337,7 +337,8 @@ export function LiveAppShell({
             // signed-in person was told "Nothing waiting. A good place to be."
             // whatever was actually waiting: a panel that looked like a
             // considered empty state and had never been wired up. LiveDesk
-            // loads what is coming up and what is outstanding.
+            // loads what is outstanding; the calendar above it has what is coming up.
+            live
             desk={<LiveDesk me={profile} theme={room.theme} />}
           />
           </DeskDrawer>

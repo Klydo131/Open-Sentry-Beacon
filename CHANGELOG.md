@@ -10,6 +10,21 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 23 December 2026: a calendar in the side panel
+
+- **Nothing to do for a copy** beyond taking the update. No database update, no
+  new package, no new outside service.
+- **The side panel opens on a calendar** of the person's own appointments
+  (`components/CalendarCard.tsx`), for every role. It took the place of the
+  desk's three-line Coming up. The database rules are unchanged, and it never
+  asks for an appointment's notes (`live.listMyMeetings`).
+- **Add to calendar asks once where appointments should go**: the device, Google
+  Calendar, both or neither. Kept on the device (`beacon-calendar-choice`).
+- **`openCalendar()`** (`lib/open-calendar.ts`) opens it from anywhere.
+- **A link pressed in the side drawer now puts the drawer away.**
+
+---
+
 ## 23 December 2026: meeting again is easier
 
 - **Nothing to do for a copy** beyond taking the update. No database update, no

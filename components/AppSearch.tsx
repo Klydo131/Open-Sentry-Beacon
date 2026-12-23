@@ -6,7 +6,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { search, type Findable } from '@/lib/app-search';
+import { openCalendar } from '@/lib/open-calendar';
+import { CALENDAR, search, type Findable } from '@/lib/app-search';
 import { SearchGlyph } from '@/components/Glyph';
 
 /**
@@ -37,7 +38,7 @@ export function AppSearch({ place = 'header' }: { place?: 'header' | 'sidebar' }
   const go = (f: Findable | undefined) => {
     if (!f) return;
     setQ(''); setOpen(false); setPhoneOpen(false);
-    router.push(f.href);
+    if (f.href === CALENDAR) openCalendar(); else router.push(f.href);
   };
 
   return (

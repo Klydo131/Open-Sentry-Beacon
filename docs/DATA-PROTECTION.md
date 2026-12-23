@@ -169,7 +169,8 @@ than assumed**.
   separate controllers rather than processors: the member is using their
   service, not the church's.
 - **Google (Google Calendar)**, only when a Guide or a leader taps **Google
-  Calendar** on a night of evangelistic meetings. That opens Google Calendar
+  Calendar** on a night of evangelistic meetings, or somebody adds one of their own
+  appointments to it. That opens Google Calendar
   with the night's name, time, place and what is shared filled in, so Google
   receives them, as it would if typed there. Nothing is sent before the tap,
   and **Add to calendar** sends nothing. A separate controller, like YouTube.

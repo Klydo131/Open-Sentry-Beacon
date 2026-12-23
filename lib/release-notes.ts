@@ -18,6 +18,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-23-calendar-in-the-side-panel',
+    date: '2026-12-23',
+    title: 'Your calendar, one tap away',
+    items: [
+      'The side panel now opens on a calendar of your appointments. On a phone or tablet, tap the small tab on the right edge.',
+      'Tap a marked day to see who you are meeting, where, and the button to join.',
+      'Choose once where your appointments should go: this app, your phone or computer, Google Calendar, or all of them.',
+    ],
+  },
+  {
     id: '2026-12-23-meeting-again',
     date: '2026-12-23',
     title: 'Meeting again is easier',

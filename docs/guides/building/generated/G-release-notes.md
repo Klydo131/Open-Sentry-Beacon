@@ -1,6 +1,14 @@
 # What changed, release by release
 
-The app's own release notes (`lib/release-notes.ts`), newest first: 95 releases, as members read them in Settings, What's new.
+The app's own release notes (`lib/release-notes.ts`), newest first: 96 releases, as members read them in Settings, What's new.
+
+### Your calendar, one tap away
+
+*2026-12-23*
+
+- The side panel now opens on a calendar of your appointments. On a phone or tablet, tap the small tab on the right edge.
+- Tap a marked day to see who you are meeting, where, and the button to join.
+- Choose once where your appointments should go: this app, your phone or computer, Google Calendar, or all of them.
 
 ### Meeting again is easier
 

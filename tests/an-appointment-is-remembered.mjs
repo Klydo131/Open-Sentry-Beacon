@@ -184,11 +184,13 @@ const rules = strip(read('lib/meeting-record.ts'));
      'a called-off or declined appointment offers no join button and no map');
   ok(/upcoming\.filter\(stillOn\)\.length/.test(code) && !/>\{upcoming\.length\}</.test(code),
      'the number beside Upcoming appointments counts only what is still on');
-  // The desk's Coming up rail draws the same appointments: there too, one that
+  // The side panel's calendar draws the same appointments: there too, one that
   // is off says so and has no join link.
-  const desk = strip(read('components/LiveDesk.tsx'));
-  ok(/join: live\.isStillOn\(m\) \? joinUrl\(/.test(desk) && /off: m\.status === 'cancelled' \? 'Called off'/.test(desk) && /\{c\.off && /.test(desk),
-     'on the desk, a called-off appointment says so and offers no join link');
+  const desk = strip(read('components/CalendarCard.tsx'));
+  const feed = strip(read('components/MyCalendar.tsx'));
+  ok(/const on = ahead && \(r\.status === 'proposed' \|\| r\.status === 'confirmed'\)/.test(desk) && /const link = on \? joinUrl\(/.test(desk)
+       && /r\.status === 'cancelled' \? 'Called off'/.test(desk) && /\{said && /.test(desk),
+     'in the calendar, a called-off appointment says so and offers no join link');
   // AND ONCE IT IS OFF, IT CAN BE CLEARED: . From this person's list only, on this
   // device: the other person may not have seen who said no yet, and deleting
   // the row would take that away from them.
@@ -196,8 +198,8 @@ const rules = strip(read('lib/meeting-record.ts'));
   ok(/!stillOn\(m\) && \( <button[^>]*onClick=\{\(\) => setCleared\(clearMeeting\(m\.id\)\)\}/.test(code) && /Clear from my list/.test(code),
      'a called-off or declined appointment has Clear from my list');
   ok(/upcoming = all\.filter\(\(m\) => !past\(m\) && !\(cleared\.has\(m\.id\) && !stillOn\(m\)\)\)/.test(code)
-       && /meetings\.filter\(\(m\) => !\(cleared\.has\(m\.id\) && !live\.isStillOn\(m\)\)\)/.test(desk),
-     'and once cleared it is gone from the card and the desk, but only if it is off');
+       && /live\.isStillOn\(m\) \|\| m\.status === 'done' \|\| m\.status === 'missed'\s+\|\| \(!cleared\.has\(m\.id\)/.test(feed),
+     'and once cleared it is gone from the card and the calendar, but only if it is off');
   ok(/localStorage\.setItem\(KEY/.test(cleared) && !/deleteMeeting|\.delete\(\)/.test(code + cleared),
      'clearing deletes nothing: the other person keeps the record');
   ok(/slice\(-MOST\)/.test(cleared) && /catch/.test(cleared),
