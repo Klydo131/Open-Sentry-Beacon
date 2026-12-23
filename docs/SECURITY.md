@@ -574,6 +574,11 @@ them; `tests/the-november-2026-patches-hold.mjs` keeps it there.
 | tokio-postgres | `examples/server-rust` | 0.7 | 0.7.18 or later | A malformed reply could crash the server |
 | PHP | `examples/php`, `server-php`, `server-laravel` | "8.1+" | 8.2+ on its newest release | 8.1 receives no fixes; a critical release was announced for 19 November |
 
+On 23 December 2026 two more were updated: es-toolkit to 1.54.0
+(GHSA-mc5p-3gj7-h877, options that could be compiled as code; it draws the
+drawing board's diagrams) and postcss-selector-parser to 6.1.6
+(GHSA-67xj-gfww-g738, used only while building). The October check holds both.
+
 **Is the app exposed to the Java and PHP attacks?** No. The app is
 TypeScript on Node.js, served by Vercel or by the Postgres edition's Node
 server, with a Postgres database behind it. No Java or PHP runs anywhere in it,

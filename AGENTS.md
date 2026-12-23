@@ -526,6 +526,10 @@ in `lib/release-notes.ts` instead, in their words.
 
 ## 5. `npm run verify` is the gate
 
+**Every update gets a security pass before it is pushed**: `node scripts/audit-gate.mjs`
+with nothing to act on, and a read of the change for what it lets anybody see,
+send or run. A new advisory is fixed in the same update, not left for the next.
+
 It runs typecheck, build, and every check in `tests/`, and CI runs the whole
 thing on Ubuntu, macOS **and** Windows. A green local run on Linux is not a
 green build.

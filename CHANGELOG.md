@@ -22,6 +22,9 @@ the part that goes wrong when nobody reads past the headline.
   Calendar, both or neither. Kept on the device (`beacon-calendar-choice`).
 - **`openCalendar()`** (`lib/open-calendar.ts`) opens it from anywhere.
 - **A link pressed in the side drawer now puts the drawer away.**
+- **Two packages updated for published advisories**: es-toolkit (used by the
+  drawing board's diagrams) and postcss-selector-parser (used only to build).
+  Run `npm install` after taking the update.
 
 ---
 

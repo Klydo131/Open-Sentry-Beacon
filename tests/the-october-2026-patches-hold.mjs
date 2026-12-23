@@ -55,7 +55,8 @@ ok(allAtLeast('sharp', '0.35.5'), `sharp is 0.35.5 or later (${copies('sharp').j
 ok(allAtLeast('react', '19.0.9') && allAtLeast('react-dom', '19.0.9'),
   `React and React DOM are 19.0.9 or later (${copies('react').join(', ')} / ${copies('react-dom').join(', ')}), with no older copy nested anywhere`);
 ok(allAtLeast('dompurify', '3.4.17'), `DOMPurify is 3.4.17 or later in every copy (${copies('dompurify').join(', ')})`);
-ok(allAtLeast('fast-uri', '3.1.9') && allAtLeast('postcss-selector-parser', '6.1.5') && allAtLeast('vite', '7.3.7'),
+ok(allAtLeast('es-toolkit', '1.53.1'), `es-toolkit is 1.53.1 or later (${copies('es-toolkit').join(', ')}): the template options that could be compiled as code`);
+ok(allAtLeast('fast-uri', '3.1.9') && allAtLeast('postcss-selector-parser', '6.1.6') && allAtLeast('vite', '7.3.7'),
   'fast-uri, postcss-selector-parser and vite carry their October fixes');
 
 const edition = JSON.parse(read('selfhost/server/package-lock.json')).packages;
