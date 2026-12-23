@@ -33,6 +33,9 @@ import {
   nameForView, tagsAcross, whenWritten, type Collection, type ShelfEntry,
 } from '@/lib/study/shelf';
 import { StudyStart } from '@/components/study/StudyStart';
+import { StudyReviewStrip } from '@/components/study/StudyReview';
+import { StudyReadingStrip } from '@/components/study/StudyReading';
+import type { ReviewCard } from '@/lib/study/review';
 
 export type ShelfView = 'all' | 'favourites' | 'journal' | 'trash';
 
@@ -59,6 +62,9 @@ export function StudyShelf({
   onAdd,
   onTemplate,
   onToday,
+  cards,
+  onReview,
+  onRead,
   onExportVault,
   onImportVault,
   vaultBusy = '',
@@ -92,6 +98,11 @@ export function StudyShelf({
   onTemplate: (id: string) => void;
   /** Open today's journal page, making it if today has not been written in. */
   onToday: () => void;
+  /** What is being remembered, and the way to it (StudyReview.tsx). */
+  cards: ReviewCard[];
+  onReview: () => void;
+  /** Read a book or a PDF (StudyReading.tsx). */
+  onRead: () => void;
   /** Hand the whole room over as a folder of Markdown files. */
   onExportVault: () => void;
   /** Take Markdown -- one file, several, or a zipped vault -- back in. */
@@ -206,13 +217,19 @@ export function StudyShelf({
       {/* START STUDYING (StudyStart.tsx): four pages already laid out, on
           screen and on paper, in Simple as much as Advanced. */}
       {view === 'all' && <StudyStart onTemplate={onTemplate} onToday={onToday} />}
+      {view === 'all' && (
+        <div className="sr-strips">
+          <StudyReadingStrip onOpen={onRead} />
+          <StudyReviewStrip cards={cards} onOpen={onReview} />
+        </div>
+      )}
 
       {/* THE FOUR PLACES, ON A PHONE: a segmented control rather than a row of
           56px pills that ran off the side of the screen. Wider screens have
           the sidebar instead. Before the list in the page's order as well as
           on the screen, so the first control called Bin or Starred is always
           the place and never a star or a bin on somebody's page. */}
-      <nav aria-label="Places in your study room" className="mt-5 md:hidden">
+      <nav aria-label="Places in your study room" className="mt-3 md:hidden">
         <div className="sr-seg">
           {PLACES.map(({ id, label }) => (
             <button

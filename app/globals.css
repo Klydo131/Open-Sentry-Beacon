@@ -1776,11 +1776,12 @@ body:has([data-conversation-screen]) .tab-bar {
    and a dark look (color-scheme: dark, which Focus and Dark Aero set) the
    bright one. A browser too old for light-dark() keeps the middle green. */
 :root {
-  --music-accent: #0d9488;
+  --music-teal: #0d9488;
+  --music-accent: var(--music-teal);
 }
 @supports (color: light-dark(#000, #fff)) {
   :root {
-    --music-accent: light-dark(#0f766e, #2dd4bf);
+    --music-teal: light-dark(#0f766e, #2dd4bf);
   }
 }
 
@@ -2311,13 +2312,76 @@ body:has([data-conversation-screen]) .tab-bar {
   }
 }
 
-/* Turning a page in the PDF reader's book view: a short fade and slide, on
-   opacity and transform only. Nothing moves for people who ask for less. */
-.book-turn { animation: book-turn 0.22s ease-out; }
-@keyframes book-turn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+/* A PDF READ AS A BOOK (components/BookPages.tsx). The pages are white paper in
+   every look, as anything printed is; the desk they lie on is the look's own,
+   and Classic keeps the grey it had. */
+.pdf-desk { --desk: color-mix(in srgb, var(--look-header) 62%, #0b0f18); background: var(--desk-now); --desk-now: var(--desk, #1e293b); }
+@supports not (color: color-mix(in srgb, red, blue)) { .pdf-desk { --desk-now: #1e293b; } }
+.book-leaf { position: absolute; top: 0; background: #ffffff; overflow: hidden; }
+.book-leaf canvas { display: block; width: 100%; height: 100%; }
+/* One line: some looks let a long name wrap, and three lines of it pushed the page down. */
+.pdf-title { flex: 1 1 0; min-width: 0; overflow: hidden; padding-inline: 8px; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap !important; overflow-wrap: normal !important; }
+/* Its buttons, on the bars above and below the page. */
+.pdf-bar-button { flex: 0 0 auto; padding-inline: 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.pdf-bar-button:hover { background: rgb(255 255 255 / 0.1); }
+.pdf-bar-button[aria-pressed='true'] { background: rgb(255 255 255 / 0.2); }
+.pdf-turn { padding-inline: 18px; border-radius: 999px; font-weight: 700; background: rgb(255 255 255 / 0.12); }
+.pdf-turn:disabled { opacity: 0.4; }
+@media (max-width: 360px) { .pdf-turn { padding-inline: 10px; font-size: 14px; } .pdf-bar-button { padding-inline: 8px; } }
+/* What is not the paper is the look's: its card, its writing, its buttons. */
+.pdf-words, .pdf-sheet, .pdf-passage, .pdf-said { color: var(--look-ink, #17213c); background: var(--look-panel, #ffffff); }
+.pdf-words-desk { display: flex; flex-direction: column; min-height: 100%; background: var(--look-panel, #ffffff); }
+.pdf-words { flex: 1 0 auto; min-width: 0; padding: 20px 16px 48px; line-height: 1.6; }
+.pdf-words > * { max-width: 36em; margin-inline: auto; }
+.pdf-para { display: block; width: 100%; padding: 0.35em 10px; border-radius: 10px; text-align: left; overflow-wrap: anywhere; }
+.pdf-para[data-heading] { font-weight: 700; font-size: 1.12em; line-height: 1.3; }
+.pdf-para[aria-pressed='true'] { background: var(--look-inset, #eef3ff); box-shadow: inset 4px 0 0 var(--look-primary, #17213c); }
+.pdf-para:focus-visible, .pdf-row:focus-visible, .pdf-tool:focus-visible { outline: 3px solid var(--look-primary, #17213c); outline-offset: 1px; }
+.pdf-words-none, .pdf-sheet-none { font-size: 17px; line-height: 1.5; }
+.pdf-passage { position: sticky; bottom: 0; padding: 12px 16px; border-top: 1px solid var(--look-line, #d9dde6); }
+.pdf-passage > * { max-width: 40rem; margin-inline: auto; }
+/* Room beside the words: what is written about them goes there, and nothing is
+   covered. That is a computer, a tablet on its side and a phone on its side. */
+@media (min-width: 700px) and (orientation: landscape) {
+  .pdf-words-desk { flex-direction: row; align-items: flex-start; justify-content: center; }
+  .pdf-words-desk > .pdf-words { flex: 0 1 46em; }
+  .pdf-words-desk > .pdf-passage { top: 16px; bottom: auto; flex: 0 0 clamp(260px, 34%, 440px); max-height: calc(100dvh - 8.5rem); overflow: auto; margin: 16px 16px 16px 0; padding: 16px; border: 1px solid var(--look-line, #d9dde6); border-radius: 16px; background: var(--look-panel, #ffffff); }
+}
+/* A phone on its side is short: the lower bar moves up into the top one, in the
+   place of the name, and the page has the height. */
+@media (max-height: 500px) and (min-width: 640px) {
+  [data-pdf-reader] > [data-pdf-bar] { position: absolute; z-index: 3; top: 0; left: env(safe-area-inset-left, 0px); right: calc(17.5rem + env(safe-area-inset-right, 0px)); justify-content: flex-start; padding: calc(0.375rem + env(safe-area-inset-top, 0px)) 8px 0; background: none !important; }
+  [data-pdf-reader] > [data-pdf-bar] > span { margin-inline: 4px; }
+  [data-pdf-reader]:has([data-pdf-bar]) .pdf-title { visibility: hidden; }
+  .pdf-turn { min-height: 44px; padding-inline: 14px; font-size: 15px; }
+}
+@media (max-height: 500px) {
+  .pdf-passage-words { max-height: 4.6em !important; }
+  .pdf-ask-box { margin-bottom: 8px; }
+}
+.pdf-passage-words { max-height: 22vh; overflow: auto; margin-bottom: 12px; padding-left: 12px; border-left: 4px solid var(--look-gold, #e8b84b); font-size: 17px; line-height: 1.5; }
+.pdf-ask-label { display: block; font-size: 15px; font-weight: 700; }
+.pdf-ask-box { display: block; width: 100%; margin: 6px 0 12px; padding: 10px 12px; border-radius: 10px; font-size: 17px; line-height: 1.45; color: inherit; background: var(--look-inset, #f3f4f6); border: 1px solid var(--look-line, #8b93a3); }
+.pdf-tool { padding-inline: 16px; border-radius: 999px; font-size: 16px; font-weight: 600; color: var(--look-ink, #17213c); background: var(--look-inset, #eceef3); }
+.pdf-tool[data-main] { color: var(--look-onPrimary, #ffffff); background: var(--look-primary, #17213c); }
+.pdf-tool:disabled { opacity: 0.45; }
+.pdf-said { display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 16px; font-size: 15px; font-weight: 600; min-height: 48px; }
+.pdf-sheet { position: absolute; inset: 0; z-index: 2; overflow: auto; overscroll-behavior: contain; padding: 14px 16px 32px; outline: none; }
+/* Beside the page and not over it, wherever the two fit side by side. */
+@media (min-width: 700px) { .pdf-sheet { position: relative; inset: auto; flex: 0 0 clamp(280px, 34%, 400px); border-left: 1px solid var(--look-line, #d9dde6); } }
+.pdf-search { display: flex; flex: 1 1 auto; min-width: 0; align-items: center; gap: 8px; height: 48px; padding-inline: 14px; border-radius: 12px; background: var(--look-inset, #eceef3); }
+.pdf-search:focus-within { outline: 3px solid var(--look-primary, #17213c); }
+.pdf-search input { border: 0; padding: 0; background: none !important; width: 100%; min-width: 0; font-size: 17px; outline: none; }
+.pdf-search input:focus-visible { outline: none !important; box-shadow: none !important; }
+.pdf-sheet-head { display: flex; align-items: center; min-height: 40px; margin-top: 14px; font-size: 15px; font-weight: 700; color: var(--look-soft, #4b5563); }
+.pdf-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 12px; border-bottom: 1px solid var(--look-line, #e5e7eb); font-size: 16px; line-height: 1.4; text-align: left; overflow-wrap: anywhere; }
+.pdf-row:hover { background: var(--look-inset, #f3f4f6); }
+.pdf-row-page { flex: 0 0 auto; font-variant-numeric: tabular-nums; color: var(--look-soft, #4b5563); }
+.pdf-found { border-radius: 3px; color: #17213c; background: #ffd766; }
+.pdf-found-spot { position: absolute; border-radius: 3px; background: rgb(255 200 40 / 0.42); box-shadow: 0 0 0 2px rgb(196 128 0 / 0.75); pointer-events: none; }
+.book-stack { position: absolute; top: 2px; bottom: 2px; background: repeating-linear-gradient(90deg, #f4f1ea 0 1px, #cfc9bd 1px 2px); }
 
 @media (prefers-reduced-motion: reduce) {
-  .book-turn { animation: none; }
   .sticker-bounce, .sticker-wiggle, .sticker-pulse, .sticker-float { animation: none; }
   .expression-emoji, .sticker-pick, .look-swatch { transition: none; }
   .expression-emoji:active, .sticker-pick:active:not(:disabled), .sticker-pick:hover:not(:disabled) { transform: none; }
@@ -2329,7 +2393,7 @@ body:has([data-conversation-screen]) .tab-bar {
 /* THE MUSIC ROOM: bright, flat and round, so it asks to be touched
    (22 December 2026; the reasons are in docs/MUSIC-RESEARCH.md). One dark ink,
    one white, and a colour for each note that is the same on a bell, on a key
-   and in a tune. It looks the same under every look: it is an instrument. */
+   and in a tune. */
 @font-face {
   font-family: 'By hand';
   src: url('/excalidraw/fonts/Excalifont/Excalifont-Regular-a88b72a24fb54c9f94e3b5fdaa7481c9.woff2') format('woff2');
@@ -2337,8 +2401,51 @@ body:has([data-conversation-screen]) .tab-bar {
 }
 .by-hand { font-family: 'By hand', 'Segoe Print', 'Bradley Hand', cursive; }
 .pencil { color: #3f4652; }
-.practice, .band, .stage, .music-stage, .music-shelf {
-  --ink: #17213c; --ink-2: #24325a; --sun: #ffd23f; --sun-edge: #c99700; --coral: #ff9583; --coral-edge: #cf5f4c; --sky: #86ccff; --sky-edge: #4394cf; --mint: #74dfb4; --lilac: #cdb9ff; --peach: #ffbe6b;
+/* IT WEARS THE CHOSEN LOOK (23 December 2026). The stage is the look's own top
+   bar, the gold is its gold, and the six tiles lean towards its ground. What
+   means something keeps its colour: a note's (NOTE_COLOUR), white paper, the
+   white and black of a key.
+   HOW. Every --m- colour is mixed from the look's variables. Classic has none,
+   so there each is no value at all and var() falls back to the colour after the
+   comma: Classic's room is as it was, and no rule here names a look. They are
+   worked out here and not on :root, because a room palette sets its variables
+   on <body> (lib/room-theme.ts). */
+[data-music-room], .practice, .band, .stage, .music-stage, .music-shelf {
+  --m-stage: var(--look-header);
+  --m-lean: var(--look-inset);
+  --m-deep: color-mix(in srgb, var(--look-header) 45%, #0b0f18);
+  --m-ink-2: color-mix(in srgb, var(--m-stage) 84%, #ffffff);
+  --m-sun-edge: color-mix(in srgb, var(--look-gold) 68%, #000000);
+  --m-coral: color-mix(in srgb, #ff9583 68%, var(--m-lean));
+  --m-sky: color-mix(in srgb, #86ccff 68%, var(--m-lean));
+  --m-mint: color-mix(in srgb, #74dfb4 68%, var(--m-lean));
+  --m-lilac: color-mix(in srgb, #cdb9ff 68%, var(--m-lean));
+  --m-peach: color-mix(in srgb, #ffbe6b 68%, var(--m-lean));
+  --m-lemon: color-mix(in srgb, #ffd23f 68%, var(--m-lean));
+  --m-coral-edge: color-mix(in srgb, var(--m-coral) 68%, #000000);
+  --m-sky-edge: color-mix(in srgb, var(--m-sky) 68%, #000000);
+  --ink: var(--m-stage, #17213c);
+  --deep: var(--m-deep, #17213c);
+  --ink-2: var(--m-ink-2, #24325a);
+  --sun: var(--look-gold, #ffd23f);
+  --sun-edge: var(--m-sun-edge, #c99700);
+  --coral: var(--m-coral, #ff9583);
+  --coral-edge: var(--m-coral-edge, #cf5f4c);
+  --sky: var(--m-sky, #86ccff);
+  --sky-edge: var(--m-sky-edge, #4394cf);
+  --mint: var(--m-mint, #74dfb4);
+  --lilac: var(--m-lilac, #cdb9ff);
+  --peach: var(--m-peach, #ffbe6b);
+  --lemon: var(--m-lemon, #ffd23f);
+  --music-accent: var(--look-accent, var(--music-teal));
+}
+/* A dark look's top bar is nearly its page, so there the stage is its card; and
+   its ground would muddy a tile, so a tile leans towards its quiet writing. */
+@supports (color: light-dark(#000, #fff)) {
+  [data-music-room], .practice, .band, .stage, .music-stage, .music-shelf {
+    --m-stage: light-dark(var(--look-header), var(--look-panel));
+    --m-lean: light-dark(var(--look-inset), var(--look-soft));
+  }
 }
 .practice { background: var(--ink); color: #ffffff; padding-top: env(safe-area-inset-top); transition: background-color 0.9s; }
 /* Whatever list the screen is written in must not space it (.space-y-5 did). */
@@ -2356,7 +2463,7 @@ dialog.practice { margin: 0 !important; }
 .fallboard { flex-shrink: 0; min-height: 56px; padding-block: 5px; }
 .piece-name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 1.0625rem; font-weight: 800; line-height: 1.25; }
 /* A button that goes down when it is pressed: its edge is its depth. */
-.music-go, .music-round { --edge: var(--sun-edge); background: var(--sun); color: #17213c; border-radius: 16px; box-shadow: 0 4px 0 var(--edge); transition: translate 0.08s, box-shadow 0.08s; }
+.music-go, .music-round { --edge: var(--sun-edge); background: var(--sun); color: var(--deep); border-radius: 16px; box-shadow: 0 4px 0 var(--edge); transition: translate 0.08s, box-shadow 0.08s; }
 .music-round { border-radius: 999px; font-size: 1.125rem; font-weight: 800; }
 .music-go:active, .music-round:active, .pedal[aria-pressed='true'] { translate: 0 3px; box-shadow: 0 1px 0 var(--edge); }
 .music-round:disabled { opacity: 0.45; }
@@ -2368,7 +2475,7 @@ dialog.practice { margin: 0 !important; }
 .pedal-side { display: flex; min-width: 54px; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 16px; font-size: 0.8125rem; font-weight: 700; }
 .pedal-side svg { flex-shrink: 0; width: 26px; height: 26px; }
 .pedal-side:disabled { opacity: 0.45; }
-.pedal-side[aria-pressed='true'] { background: var(--mint); color: #17213c; }
+.pedal-side[aria-pressed='true'] { background: var(--mint); color: var(--deep); }
 .pedal-side[data-rings] svg { animation: fork-rings 0.09s linear 14 alternate; }
 @keyframes fork-rings { from { transform: translateX(-1px); } to { transform: translateX(1px); } }
 .teachers-line { font-size: 1.05rem; }
@@ -2384,17 +2491,17 @@ dialog.practice { margin: 0 !important; }
 @keyframes candle-lit { from { transform: scale(0.1); opacity: 0; } 60% { transform: scale(1.7); } }
 @keyframes candle-flame { from { transform: skewX(-4deg) scaleY(0.94); } to { transform: skewX(5deg) scaleY(1.08); } }
 /* Night turns to sunrise, a flame at a time. White reads on every one. */
-.practice[data-flames='1'] { background-color: #38295c; }
-.practice[data-flames='2'] { background-color: #652f63; }
-.practice[data-flames='3'] { background-color: #8e3a58; }
-.practice[data-flames='4'] { background-color: #ab4540; }
+.practice[data-flames='1'] { --m-dawn: color-mix(in srgb, #38295c 74%, var(--look-header)); background-color: var(--m-dawn, #38295c); }
+.practice[data-flames='2'] { --m-dawn: color-mix(in srgb, #652f63 74%, var(--look-header)); background-color: var(--m-dawn, #652f63); }
+.practice[data-flames='3'] { --m-dawn: color-mix(in srgb, #8e3a58 74%, var(--look-header)); background-color: var(--m-dawn, #8e3a58); }
+.practice[data-flames='4'] { --m-dawn: color-mix(in srgb, #ab4540 74%, var(--look-header)); background-color: var(--m-dawn, #ab4540); }
 .drawer { flex-shrink: 0; margin: 0 10px; border-radius: 20px; background: var(--ink-2); }
 .speed-card, .counting { background: var(--ink); color: #ffffff; border-radius: 20px; box-shadow: var(--lift-3); }
 .counting { padding: 14px 26px; }
 .note-slip { position: relative; flex-shrink: 0; padding: 16px 12px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0; }
 .practice-choice { background: transparent; color: inherit; border-radius: 14px; box-shadow: inset 0 0 0 2px currentColor; }
-.practice-choice[aria-pressed='true'] { background: var(--sun); color: #17213c; box-shadow: none; }
-.practice-field { background: #ffffff; color: #17213c; }
+.practice-choice[aria-pressed='true'] { background: var(--sun); color: var(--deep); box-shadow: none; }
+.practice-field { background: #ffffff; color: var(--deep); }
 .practice-keys { height: clamp(8rem, 27dvh, 15rem); padding: 0 6px; }
 /* Watched and not played, on an upright phone: a piano's own shape, and the room goes to the sheet. */
 @media (max-width: 559px) and (min-height: 481px) { .practice-keys[data-watched] { height: 8.5rem; } .practice-keys[data-watched] .pkey-white { border-width: 0 1px; border-radius: 0 0 7px 7px; padding-bottom: 4px; } .practice-keys[data-watched] .pkey-black { border-radius: 0 0 5px 5px; } }
@@ -2411,7 +2518,7 @@ dialog.practice { margin: 0 !important; }
 .pkey-dot { width: 12px; height: 12px; border-radius: 999px; background: #17213c; }
 .pkey-white[data-want] .pkey-dot, .pkey-black[data-want] .pkey-dot { animation: next-key 0.9s ease-in-out infinite; }
 @keyframes next-key { 0%, 100% { transform: none; } 40% { transform: translateY(-9px) scale(1.12, 0.94); } }
-.music-spark { position: absolute; z-index: 30; display: grid; width: 1.5em; height: 1.5em; place-items: center; border-radius: 99px; pointer-events: none; color: #17213c; font-weight: 900; line-height: 1; box-shadow: 0 0 0 2px #17213c; }
+.music-spark { position: absolute; z-index: 30; display: grid; width: 1.5em; height: 1.5em; place-items: center; border-radius: 99px; pointer-events: none; color: var(--deep); font-weight: 900; line-height: 1; box-shadow: 0 0 0 2px var(--deep); }
 .pkey-name { min-width: 26px; padding: 3px 5px; border-radius: 999px; background: var(--note); color: #17213c; line-height: 1.2; }
 .flash-card { border-radius: 28px; box-shadow: var(--lift-3); rotate: -2deg; }
 .practice button:focus-visible, .practice [tabindex]:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
@@ -2443,12 +2550,12 @@ dialog.practice { margin: 0 !important; }
    part of the Music room. The one in use has the ring, and moves. */
 .music-things { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 @container music-room (min-width: 560px) { .music-things { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.music-thing { position: relative; display: flex; min-width: 0; flex-direction: column; align-items: center; padding: 14px 4px 12px; border-radius: 24px; color: #17213c; background: var(--tile); font-size: 1rem; font-weight: 800; transition: translate 0.15s, border-radius 0.25s; }
+.music-thing { position: relative; display: flex; min-width: 0; flex-direction: column; align-items: center; padding: 14px 4px 12px; border-radius: 24px; color: var(--deep); background: var(--tile); font-size: 1rem; font-weight: 800; transition: translate 0.15s, border-radius 0.25s; }
 .music-thing:hover { translate: 0 -3px; }
 .music-thing:active { translate: 0 2px; }
 .music-thing svg { width: 68px; overflow: visible; }
 .music-thing span { margin-top: 8px; }
-.music-thing[aria-current] { border-radius: 38px; box-shadow: inset 0 0 0 4px #17213c; }
+.music-thing[aria-current] { border-radius: 38px; box-shadow: inset 0 0 0 4px var(--deep); }
 .music-thing:focus-visible, .bell:focus-visible, .music-book:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
 .music-thing g, .music-thing .key-a, .music-thing .key-b, .music-thing .key-c { transform-box: fill-box; transform-origin: 50% 100%; }
 .music-thing .turns { transform-origin: 50% 50%; }
@@ -2474,7 +2581,7 @@ dialog.practice { margin: 0 !important; }
 .stage { border-radius: 28px; color: #ffffff; background: var(--ink); --music-accent: var(--mint); }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .chip { min-height: 44px; min-width: 44px; border-radius: 999px; padding: 0 11px; font-size: 0.875rem; font-weight: 700; background: var(--ink-2); color: #ffffff; }
-.chip[aria-pressed='true'] { background: #ffffff; color: #17213c; }
+.chip[aria-pressed='true'] { background: #ffffff; color: var(--deep); }
 @media (max-width: 420px) { .chips { gap: 4px; } .tuner-main .chip { padding: 0 8px; font-size: 0.8125rem; } }
 
 /* THE TUNER'S FACE. The note in its key's colour; the stripes that crawl until
@@ -2483,7 +2590,7 @@ dialog.practice { margin: 0 !important; }
 .tuner-face { position: relative; width: 100%; max-width: 21rem; padding-bottom: 22px; }
 .tuner-note { position: absolute; bottom: 0; left: calc(50% - 56px); display: grid; width: 112px; height: 112px; align-items: center; align-content: center; justify-content: center; grid-auto-flow: column; border-radius: 999px; background: var(--ink-2); color: #93a0c4; font-size: 3.75rem; font-weight: 800; line-height: 1; transition: background-color 0.15s, box-shadow 0.15s; }
 .tuner-note span { align-self: end; font-size: 1.25rem; padding-bottom: 6px; }
-.tuner-note[data-lit] { color: #17213c; }
+.tuner-note[data-lit] { color: var(--deep); }
 .stage[data-in-tune] .tuner-note { box-shadow: 0 0 0 6px var(--ink), 0 0 0 12px var(--mint); }
 .stripes { width: min(100%, 21rem); height: 22px; margin-top: 18px; overflow: hidden; border-radius: 999px; background: var(--ink-2); }
 .stripes > div { width: calc(100% + 72px); height: 100%; margin-left: -36px; opacity: 0; background: repeating-linear-gradient(90deg, var(--sun) 0 18px, transparent 18px 36px); }
@@ -2494,17 +2601,17 @@ dialog.practice { margin: 0 !important; }
 .string > span { position: relative; z-index: 1; display: grid; width: 46px; height: 46px; place-items: center; border-radius: 999px; background: var(--ink-2); font-size: 1.25rem; font-weight: 800; }
 .string > i { width: var(--gauge); height: 54px; border-radius: 0 0 9px 9px; background: linear-gradient(90deg, #8d99bb, #dfe5f5, #8d99bb); }
 .string[aria-pressed='true'] > span { box-shadow: 0 0 0 3px #ffffff; }
-.string[data-sounding] > span { background: var(--note); color: #17213c; }
+.string[data-sounding] > span { background: var(--note); color: var(--deep); }
 .string[data-sounding] > i { background: var(--note); animation: string-shakes 0.09s linear infinite alternate; }
-.string[data-done]::after { content: '✓'; position: absolute; z-index: 2; right: calc(50% - 30px); top: -5px; display: grid; width: 22px; height: 22px; place-items: center; border-radius: 999px; background: var(--mint); color: #17213c; font-size: 0.875rem; font-weight: 900; }
+.string[data-done]::after { content: '✓'; position: absolute; z-index: 2; right: calc(50% - 30px); top: -5px; display: grid; width: 22px; height: 22px; place-items: center; border-radius: 999px; background: var(--mint); color: var(--deep); font-size: 0.875rem; font-weight: 900; }
 @keyframes string-shakes { from { transform: translateX(-1.5px); } to { transform: translateX(1.5px); } }
 .octave-lamp { width: min(100%, 13rem); margin: 8px 0 4px; }
-.tuner-mic { position: absolute; bottom: 0; left: calc(50% - 56px); display: grid; width: 112px; height: 112px; place-items: center; border-radius: 999px; background: var(--sun); color: #17213c; box-shadow: 0 6px 0 var(--sun-edge); }
+.tuner-mic { position: absolute; bottom: 0; left: calc(50% - 56px); display: grid; width: 112px; height: 112px; place-items: center; border-radius: 999px; background: var(--sun); color: var(--deep); box-shadow: 0 6px 0 var(--sun-edge); }
 .tuner-mic svg { width: 46px; height: 46px; }
 .tuner-mic:active { translate: 0 3px; }
 .tuner-mic:focus-visible, .chip:focus-visible, .string:focus-visible, .piece-way:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
 .tuner-mic.tuner-mic-on { position: absolute; background: transparent; box-shadow: none; }
-.tuner-mic > i { position: absolute; right: -14px; bottom: -8px; width: 34px; height: 34px; border: 11px solid #ffffff; border-radius: 999px; background: #17213c; }
+.tuner-mic > i { position: absolute; right: -14px; bottom: -8px; width: 34px; height: 34px; border: 11px solid #ffffff; border-radius: 999px; background: var(--deep); }
 
 /* THE CONDUCTOR'S STAND, and the ways to bring a piece in. */
 .podium { display: grid; gap: 14px; align-items: center; }
@@ -2517,20 +2624,20 @@ dialog.practice { margin: 0 !important; }
 .podium-step:disabled { opacity: 0.4; }
 .podium-tap { line-height: 1.15; text-wrap: balance; --edge: var(--sky-edge); background: var(--sky); }
 @container music-room (min-width: 560px) { .podium { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
-.piece-way { display: flex; min-height: 96px; flex-direction: column; justify-content: center; border-radius: 22px; padding: 12px 14px; background: var(--tile); color: #17213c; text-align: left; font-size: 1.0625rem; font-weight: 800; line-height: 1.25; }
+.piece-way { display: flex; min-height: 96px; flex-direction: column; justify-content: center; border-radius: 22px; padding: 12px 14px; background: var(--tile); color: var(--deep); text-align: left; font-size: 1.0625rem; font-weight: 800; line-height: 1.25; }
 .reading-bar { height: 14px; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, 0.18); }
 .reading-bar span { display: block; height: 100%; border-radius: 999px; background: var(--mint); transition: width 0.4s ease-out; }
 .piece-way small { margin-top: 4px; font-size: 0.8125rem; font-weight: 600; }
 .shelf { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x proximity; }
-.shelf-piece { display: flex; flex: 0 0 10.5rem; flex-direction: column; overflow: hidden; border: 1px solid rgba(23, 33, 60, 0.16); border-radius: 4px 16px 16px 4px; border-left: 7px solid #cdb9ff; padding-bottom: 12px; scroll-snap-align: start; background: #ffffff; color: #17213c; text-align: left; line-height: 1.25; }
-.shelf-piece[data-scan] { border-left-color: #ffd23f; }
+.shelf-piece { display: flex; flex: 0 0 10.5rem; flex-direction: column; overflow: hidden; border: 1px solid rgba(23, 33, 60, 0.16); border-radius: 4px 16px 16px 4px; border-left: 7px solid var(--lilac); padding-bottom: 12px; scroll-snap-align: start; background: #ffffff; color: #17213c; text-align: left; line-height: 1.25; }
+.shelf-piece[data-scan] { border-left-color: var(--lemon); }
 .shelf-piece img { flex: 1 0 auto; object-fit: cover; object-position: left top; width: 100%; height: auto; margin-bottom: 10px; border-bottom: 1px solid rgba(23, 33, 60, 0.12); mix-blend-mode: multiply; }
 .shelf-piece[data-scan] img { background: #f3e6c8; }
 .shelf-piece b, .shelf-piece small { padding: 0 12px; }
 .shelf-piece:disabled { opacity: 0.55; }
 .shelf-piece b { font-size: 1.0625rem; font-weight: 800; }
 .shelf-piece small { margin-top: 6px; font-size: 0.8125rem; font-weight: 600; }
-.shelf-piece:focus-visible { outline: 3px solid #17213c; outline-offset: 2px; }
+.shelf-piece:focus-visible { outline: 3px solid var(--deep); outline-offset: 2px; }
 .piece-cover { display: grid; width: 52px; height: 60px; place-items: center; border-radius: 6px 14px 14px 6px; background: var(--tile); box-shadow: inset 5px 0 0 rgba(23, 33, 60, 0.25); font-size: 1.6rem; }
 
 /* ON A PAD AND A COMPUTER (22 December 2026). The room has the width, so it is
@@ -2574,7 +2681,7 @@ body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
 .music-bar { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .music-bar > button { min-height: 44px; border-radius: 14px; padding: 0 14px; background: var(--ink-2); color: #ffffff; font-weight: 800; white-space: nowrap; }
 .music-bar > button:focus-visible, .music-stage .music-thing:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
-.music-bar > .music-turn { display: none; align-items: center; gap: 8px; background: var(--sun); color: #17213c; }
+.music-bar > .music-turn { display: none; align-items: center; gap: 8px; background: var(--sun); color: var(--deep); }
 .music-turn svg { width: 26px; }
 .music-stage .music-thing[aria-current] { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px #ffffff; }
 @media (orientation: portrait) and (max-width: 560px) {
@@ -2586,7 +2693,7 @@ body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
 }
 @media (orientation: portrait) and (max-width: 560px) and (pointer: coarse) {
   .music-bar > .music-turn { display: flex; }
-  .music-turn-say { display: block; margin: 0 0 10px; border-radius: 14px; padding: 10px 14px; background: #ffffff; color: #17213c; font-weight: 600; }
+  .music-turn-say { display: block; margin: 0 0 10px; border-radius: 14px; padding: 10px 14px; background: #ffffff; color: var(--deep); font-weight: 600; }
 }
 @media (orientation: landscape) and (min-width: 560px) {
   :root { --stand: 184px; }
@@ -2614,7 +2721,7 @@ body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
   .music-stage .music-thing { flex-direction: row; justify-content: flex-start; gap: 4px; border-radius: 14px; padding: 0 3px 0 5px; font-size: 0.8125rem; letter-spacing: -0.01em; }
   .music-stage .music-thing svg { flex-shrink: 0; width: 23px; height: auto; }
   .music-stage .music-thing span { margin: 0; }
-  .music-stage .music-thing[aria-current] { border-radius: 14px; box-shadow: inset 0 0 0 3px #17213c, 0 0 0 2px #ffffff; }
+  .music-stage .music-thing[aria-current] { border-radius: 14px; box-shadow: inset 0 0 0 3px var(--deep), 0 0 0 2px #ffffff; }
   /* The tuner: the face on the left, what it says and the strings beside it. */
   .tuner-grid, .tuner-grid[data-advanced='false'], .tuner-grid[data-advanced='true'] { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'sing' 'side'; grid-template-rows: none; }
   .tuner-grid[data-advanced='false'] { grid-template-areas: 'main' 'side'; }
@@ -2639,7 +2746,7 @@ body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
   body:has([data-music-room]) [data-tutorial-bar] { display: none; }
   html body:has([data-music-room]) { padding-top: 0; }
   .music-stage { top: 0; }
-  .music-sample { display: block; margin: -2px auto 0; width: fit-content; border-radius: 6px; padding: 0 6px; background: #ffffff; color: #17213c; font-size: 0.6875rem; line-height: 1.3; }
+  .music-sample { display: block; margin: -2px auto 0; width: fit-content; border-radius: 6px; padding: 0 6px; background: #ffffff; color: var(--deep); font-size: 0.6875rem; line-height: 1.3; }
 }
 .band-players { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .band-player { padding: 12px 0 10px; font-size: 0.75rem; }
@@ -2647,7 +2754,7 @@ body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
 .band-player svg { width: 58px; }
 .band-player small { font-size: 0.75rem; font-weight: 600; }
 .band-player[aria-pressed='false'] { background: color-mix(in srgb, var(--tile) 30%, #ffffff); }
-.band-player[aria-pressed='true'] { border-radius: 34px; box-shadow: inset 0 0 0 3px #17213c; }
+.band-player[aria-pressed='true'] { border-radius: 34px; box-shadow: inset 0 0 0 3px var(--deep); }
 .bells { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 4px; padding: 16px 8px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 @container music-room (min-width: 560px) { .bells { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
 .bell { display: flex; min-height: 88px; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; border-radius: 16px; font-weight: 800; color: #ffffff; }
@@ -2665,24 +2772,25 @@ body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
 @keyframes player-sings { 0%, 100% { transform: none; } 50% { transform: scaleY(1.07); } }
 
 /* THE SHELF (components/music/LearnPanel.tsx): six bright books. */
-.music-book { position: relative; display: flex; width: 100%; aspect-ratio: 4 / 5; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 6px 12px 12px; border-radius: 10px 22px 22px 10px; text-align: center; color: #17213c; background: linear-gradient(90deg, rgba(23, 33, 60, 0.16) 0 8px, transparent 8px), var(--cloth); transition: translate 0.15s; }
+.music-book { position: relative; display: flex; width: 100%; aspect-ratio: 4 / 5; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 6px 12px 12px; border-radius: 10px 22px 22px 10px; text-align: center; color: var(--deep); background: linear-gradient(90deg, rgba(23, 33, 60, 0.16) 0 8px, transparent 8px), var(--cloth); transition: translate 0.15s; }
 .music-book:hover { translate: 0 -4px; }
-.music-book[aria-expanded='true'] { translate: 0 -6px; box-shadow: inset 0 0 0 4px #17213c; }
+.music-book[aria-expanded='true'] { translate: 0 -6px; box-shadow: inset 0 0 0 4px var(--deep); }
 .music-book strong { font-size: 0.95rem; font-weight: 800; line-height: 1.15; }
 .music-book svg { width: 46%; max-width: 64px; }
 .music-book-bar { display: block; width: 78%; height: 8px; margin-top: 4px; border-radius: 9px; overflow: hidden; background: rgba(23, 33, 60, 0.2); }
-.music-book-bar > i { display: block; height: 100%; border-radius: 9px; background: #17213c; }
-.music-ribbon { position: absolute; right: 6px; top: -10px; padding: 2px 9px; border-radius: 99px; background: #17213c; color: #ffffff; font-size: 0.75rem; font-weight: 800; }
-.music-contents { border-radius: 24px; box-shadow: var(--lift-1); }
+.music-book-bar > i { display: block; height: 100%; border-radius: 9px; background: var(--deep); }
+.music-ribbon { position: absolute; right: 6px; top: -10px; padding: 2px 9px; border-radius: 99px; background: var(--deep); color: #ffffff; font-size: 0.75rem; font-weight: 800; }
+/* The lessons are the app's words, not printed music: they take the look's card. */
+.music-contents { background: var(--look-panel, #ffffff); color: var(--look-ink, #17213c); border-radius: 24px; box-shadow: var(--lift-1); }
 .music-contents .leader { flex: 1; min-width: 16px; border-bottom: 2px dotted #aab4cb; translate: 0 -5px; }
-.music-contents button:hover { background: #eef3ff; }
+.music-contents button:hover { background: var(--look-inset, #eef3ff); }
 /* TODAY'S MIX (components/music/LearnPanel.tsx): three parts and one button. */
 .mix { display: grid; gap: 14px; padding: 16px; }
 .mix-parts { display: grid; gap: 10px; }
 .mix-parts li { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .mix-dot { display: grid; flex-shrink: 0; width: 40px; height: 40px; place-items: center; border-radius: 999px; background: var(--ink-2); font-weight: 800; }
-.mix-parts [aria-current] .mix-dot { background: var(--sun); color: #17213c; }
-.mix-parts [data-done] .mix-dot { background: var(--mint); color: #17213c; }
+.mix-parts [aria-current] .mix-dot { background: var(--sun); color: var(--deep); }
+.mix-parts [data-done] .mix-dot { background: var(--mint); color: var(--deep); }
 .mix-go { min-height: 52px; padding: 0 22px; border-radius: 18px; font-weight: 800; }
 .mix-end { text-align: center; font-size: 1.125rem; font-weight: 800; }
 @container music-room (min-width: 560px) {
@@ -2697,8 +2805,6 @@ body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
 .deck-table > .aspect-video { margin-top: 0; }
 .deck-title { overflow: hidden; font-size: 1.5rem; font-weight: 800; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
 .deck-side { min-width: 0; align-self: center; }
-.deck-side .text-gray-500 { color: rgb(255 255 255 / 0.78); }
-.deck-side button.bg-gray-100 { background: var(--ink-2); color: #ffffff; }
 .turntable { display: block; width: 100%; max-width: 19rem; margin-inline: auto; }
 .turntable-record { transform-origin: 100px 100px; animation: record-turns 3.6s linear infinite paused; }
 .turntable[data-turning] .turntable-record { animation-play-state: running; }

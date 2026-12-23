@@ -203,6 +203,61 @@ anything, and which chapter you read, which verses you pick and what you look fo
 stay on your device. Whoever runs the site can see only that a book was fetched,
 the first time it is opened; keeping the whole Bible at once hides even that.
 
+### On a phone, make the Bible smaller
+
+Pull the bar at the top of the Bible down, or tap it, and it takes less of the
+screen, so you can see what you are writing.
+
+---
+
+## Reading a book or a PDF
+
+Tap **Read** on All pages, then **Choose a PDF**. It is kept on this device, in
+My Files, where anybody who uses the device can see it. Nothing is uploaded.
+
+| Button | What it does |
+|---|---|
+| **Book** | Pages that turn like paper. Pull a page by its edge, tap its edge, or press **Next**. **Scroll** goes back to one long page |
+| **Words** | The page's writing, large, in one column. **+** makes it larger. **Picture** shows the page as it was printed |
+| **The magnifying glass** | Find a word, open the contents, go to a page by its number, or bookmark the page you are on |
+
+After you jump somewhere, **Back to page …** takes you back. The book opens next
+time on the page where you left it.
+
+**Studying as you read.** Under **Words**, tap a paragraph:
+
+- **Say what it means** asks what it is saying and why it matters. Your answer
+  goes on a page of your own called *Notes:* and the book's name, with the
+  paragraph and its page number.
+- **Ask me later** keeps a question and its answer in Review.
+- **Copy** copies it.
+
+If a page is a photograph, the app says that its words cannot be made larger.
+Signing out forgets where you were in each book and what you bookmarked.
+
+---
+
+## Review: remember what you learn
+
+Tap **Review** on All pages. Something you kept comes back after a day, then
+after three, a week, two weeks, and longer each time you remember it.
+
+1. Read the front, and try to remember before you look.
+2. Tap to see the answer.
+3. Say how it went: **Yes**, **Almost** or **Not yet**.
+
+There are no scores, and nothing is ever late. Three ways to put something in:
+
+- In the Bible beside your page, tap a verse, then **Review later**.
+- On a page, tap **More**, then **Ask me later**.
+- In Review itself, tap **Add a question**.
+
+**Cover my notes**, under **More** on a page, hides each line of your notes so you
+can say it before you look. Tap a line to see it. Your page is not changed.
+
+Review cards are kept in your room and are private, like your pages. They are
+not part of the Markdown files that **Take a copy of every page** makes.
+
 ---
 
 ## Looking after your pages
@@ -230,10 +285,10 @@ page's name a short line says where it is:
 
 - **Saved, on this device and with your church.** Nothing to do.
 - **Saving…** It is on its way; it usually takes a moment.
-- **Kept on this device. It reaches your church when the connection is back.**
-  You are writing without a signal. Keep writing: the room keeps everything on
-  your phone or computer and sends it the next time there is a connection, even
-  if you close the app first.
+- **Kept on this device. It reaches your church when this room is open with a
+  connection.** You are writing without a signal. Keep writing: the room keeps everything on
+  your phone or computer and sends it the next time you open it with a
+  connection, even if you closed the app first.
 
 The room keeps a copy of your pages on the device you use, so it opens at once
 and works with no signal. **Signing out deletes that copy**, so a shared

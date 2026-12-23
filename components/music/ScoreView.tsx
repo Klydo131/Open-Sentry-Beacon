@@ -287,7 +287,7 @@ export function ScoreView({ score, sheet, piece, onClose, onConduct, note }: {
           max={lastBeat}
           value={from}
           onChange={(e) => startFrom(Number(e.target.value))}
-          className="mt-1 w-full accent-teal-700"
+          className="mt-1 w-full accent-[color:var(--music-accent)]"
         />
       </label>
 
@@ -354,7 +354,7 @@ export function ScoreView({ score, sheet, piece, onClose, onConduct, note }: {
                 type="checkbox"
                 checked={!!loop}
                 onChange={(e) => (e.target.checked ? setLoopBeats(from + 1, Math.min(beats, from + 8)) : player.setLoop(null))}
-                className="mt-0.5 h-5 w-5 shrink-0 accent-teal-700"
+                className="mt-0.5 h-5 w-5 shrink-0 accent-[color:var(--music-accent)]"
               />
               <span>
                 <span className="block font-bold">Loop a passage</span>
@@ -397,7 +397,7 @@ export function ScoreView({ score, sheet, piece, onClose, onConduct, note }: {
                 checked={mineSilent}
                 disabled={!mine}
                 onChange={(e) => singMine(e.target.checked)}
-                className="mt-0.5 h-5 w-5 shrink-0 accent-teal-700"
+                className="mt-0.5 h-5 w-5 shrink-0 accent-[color:var(--music-accent)]"
               />
               <span>
                 <span className="block font-bold">I sing my part</span>

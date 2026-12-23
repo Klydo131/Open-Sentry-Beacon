@@ -346,6 +346,16 @@ TWO SWITCHES, DELIBERATELY. `visibility` decides whether a post exists for anyon
 
 THE COUNTER SHOWS A NUMBER AND NEVER A NAME. It counts people rather than opens, so re-reading does not inflate it, and the author is excluded from their own count. Who read what is recorded only so the number can mean "readers"; it is never displayed. An Explorer should be able to read quietly, for the same reason they are never shown their own journey stage and the prayer wall carries no names.
 
+#### `components/BookPages.tsx`
+
+A PDF as a book lying open: one page on a phone, two on a wide screen, and a page that is taken by its edge and turned over like paper (lib/page-turn.ts).
+
+From 23 December 2026: beside the scroll, and never in place of it.
+
+THE PAGE FOLLOWS THE FINGER. Turning starts where the page is touched, bends to where the finger goes, and finishes or falls back when it is let go. A button, an arrow key and a tap on the edge of the page do the same turn by themselves, so nobody has to be able to drag (docs/VISUAL-LANGUAGE.md).
+
+STILL PAGES ARE ELEMENTS, A MOVING ONE IS A DRAWING. Each page is drawn once to a canvas of its own and kept while it is near; only during a turn does one canvas over the book draw the sheet from those pictures. Nothing is drawn while somebody is reading.
+
 #### `components/BuildNotice.tsx`
 
 *No header comment.*
@@ -373,6 +383,10 @@ The church named in the Terms of Use and the Privacy Notice.
 The Data Privacy Act expects a privacy notice to say who holds the information and who its Data Protection Officer is. Those are the church's, not this project's, and they are a person's name and address, so they are not written into the public source: the church's Director fills them in (Settings, Church), and this reads them.
 
 WHERE FROM, in order: the sample church on the sample side; on the live side the signed-in person's own church, else the church named in the link (`?church=`, which the invitation form adds, so a person reads their church's details before they have an account). Nothing found, and the documents say plainly that the church has not filled them in.
+
+#### `components/ChurchTools.tsx`
+
+The Office's room for a church's own tools (docs/CHURCH-TOOLS.md). In this project there are none, so there is no such room and nobody sees anything.
 
 #### `components/ChurchUpdates.tsx`
 
@@ -930,13 +944,31 @@ WHICH DATE. signup_completed_at is when they chose a password and actually arriv
 
 *No header comment.*
 
+#### `components/PdfFind.tsx`
+
+Finding your way in a PDF: a word, a chapter, a page you marked, or a page number. One sheet, one button to open it.
+
+#### `components/PdfFound.tsx`
+
+The word somebody looked for, marked on the picture of a page. The letters' places come from the PDF itself.
+
 #### `components/PdfReader.tsx`
 
 Reading a PDF inside the app, full screen.
 
 A PDF kept on the device could only be downloaded, and on an Android phone a download is saved to a folder with nothing shown, so it looked as though the file would not open. This draws each page with pdf.js (lib/pdfjs.ts, loaded only now) as the reader scrolls to it, and lets a page go again once it is far away, so a long book does not fill an old phone's memory.
 
-Nothing in the PDF runs: pages are drawn to a canvas, its scripts and forms are ignored, and eval is off.
+OR AS A BOOK (components/BookPages.tsx), with pages that turn over like paper.
+
+OR AS WORDS (components/PdfWords.tsx): one page's writing, large, in a column. AND FIND (components/PdfFind.tsx): a word, a chapter, a bookmark, a page.
+
+With a `bookId` it opens where it was left (lib/reading-place.ts).
+
+#### `components/PdfWords.tsx`
+
+One page of a PDF as words: large, in one column, in the look the person has chosen, so nobody has to push a picture of small print about.
+
+A paragraph can be tapped. In the Study Room that is where studying starts: say what it means, or be asked about it later (docs/STUDY-RESEARCH.md: putting a thing in your own words is among the best supported ways to learn it, and marking it alone is among the worst).
 
 #### `components/PlaceSearch.tsx`
 
@@ -1534,6 +1566,10 @@ THE STRIPES run to the left while the note is low and to the right while it is h
 
 THE STRINGS are the instrument's own. Play one and the tuner finds which it is; tap one to hear its note and tune only that. A tuned string is ticked.
 
+#### `components/study/StudyAsk.tsx`
+
+A question to be asked again later: written on a page (StudyInsertBar.tsx, More) or in Review itself.
+
 #### `components/study/StudyBible.tsx`
 
 The Bible beside the notes: read a chapter, tap verses, put them on the page, say them from memory.
@@ -1576,6 +1612,10 @@ THEN, ON 27 OCTOBER 2026, the other half. The ten buttons in a row that scrolled
 
 * FOUR, ALWAYS THE SAME, each a picture and a word: Heading, List, To-do, Quote. What a first page of notes is made of, on one line on any phone; * and MORE, which opens every other thing as a card that shows what it makes ("1. 2. 3. in order", "Rows and columns"), so nothing has to be guessed from its name. Two new ones came with it: Today's date, and a Picture from the phone or computer.
 
+#### `components/study/StudyMemory.tsx`
+
+Words to say from memory, with more of them hidden at each step. A gap shows its word when tapped. Used beside the Bible (StudyBible.tsx) and on a verse's card in Review (StudyReview.tsx).
+
 #### `components/study/StudyModeSwitch.tsx`
 
 Simple or Advanced, in the Explorer's study room.
@@ -1587,6 +1627,16 @@ SIMPLE IS WHERE EVERYBODY STARTS. Until 28 October 2026 it hid Starred, the Jour
 So both modes have every feature, and ADVANCED adds the Templates gallery (components/study/StudyTemplates.tsx). Switching never hides or changes anything written.
 
 The room's own segmented control, so it looks like the rest of the room, and remembered on this device as the study-writing switch is (WritingMode.tsx).
+
+#### `components/study/StudyReading.tsx`
+
+Reading a book in the Study Room: choose a PDF, read it as a book, as words or as a scroll (components/PdfReader.tsx), and turn what you read into something kept: what it means in your own words goes to a page of notes for that book, and a question about it goes to Review.
+
+THE FILE STAYS ON THIS DEVICE, in My Files, where it already may be. A study room holds small things in the church's database (lib/study/blob-source.ts); a whole book is not one of them.
+
+#### `components/study/StudyReview.tsx`
+
+Review: the box of cards on the desk. What was put away comes back one card at a time: try to remember, look, and say how it went. That last tap is what decides when it comes back (lib/study/review.ts, which also says why there are no scores and no streaks here).
 
 #### `components/study/StudyRoom.tsx`
 
@@ -1827,6 +1877,26 @@ A small celebration when an Explorer finishes something.
 Asked for on 13 November 2026.
 
 A screen calls celebrate('Lesson read!') at the moment something is done; components/Celebration.tsx, mounted once in each shell, draws it. Five kinds, and never the same one twice in a row, so it does not become wallpaper. With reduced motion asked for, the words show and nothing moves.
+
+#### `lib/church-tools/ask.ts`
+
+How a church's own tool asks the church's own server: one function in the church's own backend, called `church-tools`, reached with the person's own sign-in. No key is ever in the app, and no other address is contacted: the security policy (next.config.mjs) would refuse one.
+
+#### `lib/church-tools/contract.ts`
+
+The shape of a tool a church adds to its own copy, for its Guides and leaders.
+
+THE APP MAKES THE PLACE AND SETS ITS LIMITS; THE CHURCH BRINGS THE TOOL (23 December 2026, docs/CHURCH-TOOLS.md). A tool may be a calculator, a form, or an assistant the church runs itself. None of them is in this project.
+
+GUIDES AND LEADERS ONLY. An Explorer never has one, whatever a tool asks for. A TOOL IS HANDED NO MEMBER'S DETAILS. It gets the role of the person using it and a way to ask the church's own server. What it knows is what is typed. THIS IS WHAT IS SHOWN, NOT WHAT IS ALLOWED. The church's server checks who is asking again, for itself, every time.
+
+#### `lib/church-tools/none.ts`
+
+What this project ships in the place for a church's own tools: nothing. A church that builds its own copy puts its tools in `church-tools/`, which git ignores here, and the build takes those instead (tsconfig.json, "@church-tools"; docs/CHURCH-TOOLS.md).
+
+#### `lib/church-tools/rooms.ts`
+
+The Office's subroom for a church's own tools, when this person has one to find in it. Apart from the room itself, so the Office stays light.
 
 #### `lib/demo/drawings.ts`
 
@@ -2616,9 +2686,25 @@ The owner, 7 October 2026. And the law asks it in its own words: a person is tol
 
 ONE SOURCE FOR THREE PLACES. The invitation e-mail (supabase/functions/invite/email.ts, which is deployed on its own and so carries its own copy), the sign-up page's permission box (components/live/DoorPages.tsx), and the sample church's welcome (components/ConsentNotice.tsx). tests/the-app-says-who-looks-after-it.mjs keeps the e-mail's copy saying the same thing.
 
+#### `lib/page-turn.ts`
+
+A sheet of paper being turned over, drawn on a canvas.
+
+WHAT PAPER DOES. Held by the spine and pulled by an edge, a sheet lifts, rolls over a soft bend and lies down on the other side. The bend is a cylinder: the paper before it is flat, the paper on it goes round, and the paper past it is flat again, upside down. So for a point `s` past the line where the sheet leaves the page, with a bend of radius `r`:
+
+s <= 0 it has not lifted: it stays at s 0 < s < πr it is on the bend: it is seen at r·sin(s / r) s >= πr it is lying back over: it is seen at πr − s
+
+Everything here follows from that and from one more fact, that PAPER DOES NOT STRETCH: the point being held can never be farther from either end of the spine than it is on the flat page (`reach`), so the page cannot be torn out.
+
 #### `lib/password-rules.ts`
 
 The rules a new password is held to, the same on every screen that sets one: the invitation (/join), the reset link (/new-password) and Settings (/password). Pure: no browser and no database, so tests/a-new-password-has- its-own-page.mjs runs it as it ships. The sign-in service checks again and has the last word (lib/live/errors.ts says its refusals in words).
+
+#### `lib/pdf-words.ts`
+
+The words of a PDF: as paragraphs to read large, its table of contents, and where a word is. All of it from the file on this device (pdf.js already has the words); nothing is sent anywhere.
+
+A PDF does not say where a paragraph is. It says "these letters, here". Lines are put together by their height on the page, and paragraphs by a gap larger than the usual one, a change of size, or a jump back up to a new column. That is a guess, and it is sometimes wrong for tables and verse, so the picture of the page stays one tap away (components/PdfReader.tsx).
 
 #### `lib/pdf.ts`
 
@@ -2729,6 +2815,10 @@ It is wired now: subscribeToPush() asks the browser, lib/live/push-devices.ts ke
 #### `lib/quest.ts`
 
 *No header comment.*
+
+#### `lib/reading-place.ts`
+
+Where somebody is in each PDF they read, and the pages they marked. Kept on this device only, and gone when they sign out (lib/live/kept.ts): what a person is reading is theirs.
 
 #### `lib/realtime.ts`
 
@@ -2878,6 +2968,16 @@ What AFFiNE did: a selected SHAPE had an arrow on each of its four sides; a tap 
 
 The convention people already know from canvas apps: every card can be joined from any of its four edges. A dot on the edge; drag it to another card to join them; let go on empty board to make a new card at the end. That is what a note does here now:
 
+#### `lib/study/book-notes.ts`
+
+What somebody writes about a book they are reading, put on a page of their own in their Study Room: one page for each book, made the first time there is something to keep, and never before.
+
+#### `lib/study/cover.ts`
+
+Cover my notes: the headings stay, the writing under them is covered, and somebody says each part before looking.
+
+The oldest way to study from an exercise book, a hand over the page, and one of the few that testing has borne out (docs/STUDY-RESEARCH.md). It works on any page, needs nothing prepared, and changes nothing that was written: a covered line is an attribute on what is drawn, never on the page itself.
+
 #### `lib/study/doc-source.ts`
 
 Where an Explorer's study documents are kept: the church's own database.
@@ -2907,6 +3007,12 @@ ASKED FOR, WITH FOUR SCREENSHOTS OF AFFiNE'S OWN APP AND A LINK TO THEIR REPOSIT
 The answer to the question is: not properly, and this file was the evidence. It used to name nine blocks by hand and leave out roughly thirty, and the reasoning for each omission was sound on its own terms and wrong as a whole. A hand-picked list is a running argument with a person who has said three times what they want.
 
 SO THE LIST IS AFFiNE'S OWN. `getInternalStoreExtensions()` and `getInternalViewExtensions()` are the exact sets AFFiNE ships to its own users, and taking them whole is what makes the room's features the same features rather than a subset somebody has to discover the edges of. What arrives with them, none of which this room had:
+
+#### `lib/study/from-memory.ts`
+
+Words to say from memory, with more of them left out at each step.
+
+Apart from lib/study/bible.ts on purpose: Review uses it, and Review is part of the room, while what reads the Bible arrives only when the Bible is opened (tests/the-bible-beside-the-notes.mjs).
 
 #### `lib/study/getting-started.ts`
 
@@ -2949,6 +3055,16 @@ WHY THIS EXISTS, AND IT IS THE SAME ARGUMENT AS components/LiveExport.tsx: what 
 OBSIDIAN RATHER THAN "MARKDOWN" IN GENERAL, because the conventions are what make the files useful rather than merely readable. This room already has the four things Obsidian has, arrived at independently:
 
 a tag -> `tags:` in YAML front matter, which Obsidian reads natively a folder -> a folder the journal -> a daily note, named for its date a linked page-> [[wikilinks]]
+
+#### `lib/study/review.ts`
+
+Review: what somebody wants to remember, brought back a few days later.
+
+WHY (23 December 2026). The room was good at writing things down and did nothing to help anybody keep them. Of the ways to study that have been tested, two stand above the rest: trying to remember before looking, and doing it again after some days (docs/STUDY-RESEARCH.md). So a verse or a question is put away here and comes back after 1, 3, 7, 14, 30, 60 and 120 days.
+
+NO SCORES, NO STREAKS, NOTHING OVERDUE. A person who was away for a month finds a few cards ready and no word about the month. At most TODAY_MAX are brought out at once, and the rest wait.
+
+A CARD IS THE PERSON'S OWN, like a page: it is kept in the room's own document (lib/study/workspace.ts), so it syncs, works with no signal and is covered by the same owner-only rules. Nobody else can see one.
 
 #### `lib/study/shelf.ts`
 

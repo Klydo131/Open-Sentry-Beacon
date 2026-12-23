@@ -272,10 +272,10 @@ export function PiecesPanel({ onConduct }: { onConduct?: (set: ConductSet) => vo
           data-score-input
         />
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <button type="button" className="piece-way" style={{ ['--tile' as string]: '#cdb9ff' }} onClick={() => pickScore()} disabled={!!busy}>
+          <button type="button" className="piece-way" style={{ ['--tile' as string]: 'var(--lilac)' }} onClick={() => pickScore()} disabled={!!busy}>
             🎼 Open a score or PDF<small>It plays, and teaches you your part</small>
           </button>
-          <button type="button" className="piece-way" style={{ ['--tile' as string]: '#ffd23f' }} onClick={() => setScanning(true)}>
+          <button type="button" className="piece-way" style={{ ['--tile' as string]: 'var(--lemon)' }} onClick={() => setScanning(true)}>
             📷 Scan a page<small>From paper to a tune you can play</small>
           </button>
         </div>
@@ -308,7 +308,7 @@ export function PiecesPanel({ onConduct }: { onConduct?: (set: ConductSet) => vo
           {pieces.map((piece) => (
             <li key={piece.id}>
               <Card className="flex flex-wrap items-center gap-3 p-4">
-                <span className="piece-cover" style={{ ['--tile' as string]: piece.kind === 'score' ? '#cdb9ff' : '#ffd23f' }} aria-hidden>{piece.kind === 'score' ? '🎼' : '📄'}</span>
+                <span className="piece-cover" style={{ ['--tile' as string]: piece.kind === 'score' ? 'var(--lilac)' : 'var(--lemon)' }} aria-hidden>{piece.kind === 'score' ? '🎼' : '📄'}</span>
                 <div className="min-w-0 flex-1 basis-48">
                   <p className="truncate font-semibold text-navy">{piece.title}</p>
                   <p className="text-sm text-gray-500">{piece.mime === PDF_MIME ? 'Score from a PDF' : KIND_LABEL[piece.kind]} · {humanSize(piece.size)}</p>

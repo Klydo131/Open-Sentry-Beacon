@@ -1,6 +1,6 @@
 # Appendix C. Every check in the gate
 
-`npm run verify` runs these 227 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
+`npm run verify` runs these 230 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
 
 #### no secrets
 
@@ -2179,6 +2179,32 @@ The Bible beside the notes in the Study Room.
 WHAT CAN GO WRONG HERE. Two whole translations are in the repository as files nobody will ever read through in a review. The World English Bible's owner asks one thing of a copy: change the words and call it something else. So the words are pinned by a digest, and this reads the arithmetic around them: every book and chapter is there, a place somebody types is the place that opens, a quote carries its source, and nobody pays for any of it before they open it.
 
 tests/e2e/study-bible.js walks it in a browser.
+
+#### what you keep comes back
+
+`tests/what-you-keep-comes-back.mjs`
+
+Review in the Study Room: when a card comes back, and that it is kept safely.
+
+node tests/what-you-keep-comes-back.mjs
+
+Checked without a browser: the days themselves, across the end of a month and a clock change; that a card written badly by something else cannot break the room; and that two devices reviewing different cards lose neither. tests/e2e/study-review.js uses it as a person would.
+
+#### the place for a church\u2019s own tools is empty
+
+`tests/the-church-tools-place-is-empty.mjs`
+
+This project has a place for a church's own tools and nothing in it, and the place gives an Explorer nothing (docs/CHURCH-TOOLS.md).
+
+node tests/the-church-tools-place-is-empty.mjs
+
+#### a page turns like paper
+
+`tests/a-page-turns-like-paper.mjs`
+
+The paper in lib/page-turn.ts behaves like paper, the pages of a book lie in the right places, and the words of a PDF come out in order.
+
+node tests/a-page-turns-like-paper.mjs
 
 #### the app works with no signal
 

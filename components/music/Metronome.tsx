@@ -71,16 +71,16 @@ export function Metronome({ percent, onPercent, bpm, handle, className = '' }: {
           },
         } : { 'aria-hidden': true })}
       >
-        <path d="M44 8h32l30 164H14z" fill="#74dfb4" stroke="#74dfb4" strokeWidth="8" strokeLinejoin="round" />
-        <path d="M49 20h22l20 118H29z" fill="#17213c" />
-        <path d="M54 26h12v108H54z" fill="#24325a" />
+        <path d="M44 8h32l30 164H14z" fill="var(--mint)" stroke="var(--mint)" strokeWidth="8" strokeLinejoin="round" />
+        <path d="M49 20h22l20 118H29z" fill="var(--deep)" />
+        <path d="M54 26h12v108H54z" fill="var(--ink-2)" />
         {Array.from({ length: 13 }, (_, i) => <path key={i} d={`M${i % 3 ? 57 : 55} ${34 + i * 8}h${i % 3 ? 6 : 10}`} stroke="#8fa0cc" strokeWidth="1.2" />)}
         <g ref={rod}>
           <path d={`M60 ${PIVOT}V16`} stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" />
-          <path d={`M49 ${y - 7}h22l-4 15H53z`} fill="#ffd23f" stroke="#ffd23f" strokeWidth="3" strokeLinejoin="round" data-metronome-weight />
+          <path d={`M49 ${y - 7}h22l-4 15H53z`} fill="var(--lemon)" stroke="var(--lemon)" strokeWidth="3" strokeLinejoin="round" data-metronome-weight />
         </g>
-        <path d="M27 138h66l6 34H21z" fill="#74dfb4" stroke="#74dfb4" strokeWidth="6" strokeLinejoin="round" />
-        <circle cx="60" cy="156" r="5" fill="#17213c" />
+        <path d="M27 138h66l6 34H21z" fill="var(--mint)" stroke="var(--mint)" strokeWidth="6" strokeLinejoin="round" />
+        <circle cx="60" cy="156" r="5" fill="var(--deep)" />
       </svg>
       {onPercent && (
         <div className="mt-1 text-center">

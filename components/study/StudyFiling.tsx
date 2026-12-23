@@ -37,18 +37,22 @@ export function StudyFiling({ folder, knownFolders, onFolder, tags, knownTags, o
     : tags.length ? `${tags.length} tag${tags.length === 1 ? '' : 's'}` : 'Not filed yet';
 
   return (
-    <div className="mt-2">
+    // Its button stands in the row with Write, Whiteboard and Bible; the panel
+    // it opens takes the whole line under them (.sr-page-ways).
+    <>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="sr-filing"
+        aria-label={`File this page. ${where}`}
         className="sr-filing-button tap-sm"
         data-filing
       >
         <FolderGlyph size={16} />
-        <span>File this page</span>
-        <span className="sr-filing-where">{where}</span>
+        {/* A phone has room for one word of it. What is spoken is the same. */}
+        <span className="sr-filing-short">{folder || tags.length ? 'Filed' : 'File'}</span>
+        <span className="sr-filing-long">File this page <span className="sr-filing-where">{where}</span></span>
       </button>
 
       {open && (
@@ -87,7 +91,7 @@ export function StudyFiling({ folder, knownFolders, onFolder, tags, knownTags, o
           </button>
         </div>
       )}
-    </div>
+    </>
   );
 }
 

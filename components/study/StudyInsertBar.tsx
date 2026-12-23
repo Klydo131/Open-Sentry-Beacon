@@ -25,6 +25,8 @@
 
 import { useRef, useState } from 'react';
 
+import { StudyAsk } from '@/components/study/StudyAsk';
+
 import {
   CalloutGlyph, CheckboxGlyph, DividerGlyph, ListGlyph, NumberedListGlyph, QuoteGlyph, TableGlyph,
 } from '@/components/Glyph';
@@ -35,7 +37,7 @@ export type InsertKind =
   | 'quote' | 'divider' | 'table' | 'callout'
   | 'date';
 
-type Card = { kind: InsertKind | 'picture'; label: string; hint: string; example: string; Icon?: typeof ListGlyph; picture?: string };
+type Card = { kind: InsertKind | 'picture' | 'ask' | 'cover'; label: string; hint: string; example: string; Icon?: typeof ListGlyph; picture?: string };
 
 // WORDS, NOT `H1`, and each visible word is INSIDE the button's spoken name, so
 // somebody using voice control can say what they see and have it work.
@@ -47,6 +49,9 @@ const FOUR: Card[] = [
 ];
 
 const MORE: Card[] = [
+  // Two for learning what is on the page, before the ones for writing it.
+  { kind: 'cover', label: 'Cover my notes', hint: 'Cover my notes, to say them from memory', example: 'Headings stay. Say it, then look', picture: '✋' },
+  { kind: 'ask', label: 'Ask me later', hint: 'Ask me later: a question for Review', example: 'A question that comes back', picture: '?' },
   { kind: 'h1', label: 'Big heading', hint: 'Big heading', example: 'The title of the whole page', picture: 'H' },
   { kind: 'h2', label: 'Heading', hint: 'Heading', example: 'A title for a part', picture: 'H' },
   { kind: 'h3', label: 'Small heading', hint: 'Small heading', example: 'A smaller title', picture: 'h' },
@@ -61,22 +66,36 @@ const MORE: Card[] = [
   { kind: 'picture', label: 'Picture', hint: 'A picture from this phone or computer', example: 'A photo, a drawing, a page', picture: '🖼️' },
 ];
 
-export function StudyInsertBar({ onInsert, onPicture }: {
+export function StudyInsertBar({ onInsert, onPicture, onCover, onAsk, draftQuestion }: {
   onInsert: (kind: InsertKind) => void;
   /** Pictures chosen with the Picture card, for the editor to put on the page. */
   onPicture?: (files: File[]) => void;
+  /** Cover the writing (lib/study/cover.ts). */
+  onCover: () => void;
+  /** Keep a question for Review (lib/study/review.ts). */
+  onAsk: (question: string, answer: string) => void;
+  /** The heading and the line somebody is on, to start the question with. */
+  draftQuestion: () => { question: string; answer: string };
 }) {
   const [more, setMore] = useState(false);
   const pictures = useRef<HTMLInputElement>(null);
+  const [asking, setAsking] = useState<{ question: string; answer: string } | null>(null);
+
+  const use = (kind: Card['kind']) => {
+    setMore(false);
+    setAsking(null);
+    if (kind === 'picture') pictures.current?.click();
+    else if (kind === 'cover') onCover();
+    else if (kind === 'ask') setAsking(draftQuestion());
+    else onInsert(kind);
+  };
 
   const press = (card: Card) => (e: React.PointerEvent) => {
     // NOT onClick. A click on a phone lands after the editor has lost focus,
     // which loses the caret and with it the place the new block belongs.
     // Pointer-down fires first and keeps the selection.
     e.preventDefault();
-    setMore(false);
-    if (card.kind === 'picture') pictures.current?.click();
-    else onInsert(card.kind);
+    use(card.kind);
   };
 
   return (
@@ -127,9 +146,7 @@ export function StudyInsertBar({ onInsert, onPicture }: {
               onKeyDown={(e) => {
                 if (e.key !== 'Enter' && e.key !== ' ') return;
                 e.preventDefault();
-                setMore(false);
-                if (card.kind === 'picture') pictures.current?.click();
-                else onInsert(card.kind);
+                use(card.kind);
               }}
               aria-label={card.hint}
               className="sr-insert-card"
@@ -142,6 +159,15 @@ export function StudyInsertBar({ onInsert, onPicture }: {
             </button>
           ))}
         </div>
+      )}
+
+      {asking && (
+        <StudyAsk
+          question={asking.question}
+          answer={asking.answer}
+          onCancel={() => setAsking(null)}
+          onSave={(q, a) => { setAsking(null); onAsk(q, a); }}
+        />
       )}
 
       <input

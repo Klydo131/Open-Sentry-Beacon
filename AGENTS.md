@@ -384,7 +384,9 @@ layout and everything else in Classic are as they were.
 `tests/e2e/the-words-can-be-read-in-every-look.js` photographs the screens
 that were fixed in every look and measures each word against the pixels
 behind it; nothing may fall under 3:1. A new look is measured the day it is
-registered.
+registered, and a new screen in every look, and on every shape of
+device, the day it is built
+(`docs/VISUAL-LANGUAGE.md`).
 
 **On a computer, Classic is the desktop design**, under every look: the rooms
 down the left (`components/DesktopNav.tsx`) and a light top bar

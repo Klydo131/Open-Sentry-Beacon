@@ -31,6 +31,7 @@
 // account signing in deletes the last one's. It is the same data the screens
 // already showed on this device, kept where the browser keeps the app itself.
 
+import { forgetEveryPlace } from '@/lib/reading-place';
 import { forgetEveryLocalRoom } from '@/lib/study/local-names';
 
 const PREFIX = 'beacon-kept-';
@@ -109,11 +110,16 @@ const hasCaches = () => typeof caches !== 'undefined';
 
 /** Delete every kept copy on this device: signing out. */
 export async function forgetEverythingKept(): Promise<void> {
+  // An answer still on its way to somebody who has left is not kept.
+  nowReading = null;
+  // What goes at once goes first, in case the page is closed in the next moment:
+  // where they were in each book, what they marked, and where they were reading
+  // in the Bible (components/study/StudyBible.tsx).
+  forgetEveryPlace();
+  try { for (const k of Object.keys(sessionStorage)) if (k.startsWith('beacon.bible.')) sessionStorage.removeItem(k); } catch { /* refused: nothing kept */ }
   // The study room's copy on this device goes too: a shared tablet must not
   // keep somebody's study notes after they sign out (lib/study/local-names.ts).
   await forgetEveryLocalRoom().catch(() => undefined);
-  // And where they were reading in the Bible (components/study/StudyBible.tsx).
-  try { for (const k of Object.keys(sessionStorage)) if (k.startsWith('beacon.bible.')) sessionStorage.removeItem(k); } catch { /* refused: nothing kept */ }
   if (!hasCaches()) return;
   try {
     const keys = await caches.keys();
@@ -123,17 +129,21 @@ export async function forgetEverythingKept(): Promise<void> {
   }
 }
 
+/** Whose reads are being answered now. An answer that comes after they have gone is not kept. */
+let nowReading: string | null = null;
+
 /** A different account is using this device: the last one's copy goes. */
 let settledFor: string | null = null;
 async function forgetOthers(who: string) {
   if (settledFor === who) return;
   settledFor = who;
-  const keys = await caches.keys();
-  await Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== PREFIX + who).map((k) => caches.delete(k)));
+  const others = (await caches.keys()).filter((k) => k.startsWith(PREFIX) && k !== PREFIX + who);
+  await Promise.all(others.map((k) => caches.delete(k)));
 }
 
 let writes = 0;
 async function keep(who: string, key: string, res: Response) {
+  if (nowReading !== who) return;
   try {
     await forgetOthers(who);
     const headers = new Headers(res.headers);
@@ -218,6 +228,7 @@ export async function keptFetch(
   const who = reader(headers);
   const key = who ? keptKey({ url, method, headers, body: typeof init?.body === 'string' ? init.body : '' }) : null;
   if (!who || !key) return send(input, init);
+  nowReading = who;
 
   // No signal at all: answer at once rather than wait for a request that
   // cannot leave the phone.

@@ -563,7 +563,56 @@ const SHOTS = [
       await p.goto(`${BASE}/library?room=mine`, { waitUntil: 'networkidle' });
       await settle(p, 1400);
     } },
+  // Read, in the Study Room, 23 December 2026: a page held halfway over, then
+  // one page as words with a paragraph being answered.
+  { file: '50-read-a-book.png', what: 'A PDF read as a book, a page held halfway over', size: PHONE,
+    go: async (p) => {
+      await openBook(p);
+      await p.locator('[data-book-toggle]').click();
+      await p.locator('[data-book] canvas[data-ready]').first().waitFor({ timeout: 20000 });
+      await settle(p, 900);
+      const leaf = await p.locator('[data-book] [data-pdf-page]').last().boundingBox();
+      const [x, y] = [leaf.x + leaf.width - 10, leaf.y + leaf.height * 0.86];
+      await p.mouse.move(x, y);
+      await p.mouse.down();
+      await p.mouse.move(x - leaf.width * 0.55, y - leaf.height * 0.13, { steps: 8 });
+      await settle(p, 300);
+    } },
+  { file: '51-say-what-it-means.png', what: 'A page as large words, and what a paragraph means', size: PHONE,
+    go: async (p) => {
+      await openBook(p);
+      await p.locator('[data-words-toggle]').click();
+      const para = p.locator('.pdf-para:not([data-heading])').nth(1);
+      await para.waitFor({ timeout: 10000 });
+      await para.click();
+      await p.getByRole('button', { name: 'Say what it means' }).click();
+      await p.locator('[data-say-it] textarea').fill('Anybody can start here, without an app store.');
+      await settle(p, 400);
+    } },
+  { file: '52-read-on-a-computer.png', what: 'The same book on a computer: two pages open, and Find beside them', size: WIDE,
+    go: async (p) => {
+      await openBook(p);
+      await p.locator('[data-book-toggle]').click();
+      await p.locator('[data-book] canvas[data-ready]').first().waitFor({ timeout: 20000 });
+      await p.locator('.pdf-turn').last().click();
+      await settle(p, 1200);
+      await p.locator('[data-find-toggle]').click();
+      await p.locator('[data-pdf-find] input').fill('Guide');
+      await p.keyboard.press('Enter');
+      await p.locator('.pdf-row').first().waitFor({ timeout: 20000 });
+      await settle(p, 1500);
+    } },
 ];
+
+/** John opens this guide itself, in the Study Room. */
+async function openBook(p) {
+  await signIn(p, /John Reyes/i);
+  await p.goto(`${BASE}/study`, { waitUntil: 'networkidle' });
+  await p.locator('[data-study-reading-strip]').click({ timeout: 30000 });
+  await p.locator('[data-pdf-picker]').setInputFiles(join(root, 'docs/Hope-Beacon-How-To-Use.pdf'));
+  await p.locator('[data-pdf-bar]').waitFor({ timeout: 20000 });
+  await settle(p, 900);
+}
 
 /** Maria plans three nights of meetings for shots 28 to 30: invented names only. */
 async function meetingSeries(p) {

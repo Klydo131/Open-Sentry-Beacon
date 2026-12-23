@@ -90,10 +90,17 @@ async function walk(browser, viewport) {
   await reader.locator('[data-book-toggle]').click();
   await page.locator('[data-book]').waitFor({ timeout: 5000 });
   const shownPages = () => page.locator('[data-book] [data-pdf-page]').evaluateAll((els) => els.map((e) => e.dataset.pdfPage));
+  // A page takes most of a second to go over: wait for where it lands, not for a time.
+  const lands = async (on) => {
+    await page.waitForFunction((want) => !document.querySelector('[data-book-turning]')
+      && [...document.querySelectorAll('[data-book] [data-pdf-page]')].map((e) => e.dataset.pdfPage).join() === want, on, { timeout: 4000 }).catch(() => {});
+    return shownPages();
+  };
+  await lands('1');
   ok((await shownPages()).join() === '1', `${tag}: Book opens on the cover alone`);
   const bar = reader.locator('[data-book-bar]');
   await bar.getByRole('button', { name: 'Next' }).click();
-  await page.waitForTimeout(300);
+  await lands(wide ? '2,3' : '2');
   ok((await shownPages()).join() === (wide ? '2,3' : '2'), `${tag}: Next turns to ${wide ? 'a two-page spread' : 'the next page'} (${(await shownPages()).join()})`);
   ok(/of 3/.test(await bar.innerText()), `${tag}: the book says where you are`);
   await page.waitForTimeout(1200);
@@ -109,12 +116,54 @@ async function walk(browser, viewport) {
   ok(!!barBox && barBox.y + barBox.height <= viewport.height + 1, `${tag}: the page buttons stay on screen`);
   if (!wide) {
     await bar.getByRole('button', { name: 'Next' }).click();
-    await page.waitForTimeout(300);
+    await lands('3');
     ok((await shownPages()).join() === '3' && await bar.getByRole('button', { name: 'Next' }).isDisabled(), `${tag}: the last page has no Next`);
   }
   await page.keyboard.press('ArrowLeft');
-  await page.waitForTimeout(300);
+  await lands(wide ? '1' : '2');
   ok((await shownPages()).join() === (wide ? '1' : '2'), `${tag}: the left arrow key turns back`);
+
+  // BY HAND: the page is taken by its edge and carried over; let go too soon and
+  // it falls back; a tap on the edge turns it.
+  const start = (await shownPages()).join();
+  const after1 = wide ? '2,3' : '3';
+  const leaf = await page.locator('[data-book] [data-pdf-page]').last().boundingBox();
+  const [ex, ey] = [leaf.x + leaf.width - 12, leaf.y + leaf.height * 0.8];
+  await page.mouse.move(ex, ey);
+  await page.mouse.down();
+  await page.mouse.move(ex - leaf.width * 0.1, ey - 10, { steps: 6 });
+  ok(await page.locator('[data-book-turning]').count() === 1, `${tag}: the page lifts under the finger`);
+  await page.waitForTimeout(250);
+  await page.mouse.move(ex - leaf.width * 0.08, ey - 10, { steps: 3 });
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await lands(start);
+  ok((await shownPages()).join() === start, `${tag}: let go near where it started, it falls back`);
+  await page.mouse.move(ex, ey);
+  await page.mouse.down();
+  await page.mouse.move(ex - leaf.width * 1.1, ey - 20, { steps: 10 });
+  await page.mouse.up();
+  await lands(after1);
+  ok((await shownPages()).join() === after1, `${tag}: carried over, it turns (${(await shownPages()).join()})`);
+  const box = await page.locator('[data-book]').boundingBox();
+  await page.mouse.click(box.x + box.width * 0.06, box.y + box.height * 0.5);
+  await lands(start);
+  ok((await shownPages()).join() === start, `${tag}: a tap on the left edge turns back`);
+  // Pressed faster than paper can move, no press is lost.
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await lands('1');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await lands(after1);
+  ok((await shownPages()).join() === after1, `${tag}: quick presses are all counted (${(await shownPages()).join()})`);
+  // Less movement: the next page is simply there.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.keyboard.press('ArrowLeft');
+  const still = await page.locator('[data-book-turning]').count() === 0;
+  await page.waitForTimeout(100);
+  ok(still && (await shownPages()).join() === start, `${tag}: with less movement asked for, nothing moves and the page still changes`);
+  await page.emulateMedia({ reducedMotion: null });
   ok(await page.evaluate(() => localStorage.getItem('hb-pdf-book')) === '1', `${tag}: Book is remembered for next time`);
   await reader.locator('[data-book-toggle]').click();
   await page.waitForTimeout(400);
@@ -141,9 +190,8 @@ async function walk(browser, viewport) {
 
 (async () => {
   const browser = await chromium.launch(launchOptions);
-  for (const viewport of [{ width: 390, height: 844 }, { width: 820, height: 1180 }, { width: 1366, height: 900 }]) {
-    await walk(browser, viewport);
-  }
+  await Promise.all([{ width: 390, height: 844 }, { width: 820, height: 1180 }, { width: 1366, height: 900 }]
+    .map((viewport) => walk(browser, viewport)));
   await browser.close();
   console.log(bad === 0 ? '\nA PDF opens in the library.' : `\n${bad} failed.`);
   process.exit(bad === 0 ? 0 : 1);

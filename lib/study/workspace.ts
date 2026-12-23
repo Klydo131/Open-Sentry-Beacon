@@ -31,6 +31,7 @@
 import { NoopLogger } from '@blocksuite/global/utils';
 
 import type { Collection } from '@/lib/study/shelf';
+import { asCard, type ReviewCard } from '@/lib/study/review';
 import {
   AwarenessStore,
   createYProxy,
@@ -376,6 +377,22 @@ export class StudyWorkspace implements Workspace {
 
   get docs() { return this._docs; }
 
+  /**
+   * What is being remembered (lib/study/review.ts), one entry for each card.
+   *
+   * A MAP OF ITS OWN IN THE ROOM'S DOCUMENT, and not a list beside the saved
+   * views: a list is written back whole, so a card reviewed on a phone while
+   * another was added on a laptop would have lost one of the two.
+   */
+  private readonly _cards: Y.Map<unknown>;
+
+  get reviewCards(): ReviewCard[] {
+    return [...this._cards.values()].map(asCard).filter((c): c is ReviewCard => c !== null);
+  }
+
+  keepCard(card: ReviewCard) { this._cards.set(card.id, { ...card }); }
+  forgetCard(id: string) { this._cards.delete(id); }
+
   private readonly _docSources: Array<DocSource & Forgetful>;
   private readonly _blobSources: BlobSource[];
 
@@ -404,6 +421,8 @@ export class StudyWorkspace implements Workspace {
     this._blobSources = [blobSource, ...shadowBlobs];
 
     this.meta = new StudyMeta(this.doc);
+    this._cards = this.doc.getMap('review');
+    this._cards.observe(() => this.slots.docListUpdated.next());
     this._followTheList();
   }
 

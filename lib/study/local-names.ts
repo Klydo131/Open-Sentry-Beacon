@@ -22,9 +22,11 @@ export function rememberLocalRoom(name: string) {
   }
 }
 
-/** Delete every study room this device holds. Called when somebody signs out. */
-export async function forgetEveryLocalRoom(): Promise<void> {
-  if (typeof indexedDB === 'undefined') return;
+/**
+ * Every room this device may hold. A browser that cannot list its databases
+ * answers from the names remembered above.
+ */
+async function everyRoom(): Promise<Set<string>> {
   const names = new Set<string>();
   try {
     for (const n of JSON.parse(localStorage.getItem(REGISTRY) || '[]') as string[]) names.add(n);
@@ -33,11 +35,37 @@ export async function forgetEveryLocalRoom(): Promise<void> {
     const listed = await (indexedDB as IDBFactory & { databases?: () => Promise<Array<{ name?: string }>> }).databases?.();
     for (const d of listed ?? []) if (d.name?.startsWith(`${PREFIX}:`)) names.add(d.name);
   } catch { /* this browser cannot list them; the registry above is what there is */ }
-  await Promise.all([...names].map((name) => new Promise<void>((resolve) => {
+  return names;
+}
+
+/**
+ * Delete these rooms, and wait until they are gone. Every tab closes its own
+ * connection when it is asked to (lib/study/local-source.ts), so this is quick;
+ * a tab too old to know that is waited for a moment and no longer. Answers the
+ * names NOT known to be gone, which stay on the list and are tried again.
+ */
+async function deleteRooms(names: string[]): Promise<string[]> {
+  const gone = await Promise.all(names.map((name) => new Promise<boolean>((resolve) => {
     const req = indexedDB.deleteDatabase(name);
-    req.onsuccess = req.onerror = req.onblocked = () => resolve();
+    const late = setTimeout(() => resolve(false), 3000);
+    const end = (done: boolean) => { clearTimeout(late); resolve(done); };
+    req.onsuccess = () => end(true);
+    req.onerror = () => end(false);
   })));
-  try { localStorage.removeItem(REGISTRY); } catch { /* nothing to clear */ }
+  return names.filter((_, i) => !gone[i]);
+}
+
+function keepList(names: string[]) {
+  try {
+    if (names.length) localStorage.setItem(REGISTRY, JSON.stringify(names));
+    else localStorage.removeItem(REGISTRY);
+  } catch { /* tried again next time */ }
+}
+
+/** Delete every study room this device holds. Called when somebody signs out. */
+export async function forgetEveryLocalRoom(): Promise<void> {
+  if (typeof indexedDB === 'undefined') return;
+  keepList(await deleteRooms([...await everyRoom()]));
 }
 
 /**
@@ -47,20 +75,7 @@ export async function forgetEveryLocalRoom(): Promise<void> {
 export async function forgetOtherPeoplesRooms(ownerId: string): Promise<void> {
   if (typeof indexedDB === 'undefined') return;
   const mine = `${PREFIX}:${ownerId}:`;
-  const names = new Set<string>();
-  try {
-    for (const n of JSON.parse(localStorage.getItem(REGISTRY) || '[]') as string[]) names.add(n);
-  } catch { /* nothing remembered */ }
-  try {
-    const listed = await (indexedDB as IDBFactory & { databases?: () => Promise<Array<{ name?: string }>> }).databases?.();
-    for (const d of listed ?? []) if (d.name?.startsWith(`${PREFIX}:`)) names.add(d.name);
-  } catch { /* cannot list: the registry is what there is */ }
-  const theirs = [...names].filter((n) => !n.startsWith(mine) && !n.endsWith(':probe:probe'));
-  await Promise.all(theirs.map((name) => new Promise<void>((resolve) => {
-    const req = indexedDB.deleteDatabase(name);
-    req.onsuccess = req.onerror = req.onblocked = () => resolve();
-  })));
-  try {
-    localStorage.setItem(REGISTRY, JSON.stringify([...names].filter((n) => n.startsWith(mine))));
-  } catch { /* tried again next time */ }
+  const names = [...await everyRoom()];
+  const left = await deleteRooms(names.filter((n) => !n.startsWith(mine) && !n.endsWith(':probe:probe')));
+  keepList([...names.filter((n) => n.startsWith(mine)), ...left]);
 }

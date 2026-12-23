@@ -1,6 +1,6 @@
 # Appendix D. Every browser walk
 
-106 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
+109 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
 
 #### `a-book-opens-in-the-library.js`
 
@@ -77,6 +77,14 @@ The Sabbath program, walked the way a Guide would on a phone.
 Asked for on 2 October 2026: Guides and everybody above them make their own Sabbath program in the Office and download it for Word or Google Docs. Kept on the device, by the owner's choice.
 
 So, in the sample church at phone width: open the Office, choose the folder, start a program, fill a line, download it, and read the file that arrived. Then the parts that matter as much as the file: it is still there after a reload, the next person on the same device does not see it, and an Explorer is not offered it.
+
+#### `a-signed-out-room-is-gone.js`
+
+Signing out takes the Study Room's copy off this device, with the room still open in this tab and in another.
+
+In a browser because only a real IndexedDB waits for the connections that are open to it. The app's own two files are bundled into a blank page, so what is walked is what ships.
+
+npm run build && node scripts/run-next.mjs start -p 4415 node tests/e2e/a-signed-out-room-is-gone.js 4415
 
 #### `a-stray-file-is-not-opened.js`
 
@@ -426,6 +434,14 @@ Asked for on 7 October 2026.
 
 WHAT IT HAS TO PROVE, on a phone: 1. the front door and the sign-in screen both lead to it, signed out 2. it opens on every group and every question, with nothing to sign in for 3. a question opens its answer under it when tapped 4. searching narrows the list, says how many matched, and opens the answer when only a few are left; a search for nothing says so 5. a link to one answer (/faq#faq-encrypted) opens that answer, in view 6. the page never scrolls sideways on a phone 7. inside the app, Settings, Help holds the same answers, and its search works there too 8. nothing on the way logs an error
 
+#### `reading-a-book-in-the-study-room.js`
+
+Reading a PDF in the Study Room, from choosing it to having something kept: pages that turn, the words made large, a word found, a page marked, what a paragraph means written down, a question put in Review, and the place kept for next time. And that a page which is a photograph says so.
+
+What only a browser can say: that all of it can be reached with a thumb, read in a light look, a dark one and Classic, and that nothing runs off a small phone's side.
+
+npm run build && node scripts/run-next.mjs start -p 4415 node tests/e2e/reading-a-book-in-the-study-room.js 4415 [folder for screenshots]
+
 #### `recommend-flow.js`
 
 Requirements 2 and 8, end to end: a DM recommends a DS by name and email; a DS who accepts the admin's invite enters with a new account paired to the recommending DM, and the app begins on Connect.
@@ -469,6 +485,12 @@ The Bible beside the notes in the Study Room, used the way a person would.
 What only a browser can say: that the Bible is not fetched until it is opened, that a verse lands on the page where the writing was, that one Undo takes it off again and leaves the writing, that the page and the panel fit each other on a phone, a tablet and a computer, and that a book once read opens with no signal.
 
 npm run build && node scripts/run-next.mjs start -p 4415 node tests/e2e/study-bible.js 4415 [folder for screenshots]
+
+#### `study-review.js`
+
+Learning in the Study Room, used the way a person would: a verse kept for later, a question asked, both coming back when their day comes, notes covered and said from memory, and the Bible made small to write beside it.
+
+What only a browser can say: that a phone still shows the writing with the Bible open, that covering a page changes nothing on it, that Back closes Review, and that all of it can be read in every look (a light one, a dark one and Classic here; the-words-can-be-read-in-every-look.js does the rest).
 
 #### `text-size-is-tried-first.js`
 

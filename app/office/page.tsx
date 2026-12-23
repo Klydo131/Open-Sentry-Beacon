@@ -56,6 +56,7 @@ import { useIsLive } from '@/lib/tutorial';
 import * as live from '@/lib/live/data';
 import { useKeepUp, KEEP_UP_PEOPLE } from '@/lib/live/keep-up';
 import { Card } from '@/components/ui';
+import { churchRooms } from '@/lib/church-tools/rooms';
 import { RoomTabs, useRoom, type Room } from '@/components/Rooms';
 import { LiveStudies } from '@/components/LiveStudies';
 import { LiveLibraryForGuide } from '@/components/LiveLibrary';
@@ -67,8 +68,6 @@ import { LessonSeriesLibrary } from '@/components/LessonSeriesLibrary';
 import { liveSharing, useSampleSharing } from '@/lib/plan-sharing';
 import { SabbathPrograms } from '@/components/SabbathProgram';
 import { EvangelisticMeetings } from '@/components/EvangelisticMeetings';
-import { DemoProgressReport } from '@/components/ProgressReport';
-import { LiveProgressReport } from '@/components/LiveProgressReport';
 import { officePlans } from '@/lib/live/office-plans';
 import { useDemo } from '@/lib/demo/store';
 import type { Role } from '@/lib/types';
@@ -77,8 +76,12 @@ import dynamic from 'next/dynamic';
 // The numbers rooms arrive when they are opened (13 November 2026): their
 // charts were the one thing every other room of the office paid for, and the
 // office crossed the door's 430 kB budget (tests/the-door-is-light).
+const ChurchTools = dynamic(() => import('@/components/ChurchTools').then((m) => m.ChurchTools), { ssr: false });
 const LiveAnalytics = dynamic(() => import('@/components/LiveAnalytics').then((m) => m.LiveAnalytics), { ssr: false });
 const Analytics = dynamic(() => import('@/components/DemoAnalytics').then((m) => m.Analytics), { ssr: false });
+// The progress report too, and a church's own tools (23 December 2026).
+const DemoProgressReport = dynamic(() => import('@/components/ProgressReport').then((m) => m.DemoProgressReport), { ssr: false });
+const LiveProgressReport = dynamic(() => import('@/components/LiveProgressReport').then((m) => m.LiveProgressReport), { ssr: false });
 // The board report and the export are leadership's, in the Reports room, and
 // are fetched when that room opens rather than with the page
 // (tests/the-door-is-light.mjs).
@@ -156,6 +159,7 @@ function LiveOffice() {
       { id: 'people', label: '🤝 Put a name forward' },
       { id: 'reports', label: '🖨️ Reports' },
       { id: 'numbers', label: '📈 Numbers' },
+      ...churchRooms(profile?.role),
     ]
     : [
       { id: 'numbers', label: '📈 Numbers' },
@@ -166,6 +170,7 @@ function LiveOffice() {
       { id: 'library', label: '📚 Library' },
       { id: 'people', label: '🤝 Pairing requests', badge: waitingAsks, urgent: waitingAsks > 0 },
       { id: 'guild', label: '💬 Guides\u2019 room' },
+      ...churchRooms(profile?.role),
     ];
 
   // Remembered per role, like the Director's screen: a Guide who lives in
@@ -196,6 +201,7 @@ function LiveOffice() {
       />
 
       <RoomTabs rooms={rooms} room={room} onChoose={chooseRoom} />
+      {room === 'church-tools' && <ChurchTools role={profile.role} />}
 
       {/* THE NUMBERS. They are the reason leadership opens this room on a
           Tuesday morning, which is why they are the first subroom for a
@@ -315,6 +321,7 @@ function DemoOffice() {
     { id: 'sabbath', label: '🗓️ Sabbath program' },
     { id: 'evangelism', label: '📣 Evangelistic meetings' },
     { id: 'reports', label: '🖨️ Reports' },
+    ...churchRooms(currentUser?.role),
   ];
   const [room, chooseRoom] = useRoom(rooms, 'beacon:office-room:demo');
 
@@ -322,6 +329,7 @@ function DemoOffice() {
     <div className="space-y-5">
       <Heading subtitle="The numbers, and the shelf you stock. Sample data." />
       <RoomTabs rooms={rooms} room={room} onChoose={chooseRoom} />
+      {room === 'church-tools' && currentUser && <ChurchTools role={currentUser.role} />}
       {room === 'numbers' && (
         <Card className="p-5">
           <h2 className="text-xl font-bold text-navy">📈 How the church is going</h2>

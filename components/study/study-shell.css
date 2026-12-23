@@ -1208,6 +1208,10 @@
   .sr-bible-actions { gap: 6px; }
   .sr-bible-actions .sr-bible-button { padding-inline: 8px; font-size: 14px; }
   .sr-bible-find { padding-inline: 8px; gap: 6px; }
+  .sr-bible-row { gap: 4px; }
+  .sr-bible-select { flex: 0 0 60px; padding-inline: 8px; }
+  .sr-bible-select--book { flex: 1 1 auto; }
+  .sr-bible .sr-seg > button, .sr-review .sr-seg > button { padding-inline: 4px; font-size: 13px; }
 }
 /* A phone on its side: the sheet takes the screen under the bar, and its two
  * rows of controls and its foot are one line each, so there is room to read. */
@@ -1225,6 +1229,11 @@
   .sr-page-ways { column-gap: 6px; }
   .sr-page-ways .sr-seg--inline > button { padding-inline: 9px; }
   .sr-page-ways .sr-filing-button { gap: 6px; padding-inline: 10px; }
+}
+@media (max-width: 380px) {
+  .sr-page-ways { column-gap: 4px; margin-inline: -8px; }
+  .sr-page-ways .sr-seg--inline > button { padding-inline: 5px; font-size: 13px; }
+  .sr-page-ways .sr-filing-button { padding-inline: 6px; font-size: 13px; }
 }
 
 /* START STUDYING ON A PHONE: the four cards in two short rows, so the shelf of
@@ -1248,3 +1257,155 @@
   .sr-start-about { display: none; }
   .sr-start-way { justify-self: start; margin: 0; padding: 1px 8px; }
 }
+
+/* ===========================================================================
+ * MORE ROOM TO WRITE ON A PHONE (23 December 2026). Measured at 390 by 844: the
+ * writing on a page started at 405px, under two rows of buttons and two more of
+ * things to add. One row of each now, every button still named in words.
+ * =========================================================================== */
+.sr-page-ways > .sr-filing { flex: 1 0 100%; margin-top: 0; }
+.sr-filing-short { display: none; }
+@media (max-width: 640px) {
+  .sr-filing-short { display: inline; }
+  .sr-filing-long { display: none; }
+  .sr-page-ways { margin-top: 8px; }
+  .sr-page-ways .sr-seg--inline > button > svg,
+  .sr-page-ways .sr-filing-button > svg { display: none; }
+  .sr-paper { padding-top: 14px; }
+  .sr-paper .sr-formatbar { margin-top: 8px; padding: 4px 8px 4px 22px; }
+  .sr-paper .sr-insert-row { flex-wrap: nowrap; justify-content: space-between; gap: 2px; }
+  .sr-paper .sr-tool { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 2px; min-width: 44px; min-height: 48px; padding-inline: 2px; font-size: 13px; line-height: 1.1; }
+}
+
+/* THE BIBLE, IN TWO SIZES, where it is a sheet over the page: big to read,
+ * small to write beside. Small keeps the place, the verses and the two things
+ * done with one; the rest comes back with the size. */
+.sr-bible-grab { position: relative; z-index: 1; flex: 0 0 24px; display: grid; place-items: center; margin-bottom: -12px; cursor: grab; touch-action: none; }
+.sr-bible-grab::after { content: ''; width: 40px; height: 5px; border-radius: 999px; background: var(--sr-ink-2); opacity: 0.55; }
+.sr-bible-size svg { transform: rotate(-90deg); }
+.sr-bible[data-size='small'] .sr-bible-size svg { transform: rotate(90deg); }
+.sr-bible-close-small { display: none; }
+@media (max-width: 1099.98px) and (min-height: 500.02px) {
+  .sr-bible[data-size='small'] { height: 42vh; height: 42dvh; min-height: 260px; }
+  .sr:has(> div > .sr-bible[data-size='small']) [data-study-scroll]::after { height: 42vh; height: 42dvh; }
+  .sr-bible[data-size='small'] .sr-bible-row--find,
+  .sr-bible[data-size='small'] .sr-bible-extra { display: none; }
+  .sr-bible[data-size='small'] .sr-bible-close-small { display: inline-grid; }
+  .sr-bible[data-size='small'] .sr-bible-page { padding-block: 8px 16px; }
+  .sr-bible[data-size='small'] .sr-bible-title { font-size: 20px; }
+  .sr-bible[data-size='small'] .sr-bible-text { margin-top: 4px; }
+}
+@media (min-width: 1100px), (max-height: 500px) {
+  .sr-bible-grab, .sr-bible-size { display: none; }
+}
+
+/* ===========================================================================
+ * REVIEW: a box of cards on the desk (components/study/StudyReview.tsx).
+ * Index cards, as the rest of the room is paper: a red line under the top, faint
+ * rules, and the cards still to come showing behind.
+ * =========================================================================== */
+.sr-review-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  margin-top: 12px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 16px;
+  text-align: left;
+  color: var(--sr-ink);
+  background: var(--sr-surface);
+  box-shadow: 0 0 0 0.5px var(--sr-sep), 0 1px 2px rgba(16, 24, 40, 0.05), 0 10px 24px -18px rgba(30, 42, 74, 0.45);
+}
+.sr-review-strip:focus-visible, .sr-card-way:focus-visible, .sr-card-look:focus-visible { outline: 3px solid var(--sr-tint); outline-offset: 2px; }
+.sr-review-about { display: block; font-size: 14px; line-height: 1.35; color: var(--sr-ink-2); }
+/* Read and Review, side by side where there is room. */
+.sr-strips { display: grid; gap: 10px; margin-top: 12px; }
+.sr-strips > .sr-review-strip { margin-top: 0; }
+@media (min-width: 640px) { .sr-strips { grid-template-columns: 1fr 1fr; } }
+/* A phone upright: the two share a row, so the pages below are on the first screen. */
+@media (max-width: 639.98px) {
+  .sr-strips { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .sr-strips > .sr-review-strip { position: relative; align-items: flex-start; padding: 10px 12px; }
+  .sr-strips .sr-review-mark, .sr-strips .sr-reading-mark { position: absolute; top: 8px; right: 8px; transform: scale(0.72); transform-origin: top right; }
+  .sr-strips .sr-review-about { margin-top: 4px; font-size: 13px; }
+}
+/* Read: as many books across as there is room for, and a place to drop one
+ * where there is a mouse to drop it with. */
+@media (min-width: 900px) { .sr-review.sr-reading { max-width: 64rem; } }
+.sr-reading-books { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 12px; margin-top: 8px; }
+.sr-reading-drop { display: none; margin-left: 14px; }
+@media (hover: hover) and (pointer: fine) { .sr-reading-drop { display: inline; } }
+.sr-reading[data-dragging] { outline: 3px dashed var(--sr-tint); outline-offset: -8px; border-radius: 20px; }
+/* An open book. */
+.sr-reading-mark { position: relative; flex: 0 0 auto; width: 44px; height: 34px; }
+.sr-reading-mark::before, .sr-reading-mark::after { content: ''; position: absolute; top: 3px; bottom: 3px; width: 20px; border-radius: 3px; background: repeating-linear-gradient(transparent 0 6px, var(--sr-tint) 6px 7px) 4px 1px / 12px 20px no-repeat, var(--sr-surface); box-shadow: inset 0 0 0 1.5px var(--sr-tint); }
+.sr-reading-mark::before { left: 2px; transform: skewY(8deg); }
+.sr-reading-mark::after { right: 2px; transform: skewY(-8deg); }
+/* Two cards, the front one with how many are ready. */
+.sr-review-mark { position: relative; flex: 0 0 auto; width: 44px; height: 36px; }
+.sr-review-mark::before, .sr-review-mark > span { position: absolute; border-radius: 5px; background: var(--sr-surface); box-shadow: inset 0 0 0 1.5px var(--sr-tint); }
+.sr-review-mark::before { content: ''; inset: 0 0 6px 8px; opacity: 0.5; }
+.sr-review-mark > span { inset: 5px 6px 0 0; display: grid; place-items: center; font-size: 15px; font-weight: 800; color: var(--sr-tint); }
+.sr-review-strip:not([data-ready='0']) .sr-review-mark > span { color: var(--look-onPrimary, #fff); background: var(--look-primary, var(--sr-tint)); }
+
+.sr-review { width: 100%; max-width: 44rem; margin-inline: auto; padding: 20px 16px 64px; }
+@media (min-width: 768px) { .sr-review { padding: 32px 32px 64px; } }
+.sr-card {
+  position: relative;
+  margin: 24px 0 18px;
+  padding: 14px 20px 22px;
+  border-radius: 10px;
+  background:
+    linear-gradient(var(--sr-margin-rule), var(--sr-margin-rule)) 0 44px / 100% 1.5px no-repeat,
+    var(--sr-surface);
+  box-shadow: 0 0 0 0.5px var(--sr-sep), 0 1px 2px rgba(16, 24, 40, 0.06), 0 18px 40px -24px rgba(60, 40, 15, 0.45);
+  animation: sr-card-in var(--motion-base, 220ms) ease-out;
+}
+@keyframes sr-card-in { from { opacity: 0; transform: translateY(8px); } }
+/* The ones still to come. */
+.sr-card[data-more='1']::before, .sr-card[data-more='2']::before, .sr-card[data-more='2']::after {
+  content: '';
+  position: absolute;
+  inset: -6px 8px auto;
+  height: 6px;
+  border-radius: 8px 8px 0 0;
+  background: var(--sr-surface);
+  box-shadow: 0 0 0 0.5px var(--sr-sep);
+}
+.sr-card[data-more='2']::after { inset: -11px 16px auto; height: 5px; opacity: 0.75; }
+.sr-card--quiet { background: var(--sr-surface); }
+.sr-card-count { height: 30px; font-size: 14px; font-weight: 600; line-height: 24px; color: var(--sr-ink-2); }
+.sr-card-front { margin-top: 12px; font-family: var(--sr-serif); font-size: 24px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; white-space: pre-line; }
+.sr-card--quiet .sr-card-front { margin-top: 0; }
+.sr-card-front:focus { outline: none; }
+.sr-card-back { margin-top: 12px; font-family: var(--sr-serif); font-size: 20px; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-line; }
+.sr-card-look { width: 100%; min-height: 52px; margin-top: 18px; font-size: 17px; }
+.sr-card-ask { margin-top: 20px; font-size: 16px; font-weight: 700; }
+.sr-card-ways { display: flex; gap: 8px; margin-top: 8px; }
+.sr-card-way { flex: 1 1 0; min-width: 0; min-height: 60px; padding: 8px 6px; border-radius: 14px; text-align: center; color: var(--sr-ink); background: var(--sr-fill); }
+.sr-card-way:hover { background: var(--sr-fill-2); }
+.sr-card-way[data-how='yes'], .sr-card-way[data-how='yes']:hover { color: var(--look-onPrimary, #fff); background: var(--look-primary, var(--sr-tint)); }
+.sr-card-way-word { display: block; font-size: 17px; font-weight: 700; }
+.sr-card-way-when { display: block; font-size: 13px; }
+.sr-review-say { display: flex; align-items: center; min-height: 44px; margin-bottom: 8px; font-size: 15px; }
+.sr-kept > li { padding-inline: 16px 6px; }
+.sr-kept > li + li { border-top: 0.5px solid var(--sr-sep); }
+.sr-kept-front { display: block; font-size: 17px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+
+/* A question to be asked again (components/study/StudyAsk.tsx). */
+.sr-ask { margin-block: 8px; padding: 14px; border-radius: 14px; background: var(--sr-surface); box-shadow: 0 0 0 0.5px var(--sr-sep), 0 8px 24px rgba(16, 24, 40, 0.12); }
+.sr-ask-box { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 10px; font-size: 17px; line-height: 1.45; resize: vertical; color: var(--sr-ink); background: var(--sr-fill); border: 1px solid var(--sr-sep); }
+
+/* ---- Cover my notes (lib/study/cover.ts): a slip of paper over each line ---- */
+.sr-coverbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sr-coverbar > p { flex: 1 1 11rem; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.sr [data-cover] { cursor: pointer; }
+.sr [data-cover='on'] {
+  border-radius: 6px;
+  background: repeating-linear-gradient(135deg, var(--sr-fill) 0 7px, var(--sr-fill-2) 7px 14px);
+}
+.sr [data-cover='on'] * { visibility: hidden; }
+.sr [data-cover='seen'] { border-radius: 6px; background: var(--sr-glow); }
+@media (prefers-reduced-motion: reduce) { .sr-card { animation: none; } }

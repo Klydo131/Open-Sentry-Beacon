@@ -38,7 +38,7 @@ export function AdvancedToggle({ folder, on, onChange, what }: {
         type="checkbox"
         checked={on}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-5 w-5 shrink-0 accent-teal-700"
+        className="mt-0.5 h-5 w-5 shrink-0 accent-[color:var(--music-accent)]"
       />
       <span>
         <span className="block font-semibold">Advanced settings</span>

@@ -10,6 +10,27 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 23 December 2026: read, and remember
+
+- **Nothing to do for a copy** beyond taking the update. No database update, no
+  new package, no new outside service, and the security policy is unchanged.
+- **A PDF can be read as a book**, with pages that turn like paper, **as large
+  words**, and searched, in My Files and in the Study Room. All of it is done on
+  the device.
+- **The Study Room has Read and Review.** Notes on a book go on the person's own
+  page; Review cards are part of the person's own room. An older version of the
+  app that opens the room leaves the cards alone and does not show them.
+- **Signing out also clears** the place and the bookmarks in every book.
+- **An empty place in the Office for a church's own tools**, for Guides and
+  leaders only. This project ships nothing in it, so nobody sees a change.
+  `docs/CHURCH-TOOLS.md` says how a church adds a tool to its own copy.
+- **The Music room wears the look the person chose**, like every other screen.
+  New rule: a new screen is checked in every look and on every shape of device
+  (`docs/VISUAL-LANGUAGE.md`).
+- `docs/STUDY-RESEARCH.md` is new: what was read, and what was left out.
+
+---
+
 ## 23 December 2026: scans that play, and a surer tuner
 
 - **Nothing to do for a copy** beyond taking the update. No database update, no

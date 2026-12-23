@@ -74,15 +74,39 @@ export async function canKeepOnThisDevice(): Promise<boolean> {
   }
 }
 
+/**
+ * Ask the browser not to clear this away when the device runs short of space.
+ * Once, and only after something has been written: that is when there is
+ * something worth keeping. It may say no, and nothing changes if it does.
+ */
+let asked = false;
+function askToKeep() {
+  if (asked || typeof navigator === 'undefined') return;
+  asked = true;
+  void navigator.storage?.persist?.().catch(() => undefined);
+}
+
 class LocalRoom {
   private db: Promise<IDBDatabase> | null = null;
+  private gone = false;
 
   constructor(readonly name: string) {}
 
-  get(): Promise<IDBDatabase> {
+  async get(): Promise<IDBDatabase> {
+    // Its owner signed out. A last change still on its way must not make it anew.
+    if (this.gone) throw new Error('This study room is no longer kept on this device.');
     if (!this.db) {
       rememberLocalRoom(this.name);
-      this.db = open(this.name);
+      this.db = open(this.name).then((db) => {
+        // Asked for when the room is being deleted, here or in another tab.
+        // A connection left open would keep the deletion waiting.
+        db.onversionchange = () => {
+          this.gone = true;
+          db.close();
+          if (rooms.get(this.name) === this) rooms.delete(this.name);
+        };
+        return db;
+      });
     }
     return this.db;
   }
@@ -137,6 +161,7 @@ export class LocalDocSource implements DocSource {
       tx.onabort = () => reject(tx.error ?? new Error('This device would not keep that writing.'));
     });
     this.channel?.postMessage({ docId, update: data });
+    askToKeep();
   }
 
   subscribe(cb: (docId: string, data: Uint8Array) => void): () => void {

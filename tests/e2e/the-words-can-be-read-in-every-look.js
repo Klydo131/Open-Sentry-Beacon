@@ -281,6 +281,39 @@ const SCREENS = {
         }
       }
     }
+
+    // THE MUSIC ROOM WEARS THE LOOK (23 December 2026). It had one navy and six
+    // bright colours of its own under every look. Its stage is now the look's
+    // top bar, or its card under a dark look (app/globals.css, "IT WEARS THE
+    // CHOSEN LOOK"), and every part of it is read like the screens above.
+    await signIn(page, BASE, 'John Reyes');
+    for (const look of looks) {
+      await page.evaluate((l) => localStorage.setItem('beacon-ui-theme', l), look);
+      await page.goto(`${BASE}/music`, { waitUntil: 'networkidle' });
+      await page.locator('.music-thing').first().waitFor({ timeout: 10000 });
+      const stage = await page.evaluate(() => {
+        const root = getComputedStyle(document.documentElement);
+        const paint = (c) => { const i = document.createElement('i'); i.style.color = c; document.body.append(i); const v = getComputedStyle(i).color; i.remove(); return v; };
+        const own = root.colorScheme === 'dark' ? '--look-panel' : '--look-header';
+        return { is: getComputedStyle(document.querySelector('.music-stage')).backgroundColor, wants: paint(root.getPropertyValue(own).trim() || '#17213c') };
+      });
+      ok(stage.is === stage.wants, `${look}: the Music room's stage is the look's own colour (${stage.is}${stage.is === stage.wants ? '' : `, wants ${stage.wants}`})`);
+      const poor = [];
+      let read = 0;
+      for (const part of await page.locator('.music-thing').all()) {
+        await part.click();
+        await page.waitForTimeout(400);
+        for (const down of [0, 0.8]) {
+          await page.evaluate((d) => window.scrollTo(0, d * innerHeight), down);
+          await settled(page);
+          const { measured, under } = await faint(page);
+          read += measured.length;
+          poor.push(...under);
+        }
+        await page.evaluate(() => window.scrollTo(0, 0));
+      }
+      ok(read > 60 && poor.length === 0, `${look}: the Music room's six parts, ${read} pieces of writing, none under ${FLOOR}:1${poor.length ? `\n      ${poor.slice(0, 6).map(say).join('\n      ')}` : ''}`);
+    }
     await context.close();
   } finally {
     await browser.close();

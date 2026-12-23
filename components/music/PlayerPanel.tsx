@@ -4,6 +4,8 @@
 // underneath it, in tabs, the things you choose from. Its parts are the rail's
 // own (components/PlayerBar.tsx), and both drive the same element.
 
+import { useChosenLook } from '@/components/UiTheme';
+import { isFreshLook } from '@/lib/ui-themes';
 import { useState } from 'react';
 import { AMBIENCE, AMBIENCE_GROUPS, usePlayer, type Track } from '@/lib/player';
 import { usePlayerLists } from '@/lib/player-lists';
@@ -14,7 +16,7 @@ import { CloseGlyph } from '@/components/Glyph';
 import { Credit, Scrubber, TAB_LABEL, Transport, useVault, VideoStage, Volume, type Tab } from '@/components/PlayerBar';
 
 /** A colour for each record's label, the same one every time. */
-const LABELS = ['#ff9583', '#ffd23f', '#74dfb4', '#86cbff', '#cdb9ff', '#ffb861'];
+const LABELS = ['var(--coral)', 'var(--lemon)', 'var(--mint)', 'var(--sky)', 'var(--lilac)', 'var(--peach)'];
 const labelOf = (id: string) => LABELS[[...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % LABELS.length];
 
 /** The record and its arm. Drawn only: every control is beside it. */
@@ -30,14 +32,14 @@ function Turntable() {
         <circle cx="100" cy="100" r="92" fill="#0b1226" />
         {[80, 68, 56, 44].map((r) => <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="#33426f" strokeWidth="1.5" />)}
         <path d="M100 20a80 80 0 0 1 69 40M100 180a80 80 0 0 1-69-40" fill="none" stroke="#5d6b96" strokeWidth="5" strokeLinecap="round" />
-        <circle cx="100" cy="100" r="33" fill={current ? labelOf(current.id) : '#ffd23f'} />
-        <path d="M94 113V88l18-4v25" fill="none" stroke="#17213c" strokeWidth="4" strokeLinejoin="round" />
-        <ellipse cx="89" cy="113" rx="6" ry="4.5" fill="#17213c" /><ellipse cx="107" cy="109" rx="6" ry="4.5" fill="#17213c" />
+        <circle cx="100" cy="100" r="33" fill={current ? labelOf(current.id) : 'var(--lemon)'} />
+        <path d="M94 113V88l18-4v25" fill="none" stroke="var(--deep)" strokeWidth="4" strokeLinejoin="round" />
+        <ellipse cx="89" cy="113" rx="6" ry="4.5" fill="var(--deep)" /><ellipse cx="107" cy="109" rx="6" ry="4.5" fill="var(--deep)" />
       </g>
       <circle cx="214" cy="34" r="15" fill="#33426f" />
       <g className="turntable-arm" style={{ rotate: `${arm}deg` }}>
         <path d="M214 34v104l-8 18" fill="none" stroke="#ffffff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x="196" y="150" width="15" height="22" rx="4" fill="#ff9583" transform="rotate(24 203 161)" />
+        <rect x="196" y="150" width="15" height="22" rx="4" fill="var(--coral)" transform="rotate(24 203 161)" />
       </g>
       <circle cx="214" cy="34" r="7" fill="#ffffff" />
     </svg>
@@ -93,11 +95,14 @@ export function PlayerPanel({
   const [newName, setNewName] = useState('');
   const [openList, setOpenList] = useState('');
   const [find, setFind] = useState('');
+  const look = useChosenLook();
   const [dropping, setDropping] = useState('');
   if (!player) return null;
   const { current, playing, play } = player;
 
   const accent = theme?.accent ?? '#1E2A4A';
+  // The look's gold (--look-gold), as a hex: the bar works out the ink on it.
+  const gold = isFreshLook(look) ? '#e8b84b' : '#ffd23f';
 
   const playableVault = shelf.playable;
   const needle = find.trim().toLowerCase();
@@ -129,9 +134,9 @@ export function PlayerPanel({
           <p className="text-sm text-white/75">
             {current ? (playing ? 'Playing' : 'Paused') : 'Press play for a calming sound, or choose your own below.'}
           </p>
-          <div className="mt-3"><Scrubber accent="#ffd23f" /></div>
-          <div className="mt-2 flex justify-center"><Transport accent="#ffd23f" /></div>
-          <div className="mt-3 flex items-center justify-between gap-3"><Volume accent="#ffd23f" /><Credit className="text-white" /></div>
+          <div className="mt-3"><Scrubber accent={gold} stage /></div>
+          <div className="mt-2 flex justify-center"><Transport accent={gold} stage /></div>
+          <div className="mt-3 flex items-center justify-between gap-3"><Volume accent={gold} /><Credit className="text-white" /></div>
         </div>
       </section>
       <Card className="p-5">

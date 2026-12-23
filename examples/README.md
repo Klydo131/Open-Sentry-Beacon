@@ -36,6 +36,12 @@ Each reads four settings from the environment:
 
 Add `HB_SEND='Hello'` to send one message. Without it, nothing is written.
 
+## A tool of your church's own
+
+[`church-tools`](church-tools/index.tsx) is a screen for the Office and the start of
+its server half, to copy into your own copy of the app
+([docs/CHURCH-TOOLS.md](../docs/CHURCH-TOOLS.md)).
+
 ## Your own server
 
 | Folder | What it shows |

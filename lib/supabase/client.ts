@@ -14,6 +14,7 @@ import { createClient, type Session, type SupabaseClient } from '@supabase/supab
 import { IS_LIVE } from '@/lib/mode';
 import { shouldRecheckSession } from '@/lib/supabase/session-recheck';
 import { forgetEverythingKept, keptFetch } from '@/lib/live/kept';
+import { readingAs } from '@/lib/reading-place';
 
 let cached: SupabaseClient<any> | null = null;
 let authCached: SupabaseClient<any> | null = null;
@@ -38,6 +39,7 @@ export function saveBrowserSession(session: Session) {
   if (window.localStorage.getItem(key) !== encoded) {
     throw new Error('The live session could not be saved.');
   }
+  if (session.user?.id) readingAs(session.user.id);
 }
 
 export function readBrowserSession(): Session | null {

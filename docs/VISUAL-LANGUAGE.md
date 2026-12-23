@@ -38,6 +38,18 @@ vocabulary works inside them, not around them.
 - **The system font.** `system-ui` is SF Pro on an iPhone or a Mac, Segoe on
   Windows, Roboto on Android. No web font, nothing to download, nothing for the
   CSP to allow. The editor is pointed at the same stack.
+- **Every new screen belongs in every look** (23 December 2026). It takes its
+  colours from the look's own (`--look-page`, `--look-panel`, `--look-ink`,
+  `--look-primary` and the rest, each with Classic's colour behind it), it is
+  photographed in all ten, and `the-words-can-be-read-in-every-look.js` or its
+  own walk measures it in a light one, a dark one and Classic at least. The one
+  thing that stays white is a printed page.
+- **Every new screen belongs on every device** (23 December 2026). It is
+  designed and photographed upright and sideways on a phone, both ways on a
+  tablet, on a small laptop (1300 x 615) and on a wide screen, before it is
+  called done. A computer is not a wide phone: what covers the page on a phone
+  stands beside it there, a mouse can drag and drop, and the keys people know
+  work. A phone on its side has little height, so its bars share one line.
 - **`dvh`, safe areas, and nothing that scrolls sideways**, as everywhere else.
 
 ## Tokens

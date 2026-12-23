@@ -125,6 +125,9 @@ full screen and nothing is uploaded.
   a wide screen. Turn the page with **Next** and **Previous**, the arrow keys, a
   swipe, or a tap at the left or right edge. **Scroll** puts it back to one long
   page. The app remembers which you chose.
+- In a PDF, **Words** shows the page's writing large, in one column. The
+  magnifying glass finds a word, opens the contents, goes to a page by its number
+  and keeps bookmarks. It opens next time where you left it.
 - In an EPUB, **Contents** jumps to any chapter. **Aa** changes the text size,
   the colour (Paper, Sepia or Night) and the letters. The app remembers where you
   stopped in each book, on your device only.
@@ -306,6 +309,23 @@ what you are writing: the World English Bible or the King James Version. Type a
 place such as *John 3 16*, or a word to look for. Tap a verse, then **Add to my
 page** to put it in your notes, or **From memory** to say it with more words
 hidden each time.
+
+**Read** opens a PDF from your device. **Book** gives it pages that turn like
+paper, and **Words** shows the writing large. Tap a paragraph to say what it means
+in your own words: it is kept on a page of notes for that book.
+
+![Read, in the Study Room: a page of a PDF held halfway over, turning like paper.](screenshots/walkthrough/50-read-a-book.png)
+
+![The same PDF as large words. A paragraph is chosen, and what it means is written below it.](screenshots/walkthrough/51-say-what-it-means.png)
+
+On a computer, or a tablet turned on its side, two pages lie open together, and
+Find and your own words stand beside the page instead of over it. There you can
+also drop a PDF straight onto the screen, and press Ctrl and F to find a word.
+
+![The same book on a computer: two pages open, and Find beside them.](screenshots/walkthrough/52-read-on-a-computer.png)
+
+**Review** brings back what you wanted to remember, after a day, then three, then
+a week. Try to remember first, then look.
 
 ### Church
 

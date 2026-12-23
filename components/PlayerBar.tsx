@@ -158,14 +158,16 @@ export function useVault(supplied?: MediaMeta[], onChanged?: () => void) {
  * Generated ambience has no length and no position, so this draws a plain line
  * and says so instead of showing a bar pinned at zero that never moves.
  */
-export function Scrubber({ accent, compact = false }: { accent: string; compact?: boolean }) {
+/** `stage`: on the Music room's own dark stage, where a look's greys would vanish. */
+export function Scrubber({ accent, compact = false, stage = false }: { accent: string; compact?: boolean; stage?: boolean }) {
+  const quiet = stage ? 'text-white/80' : 'text-gray-500';
   const player = usePlayer();
   if (!player) return null;
   const { current, position, duration, seek } = player;
 
   if (current?.noise) {
     return (
-      <p className={`${compact ? 'text-[10px]' : 'text-xs'} text-gray-500`}>
+      <p className={`${compact ? 'text-[10px]' : 'text-xs'} ${quiet}`}>
         Made on your device as it plays. It does not end.
       </p>
     );
@@ -186,7 +188,7 @@ export function Scrubber({ accent, compact = false }: { accent: string; compact?
         className={`${compact ? 'h-1' : 'h-1.5'} w-full cursor-pointer disabled:cursor-default disabled:opacity-40`}
         style={{ accentColor: accent }}
       />
-      <div className={`flex justify-between ${compact ? 'text-[10px]' : 'text-xs'} tabular-nums text-gray-500`}>
+      <div className={`flex justify-between ${compact ? 'text-[10px]' : 'text-xs'} tabular-nums ${quiet}`}>
         <span>{clock(position)}</span>
         {/* THE TIME LEFT, not the total. "How much longer" is the question
             somebody actually has, and it is the one a total makes you do
@@ -199,7 +201,7 @@ export function Scrubber({ accent, compact = false }: { accent: string; compact?
 }
 
 /** Previous, play/pause, next, and the two skips. */
-export function Transport({ accent, compact = false }: { accent: string; compact?: boolean }) {
+export function Transport({ accent, compact = false, stage = false }: { accent: string; compact?: boolean; stage?: boolean }) {
   const player = usePlayer();
   if (!player) return null;
   const { current, playing, loading, toggle, next, previous, nudge, queue } = player;
@@ -214,7 +216,9 @@ export function Transport({ accent, compact = false }: { accent: string; compact
 
   const round = compact ? 'h-9 w-9 text-sm' : 'h-11 w-11 text-base';
   const big = compact ? 'h-11 w-11 text-lg' : 'h-14 w-14 text-xl';
-  const ghost = 'grid place-items-center rounded-full bg-gray-100 text-navy hover:bg-gray-200 disabled:opacity-30';
+  const ghost = stage
+    ? 'grid place-items-center rounded-full bg-white/15 text-white hover:bg-white/25 disabled:opacity-50'
+    : 'grid place-items-center rounded-full bg-gray-100 text-navy hover:bg-gray-200 disabled:opacity-30';
 
   return (
     <div className={`flex items-center ${compact ? 'gap-1.5' : 'gap-2'}`}>

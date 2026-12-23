@@ -233,17 +233,3 @@ export async function search(version: Version, typed: string): Promise<{ found: 
   }
   return { found, total };
 }
-
-// ---- From memory -------------------------------------------------------------
-
-export const MEMORY_STEPS = ['Some hidden', 'First letters', 'All hidden'] as const;
-
-/** A verse as words to say from memory. `show` is what is seen when it is hidden. */
-export function hideWords(words: string, step: number): { word: string; hidden: boolean; show: string }[] {
-  return flat(words).split(' ').map((word, i) => {
-    const letters = word.replace(/[^\p{L}\p{N}]/gu, '');
-    const hidden = letters.length > 0 && (step > 0 || i % 3 === 2);
-    const blank = (from: number) => { let n = 0; return word.replace(/[\p{L}\p{N}]/gu, (ch) => (n++ < from ? ch : '_')); };
-    return { word, hidden, show: hidden ? blank(step === 1 ? 1 : 0) : word };
-  });
-}

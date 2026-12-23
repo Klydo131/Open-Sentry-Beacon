@@ -33,7 +33,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'beacon-bible-'));
 const file = path.join(out, 'bible.mjs');
 await build({
-  entryPoints: [path.join(root, 'lib/study/bible.ts')], alias: { '@': root }, outfile: file,
+  stdin: { contents: "export * from './lib/study/bible'; export * from './lib/study/from-memory';", resolveDir: root, loader: 'ts' }, alias: { '@': root }, outfile: file,
   bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'silent',
 });
 // The app fetches a book by its address; here the address is read off the disk.

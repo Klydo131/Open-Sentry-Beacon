@@ -1008,6 +1008,13 @@ What somebody listens to while they read is nobody else's business, which is why
 
 A **Bible** button on every page of the Study Room (22 December 2026; `components/study/StudyBible.tsx`, `lib/study/bible.ts`). Two translations in the public domain are plain files in `public/bible/`, so no Bible website is asked for anything. It sits beside the page on a computer and over its foot on a phone; a verse is added as a quote with its place, and **From memory** hides more of it at each step. Where the texts come from and what their owners ask: [BIBLE-TEXTS.md](BIBLE-TEXTS.md).
 
+### Reading a book, and remembering it
+
+Two rooms beside the pages of the Study Room (23 December 2026; the reading behind them is in [STUDY-RESEARCH.md](STUDY-RESEARCH.md)).
+
+- **Read** (`components/study/StudyReading.tsx`) opens a PDF kept on the device, in the same reader as My Files (`components/PdfReader.tsx`). **Book** turns pages like paper, by hand, by a tap on the edge or by a button (`components/BookPages.tsx`, `lib/page-turn.ts`); a device set to less movement changes the page at once. **Words** shows one page's writing large (`components/PdfWords.tsx`). Find has the contents, bookmarks, page numbers and a word to look for (`components/PdfFind.tsx`). In the Study Room a paragraph can be answered in the person's own words, which goes on their own page of notes for that book, or made into a question for Review. The file never leaves the device; the place and the bookmarks are kept on it and go at sign-out (`lib/reading-place.ts`).
+- **Review** (`components/study/StudyReview.tsx`, `lib/study/review.ts`) brings back verses and questions after 1, 3, 7, 14, 30, 60 and 120 days. The cards are part of the person's own room, so the same owner-only rules cover them. There are no scores, no streaks and no count for a leader to see.
+
 ### The Music room
 
 Asked for on 4 October 2026.. **Music** is a room for every role, in the Menu and down the left on a computer, and it works the same on the live app and in the sample church because it never touches the church's database. Its six folders (Learn, with lessons, hymns and games, came on 22 December 2026; `components/music/LearnPanel.tsx`, `lib/music/practice.ts`) each open simple, with a tick box at the end, **Advanced settings** (asked for on 5 October 2026.), that opens the rest; it is off until ticked, remembered on the device, and unticking it puts the folder back as it was:

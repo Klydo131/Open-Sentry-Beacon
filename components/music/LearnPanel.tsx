@@ -24,12 +24,12 @@ import { musicXmlOf, type Tune } from '@/lib/music/tunes';
 
 // The six books, in cloth of their own colour with a stamped emblem.
 const COVER: { [book: string]: { cloth: string; emblem: string } } = {
-  first: { cloth: '#74dfb4', emblem: 'M22 36V8M22 36a7 5 0 1 1-14 0 7 5 0 0 1 14 0zM22 8c2 8 12 8 12 18' },
-  rhythm: { cloth: '#ffbe6b', emblem: 'M18 6h12l9 36H9zM13 30h22M24 30 34 10' },
-  hands: { cloth: '#86ccff', emblem: 'M14 6c-8 6 0 12-6 18 6 6-2 12 6 18M18 10h22M18 16h22M18 32h22M18 38h22' },
-  scales: { cloth: '#cdb9ff', emblem: 'M5 40h8v-8h8v-8h8v-8h8V8h6' },
-  chords: { cloth: '#ffd23f', emblem: 'M34 40V8M34 38a7 5 0 1 1-14 0 7 5 0 0 1 14 0zM34 27a7 5 0 1 1-14 0 7 5 0 0 1 14 0zM34 16a7 5 0 1 1-14 0 7 5 0 0 1 14 0z' },
-  hymns: { cloth: '#ff9583', emblem: 'M24 12v28M24 12C19 7 11 7 5 9v28c6-2 14-2 19 3 5-5 13-5 19-3V9c-6-2-14-2-19 3z' },
+  first: { cloth: 'var(--mint)', emblem: 'M22 36V8M22 36a7 5 0 1 1-14 0 7 5 0 0 1 14 0zM22 8c2 8 12 8 12 18' },
+  rhythm: { cloth: 'var(--peach)', emblem: 'M18 6h12l9 36H9zM13 30h22M24 30 34 10' },
+  hands: { cloth: 'var(--sky)', emblem: 'M14 6c-8 6 0 12-6 18 6 6-2 12 6 18M18 10h22M18 16h22M18 32h22M18 38h22' },
+  scales: { cloth: 'var(--lilac)', emblem: 'M5 40h8v-8h8v-8h8v-8h8V8h6' },
+  chords: { cloth: 'var(--lemon)', emblem: 'M34 40V8M34 38a7 5 0 1 1-14 0 7 5 0 0 1 14 0zM34 27a7 5 0 1 1-14 0 7 5 0 0 1 14 0zM34 16a7 5 0 1 1-14 0 7 5 0 0 1 14 0z' },
+  hymns: { cloth: 'var(--coral)', emblem: 'M24 12v28M24 12C19 7 11 7 5 9v28c6-2 14-2 19 3 5-5 13-5 19-3V9c-6-2-14-2-19 3z' },
 };
 const SHELF: { id: string; title: string; about: string; tunes: Tune[]; cloth: string; emblem: string }[] = [
   ...BOOKS.map((b) => ({ id: b.id, title: b.title, about: b.about, tunes: b.lessons as Tune[], ...COVER[b.id] })),
@@ -149,7 +149,7 @@ export function LearnPanel() {
         </ul>
       </div>
 
-      <section id="music-contents" className="music-contents sheet-paper px-4 py-4 sm:px-7" aria-label={`${shown.title}: contents`}>
+      <section id="music-contents" className="music-contents px-4 py-4 sm:px-7" aria-label={`${shown.title}: contents`}>
         <h3 className="text-center text-2xl font-extrabold">{shown.title}</h3>
         <p className="mb-2 text-center text-sm">{shown.about}</p>
         <ol className="min-[900px]:columns-2 min-[900px]:gap-14">
@@ -203,7 +203,7 @@ function TuneRow({ n, tune, about, stars, marked, onOpen }: { n: number; tune: T
       <button type="button" onClick={onOpen} className="tap block w-full rounded-md px-1 py-2 text-left" data-tune={tune.id}>
         <span className="flex items-end gap-2">
           <span className="w-5 shrink-0 text-right text-sm tabular-nums" aria-hidden>{n}</span>
-          <span className="font-bold leading-snug">{tune.title}{marked && <span className="ml-2 rounded-full px-2 py-0.5 text-xs font-bold" style={{ backgroundColor: '#17213c', color: '#ffffff' }}>next</span>}</span>
+          <span className="font-bold leading-snug">{tune.title}{marked && <span className="ml-2 rounded-full px-2 py-0.5 text-xs font-bold" style={{ backgroundColor: 'var(--deep)', color: '#ffffff' }}>next</span>}</span>
           <span className="leader" aria-hidden />
           <Stars n={stars} label={tune.title} size={18} />
         </span>

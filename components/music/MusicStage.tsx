@@ -14,20 +14,20 @@ import { useTutorialMode } from '@/lib/tutorial';
 import { dealIn, hop } from '@/lib/music/sparks';
 import { isInstalledPhone, keepUpright, keptUpright, turnBack, turnSideways } from '@/lib/music/sideways';
 
-const INK = '#17213c';
+const INK = 'var(--deep)';
 
 const THINGS: { id: string; label: string; about: string; tile: string; picture: React.ReactNode }[] = [
   {
-    id: 'listen', label: 'Listen', about: 'your music and calming sounds', tile: '#ff9583',
+    id: 'listen', label: 'Listen', about: 'your music and calming sounds', tile: 'var(--coral)',
     picture: (
       <>
-        <g className="turns"><circle cx="29" cy="30" r="25" fill={INK} /><path d="M29 11a19 19 0 0 1 19 19M29 49a19 19 0 0 1-19-19" fill="none" stroke="#5d6b96" strokeWidth="2" strokeLinecap="round" /><circle cx="29" cy="30" r="9" fill="#ffd23f" /><circle cx="29" cy="30" r="2.5" fill={INK} /></g>
+        <g className="turns"><circle cx="29" cy="30" r="25" fill={INK} /><path d="M29 11a19 19 0 0 1 19 19M29 49a19 19 0 0 1-19-19" fill="none" stroke="#5d6b96" strokeWidth="2" strokeLinecap="round" /><circle cx="29" cy="30" r="9" fill="var(--lemon)" /><circle cx="29" cy="30" r="2.5" fill={INK} /></g>
         <path d="M57 6v24l-10 9" stroke="#ffffff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" /><circle cx="57" cy="7" r="5" fill="#ffffff" />
       </>
     ),
   },
   {
-    id: 'learn', label: 'Learn', about: 'lessons, hymns and games', tile: '#ffd23f',
+    id: 'learn', label: 'Learn', about: 'lessons, hymns and games', tile: 'var(--lemon)',
     picture: (
       <>
         <rect x="5" y="16" width="15" height="40" rx="4" fill={INK} /><path d="M10 24h5M10 48h5" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
@@ -37,7 +37,7 @@ const THINGS: { id: string; label: string; about: string; tile: string; picture:
     ),
   },
   {
-    id: 'tuner', label: 'Tuner', about: 'am I in tune?', tile: '#74dfb4',
+    id: 'tuner', label: 'Tuner', about: 'am I in tune?', tile: 'var(--mint)',
     picture: (
       <>
         <g className="rings"><path d="M22 6v17a10 10 0 0 0 20 0V6M32 33v20" fill="none" stroke={INK} strokeWidth="8" strokeLinecap="round" /></g>
@@ -46,7 +46,7 @@ const THINGS: { id: string; label: string; about: string; tile: string; picture:
     ),
   },
   {
-    id: 'conductor', label: 'Conductor', about: 'a steady beat', tile: '#86ccff',
+    id: 'conductor', label: 'Conductor', about: 'a steady beat', tile: 'var(--sky)',
     picture: (
       <>
         <g className="beats"><path d="M30 38 54 5" stroke={INK} strokeWidth="4" strokeLinecap="round" /><circle cx="27" cy="42" r="6" fill="#ff7a66" /></g>
@@ -55,7 +55,7 @@ const THINGS: { id: string; label: string; about: string; tile: string; picture:
     ),
   },
   {
-    id: 'pieces', label: 'Pieces', about: 'your scores and pages', tile: '#cdb9ff',
+    id: 'pieces', label: 'Pieces', about: 'your scores and pages', tile: 'var(--lilac)',
     picture: (
       <>
         <rect x="8" y="8" width="34" height="46" rx="6" fill={INK} />
@@ -64,7 +64,7 @@ const THINGS: { id: string; label: string; about: string; tile: string; picture:
     ),
   },
   {
-    id: 'play', label: 'Play', about: 'a band, bells and a piano', tile: '#ffbe6b',
+    id: 'play', label: 'Play', about: 'a band, bells and a piano', tile: 'var(--peach)',
     picture: (
       <>
         <rect x="2" y="8" width="60" height="46" rx="9" fill={INK} />

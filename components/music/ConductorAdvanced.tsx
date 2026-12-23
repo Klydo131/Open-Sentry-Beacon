@@ -104,7 +104,7 @@ export function ConductorAdvanced({ metronome }: { metronome: Metronome }) {
               type="checkbox"
               checked={countIn}
               onChange={(e) => setCountIn(e.target.checked)}
-              className="mt-0.5 h-5 w-5 shrink-0 accent-teal-700"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[color:var(--music-accent)]"
             />
             <span>
               <span className="block font-semibold">Count in, then silent</span>
@@ -118,7 +118,7 @@ export function ConductorAdvanced({ metronome }: { metronome: Metronome }) {
               type="checkbox"
               checked={trainer !== null}
               onChange={(e) => setTrainer(e.target.checked ? { ...TRAINER_DEFAULT, target: Math.max(clampTempo(bpm + 20), TRAINER_DEFAULT.target) } : null)}
-              className="mt-0.5 h-5 w-5 shrink-0 accent-teal-700"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[color:var(--music-accent)]"
             />
             <span>
               <span className="block font-semibold">Speed trainer</span>

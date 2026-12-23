@@ -30,6 +30,7 @@ import {
 } from '@/lib/study/shelf';
 import { STUDY_ROOM, type SupabaseDocSource } from '@/lib/study/doc-source';
 import { forgetWhatWasMissed, rememberToForget } from '@/lib/study/local-source';
+import { scrollMotion } from '@/lib/motion';
 import { BeaconSpinner } from '@/components/BeaconLoader';
 import { BoardGlyph, DocGlyph } from '@/components/Glyph';
 import { humanError } from '@/lib/live/errors';
@@ -48,6 +49,11 @@ import type { BoardApi } from '@/lib/study/board-actions';
 import { StudyWorkspaceShell } from '@/components/study/StudyWorkspaceShell';
 import { BibleGlyph, Ribbon } from '@/components/study/StudyFurniture';
 import type { StudyBible } from '@/components/study/StudyBible';
+import { StudyReading } from '@/components/study/StudyReading';
+import { StudyReview } from '@/components/study/StudyReview';
+import { notesTitle, writeNote } from '@/lib/study/book-notes';
+import { CARDS_MAX, newCard, type ReviewCard } from '@/lib/study/review';
+import { coverAll, covered, tapCover, uncoverAll } from '@/lib/study/cover';
 
 /** How long after somebody stops typing the shelf is brought up to date. */
 const SETTLE_MS = 1200;
@@ -104,6 +110,13 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
   // One page that has not arrived yet: said on the page, with its own retry.
   const [pageMissing, setPageMissing] = useState(false);
   const [pageAttempt, setPageAttempt] = useState(0);
+  // What was just kept for Review, with its Undo.
+  const [kept, setKept] = useState<ReturnType<typeof keepForLater> | null>(null);
+  useEffect(() => {
+    if (!kept) return;
+    const t = setTimeout(() => setKept(null), 6000);
+    return () => clearTimeout(t);
+  }, [kept]);
   useEffect(() => {
     if (!hiccup) return;
     const t = setTimeout(() => setHiccup(''), 9000);
@@ -112,6 +125,9 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
 
   const [entries, setEntries] = useState<ShelfEntry[]>([]);
   const [openPage, setOpenPage] = useState('');
+  const [cards, setCards] = useState<ReviewCard[]>([]);
+  /** A room beside the pages: Review, or Read. */
+  const [beside, setBeside] = useState<'' | 'review' | 'read'>('');
   const [view, setView] = useState<ShelfView>('all');
   const [tag, setTag] = useState('');
   const [folder, setFolder] = useState('');
@@ -125,6 +141,8 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
   // The Bible beside the page: its code is fetched the first time it is opened.
   const [bible, setBible] = useState<typeof StudyBible | null>(null);
   const [bibleOpen, setBibleOpen] = useState(false);
+  // The notice of a kept card is about what was just done, so it does not follow somebody elsewhere.
+  useEffect(() => { setKept(null); }, [openPage, beside, bibleOpen]);
   const bibleButton = useRef<HTMLButtonElement | null>(null);
   // The block last written in or last added: where the next quote belongs.
   const lastBlock = useRef('');
@@ -167,6 +185,7 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
     if (!meta) return;
     setEntries(readShelf(meta));
     setCollections(meta.collections);
+    setCards(workspace.current?.reviewCards ?? []);
   }, []);
 
   // --- Opening the room: once per mount, not per page (the workspace holds
@@ -526,6 +545,15 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
         setBible(() => panel);
       }
       setBibleOpen(true);
+      // Under the sheet of a phone the page shows its writing, not its buttons.
+      const box = host.current?.closest<HTMLElement>('[data-study-scroll]');
+      const bar = box?.querySelector<HTMLElement>('.sr-formatbar');
+      if (box && bar && !window.matchMedia('(min-width: 1100px)').matches) {
+        requestAnimationFrame(() => {
+          const past = bar.getBoundingClientRect().top - (box.firstElementChild as HTMLElement).offsetHeight;
+          if (past > 0) box.scrollBy({ top: past, behavior: scrollMotion() });
+        });
+      }
     } catch (cause) {
       setHiccup(humanError(cause, 'The Bible could not be opened. Try again when you have a signal.'));
     }
@@ -612,6 +640,73 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
       setHiccup(humanError(cause, 'That picture could not be added to the page.'));
     }
   }, []);
+
+  // --- Remembering (lib/study/review.ts) ---
+  /** Keep something for Review. Says what happened, with the way to undo it. */
+  const keepForLater = useCallback((kind: ReviewCard['kind'], front: string, back: string): { words: string; button?: { label: string; press: () => void } } => {
+    const room = workspace.current;
+    const card = room && newCard(room.idGenerator(), kind, front, back);
+    if (!room || !card) return { words: 'That could not be kept. Try again.' };
+    const already = room.reviewCards;
+    if (already.some((c) => c.kind === kind && c.front === card.front)) return { words: `${card.front} is already in Review.` };
+    if (already.length >= CARDS_MAX) return { words: 'Review is full. Take something out of its box first.' };
+    room.keepCard(card);
+    return {
+      words: kind === 'verse' ? `${card.front} comes back tomorrow, in Review.` : 'It comes back tomorrow, in Review.',
+      button: { label: 'Undo', press: () => room.forgetCard(card.id) },
+    };
+  }, []);
+
+  /** The line somebody is on, and the heading over it: where a question starts. */
+  const draftQuestion = useCallback(() => {
+    const store = editing.current?.store;
+    const wordsOf = (block: { model: unknown }) => String((block.model as { text?: unknown }).text ?? '').trim();
+    const all = store?.getBlocksByFlavour(['affine:paragraph', 'affine:list']) ?? [];
+    const at = all.findIndex((b) => b.id === lastBlock.current);
+    const isHeading = (b: { model: unknown }) => /^h[1-6]$/.test(String((b.model as { props?: { type?: unknown } }).props?.type ?? ''));
+    if (at < 0 || isHeading(all[at])) return { question: at < 0 ? '' : wordsOf(all[at]), answer: '' };
+    const over = all.slice(0, at).reverse().find(isHeading);
+    return { question: over ? wordsOf(over) : '', answer: wordsOf(all[at]) };
+  }, []);
+
+  // COVER MY NOTES (lib/study/cover.ts). While it is on, a tap looks under the
+  // cover and nothing reaches the editor: no caret, no keyboard, no change.
+  const [cover, setCover] = useState<{ all: number; left: number } | null>(null);
+  const coverNotes = useCallback(() => {
+    if (!host.current) return;
+    (document.activeElement as HTMLElement | null)?.blur();
+    editing.current?.std.selection.clear();
+    const all = coverAll(host.current);
+    if (!all) { setHiccup('There is nothing to cover yet. Write something on the page first.'); return; }
+    setCover({ all, left: all });
+  }, []);
+  const lookUnder = useCallback((target?: Element) => {
+    const page = host.current;
+    if (!page) return;
+    const next = target ? null : covered(page)[0];
+    if (next) {
+      next.dataset.cover = 'seen';
+      next.scrollIntoView({ block: 'center', behavior: scrollMotion() });
+    } else if (target) tapCover(page, target);
+    setCover((was) => was && { ...was, left: covered(page).length });
+  }, []);
+  const uncover = useCallback(() => { if (host.current) uncoverAll(host.current); setCover(null); }, []);
+  // A page that is left, or turned into a whiteboard, is not covered any more.
+  useEffect(() => () => { setCover(null); }, [openPage, mode]);
+  useEffect(() => {
+    const page = host.current;
+    const frame = boardFrame.current;
+    if (!cover || !page || !frame) return;
+    const stop = (e: Event) => {
+      if (!page.contains(e.target as Node)) return;
+      e.stopPropagation();
+      e.preventDefault();
+      if (e.type === 'click') lookUnder(e.target as Element);
+    };
+    const kinds = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'keydown', 'beforeinput', 'paste', 'drop'];
+    for (const k of kinds) frame.addEventListener(k, stop, { capture: true });
+    return () => { for (const k of kinds) frame.removeEventListener(k, stop, { capture: true }); };
+  }, [Boolean(cover), lookUnder]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setMeta = useCallback((id: string, props: Partial<ShelfMeta>) => {
     workspace.current?.meta.setDocMeta(id, props as Partial<DocMeta>);
@@ -816,6 +911,36 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
     }
   }, [refresh, folder]);
 
+  // READ (components/study/StudyReading.tsx): one page of notes for each book.
+  const notesFor = (book: string) => entries.find((e) => !e.trashed && e.title.trim() === notesTitle(book));
+  const noteOnBook = async (book: string, passage: string, page: number, words: string): Promise<{ kept: boolean; words: string }> => {
+    const room = workspace.current;
+    const title = notesTitle(book);
+    if (!room) return { kept: false, words: 'Your study room is closed. Open it and try again.' };
+    try {
+      const look = () => readShelf(room.meta).find((e) => !e.trashed && e.title.trim() === title);
+      let had = look();
+      // The list may still be arriving, and with it a page begun on another device.
+      for (let i = 0; i < 20 && !had && remote.current && navigator.onLine && !room.everythingLoaded(); i += 1) { await wait(200); had = look(); }
+      const doc = (had && room.getDoc(had.id)) ?? room.createDoc();
+      doc.load();
+      const store = doc.getStore();
+      if (had && !store.root) {
+        // Its page is still on its way. Writing now would make a second start to it.
+        room.putFirst(had.id);
+        for (let i = 0; i < 40 && !store.root; i += 1) await wait(200);
+        if (!store.root) return { kept: false, words: 'Your notes on this book have not reached this device yet. Try again when you have a connection.' };
+      }
+      writeNote(store, passage, `${book.replace(/\.pdf$/i, '')}, page ${page}`, words);
+      const text = store.getBlocksByFlavour(['affine:paragraph', 'affine:list']).map((b) => String((b.model as { text?: unknown }).text ?? '')).join(' ');
+      room.meta.setDocMeta(doc.id, { title, updatedDate: Date.now(), preview: previewFrom(text) } as Partial<DocMeta>);
+      refresh();
+      return { kept: true, words: `Kept on your page “${title}”.` };
+    } catch (cause) {
+      return { kept: false, words: humanError(cause, 'That could not be kept. Your words are still here: try again.') };
+    }
+  };
+
   /** Today's journal page: found by its date if it exists, made if not. */
   const openToday = useCallback(() => {
     const room = workspace.current;
@@ -847,8 +972,9 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
   // its step off too, so the next Back is never one that does nothing.
   const pageStep = useRef(false);
   const closedByBack = useRef(false);
+  const inside = openPage || beside;
   useEffect(() => {
-    if (openPage) {
+    if (inside) {
       if (!pageStep.current) {
         window.history.pushState(window.history.state, '');
         pageStep.current = true;
@@ -858,7 +984,7 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
       if (!closedByBack.current) window.history.back();
     }
     closedByBack.current = false;
-  }, [openPage]);
+  }, [inside]);
   const bibleIsOver = useRef(false);
   bibleIsOver.current = bibleOpen && Boolean(openPage);
   useEffect(() => {
@@ -872,6 +998,7 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
       }
       closedByBack.current = true;
       setOpenPage('');
+      setBeside('');
     };
     window.addEventListener('popstate', onBack);
     return () => window.removeEventListener('popstate', onBack);
@@ -937,6 +1064,26 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
         </div>
       );
     }
+    if (!openPage && beside === 'read') {
+      return (
+        <StudyReading
+          onNote={noteOnBook}
+          onAsk={(q, a) => keepForLater('question', q, a).words}
+          hasNotes={(book) => Boolean(notesFor(book))}
+          onNotes={(book) => { const page = notesFor(book); if (page) open(page.id); }}
+        />
+      );
+    }
+    if (!openPage && beside === 'review') {
+      return (
+        <StudyReview
+          cards={cards}
+          onSave={(card) => workspace.current?.keepCard(card)}
+          onForget={(id) => workspace.current?.forgetCard(id)}
+          onAsk={(q, a) => keepForLater('question', q, a).words}
+        />
+      );
+    }
     if (!openPage) {
       return (
         <>
@@ -974,6 +1121,9 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
             onAdd={addPage}
             onTemplate={addFromTemplate}
             onToday={openToday}
+            cards={cards}
+            onReview={() => setBeside('review')}
+            onRead={() => setBeside('read')}
             onExportVault={exportVault}
             onImportVault={importVault}
             vaultBusy={vaultBusy}
@@ -1069,9 +1219,8 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
             <BibleGlyph />
             Bible
           </button>
-        </div>
 
-        {/* Filing, behind one button that says what it is for
+          {/* Filing, behind one button that says what it is for
             (components/study/StudyFiling.tsx). In Simple too since 28 October
             2026: both modes have every feature. */}
         {!board && (
@@ -1084,11 +1233,32 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
             onTags={(next) => setMeta(openPage, { tags: next })}
           />
         )}
+        </div>
 
         {/* The insert bar sits above the writing and sticks under the navigation bar
            (see .sr-formatbar). */}
         {/* A direct child of the column: a sticky element only sticks within its parent. */}
-        {!board && <StudyInsertBar onInsert={insert} onPicture={addPictures} />}
+        {!board && !cover && (
+          <StudyInsertBar
+            onInsert={insert}
+            onPicture={addPictures}
+            onCover={coverNotes}
+            onAsk={(q, a) => setKept(keepForLater('question', q, a))}
+            draftQuestion={draftQuestion}
+          />
+        )}
+        {cover && (
+          <div className="sr-formatbar sr-coverbar mt-4" data-study-cover={cover.left} role="group" aria-label="Your notes are covered">
+            <p role="status">
+              {cover.left === 0 ? 'That is all of it.'
+                : cover.left === cover.all ? 'Covered. Say each part, then tap to look.' : `${cover.left} still covered`}
+            </p>
+            {cover.left > 0
+              ? <button type="button" className="sr-bible-button tap-sm" onClick={() => lookUnder()}>Show the next</button>
+              : <button type="button" className="sr-bible-button tap-sm" onClick={coverNotes}>Cover again</button>}
+            <button type="button" className="sr-bible-button sr-bible-button--main tap-sm" onClick={uncover}>Done</button>
+          </div>
+        )}
 
         {drawing && (
           <div className="grid place-items-center py-12">
@@ -1142,10 +1312,10 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
       onView={changePlace}
       counts={counts}
       onExit={onExit}
-      onHome={() => setOpenPage('')}
-      showingPage={Boolean(openPage)}
-      pageTitle={current?.title ?? 'Study Room'}
-      scene={openPage ? `page:${openPage}:${mode === 'edgeless' ? 'board' : 'write'}` : `shelf:${view}`}
+      onHome={() => { setOpenPage(''); setBeside(''); }}
+      showingPage={Boolean(inside)}
+      pageTitle={openPage ? current?.title ?? 'Study Room' : beside === 'read' ? 'Read' : 'Review'}
+      scene={openPage ? `page:${openPage}:${mode === 'edgeless' ? 'board' : 'write'}` : beside || `shelf:${view}`}
       action={!ready || view === 'trash' ? undefined
         : view === 'journal' ? { label: "Today's page", onClick: openToday }
           : { label: 'New page', onClick: addPage }}
@@ -1153,12 +1323,21 @@ export function StudyRoomEditor({ makeSources, ownerId, demo = false, onExit }: 
         <Bible
           who={ownerId}
           onAdd={addQuote}
+          onLater={(place, words) => keepForLater('verse', place, words)}
           onClose={() => { setBibleOpen(false); bibleButton.current?.focus(); }}
         />
       ) : null}
     >
+      {kept && (
+        <div className="sticky top-[calc(var(--sr-bar-h)+8px)] z-30 mx-auto mt-2 w-full max-w-[46rem] px-4" role="status">
+          <p className="sr-note sr-hiccup">
+            <span className="min-w-0 flex-1">{kept.words}</span>
+            {kept.button && <button type="button" className="sr-bible-link tap-sm" onClick={() => { kept.button?.press(); setKept(null); }}>{kept.button.label}</button>}
+          </p>
+        </div>
+      )}
       {hiccup && (
-        <div className="sticky top-2 z-30 mx-auto mt-2 w-full max-w-[46rem] px-4" role="alert">
+        <div className="sticky top-[calc(var(--sr-bar-h)+8px)] z-30 mx-auto mt-2 w-full max-w-[46rem] px-4" role="alert">
           <p className="sr-note sr-note--trouble sr-hiccup">
             <span className="min-w-0 flex-1">{hiccup}</span>
             <button type="button" onClick={() => setHiccup('')} className="sr-hiccup-close tap-sm" aria-label="Dismiss this message">
@@ -1184,7 +1363,7 @@ function SaveLine({ state, demo, onDevice }: { state: SaveState; demo: boolean; 
   const text = demo
     ? 'Practice room: nothing here is kept.'
     : state === 'saved' ? (onDevice ? 'Saved, on this device and with your church.' : 'Saved with your church.')
-      : state === 'waiting' ? 'Kept on this device. It reaches your church when the connection is back.'
+      : state === 'waiting' ? 'Kept on this device. It reaches your church when this room is open with a connection.'
         : 'Saving\u2026';
   return (
     <p className="sr-save-line" data-save-state={demo ? 'practice' : state} aria-live="polite">

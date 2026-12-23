@@ -1,6 +1,18 @@
 # What changed, release by release
 
-The app's own release notes (`lib/release-notes.ts`), newest first: 93 releases, as members read them in Settings, What's new.
+The app's own release notes (`lib/release-notes.ts`), newest first: 94 releases, as members read them in Settings, What's new.
+
+### Read a book, and remember it
+
+*2026-12-23*
+
+- A PDF can now be read like a real book. Pull the page by its edge and it turns like paper.
+- Small print? Tap Words, and the page becomes large writing you never have to push sideways.
+- Find a word anywhere in a PDF, bookmark a page, and come back to where you stopped.
+- New in the Study Room: Read. Tap a paragraph, say what it means in your own words, and it is kept in your notes.
+- New in the Study Room: Review. A verse or a question comes back in a day, then three, then a week, so it stays with you.
+- On a phone, the Bible beside your notes can be made smaller, so you can see what you are writing.
+- The Music room now wears the look you chose in Settings.
 
 ### Photograph a page, and hear it
 

@@ -777,7 +777,7 @@ export default function LibraryPage() {
       {barRole && <TabBar role={barRole} />}
       {reading && (reading.epub
         ? <EpubReader blob={reading.blob} title={reading.title} bookId={reading.id} onClose={() => setReading(null)} />
-        : <PdfReader blob={reading.blob} title={reading.title} onClose={() => setReading(null)} />)}
+        : <PdfReader blob={reading.blob} title={reading.title} bookId={reading.id} onClose={() => setReading(null)} />)}
     </div>
   );
 }

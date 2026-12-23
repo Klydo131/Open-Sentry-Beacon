@@ -27,6 +27,10 @@
       "@/*": [
         "./*"
       ],
+      "@church-tools": [
+        "./church-tools/index",
+        "./lib/church-tools/none"
+      ],
       "@blocksuite/affine": [
         "./node_modules/@blocksuite/affine/dist/index.d.ts"
       ],
@@ -1327,6 +1331,7 @@
     "node_modules",
     "selfhost",
     "supabase/functions",
+    "examples/church-tools/server",
     "tests",
     "private",
     "scratch"

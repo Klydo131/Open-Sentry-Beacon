@@ -105,6 +105,10 @@ trends-out/
 # into supabase/functions/_shared/, checked by its SHA-256.
 /tools/photo-remake/target/
 
+# A church's own tools for its Guides and leaders (docs/CHURCH-TOOLS.md). This
+# project ships the empty place for them and never anything in it.
+/church-tools/
+
 # The operator's own private words (domains, project names, addresses), one
 # per line, read by tests/nothing-of-the-owners.mjs. Never committed.
 .private-terms

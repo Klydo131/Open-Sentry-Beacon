@@ -443,7 +443,7 @@ export function faqSections(): FaqSection[] {
           id: 'read-books',
           q: 'Can I read a PDF or a book in the app?',
           a: [
-            'Yes. A PDF or an EPUB book kept on your device has a Read button that opens it full screen. Nothing is uploaded: the file is read on your device.',
+            'Yes. A PDF or an EPUB book kept on your device has a Read button that opens it full screen. Nothing is uploaded: the file is read on your device. For a PDF, Book turns the pages like paper, Words shows the writing large, and the magnifying glass finds a word or a page.',
             'Choose Book to read like a printed book, one page at a time (two side by side on a wide screen). Turn the page with Next and Previous, the arrow keys, a swipe, or a tap at the edge of the page. Choose Scroll to read one long page instead, and the app remembers your choice.',
             'In an EPUB, Contents jumps to any chapter, and Aa changes the text size, the colour (Paper, Sepia or Night) and the letters. The app remembers where you stopped in each book, on your device only.',
           ],
@@ -467,6 +467,7 @@ export function faqSections(): FaqSection[] {
           q: 'What is the Study Room?',
           a: [
             'A private space for everybody in the app to write and keep notes on what they are reading. Nobody else can read it. It opens in Simple mode, which already has everything: your pages, Starred, the journal, the Bin, folders, tags and search. Every page can be written on or turned into a whiteboard to draw on. Advanced mode adds Templates, pages already laid out for a lesson plan, attendance, meeting notes, sermon notes, a prayer list, a volunteer schedule and more, and your writing is unchanged when you switch. It keeps a copy on your device, so it works with no signal, and signing out deletes that copy. The button at the top left goes back one step at a time: from a page to your list of pages, and from the list out of the room. Your phone\u2019s own Back does the same.',
+            'Read, on your list of pages, opens a PDF from your device with pages that turn like paper, or as large words. Tap a paragraph to say what it means, and it goes in your notes. Review brings back a verse or a question after a day, then three, then a week, so you remember it.',
             'On a page, the bar above the writing has Heading, List, To-do and Quote, and More for everything else, including a picture and today\u2019s date. The whiteboard starts clean. On a phone or tablet, tap Tools in its corner for the tools (on a phone, a row of them by name: Select, Pen, Eraser, Shape, Note, Text and More), and tap a shape, a sticky note or a drawing once for a small bar over it: its colour, Lock, a bin to delete it, and three dots for the rest (bring to front, send to back, copy, duplicate). On a computer, double-click empty board (or right-click) for the tools, and double-click a thing for its bar. Press and hold with a finger, or right-click, to open those three dots straight away. Undo and Redo sit beside the tools.',
           ],
         },

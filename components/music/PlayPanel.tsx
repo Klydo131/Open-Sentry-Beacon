@@ -257,7 +257,7 @@ function Keyboard({ clock, a4, timbre }: { clock: Clock; a4: number; timbre: Tim
                 <button
                   key={k.step}
                   {...keyProps(midi)}
-                  className={`relative flex h-full flex-1 items-end justify-center rounded-b-xl pb-2 text-xs font-bold ring-1 ring-[#1e2a4a]/30 ${on ? 'bg-[#0d9488] text-white' : 'bg-[#fdfdfb] text-[#6b7280]'}`}
+                  className={`relative flex h-full flex-1 items-end justify-center rounded-b-xl pb-2 text-xs font-bold ring-1 ring-[#1e2a4a]/30 ${on ? 'bg-[color:var(--look-primary,#0d9488)] text-[color:var(--look-onPrimary,#ffffff)]' : 'bg-[#fdfdfb] text-[#6b7280]'}`}
                 >
                   <span className="key-hint" aria-hidden="true">{keyLetter(k.step)}</span>
                   {midiName(midi)}
@@ -273,7 +273,7 @@ function Keyboard({ clock, a4, timbre }: { clock: Clock; a4: number; timbre: Tim
               <button
                 key={k.step}
                 {...keyProps(midi)}
-                className={`absolute top-0 h-[58%] w-[9%] -translate-x-1/2 rounded-b-lg text-white ${on ? 'bg-[#14b8a6]' : 'bg-[#16181d]'}`}
+                className={`absolute top-0 h-[58%] w-[9%] -translate-x-1/2 rounded-b-lg text-white ${on ? 'bg-[color:var(--look-primary,#14b8a6)] !text-[color:var(--look-onPrimary,#ffffff)]' : 'bg-[#16181d]'}`}
                 style={{ left: `${left}%` }}
               >
                 <span className="key-hint" aria-hidden="true">{keyLetter(k.step)}</span>

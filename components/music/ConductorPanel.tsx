@@ -122,7 +122,7 @@ export function ConductorPanel({ preset }: { preset?: ConductSet | null } = {}) 
                   textAnchor="middle"
                   fontSize="7"
                   fontWeight="700"
-                  fill="#17213c"
+                  fill="var(--deep)"
                 >
                   {i + 1}
                 </text>

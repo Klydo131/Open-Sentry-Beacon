@@ -13,10 +13,12 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ChevronLeftGlyph, CloseGlyph, SearchGlyph } from '@/components/Glyph';
+import { BACK_MAX } from '@/lib/study/review';
 import { copyText } from '@/lib/share';
+import { StudyMemory } from '@/components/study/StudyMemory';
 import {
-  BOOKS, FOUND_MAX, MEMORY_STEPS, VERSIONS,
-  bookOf, booksKept, flat, hideWords, nameOf, parsePlace, quoteOf, readAll, readBook, search,
+  BOOKS, FOUND_MAX, VERSIONS,
+  bookOf, booksKept, flat, nameOf, parsePlace, quoteOf, readAll, readBook, search,
   type Found, type Version,
 } from '@/lib/study/bible';
 
@@ -47,11 +49,13 @@ function beside(at: Open, step: 1 | -1): Open | null {
   return next ? { ...at, book: next.code, chapter: step > 0 ? 1 : next.chapters } : null;
 }
 
-export function StudyBible({ who, onAdd, onClose }: {
+export function StudyBible({ who, onAdd, onLater, onClose }: {
   /** Whose reading this is. */
   who: string;
   /** Puts a quote on the page; gives back the way to take it off, or null. */
   onAdd: (quote: string) => (() => void) | null;
+  /** Keeps a verse for Review; gives back what to say, and the way to undo it. */
+  onLater: (place: string, words: string) => { words: string; button?: { label: string; press: () => void } };
   onClose: () => void;
 }) {
   const key = `beacon.bible.${who}`;
@@ -69,6 +73,25 @@ export function StudyBible({ who, onAdd, onClose }: {
   const [kept, setKept] = useState<number | null>(null);
   const [memory, setMemory] = useState(false);
   const [said, setSaid] = useState<{ words: string; button?: { label: string; press: () => void } } | null>(null);
+
+  // Two sizes, where it is a sheet over the page: big to read, small to write
+  // beside. Remembered until the tab is closed.
+  const [size, setSize] = useState<'big' | 'small'>(() => {
+    try { return sessionStorage.getItem(`${key}:size`) === 'small' ? 'small' : 'big'; } catch { return 'big'; }
+  });
+  const resize = (to: 'big' | 'small') => {
+    setSize(to);
+    try { sessionStorage.setItem(`${key}:size`, to); } catch { /* storage refused */ }
+  };
+  const drag = useRef<{ y: number; tall: number; now: number } | null>(null);
+  const letGo = (meant: boolean) => {
+    const by = drag.current?.now ?? 0;
+    drag.current = null;
+    if (panel.current) panel.current.style.height = '';
+    if (!meant) return;
+    if (Math.abs(by) < 6) resize(size === 'big' ? 'small' : 'big');
+    else if (Math.abs(by) > 40) resize(by > 0 ? 'big' : 'small');
+  };
 
   const panel = useRef<HTMLElement | null>(null);
   const page = useRef<HTMLDivElement | null>(null);
@@ -193,6 +216,20 @@ export function StudyBible({ who, onAdd, onClose }: {
   const chosen = useMemo(() => [...picked].sort((a, b) => a - b), [picked]);
   const here = nameOf(at.book, at.chapter);
 
+  const chosenWords = ready ? chosen.map((n) => flat(text.verses[n])).join(' ') : '';
+
+  /** Put away for Review (lib/study/review.ts): the same words, back in a day. */
+  const later = () => {
+    if (!ready || !chosen.length) return;
+    if (chosenWords.length > BACK_MAX) {
+      setSaid({ words: 'That is a lot to remember at once. Choose a few verses.' });
+      return;
+    }
+    const told = onLater(`${nameOf(at.book, at.chapter, chosen)} (${VERSIONS[version].short})`, chosenWords);
+    setSaid(told.button ? { ...told, button: { ...told.button, press: () => { told.button?.press(); setSaid({ words: 'Taken out of Review.' }); } } } : told);
+    if (!memory) setPicked([]);
+  };
+
   const toggle = (n: number) => {
     // Somebody selecting words to copy is not choosing a verse.
     if (window.getSelection()?.toString()) return;
@@ -242,10 +279,31 @@ export function StudyBible({ who, onAdd, onClose }: {
       aria-label="The Bible"
       className="sr-bible"
       data-study-bible
+      data-size={size}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}
     >
+      {/* Dragged or tapped, for a finger; the button beside the chapter does the
+          same for everybody else. It never closes the sheet: a swipe that meant
+          to scroll must not lose somebody's place. */}
+      <div
+        aria-hidden
+        className="sr-bible-grab"
+        onPointerDown={(e) => {
+          const sheet = panel.current;
+          if (!sheet) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          drag.current = { y: e.clientY, tall: sheet.offsetHeight, now: 0 };
+        }}
+        onPointerMove={(e) => {
+          if (!drag.current || !panel.current) return;
+          drag.current.now = drag.current.y - e.clientY;
+          panel.current.style.height = `${Math.max(180, drag.current.tall + drag.current.now)}px`;
+        }}
+        onPointerUp={() => letGo(true)}
+        onPointerCancel={() => letGo(false)}
+      />
       <div className="sr-bible-head">
-        <div className="sr-bible-row">
+        <div className="sr-bible-row sr-bible-row--find">
           <div role="group" aria-label="Which translation" className="sr-seg sr-bible-versions">
             {(Object.keys(VERSIONS) as Version[]).map((v) => (
               <button
@@ -281,7 +339,7 @@ export function StudyBible({ who, onAdd, onClose }: {
           </button>
         </div>
         <div className="sr-bible-row">
-          <button type="button" className="sr-icon-btn tap-sm shrink-0" disabled={!before} onClick={() => before && move(before)} aria-label="The chapter before">
+          <button type="button" className="sr-icon-btn sr-bible-extra tap-sm shrink-0" disabled={!before} onClick={() => before && move(before)} aria-label="The chapter before">
             <ChevronLeftGlyph size={22} />
           </button>
           <select
@@ -305,8 +363,19 @@ export function StudyBible({ who, onAdd, onClose }: {
           >
             {Array.from({ length: bookOf(at.book).chapters }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
           </select>
-          <button type="button" className="sr-icon-btn sr-bible-next tap-sm shrink-0" disabled={!after} onClick={() => after && move(after)} aria-label="The next chapter">
+          <button type="button" className="sr-icon-btn sr-bible-next sr-bible-extra tap-sm shrink-0" disabled={!after} onClick={() => after && move(after)} aria-label="The next chapter">
             <ChevronLeftGlyph size={22} />
+          </button>
+          <button
+            type="button"
+            className="sr-icon-btn sr-bible-size tap-sm shrink-0"
+            onClick={() => resize(size === 'big' ? 'small' : 'big')}
+            aria-label={size === 'big' ? 'Make the Bible smaller, to see your page' : 'Make the Bible bigger'}
+          >
+            <ChevronLeftGlyph size={22} />
+          </button>
+          <button type="button" className="sr-icon-btn sr-bible-close-small tap-sm shrink-0" onClick={onClose} aria-label="Close the Bible">
+            <CloseGlyph size={20} />
           </button>
         </div>
       </div>
@@ -319,11 +388,12 @@ export function StudyBible({ who, onAdd, onClose }: {
             onBack={() => setResults(null)}
           />
         ) : memory && ready && chosen.length ? (
-          <FromMemory
-            words={chosen.map((n) => flat(text.verses[n])).join(' ')}
-            place={nameOf(at.book, at.chapter, chosen)}
-            onBack={() => setMemory(false)}
-          />
+          <div data-bible-memory>
+            <button type="button" className="sr-bible-link sr-bible-back tap-sm" onClick={() => setMemory(false)}><ChevronLeftGlyph size={18} /> Back to the chapter</button>
+            <h2 className="sr-bible-title">{nameOf(at.book, at.chapter, chosen)}</h2>
+            <p className="sr-bible-above">Say it out loud. Tap a gap to see its word.</p>
+            <StudyMemory words={chosenWords} />
+          </div>
         ) : trouble ? (
           <div className="sr-bible-quiet" role="status">
             <p>{trouble}</p>
@@ -393,8 +463,9 @@ export function StudyBible({ who, onAdd, onClose }: {
         {ready && chosen.length > 0 && !results && (
           <div className="sr-bible-actions">
             <button type="button" className="sr-bible-button sr-bible-button--main tap-sm" onClick={add}>Add to my page</button>
-            <button type="button" className="sr-bible-button tap-sm" onClick={() => void copy()}>Copy</button>
-            {!memory && <button type="button" className="sr-bible-button tap-sm" onClick={() => { setSaid(null); setMemory(true); page.current?.scrollTo({ top: 0 }); }}>From memory</button>}
+            <button type="button" className="sr-bible-button sr-bible-extra tap-sm" onClick={() => void copy()}>Copy</button>
+            <button type="button" className="sr-bible-button tap-sm" onClick={later}>Review later</button>
+            {!memory && <button type="button" className="sr-bible-button sr-bible-extra tap-sm" onClick={() => { setSaid(null); setMemory(true); page.current?.scrollTo({ top: 0 }); }}>From memory</button>}
           </div>
         )}
       </div>
@@ -437,55 +508,6 @@ function FoundList({ results, onOpen, onBack }: { results: Results; onOpen: (f: 
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-/** The verses with words left out, more at each step. A gap shows its word when tapped. */
-function FromMemory({ words, place, onBack }: { words: string; place: string; onBack: () => void }) {
-  const [step, setStep] = useState(0);
-  const [seen, setSeen] = useState<ReadonlySet<number>>(new Set());
-  const list = useMemo(() => hideWords(words, step), [words, step]);
-  const gaps = list.flatMap((w, i) => (w.hidden ? [i] : []));
-  const allSeen = gaps.every((i) => seen.has(i));
-  const peek = (i: number) => setSeen((was) => {
-    const next = new Set(was);
-    if (!next.delete(i)) next.add(i);
-    return next;
-  });
-  return (
-    <div data-bible-memory>
-      <button type="button" className="sr-bible-link sr-bible-back tap-sm" onClick={onBack}><ChevronLeftGlyph size={18} /> Back to the chapter</button>
-      <h2 className="sr-bible-title">{place}</h2>
-      <p className="sr-bible-above">Say it out loud. Tap a gap to see its word.</p>
-      <div role="group" aria-label="How much is hidden" className="sr-seg sr-bible-steps">
-        {MEMORY_STEPS.map((label, i) => (
-          <button key={label} type="button" className="tap-sm" aria-pressed={step === i} onClick={() => { setStep(i); setSeen(new Set()); }}>{label}</button>
-        ))}
-      </div>
-      <p className="sr-bible-text sr-bible-text--memory">
-        {list.map((w, i) => (
-          <Fragment key={i}>
-            {w.hidden ? (
-              <span
-                role="button"
-                tabIndex={0}
-                aria-pressed={seen.has(i)}
-                aria-label={seen.has(i) ? w.word : step === 1 ? `Hidden word, begins with ${w.show.replace(/[^\p{L}\p{N}]/gu, '').charAt(0)}` : 'Hidden word'}
-                className="sr-gap"
-                onClick={() => peek(i)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); peek(i); } }}
-              >
-                {seen.has(i) ? w.word : w.show}
-              </span>
-            ) : w.word}
-            {' '}
-          </Fragment>
-        ))}
-      </p>
-      <button type="button" className="sr-bible-button tap-sm mt-4" onClick={() => setSeen(allSeen ? new Set() : new Set(gaps))}>
-        {allSeen ? 'Hide the words again' : 'Show every word'}
-      </button>
     </div>
   );
 }

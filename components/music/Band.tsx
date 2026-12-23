@@ -15,14 +15,14 @@ import { NOTE_COLOUR, midiName, midiToHz } from '@/lib/music/notes';
 
 const KEPT = 'beacon:music-band';
 const LEVEL: Record<Player, number> = { drum: 0.75, shaker: 0.5, bass: 0.9, organ: 0.32 };
-const INK = '#17213c';
-const TILE: Record<Player, string> = { drum: '#ff9583', shaker: '#ffd23f', bass: '#74dfb4', organ: '#86ccff' };
+const INK = 'var(--deep)';
+const TILE: Record<Player, string> = { drum: 'var(--coral)', shaker: 'var(--lemon)', bass: 'var(--mint)', organ: 'var(--sky)' };
 
 const PICTURE: Record<Player, React.ReactNode> = {
   drum: <><path d="M8 25v17c0 6 11 11 24 11s24-5 24-11V25z" fill={INK} /><path d="m10 32 11 19 11-16 11 16 11-19" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinejoin="round" /><ellipse cx="32" cy="25" rx="24" ry="10" fill="#ffffff" stroke={INK} strokeWidth="4" /><g className="sticks" stroke={INK} strokeWidth="5" strokeLinecap="round"><path d="M27 21 13 4M37 21 51 4" /></g></>,
   shaker: <g className="shakes"><path d="m24 28-9 26M42 26l9 26" stroke={INK} strokeWidth="7" strokeLinecap="round" /><ellipse cx="27" cy="18" rx="11" ry="14" fill="#ffffff" stroke={INK} strokeWidth="4" transform="rotate(16 27 18)" /><ellipse cx="41" cy="17" rx="11" ry="14" fill="#ff7a66" stroke={INK} strokeWidth="4" transform="rotate(-16 41 17)" /></g>,
   bass: <g className="sways"><path d="M32 5v26" stroke={INK} strokeWidth="6" strokeLinecap="round" /><path d="M32 22c-10 0-12 6-9 11-9 4-9 23 9 23s18-19 9-23c3-5 1-11-9-11z" fill="#ffffff" stroke={INK} strokeWidth="4" strokeLinejoin="round" /><circle cx="32" cy="39" r="4" fill={INK} /><path d="M26 48h12" stroke="#ff7a66" strokeWidth="4" strokeLinecap="round" /></g>,
-  organ: <><g className="pipes">{[22, 13, 6, 13, 22].map((top, i) => <rect key={i} x={7 + i * 10.4} y={top} width="8" height={42 - top} rx="4" fill="#ffffff" />)}</g><rect x="4" y="36" width="56" height="20" rx="6" fill={INK} /><path d="M12 46h40" stroke="#ffd23f" strokeWidth="5" strokeDasharray="5 4" /></>,
+  organ: <><g className="pipes">{[22, 13, 6, 13, 22].map((top, i) => <rect key={i} x={7 + i * 10.4} y={top} width="8" height={42 - top} rx="4" fill="#ffffff" />)}</g><rect x="4" y="36" width="56" height="20" rx="6" fill={INK} /><path d="M12 46h40" stroke="var(--lemon)" strokeWidth="5" strokeDasharray="5 4" /></>,
 };
 
 export interface BandClock {
@@ -207,7 +207,7 @@ export function Band({ clock }: { clock: BandClock }) {
 
       <div className="mt-3 flex flex-wrap gap-2 px-4" role="group" aria-label="The kind of music">
         {STYLES.map((s) => (
-          <button key={s.id} type="button" className={`tap-sm rounded-full px-4 text-sm font-bold ${s.id === styleId ? 'bg-white text-[#17213c]' : 'bg-white/15'}`} aria-pressed={s.id === styleId} onClick={() => choose(s.id)} data-band-style={s.id}>{s.id === styleId ? '✓ ' : ''}{s.name}</button>
+          <button key={s.id} type="button" className={`tap-sm rounded-full px-4 text-sm font-bold ${s.id === styleId ? 'bg-[#ffffff] text-[color:var(--deep)]' : 'bg-[color:var(--ink-2)]'}`} aria-pressed={s.id === styleId} onClick={() => choose(s.id)} data-band-style={s.id}>{s.id === styleId ? '✓ ' : ''}{s.name}</button>
         ))}
       </div>
 
@@ -250,7 +250,7 @@ export function Band({ clock }: { clock: BandClock }) {
         <svg viewBox={`0 0 ${BAND_STEPS} 12`} className="band-page mt-2 block w-full" preserveAspectRatio="none" role="img" aria-label={`Your tune: ${tune.length} ${tune.length === 1 ? 'note' : 'notes'} in four bars`}>
           {[16, 32, 48].map((x) => <path key={x} d={`M${x} 0v12`} stroke="#d5dbea" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
           {tune.map((r) => <rect key={`${r.step}:${r.bell}`} x={r.step + 0.05} y={BELLS - r.bell + 0.1} width={1.6} height={0.9} rx={0.3} fill={NOTE_COLOUR[bells[r.bell] % 12]} stroke={INK} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />)}
-          {playing && <path ref={head} d="M0 0v12" stroke="#17213c" strokeWidth="3" vectorEffect="non-scaling-stroke" />}
+          {playing && <path ref={head} d="M0 0v12" stroke="var(--deep)" strokeWidth="3" vectorEffect="non-scaling-stroke" />}
         </svg>
         <p className="mt-2 text-xs">Only where you rang each bell is kept, on this phone. No sound is recorded.</p>
       </div>
