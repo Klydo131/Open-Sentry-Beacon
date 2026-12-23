@@ -8,17 +8,23 @@ export interface Stringed {
   name: string;
   /** Its open strings in the order they lie, as MIDI numbers, in the usual tuning. */
   strings: readonly number[];
+  /**
+   * How low to listen with it, where that is not a voice's range: an octave
+   * under its lowest string, so a slack one is still heard and a lamp's hum is
+   * not; or, for a bass guitar, under its 41 Hz.
+   */
+  lowest?: number;
 }
-
-export const STRINGED: readonly Stringed[] = [
-  { id: 'guitar', name: 'Guitar', strings: [40, 45, 50, 55, 59, 64] },
-  { id: 'ukulele', name: 'Ukulele', strings: [67, 60, 64, 69] },
-  { id: 'bass', name: 'Bass', strings: [28, 33, 38, 43] },
-  { id: 'violin', name: 'Violin', strings: [55, 62, 69, 76] },
-];
 
 /** The lowest note to listen for with a bass guitar, whose bottom string is 41 Hz. */
 export const BASS_LOWEST_HZ = 36;
+
+export const STRINGED: readonly Stringed[] = [
+  { id: 'guitar', name: 'Guitar', strings: [40, 45, 50, 55, 59, 64] },
+  { id: 'ukulele', name: 'Ukulele', strings: [67, 60, 64, 69], lowest: 130 },
+  { id: 'bass', name: 'Bass', strings: [28, 33, 38, 43], lowest: BASS_LOWEST_HZ },
+  { id: 'violin', name: 'Violin', strings: [55, 62, 69, 76], lowest: 97 },
+];
 
 /** This close, in cents, is in tune. Tighter than for a voice: a string stays where it is put. */
 export const STRING_IN_TUNE = 3;

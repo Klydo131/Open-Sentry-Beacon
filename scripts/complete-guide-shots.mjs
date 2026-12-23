@@ -107,6 +107,18 @@ async function walkRoom(page, { device, person, label, href, folders = true }) {
   await settle(page, 1500);
   await quiet(page);
   const base = `${device}-${person.role}-${slug(label) || 'room'}`;
+  // The Music room has tiles in place of a drop-down, all of them in sight.
+  if (folders && href === '/music') {
+    for (const [i, folder] of ['Listen', 'Learn', 'Tuner', 'Conductor', 'Pieces', 'Play'].entries()) {
+      await page.goto(`${BASE}/music?room=${slug(folder)}`, { waitUntil: 'networkidle' });
+      await settle(page, 1400);
+      await shot(page, {
+        file: `${base}-${i + 1}-${slug(folder)}.jpg`, device, role: person.title, room: label, folder,
+        caption: `${person.title} · ${label} · ${folder}`, group: 'rooms',
+      });
+    }
+    return;
+  }
   const toggle = page.locator('[data-subroom-toggle]').first();
   const hasFolders = folders && (await toggle.count()) > 0 && (await toggle.isVisible().catch(() => false));
   if (!hasFolders) {

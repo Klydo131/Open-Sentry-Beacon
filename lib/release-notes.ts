@@ -18,6 +18,21 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-23-scans-that-play',
+    date: '2026-12-23',
+    title: 'Photograph a page, and hear it',
+    items: [
+      'Scan a page of printed music in Pieces, and your phone reads the notes and plays them, every part.',
+      'The app finds the corners of the paper for you, and one piece can have several pages.',
+      'A scanned PDF plays too. Nothing is sent anywhere: your phone does the reading.',
+      'A sharp photo in good light reads best. Check it against the page before the choir learns from it.',
+      'New in Pieces: Try these. Six pieces ready to open, from Amazing Grace to a chorus for choir and orchestra.',
+      'A hymn opens as Soprano, Alto, Tenor and Bass, so you can hear your own line.',
+      'Many more music PDFs open, and scanned PDFs that showed blank pages now show, in the Library too.',
+      'The Tuner hears you better in a noisy room and on a small phone.',
+    ],
+  },
+  {
     id: '2026-12-22-the-bible-beside-the-notes',
     date: '2026-12-22',
     title: 'The Bible, beside your notes',
@@ -653,9 +668,9 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     date: '2026-10-06',
     title: 'Music PDFs, read on your phone',
     items: [
-      'Pieces now opens a PDF that MuseScore, Dorico or a similar program made, and reads it note by note: every part\'s notes and rhythm, the key, time and tempo, the words, and the loud and soft.',
+      'Pieces now opens a PDF that a notation program made, and reads it note by note: every part\'s notes and rhythm, the key, time and tempo, the words, and the loud and soft.',
       'It then plays, explains itself and can be conducted like any score. Under its title it says it was read from the print, so check it against the page before the choir learns from it.',
-      'A scanned PDF is only a picture, and Pieces says so. Older Sibelius and Finale PDFs are not read yet.',
+      'A scanned PDF is only a picture, and Pieces says so. PDFs from some older programs are not read yet.',
       'The reader is downloaded only the first time you open a PDF, and the PDF stays on your phone.',
     ],
   },

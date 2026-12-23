@@ -27,10 +27,15 @@ export function midiToHz(midi: number, a4 = A4_DEFAULT): number {
   return a4 * 2 ** ((midi - A4_MIDI) / 12);
 }
 
-/** C4, F♯3: a MIDI note as a choir would say it. */
-export function midiName(midi: number): string {
+const FLAT_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'] as const;
+
+/**
+ * C4, F♯3: a MIDI note as a choir would say it. `fifths` is the key signature: a piece written in flats names its black keys
+ * as flats, as its page does.
+ */
+export function midiName(midi: number, fifths = 0): string {
   const n = Math.round(midi);
-  return `${NOTE_NAMES[((n % 12) + 12) % 12]}${Math.floor(n / 12) - 1}`;
+  return `${(fifths < 0 ? FLAT_NAMES : NOTE_NAMES)[((n % 12) + 12) % 12]}${Math.floor(n / 12) - 1}`;
 }
 
 export interface Reading {

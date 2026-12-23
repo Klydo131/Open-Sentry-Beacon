@@ -2518,7 +2518,19 @@ dialog.practice { margin: 0 !important; }
 .podium-tap { line-height: 1.15; text-wrap: balance; --edge: var(--sky-edge); background: var(--sky); }
 @container music-room (min-width: 560px) { .podium { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
 .piece-way { display: flex; min-height: 96px; flex-direction: column; justify-content: center; border-radius: 22px; padding: 12px 14px; background: var(--tile); color: #17213c; text-align: left; font-size: 1.0625rem; font-weight: 800; line-height: 1.25; }
+.reading-bar { height: 14px; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, 0.18); }
+.reading-bar span { display: block; height: 100%; border-radius: 999px; background: var(--mint); transition: width 0.4s ease-out; }
 .piece-way small { margin-top: 4px; font-size: 0.8125rem; font-weight: 600; }
+.shelf { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x proximity; }
+.shelf-piece { display: flex; flex: 0 0 10.5rem; flex-direction: column; overflow: hidden; border: 1px solid rgba(23, 33, 60, 0.16); border-radius: 4px 16px 16px 4px; border-left: 7px solid #cdb9ff; padding-bottom: 12px; scroll-snap-align: start; background: #ffffff; color: #17213c; text-align: left; line-height: 1.25; }
+.shelf-piece[data-scan] { border-left-color: #ffd23f; }
+.shelf-piece img { flex: 1 0 auto; object-fit: cover; object-position: left top; width: 100%; height: auto; margin-bottom: 10px; border-bottom: 1px solid rgba(23, 33, 60, 0.12); mix-blend-mode: multiply; }
+.shelf-piece[data-scan] img { background: #f3e6c8; }
+.shelf-piece b, .shelf-piece small { padding: 0 12px; }
+.shelf-piece:disabled { opacity: 0.55; }
+.shelf-piece b { font-size: 1.0625rem; font-weight: 800; }
+.shelf-piece small { margin-top: 6px; font-size: 0.8125rem; font-weight: 600; }
+.shelf-piece:focus-visible { outline: 3px solid #17213c; outline-offset: 2px; }
 .piece-cover { display: grid; width: 52px; height: 60px; place-items: center; border-radius: 6px 14px 14px 6px; background: var(--tile); box-shadow: inset 5px 0 0 rgba(23, 33, 60, 0.25); font-size: 1.6rem; }
 
 /* ON A PAD AND A COMPUTER (22 December 2026). The room has the width, so it is

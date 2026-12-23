@@ -518,5 +518,41 @@ if (foreignRefs.length) {
   else ok('and it finds the invented place in the one photo kept with one, so it is looking');
 }
 
+// ---------------------------------------------------------------------------
+// 13. No committed PDF carries a path from somebody's computer, or an address.
+//
+// The checks above skip PDFs, because most of one is compressed. A program that
+// engraves music can leave a link to the file it was made from behind every
+// note: the folder, and so whose computer and which session. Every compressed
+// part is opened here and searched.
+// ---------------------------------------------------------------------------
+{
+  const zlib = require('zlib');
+  const PRIVATE = /textedit:|file:\/\/|\/(?:tmp|home|Users|root)\/[\w.-]+|[A-Z]:\\Users\\|(?<![\w.+-])[\w.+-]{1,64}@(?!(?:[\w-]+\.){0,3}example\.)[\w-]{1,63}(?:\.[\w-]{1,63}){0,3}\.(?:com|org|net|io|ph|edu|dev)\b/;
+  const PLACEHOLDER = /(?:you|admin|invites|hello|yourname\+guide)@(?:your-?church\.org|your-domain\.org|gmail\.com)/g;
+  /** What a PDF says: itself, each compressed part opened, and UTF-16 read as letters. */
+  const insidePdf = (buf) => {
+    const parts = [buf.toString('latin1')];
+    for (let at = buf.indexOf('stream'); at !== -1; at = buf.indexOf('stream', at + 6)) {
+      if (buf.subarray(at - 3, at).toString('latin1') === 'end') continue;
+      const from = at + 6 + (buf[at + 6] === 13 ? 2 : 1);
+      try {
+        const open = zlib.inflateSync(buf.subarray(from, buf.indexOf('endstream', from) >>> 0), { finishFlush: zlib.constants.Z_SYNC_FLUSH, maxOutputLength: 64e6 });
+        // A picture or a font is not writing.
+        if (open.subarray(0, 4000).every((b) => b === 9 || b === 10 || b === 13 || (b >= 32 && b < 127) || b >= 160)) parts.push(open.toString('latin1'));
+      } catch { /* not that kind of part */ }
+    }
+    return parts.map((p) => p.replace(PLACEHOLDER, '') + (p.includes('\0') ? `\n${p.replace(/\0/g, '').replace(PLACEHOLDER, '')}` : ''));
+  };
+  const pdfs = tracked.filter((f) => /\.pdf$/i.test(f) && fs.existsSync(path.join(root, f)));
+  const telling = pdfs.map((f) => [f, insidePdf(fs.readFileSync(path.join(root, f))).map((p) => PRIVATE.exec(p)?.[0]).find(Boolean)]).filter(([, hit]) => hit);
+  if (telling.length) fail(`a PDF carries a private path or address:\n    ${telling.map(([f, hit]) => `${f} (${hit.slice(0, 12)}…)`).join('\n    ')}`);
+  else ok(`no private path or address inside any of the ${pdfs.length} committed PDFs`);
+  // It must see one inside a compressed part, or it is not looking.
+  const planted = Buffer.concat([Buffer.from('%PDF-1.4\n1 0 obj<<>>stream\n'), zlib.deflateSync(Buffer.from('/URI (textedit:///' + 'tmp/a/song.ly:1:2)')), Buffer.from('\nendstream')]);
+  if (insidePdf(planted).some((p) => PRIVATE.test(p))) ok('and it finds a planted one inside a compressed part');
+  else fail('the check does not see inside a compressed part, so it is not looking');
+}
+
 console.log(bad === 0 ? '\nRESULT: ALL OK' : `\nRESULT: ${bad} FAILURE(S)`);
 process.exit(bad === 0 ? 0 : 1);

@@ -346,6 +346,7 @@ const staticChecks = [
   ['a walk forgives only what it cut short', 'tests/a-walk-forgives-only-what-it-cut-short.mjs'],
   ['screens open without a hitch', 'tests/screens-open-without-a-hitch.mjs'],
   ['the music room', 'tests/the-music-room.mjs'],
+  ['the music room reads a scan', 'tests/the-music-room-reads-a-scan.mjs'],
   ['learning to play', 'tests/practice.mjs'],
   ['the Bible beside the notes', 'tests/the-bible-beside-the-notes.mjs'],
   ['the app works with no signal', 'tests/the-app-works-with-no-signal.mjs'],

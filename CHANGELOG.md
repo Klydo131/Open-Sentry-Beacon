@@ -10,6 +10,35 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 23 December 2026: scans that play, and a surer tuner
+
+- **Nothing to do for a copy** beyond taking the update. No database update, no
+  new package, no new outside service, and the security policy is unchanged.
+- **A photographed or scanned page is read note by note, and plays.** It is read
+  on the phone, in a worker thread of its own, by a small network whose numbers
+  are in `lib/music/page-net-numbers.ts` (60 KB, fetched when a scan is first
+  opened). No picture leaves the phone. `docs/MUSIC-RESEARCH.md` says how it was
+  taught, how well it reads and what it still gets wrong.
+- **Scanned PDFs that opened as blank pages now show**, in the Library's reader
+  as well. `scripts/pdf-decoders.mjs` runs before `dev` and `build` and copies two
+  plain JavaScript picture decoders of pdf.js to `public/pdfjs/`, which git
+  ignores. A copy that builds with its own command instead of `npm run build`
+  must run that script first.
+- **A hymn on two staves opens as Soprano, Alto, Tenor and Bass.**
+- **`tests/no-secrets.js` now looks inside PDFs** for a path from somebody's
+  computer or a private address.
+- **More music PDFs open**: those with older music fonts, and those whose symbols
+  are drawn as shapes.
+- **Try these**: six freely licensed pieces in `public/music/`, credited in
+  `public/music/CREDITS.txt`. Half a megabyte in a clone; nobody downloads one
+  before tapping it.
+- **The tuner** gives a reading in more noise, does not take the hum of the mains
+  for a note, and reads stiff strings truer.
+- **The conductor's hand** curves between beats, and the words on narrow buttons
+  no longer spill where a phone's own font is wide.
+
+---
+
 ## 22 December 2026 (night): the Bible beside the notes
 
 - **Nothing to do for a copy** beyond taking the update. No database update, no

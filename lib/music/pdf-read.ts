@@ -11,6 +11,7 @@
 
 import { readPdfInk, type PdfJs } from '@/lib/music/pdf-ink';
 import { readPdfScore, type PdfPlaces, type PdfReadReport } from '@/lib/music/pdf-score';
+import { asChoir } from '@/lib/music/choir';
 import type { Score } from '@/lib/music/musicxml';
 import { loadPdfJs as loadShared } from '@/lib/pdfjs';
 
@@ -25,5 +26,6 @@ export async function scoreFromPdf(bytes: Uint8Array, title: string): Promise<{ 
   } catch {
     throw new Error('The PDF reader did not load. Check the connection and try again.');
   }
-  return readPdfScore(await readPdfInk(pdfjs, bytes), title);
+  const read = readPdfScore(await readPdfInk(pdfjs, bytes), title);
+  return { ...read, score: asChoir(read.score) };
 }

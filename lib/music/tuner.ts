@@ -46,7 +46,7 @@ export interface Tuner {
    * needle's smoothing: what Sing the note judges from. Returns the way to stop.
    */
   onReading: (listen: ReadingListener) => () => void;
-  /** Listen lower than a voice goes, for a bass guitar; with nothing, as usual. */
+  /** Listen lower than a voice goes, for a bass guitar, or higher, for a ukulele; with nothing, as usual. */
   setLowest: (hz?: number) => void;
 }
 

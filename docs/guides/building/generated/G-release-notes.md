@@ -1,6 +1,54 @@
 # What changed, release by release
 
-The app's own release notes (`lib/release-notes.ts`), newest first: 89 releases, as members read them in Settings, What's new.
+The app's own release notes (`lib/release-notes.ts`), newest first: 93 releases, as members read them in Settings, What's new.
+
+### Photograph a page, and hear it
+
+*2026-12-23*
+
+- Scan a page of printed music in Pieces, and your phone reads the notes and plays them, every part.
+- The app finds the corners of the paper for you, and one piece can have several pages.
+- A scanned PDF plays too. Nothing is sent anywhere: your phone does the reading.
+- A sharp photo in good light reads best. Check it against the page before the choir learns from it.
+- New in Pieces: Try these. Six pieces ready to open, from Amazing Grace to a chorus for choir and orchestra.
+- A hymn opens as Soprano, Alto, Tenor and Bass, so you can hear your own line.
+- Many more music PDFs open, and scanned PDFs that showed blank pages now show, in the Library too.
+- The Tuner hears you better in a noisy room and on a small phone.
+
+### The Bible, beside your notes
+
+*2026-12-22*
+
+- On a page in the Study Room, tap Bible to read beside it. Tap a verse to add it to your page, or say it from memory.
+
+### The Music room, sideways
+
+*2026-12-22*
+
+- Music is now a place of its own, with nothing but your instruments. Tap Leave to come back.
+- On a phone, tap Turn sideways: the sheet sits on top and the piano runs right across the bottom.
+- Press Listen on a piece and watch: every note lights as it sounds, and the piano keys go down with it.
+- The Tuner tunes a guitar, ukulele, bass or violin. Play a string, and it says tighten or loosen.
+- Stripes on the Tuner crawl while a note is out and stand still when it is right.
+- The Conductor now moves the way a hand does. Straight lines are still there if you prefer them.
+- On an upright phone a PDF fits across the screen in rows, with larger notes.
+- In Learn, Today’s mix gives you three short things in turn: a game, a piece to play again, and a new one.
+- Listen is a record player now. It turns while there is sound, and the arm shows how far along you are.
+- After Play, you are told if you tend to come in early or late, or sing a little low or high.
+
+### Learn to play, in the Music room
+
+*2026-12-22*
+
+- A new Learn folder teaches the piano a minute at a time, with the keys on your screen. No piano needed.
+- It lights the next key and waits for you, or counts you in and shows how it went, in stars.
+- Play well and candles light on the piano. In a hymn, each one brings another choir voice in to sing with you.
+- In Play, a band joins you: tap players in, ring bells that always fit, and hear your own tune come round again.
+- The way into Music is now six bright tiles that move, and every note has its own colour.
+- Twelve hymns with their words and all four parts, and two games: Read the note, and Echo the tune.
+- Your own scores now open as real sheet music, with a line that follows the playing and a Practise button.
+- Music PDFs are read much more accurately, and one that cannot be read is kept as pages.
+- In the Study Room, Bold, Italic and Link are back whenever you choose a word.
 
 ### Video and voice calls in the chat
 
@@ -486,9 +534,9 @@ The app's own release notes (`lib/release-notes.ts`), newest first: 89 releases,
 
 *2026-10-06*
 
-- Pieces now opens a PDF that MuseScore, Dorico or a similar program made, and reads it note by note: every part's notes and rhythm, the key, time and tempo, the words, and the loud and soft.
+- Pieces now opens a PDF that a notation program made, and reads it note by note: every part's notes and rhythm, the key, time and tempo, the words, and the loud and soft.
 - It then plays, explains itself and can be conducted like any score. Under its title it says it was read from the print, so check it against the page before the choir learns from it.
-- A scanned PDF is only a picture, and Pieces says so. Older Sibelius and Finale PDFs are not read yet.
+- A scanned PDF is only a picture, and Pieces says so. PDFs from some older programs are not read yet.
 - The reader is downloaded only the first time you open a PDF, and the PDF stays on your phone.
 
 ### A quicker tuner, and the Music room in every look

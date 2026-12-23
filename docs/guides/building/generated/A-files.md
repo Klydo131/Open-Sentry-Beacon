@@ -964,7 +964,7 @@ The player, in two sizes.
 
 `PlayerStrip` is the right-rail version: what is playing, the transport and the volume. It is the one people see all day, so it is deliberately small.
 
-`PlayerPanel` is the library version: a picture when there is one, the full transport, and the things you choose from underneath it, in tabs.
+`PlayerPanel` is the full version, in the Music room: components/music/ PlayerPanel.tsx, a file of its own so that the rail, which is on every page, does not carry it.
 
 BOTH DRIVE THE SAME ELEMENT. See lib/player.tsx: it lives above both, in the root layout, so pressing play in the rail and then opening the library does not start a second copy, and leaving the library does not cut the sound off. A video's picture moves to whichever of them is showing it and its sound never stops.
 
@@ -1382,6 +1382,16 @@ The Music room's Advanced settings: one tick box per folder.
 
 Asked for on 5 October 2026. The same answer the Sabbath program and the blog already give: every folder is exactly as simple as it was, and a tick box at the end opens the rest. It is off until somebody ticks it, remembered on this phone only, and turning it off puts that folder back as it was.
 
+#### `components/music/Band.tsx`
+
+The Band, at the top of Play: tap a player and they join in; ring the bells, and the tune you ring comes round again until you rub it out. Nothing here can sound wrong (lib/music/band.ts), and nothing is scored.
+
+The band and its bells share the Play folder's one audio clock.
+
+#### `components/music/Candles.tsx`
+
+The candles either side of the piece's name. Playing well lights them, and in a piece with several voices each flame brings another voice in to sing with you. None is ever blown out.
+
 #### `components/music/ConductorAdvanced.tsx`
 
 The Conductor's Advanced settings: clicks between beats, how each beat sounds, a count-in, a speed trainer, and tempos kept for the hymns a choir sings often. Every one leaves the metronome as it was until it is changed, and turning Advanced off puts them all back.
@@ -1390,9 +1400,23 @@ The Conductor's Advanced settings: clicks between beats, how each beat sounds, a
 
 The Conductor folder: a metronome that beats the way a conductor does.
 
-The clicks come from lib/music/metronome.ts, on the audio clock. The baton is drawn from the same clock every frame: a dot that falls into each beat of the pattern (2, 3, 4 or 6) and rises out of it, so the choir can watch the beat as well as hear it. It can also run silent, the baton alone, for a conductor following it during a service.
+The clicks come from lib/music/metronome.ts, on the audio clock. The baton is drawn from the same clock every frame: a dot that falls into each beat of the pattern (2, 3, 4 or 6) and springs out of it, along the curves a real hand makes, or along straight lines if those are chosen, so the choir can watch the beat as well as hear it. It can also run silent, the baton alone, for a conductor following it during a service.
 
 The dot is moved by setting its position directly each frame rather than through React state, so the page does not re-render sixty times a second; only the beat number does, once a beat.
+
+#### `components/music/Games.tsx`
+
+Two short games for the ear and the eye, on the whole screen:
+
+Read the note a note on the staff; press its key. Ten, then a score. Echo the tune hear a few notes, play them back; one longer each time.
+
+No clock and no lives (lib/music/games.ts): a wrong key shows the right one and the game goes on, because the point is to know it next time.
+
+#### `components/music/LearnPanel.tsx`
+
+The Learn folder: a shelf of music books. Five teach, one thing to a lesson, the sixth is the hymnal, and a ribbon marks where you have got to. Opening a book shows its contents page. Below the shelf are two games. Asked for on 22 December 2026: fun and educational, and like music as it has always been learnt, from a book on a stand.
+
+Everything is in the app itself, so it works with no signal, and how it has gone stays on this phone (lib/music/practice-store.ts). Nothing is locked: a person who already reads music goes straight to the hymns.
 
 #### `components/music/Listen.tsx`
 
@@ -1400,15 +1424,25 @@ Listen: the media player, its playlists and the calming sounds, moved here from 
 
 THE FILES THEMSELVES DID NOT MOVE. Music somebody saved is still in their device library (lib/localMedia.ts), so My Files still lists it and still plays any one file with its own Play button; this room is where it is played as music, in order, with the full player. Music added here is saved to the same place, so it shows up in both.
 
+#### `components/music/Metronome.tsx`
+
+The metronome that stands by the music. It is the speed control: slide the weight on its rod, as on a clockwork one, up for slower and down for faster. It swings in time while the music plays. The arrow keys, − and + do the same.
+
 #### `components/music/MusicRoom.tsx`
 
 The Music room: for everybody who sings, plays, or only listens.
 
-Asked for on 4 October 2026. Four folders, one per job:
+Asked for on 4 October 2026. Six folders, one per job:
 
-Listen the media player, playlists and calming sounds, moved here from My Files (which keeps a Play button on each file) Tuner which note you are singing or playing, and how far off Conductor a metronome that beats the pattern a conductor's hand draws Pieces a photo of a page made clean, and a score file played part by part so a singer can learn theirs Play a keyboard; with Advanced, chords in any key and a beat maker (asked for on 5 October 2026.)
+Listen the media player, playlists and calming sounds, moved here from My Files (which keeps a Play button on each file) Tuner which note you are singing or playing, and how far off Conductor a metronome that beats the pattern a conductor's hand draws Pieces a photo of a page made clean, and a score file played part by part so a singer can learn theirs Play a keyboard; with Advanced, chords in any key and a beat maker (asked for on 5 October 2026.) Learn lessons, hymns and games at the piano, on the sheet itself (asked for on 22 December 2026)
 
 EVERYTHING HAPPENS ON THE PHONE. Nothing in this room talks to the church's database or to anybody else: the microphone is measured and thrown away, a photo is straightened on the phone, a score is read on the phone, and what is kept is kept on the phone. tests/the-music-room.mjs holds that line.
+
+#### `components/music/MusicStage.tsx`
+
+The way into each part of the Music room: six bright tiles, each with a thing that moves as the real one does while it is in use: the record turns, the fork rings, the baton beats. Asked for on 22 December 2026, in place of a list of folders: something alive, that nobody has to read.
+
+It is still six buttons with their names under them, in the order and with the ids every link into the room uses (?room=tuner).
 
 #### `components/music/PageScanner.tsx`
 
@@ -1426,25 +1460,47 @@ THE PHOTO PICKER, NOT THE CAMERA. A plain image input lets somebody take a pictu
 
 The Pieces folder: the choir's music, kept on this phone. Two kinds:
 
-a clean page, made from a photo by the scanner (components/music/PageScanner) a score, opened to see and hear every part (ScoreView): a MusicXML file, or a PDF from a notation program, read on the phone (lib/music/pdf-read.ts)
+a clean page, made from a photo by the scanner (components/music/PageScanner) a score, opened to see and hear every part (ScoreView): a MusicXML file, or a PDF: from a notation program, read exactly (lib/music/pdf-read.ts), or a scan, read from its picture (lib/music/picture-read.ts)
 
-Kept in the room's own store (lib/music/pieces.ts), apart from My Files. A saved score is checked again every time it is opened, exactly as when it was first chosen: what is on the phone is trusted no more than a new file. A PDF is kept as itself and read again each time.
+Kept in the room's own store (lib/music/pieces.ts), apart from My Files. A saved score is checked again every time it is opened, exactly as when it was first chosen: what is on the phone is trusted no more than a new file. A PDF is kept as itself and read again each time; a scan, which takes seconds a page, is read once and what was seen is kept beside it.
 
 #### `components/music/PlayPanel.tsx`
 
 The Play folder: somewhere to make music, not only learn it.
 
-Asked for on 5 October 2026.. Simple is a keyboard: an octave to pick out a tune, played by touch, several keys at once. Advanced adds a choice of sound, chord buttons in the keys a church sings in, and a beat maker: sixteen steps of bass drum, snare and hi-hat, kept on the phone.
+Asked for on 5 October 2026.. Simple is a band to play with (components/music/Band.tsx, 22 December 2026) and a keyboard: an octave to pick out a tune, played by touch, several keys at once. Advanced adds a choice of sound, chord buttons in the keys a church sings in, and a beat maker: sixteen steps of bass drum, snare and hi-hat, kept on the phone.
 
 One audio clock for the whole folder, opened by the first tap (an iPhone allows nothing else), closed when the folder is left or the phone locks, and closed again after half a minute of quiet so it never runs in a pocket.
 
+#### `components/music/PlayerPanel.tsx`
+
+The full player: a record player (or a video's picture), the transport, and underneath it, in tabs, the things you choose from. Its parts are the rail's own (components/PlayerBar.tsx), and both drive the same element.
+
+#### `components/music/Practice.tsx`
+
+Practising a piece, on an instrument rather than in a program (asked for on 22 December 2026): bright, round and flat, and it moves when it is played. From the top down:
+
+the paper the sheet, lit by a lamp where the music has got to the metronome its weight is the speed three big buttons Listen, Learn (it waits for you), Play (in time). Press one to begin, press it again to stop the candles lit by right notes; each brings another voice in the tuning fork gives a singer the first note Sing the keys go away and the phone listens; what you sing is drawn over the notes as a pencil line
+
+THE TEACHER WAITS UNTIL THE END. While music plays in time only the notes caught are inked in; what was missed or wrong is ringed in red pencil after the last bar, because a correction in the middle of a line takes the eyes off it (docs/MUSIC-RESEARCH.md). The ear hears a wrong key at once anyway.
+
+#### `components/music/PracticeKeyboard.tsx`
+
+The piano under the sheet: as many keys as the piece needs, the ones to press lit from the front, a wrong one crossed for a moment. A key goes down when it is pressed, as ivory does. Several fingers play several notes. It scrolls itself to the notes that come next, because a finger on it is playing and cannot also be scrolling.
+
 #### `components/music/ScoreView.tsx`
 
-A score to learn a part from: every line of a MusicXML file, drawn as notes on a strip (higher notes higher, longer notes longer) and played by the phone, with your own part louder, any part silent, at any tempo, from any point you tap.
+A score to learn a part from: its sheet, or every line drawn as notes on a strip (higher notes higher, longer notes longer), played by the phone, with your own part louder, any part silent, at any tempo, from any point you tap.
 
-NOT PRINTED NOTATION, AND THAT IS A DECISION WITH A REASON. Drawing real staves, clefs and beams needs an engraving library, and the one built for the web (OpenSheetMusicDisplay) brings 82 packages, a megabyte and a half of code, and evaluated code this app's security rules forbid (docs/MUSIC-RESEARCH.md). A singer learning a part needs to hear it and see where it goes; the printed page is what the scanner is for.
+THE SHEET CAME LATER, AND WHY. Until 22 December 2026 there was only the strip: the library that draws notation brought 82 packages then. Its third version does not (docs/MUSIC-RESEARCH.md), and a PDF is its own sheet. The strip stays, a tap away: it shows one part against the others, which a person who does not read music can follow, and it needs no download.
 
 Everything a person wrote into the file (titles, part names) reaches the screen as text, never as markup.
+
+#### `components/music/SheetMusic.tsx`
+
+Real sheet music on the screen, with the music moving on it: a line where playing has got to, and a mark on each note played. The sheet is either the PDF somebody opened, its own pages, or notation drawn for a MusicXML score (lib/music/engrave.ts). What moves uses only the map both give (lib/music/sheet-map.ts).
+
+The line is moved by hand every frame, never through React, so a page of a thousand notes stays smooth on an old phone.
 
 #### `components/music/SingTheNote.tsx`
 
@@ -1469,6 +1525,20 @@ The Tuner folder: the note you are singing or playing, how far off it is, and a 
 The microphone is opened by lib/music/tuner.ts only after the round button is tapped, and released on a second tap, on leaving this folder, and when the phone locks. What it hears is measured on the phone and thrown away.
 
 LET THE DESIGN SPEAK (15 October 2026). The owner. So the folder is a dial with the note in it and one round button, and every setting is a line of its own: the starting note, and the concert pitch, which opens when tapped. Nothing was taken away. And the same day, "make it more convenient to ALL devices": on a tablet or a computer the dial sits beside its settings, or beside Sing the note, so nothing is scrolled to. Concert pitch still plays the new A at every change (the owner, 4 October 2026.), and can still take its A from the organ or piano in the room.
+
+#### `components/music/TunerStrings.tsx`
+
+The Tuner's stripes and its strings.
+
+THE STRIPES run to the left while the note is low and to the right while it is high, slower the nearer it is, and stand still when it is right: what a strobe tuner has shown since the 1930s, because an eye sees a crawl long before it sees a needle move by a hair.
+
+THE STRINGS are the instrument's own. Play one and the tuner finds which it is; tap one to hear its note and tune only that. A tuned string is ticked.
+
+#### `components/study/StudyBible.tsx`
+
+The Bible beside the notes: read a chapter, tap verses, put them on the page, say them from memory.
+
+The words come from lib/study/bible.ts, which reads them from the app's own files. This panel is fetched the first time somebody presses Bible (StudyRoomEditor), so nobody pays for it before that. What is read stays on this device: the place is kept only until the tab is closed, under the person's own id, so a shared tablet does not show the next person where the last one was reading.
 
 #### `components/study/StudyBoardTools.tsx`
 
@@ -2238,11 +2308,25 @@ The Music room's sound: one place that opens the audio clock, schedules ahead of
 
 NOTHING IS DOWNLOADED. The click and the voice are made by oscillators on the phone, so the room works with no signal and sends nothing anywhere.
 
+#### `lib/music/band.ts`
+
+The Band (Play): four players who keep time, and ten bells to ring over them. Asked for on 22 December 2026, to be fun for somebody who plays nothing.
+
+THE BELLS CANNOT BE WRONG. They are the five notes of the key's pentatonic scale, twice over, and every chord the band plays is built in the same key, so nothing a person rings can clash. Why this and not points or a contest: docs/MUSIC-RESEARCH.md.
+
+A tune is where each bell was rung in four bars. No sound is recorded.
+
 #### `lib/music/beat.ts`
 
 The conductor's beat: when each click falls, which beat of the bar it is, and where the baton is between them. Pure functions, no browser, so tests/the-music-room.mjs runs them.
 
 WHY THE CLICKS ARE SCHEDULED, NOT TIMED. A browser timer (setTimeout) can fire tens of milliseconds late whenever the phone is busy, and a metronome that wanders by that much is worse than none: a choir hears it at once. The Web Audio clock does not wander. So a cheap timer wakes every 25 ms and hands the audio clock every click due in the next tenth of a second, each at its exact time ("A tale of two clocks", web.dev/articles/audio-scheduling). `due` below is that hand-over, written so it can be tested.
+
+#### `lib/music/choir.ts`
+
+A hymn as a choir sings it: soprano, alto, tenor and bass.
+
+A hymnal prints four voices on two staves and names none of them. Mostly the two on a staff share a stem, so to a reader of print they are one part that plays two notes. Nobody could hear their own line, and the lowest line was a few stray notes, which also made the key come out wrong. Where a piece is plainly written that way, it is taken apart here. Any other piece is left exactly as it was read.
 
 #### `lib/music/computer-keys.ts`
 
@@ -2252,6 +2336,14 @@ Asked for on 15 October 2026. On a phone a note is tapped; on a computer it can 
 
 The keys are read by where they sit (KeyboardEvent.code), not by the letter they print, so a French or German keyboard plays the same shape.
 
+#### `lib/music/engrave.ts`
+
+Drawing a MusicXML score as real sheet music, with OpenSheetMusicDisplay (BSD-3-Clause). Loaded the first time a sheet is drawn and never before: it is a download of its own that nobody else fetches.
+
+It was looked at on 4 October 2026 and left out, for its 82 packages and for code built from strings, which the security policy forbids. Version 3 brings no install scripts and a dozen small packages, and its two such places are fallbacks for browsers older than this app supports (docs/MUSIC-RESEARCH.md). The policy is unchanged, and the walk tests/e2e/practice.js fails if the browser reports it broken.
+
+It is only ever given a parsed document, never text: text could be taken for a web address and fetched.
+
 #### `lib/music/explain.ts`
 
 What a score says about itself, in words a choir can use: how fast and in what time, which key, where it is loud and where soft, how high and low each part goes and where its hardest leap is, the words it sings, and one or two sentences on the piece's character.
@@ -2259,6 +2351,28 @@ What a score says about itself, in words a choir can use: how fast and in what t
 Asked for on 6 October 2026.. Everything here is read from the score's own markings, on the phone. The character sentence is put together from those markings (tempo, key, loud and soft), not from listening to the music or from any service: it says what the composer wrote, in plain words, and no more than that.
 
 Pure: a Score in, an Explanation out. tests/the-music-room.mjs holds it.
+
+#### `lib/music/games.ts`
+
+The Learn folder's two games: what each asks, and whether the answer is right. Pure, with the dice handed in, so tests/practice.mjs plays them.
+
+Neither has a clock or a life to lose. They end when the round does.
+
+#### `lib/music/hymns.ts`
+
+Twelve hymns to work towards, in the Music room's own short notation (lib/music/tunes.ts), four voices each where the setting has four.
+
+From the Open Hymnal Project (openhymnal.org), which marks each of these scores, words, tune and setting, as public domain; the newest setting (Be Thou My Vision, Mark Hamilton Dewey, 2007) was released to the public domain by its arranger. Converted on 22 December 2026 from the project's ABC edition: first verse only, notes unchanged. tests/practice.mjs checks every voice of every one adds up, bar by bar.
+
+#### `lib/music/key-sound.ts`
+
+The sound of a key pressed on the screen's piano: starts under the finger, dies when it lifts. One audio clock, opened by the first press (a phone lets sound start only inside a tap) and closed when the screen is left.
+
+#### `lib/music/lessons.ts`
+
+The Learn folder's lessons: five short books, from finding middle C to playing a hymn. Each lesson teaches ONE thing, says it in a sentence or two, and is a few bars long, so it can be finished in a minute and done again.
+
+Written for this app, or tunes so old nobody owns them. Every one is checked by tests/practice.mjs: each hand adds up, bar by bar.
 
 #### `lib/music/metronome.ts`
 
@@ -2268,7 +2382,7 @@ The conductor's metronome: clicks on the audio clock, and where the baton is for
 
 Reading a MusicXML score into lines a choir can practise: each voice of each part, as notes on a timeline, with its lyrics and the tempo.
 
-MusicXML is the score format every notation program exports (MuseScore, Finale, Sibelius, Dorico). Only the partwise form is read, which is what they all write by default. What is read is what practising a part needs: pitches, lengths, voices, ties, the first verse's lyrics, the tempo; and, since 6 October 2026, what explaining the piece needs (lib/music/explain.ts): the key, the time, where each bar starts, the tempo's words, and the loud and soft markings. Slurs and the rest of the engraving are not read.
+MusicXML is the score format every notation program exports. Only the partwise form is read, which is what they all write by default. What is read is what practising a part needs: pitches, lengths, voices, ties, the first verse's lyrics, the tempo; and, since 6 October 2026, what explaining the piece needs (lib/music/explain.ts): the key, the time, where each bar starts, the tempo's words, and the loud and soft markings. Slurs and the rest of the engraving are not read.
 
 REPEATS ARE PLAYED ONCE, straight through. Following repeat signs, voltas and D.C. al Fine correctly is a project of its own; the room says so.
 
@@ -2280,19 +2394,53 @@ Notes, frequencies and cents: the arithmetic every tool in the Music room shares
 
 Equal temperament, the tuning a piano, a keyboard and every tuner app assume: each semitone is the twelfth root of two, and A above middle C is the reference, 440 Hz unless a choir tunes to something else (some baroque groups use 415, some orchestras 442).
 
+#### `lib/music/page-net-numbers.ts`
+
+The page reader's numbers (lib/music/page-net.ts): made by training, not by hand. docs/MUSIC-RESEARCH.md says how, and on what.
+
+#### `lib/music/page-net.ts`
+
+The small network that marks the symbols in a strip of music (lib/music/page-read.ts cuts the strips). Plain arithmetic on arrays: about 53,000 numbers, no library, no WebAssembly, no graphics card.
+
+Its shape: two steps that each halve the picture, then nine rounds that look a little farther each, then for every cell of four by four pixels and every kind of symbol, how sure it is that one stands there, and exactly where in the cell. The numbers are in lib/music/page-net-numbers.ts.
+
+#### `lib/music/page-pdf.ts`
+
+Photographed pages, put together as one PDF: each page a picture and nothing else. A scan is kept this way so that the room treats it like any other PDF: the same pages on the screen, the same line that follows the music. PDF is a text format; what is written here is the least of it that is valid.
+
+#### `lib/music/page-read.ts`
+
+Reading the notes on a picture of a page: a scan, or a photo made flat by lib/music/page-scan.ts. The answer is the same kind of ink a PDF gives (lib/music/pdf-ink.ts), so lib/music/pdf-score.ts turns it into notes with the rules it already has. Nothing leaves the phone.
+
+HOW. 1. `findPageStaves` looks for five dark lines the same distance apart, and follows them across the page, so a page that is a little crooked or curled is still followed. 2. Each staff is cut out as a strip, straightened, ten pixels to a space. 3. A small network marks the middle of every symbol in the strip (lib/music/page-net.ts). It was taught on made-up music (docs/MUSIC-RESEARCH.md says how), and runs as ordinary arithmetic: no WebAssembly, no code from strings, no server. 4. `inkOf` puts what it marked back together as heads, stems and bars.
+
+THE PICTURE IS UNTRUSTED, like the PDF: its size, its staves and its marks are capped, so a hostile picture can be refused but never hang the room.
+
 #### `lib/music/page-scan.ts`
 
 Turning a photo of a page of music into a clean page: straightened, cropped to the paper, and made black on white so it reads on a phone in a dim church.
 
-HOW. The person drags four corners onto the corners of the paper (the room starts them just inside the photo's edges). The four points define a perspective map from the flat page to the photo; every pixel of the clean page is looked up through it (`warp`). Then each pixel is compared with the average brightness around it (`clean`): ink is darker than the paper near it, whatever the lighting, so a shadow across the page does not turn into a black band the way a single threshold would.
+HOW. The person drags four corners onto the corners of the paper (the room puts them where it sees the paper, or just inside the photo's edges). The four points define a perspective map from the flat page to the photo; every pixel of the clean page is looked up through it (`warp`). Then each pixel is compared with the average brightness around it (`clean`): ink is darker than the paper near it, whatever the lighting, so a shadow across the page does not turn into a black band the way a single threshold would.
 
 Pure arithmetic on pixel arrays: no browser, no library, nothing sent anywhere. tests/the-music-room.mjs runs it.
+
+#### `lib/music/page-worker.ts`
+
+The page reader's own thread, so that the screen keeps moving while a page is read. It is given a picture as grey levels and answers with what it saw. It asks for nothing and sends nothing anywhere else.
+
+#### `lib/music/pdf-fonts.ts`
+
+The music fonts that are not SMuFL, said in SMuFL's codes, so that one reader (lib/music/pdf-score.ts) reads the page whichever program engraved it.
+
+The Feta fonts, later called Emmentaler, give every symbol a name, the same names since 2005: "noteheads.s2" is a filled notehead, "rests.3" an eighth rest. The PDF carries the names, so nothing is guessed.
+
+A font is only ever translated by its own name. A font this file does not know is left as it is: text stays text, and never becomes notes by accident.
 
 #### `lib/music/pdf-ink.ts`
 
 A music PDF's ink: every music symbol, every word, every straight line and every filled shape, with where it sits on the page. The first half of reading a PDF score on the phone; lib/music/pdf-score.ts turns the ink into notes.
 
-Chosen by the owner on 6 October 2026, from four ways of turning a PDF into notes: "Read music PDFs on phone". The PDFs that notation programs export (MuseScore, Dorico, and others that use a SMuFL music font) are not pictures: each notehead, clef and rest is a character of the music font, at an exact place, and every staff line, stem and beam is drawn as a line or a shape. Reading those back is exact, needs no AI and nothing leaves the phone. A scan or a photo saved as a PDF has none of this, and is said so.
+Chosen by the owner on 6 October 2026, from four ways of turning a PDF into notes: "Read music PDFs on phone". The PDFs that notation programs export (those that use a SMuFL music font, and the ones lib/music/pdf-fonts.ts knows) are not pictures: each notehead, clef and rest is a character of the music font, at an exact place, and every staff line, stem and beam is drawn as a line or a shape. Reading those back is exact, needs no AI and nothing leaves the phone. A scan or a photo saved as a PDF has none of this, and is said so.
 
 THE PDF IS UNTRUSTED. It is opened by Mozilla's pdf.js (Apache-2.0), in its worker, which runs under the site's own security policy: no code built from strings (pdf.js 6 has none left to build; tests/the-music-room.mjs reads its files to keep it so) and no WebAssembly (turned off below). Its fonts are never installed into the page and nothing is fetched. Pages, symbols and lines are capped, so a hostile file can make the room say no, never hang it.
 
@@ -2306,9 +2454,13 @@ pdf.js reads the file in a worker. The build gives the worker its own file on th
 
 From a music PDF's ink (lib/music/pdf-ink.ts) to a Score the room can play and explain: staves, clefs, keys, times, notes, rhythms, voices, ties, words, loudness and tempo.
 
-Chosen by the owner on 6 October 2026, after being told plainly that no reader of printed music is perfect, the paid ones included. This one reads the PDFs that notation programs export with a SMuFL music font (MuseScore, Dorico and others): there, every symbol is a known character at an exact place, so the reading is geometry, not guesswork. How well it does is measured, not assumed: tests/the-music-room.mjs reads PDFs MuseScore made from scores whose notes are known, and counts what it gets right.
+Chosen by the owner on 6 October 2026, after being told plainly that no reader of printed music is perfect, the paid ones included. This one reads the PDFs that notation programs export with a music font it knows (SMuFL, or one in lib/music/pdf-fonts.ts) or with its symbols drawn as outlines it knows: there, every symbol is at an exact place, so the reading is geometry, not guesswork. How well it does is measured, not assumed: tests/the-music-room.mjs reads PDFs engraved from scores whose notes are known, and counts what it gets right.
 
-What it does not read yet, and says so: tuplets, repeats (it plays straight through, as the MusicXML reader does), lyrics beyond the first verse, cross-staff notes, and the fonts of programs that do not use SMuFL (older Sibelius and Finale). Grace notes are left out on purpose: they take no time of their own.
+What it does not read yet, and says so: repeats (it plays straight through, as the MusicXML reader does), lyrics beyond the first verse, cross-staff notes, and older music fonts with a layout of their own. Grace notes are left out on purpose: they take no time of their own.
+
+#### `lib/music/picture-read.ts`
+
+Reading the notes on the pages of a PDF that is only pictures: a scan, or photos put together by lib/music/page-pdf.ts. Each page is drawn by pdf.js and read by lib/music/page-read.ts on a thread of its own, two at a time where the phone has room, so the screen never stops. Nothing leaves the phone. What was read is kept beside the piece (lib/music/pieces.ts), so a piece is read once.
 
 #### `lib/music/pieces.ts`
 
@@ -2330,6 +2482,20 @@ The Play folder's arithmetic: the keyboard's keys, the chords of a key, and the 
 
 Asked for on 5 October 2026: a place, simple first and Advanced when wanted. Simple is a keyboard; Advanced adds chord buttons in any key and a beat maker.
 
+#### `lib/music/practice-store.ts`
+
+How practice has gone, kept on this phone and nowhere else: a best score, a last score and a count for each piece. A convenience: a phone that will not keep it (private browsing) still practises.
+
+#### `lib/music/practice.ts`
+
+Practising a piece: what is to be played, and how it went. Pure rules, no browser and no sound, so tests/practice.mjs plays whole pieces through them.
+
+Two ways to practise, as a teacher would sit beside you:
+
+LEARN waits. The next notes light up, and the music moves on only when every one of them has been played. No clock. PLAY keeps time. The music does not wait, and each note is judged when its moment has gone: right, missed, or not in the music.
+
+A note may come from the keys on the screen, a computer's keyboard, or the microphone. The microphone hears one note at a time and cannot tell a man's voice from the octave above, so a heard note counts in any octave and is never marked wrong: only a pressed key can be.
+
 #### `lib/music/score-file.ts`
 
 Opening a score file somebody chose: the one way into lib/music/musicxml.ts from a browser. Checks the kind and size first, unzips a .mxl (lib/music/zip.ts), parses with the browser's own XML parser, and hands the tree to readScore. A PDF goes to lib/music/pdf-read.ts, loaded only then. Every refusal is a sentence a person can act on.
@@ -2337,6 +2503,20 @@ Opening a score file somebody chose: the one way into lib/music/musicxml.ts from
 #### `lib/music/score-player.ts`
 
 Playing a score's voices so a singer can learn theirs: every line at once, or one alone, or one louder than the rest, at any tempo, from any point. The notes are sung by the phone (lib/music/audio.ts), scheduled ahead on the audio clock the same way the metronome's clicks are.
+
+#### `lib/music/sheet-map.ts`
+
+Where the music is on the sheet: from a moment in the piece to a place on the page, and back. Pure arithmetic, no browser, so tests/practice.mjs runs it.
+
+Two kinds of sheet give one map. A PDF's comes from reading its print (lib/music/pdf-score.ts, PdfPlaces); a MusicXML score's from the notation drawn for it (lib/music/engrave.ts). Everything that moves on the sheet, the line that follows the music and the marks on right and wrong notes, uses only this.
+
+#### `lib/music/shelf.ts`
+
+The "Try these" shelf in Pieces: real music in the public domain, from one page of a hymn to eleven pages of Handel, and two scans of old paper. They are files in public/music/, with their sources in CREDITS.txt there, opened by exactly the code that opens anybody's own file. Fetched when tapped, and not kept for use without signal until then: somebody on prepaid data does not pay for music they never opened (scripts/offline-files.mjs).
+
+#### `lib/music/sideways.ts`
+
+Turning the Music room on its side from a button, for a phone whose own rotation is locked. A browser allows it only full screen, or in the installed app; an iPhone does not allow it at all, and there the person turns the phone. The layout itself is only CSS (app/globals.css, THE ROOM ON ITS SIDE) and follows the phone however it was turned.
 
 #### `lib/music/sing-the-note.ts`
 
@@ -2346,6 +2526,32 @@ Asked for on 14 October 2026, then. Made simpler on 15 October 2026. So a note s
 
 WHAT IS JUDGED. Not the first thing heard. A singer scoops into a note, wobbles on it, and takes a moment to settle, so a sung note counts once it has been held for HOLD_MS. Its pitch is the middle (the median) of the tuner's own readings over that time, leaving out the first SETTLE_MS of the scoop: a vibrato's swings either side cancel, and one stray reading cannot move a median. A hit is that pitch within the tolerance of the note asked for, in the same octave: C3 is not C4, however well it is sung.
 
+#### `lib/music/sparks.ts`
+
+Motion that answers what somebody just played: a small note leaves a right key or a bell, and stars throw a handful when a piece is done.
+
+WHY SO LITTLE OF IT (docs/MUSIC-RESEARCH.md, "Why things move"). Motion that answers a success makes people want to go on; the same motion turned up loud made them feel less able. So:
+
+it answers the player a wrong key throws nothing, and nothing falls it is short under half a second, a last handful a little longer it stays off the music a note rises over the keys, never over the page it cannot be in the way nothing it draws can be pressed or is read out, and nothing already on the screen changes place
+
+Somebody who has asked their device for less movement gets none of it.
+
+#### `lib/music/strings.ts`
+
+Tuning a stringed instrument: which string is sounding, which way to turn its peg, and when it may be ticked off. Pure arithmetic, no browser, so tests/the-music-room.mjs runs it.
+
+#### `lib/music/timing.ts`
+
+When a note was really played, and whether it was in time and in tune. Pure arithmetic, no browser, so tests/practice.mjs runs it.
+
+A computer schedules a sound and the ear hears it later: a few thousandths of a second from a wire, a fifth of a second or more from a Bluetooth speaker. Somebody playing with what they HEAR was marked late for it. Two things put that right. The browser says how long its sound takes to come out, where it knows (soundDelay). What it does not know is learned from the player: when every note is late by the same amount, that is the speaker or the player's own steady feel, so the next notes are judged from there.
+
+#### `lib/music/today.ts`
+
+Today's mix: three short things, one after another, instead of one thing over and over. Something to wake the ear, something learnt before that has gone weakest, and something new. Why a mix: docs/MUSIC-RESEARCH.md.
+
+It is worked out from the day and from what is already kept on this phone, so nothing new is kept about anybody and the mix is the same all day. There is no count of days in a row, on purpose: somebody who comes back after a month has lost nothing.
+
 #### `lib/music/tuner.ts`
 
 The tuner: listen through the microphone and say which note is sounding and how far off it is.
@@ -2353,6 +2559,16 @@ The tuner: listen through the microphone and say which note is sounding and how 
 THE MICROPHONE, AND WHAT HAPPENS TO WHAT IT HEARS. It is opened only when somebody presses Start, and the browser asks them first. The sound is measured on the phone, a few thousand samples at a time, and thrown away: nothing is recorded, kept or sent anywhere. The microphone is released (the browser's recording light goes off) the moment they press Stop, leave the room, or the phone locks or switches apps.
 
 THE PITCH is found by the McLeod pitch method ("A smarter way to find pitch", McLeod and Wyvill, 2005), through pitchy (MIT, github.com/ianprime0509/pitchy), on every frame. What to show from those readings (which window, when a note has changed, how steady to hold the needle) is lib/music/pitch-tracker.ts, reworked on 6 October 2026 to be quicker on a change of note and steadier on a held one.
+
+#### `lib/music/tunes.ts`
+
+A short way to write music down, and the MusicXML it stands for.
+
+The lessons (lib/music/lessons.ts) and hymns (lib/music/hymns.ts) are kept in it: small enough to live in the app and work with no signal, and turned into an ordinary MusicXML score so they are drawn, played and practised by the same code as a file somebody opens.
+
+C4:1 middle C for one quarter note (F#4 a sharp, Bb3 a flat) C4+E4+G4:2 a chord r:1 a rest C4:3~ tied to the next | a barline
+
+Words: one syllable to a note, "-" joining on to the next, "*" for a note that carries the syllable before it on.
 
 #### `lib/music/zip.ts`
 
@@ -2623,6 +2839,14 @@ Pure functions only, so tests/the-plan-sets-the-allowance.mjs can hold every sen
 #### `lib/starter-kit.ts`
 
 *No header comment.*
+
+#### `lib/study/bible.ts`
+
+The Bible, beside the notes in the Study Room.
+
+THE WORDS ARE IN THE APP. public/bible holds two whole translations as plain files, one a book, so reading asks no other company for anything and nobody outside learns what somebody reads. Both are in the public domain (docs/BIBLE-TEXTS.md says where they come from and what their owners ask). Nothing about what is read leaves the device, or is kept anywhere but on it.
+
+A chapter is its verses in order: chapter[0] the words above verse 1 (a psalm's title), chapter[16] verse 16. In a verse "\n" starts a paragraph and "\t" a line of poetry. A verse this translation does not have is ''.
 
 #### `lib/study/blob-source.ts`
 
@@ -2990,6 +3214,18 @@ WHY THIS EXISTS, AND IT IS NOT A PREFERENCE. Every @blocksuite package's `export
 
 Every package also ships a complete, compiled `dist` with .js and .d.ts. So both problems have one answer: resolve @blocksuite to dist. This file computes that mapping from each package's own exports map rather than guessing the layout -- which matters, because a handful of subpaths do not mirror it (`@blocksuite/affine-gfx-turbo-renderer/painter` is a worker file, not a directory).
 
+#### `scripts/build-bible.mjs`
+
+Makes public/bible/ from the USFM files eBible.org publishes.
+
+node scripts/build-bible.mjs web=<folder of .usfm> kjv=<folder of .usfm>
+
+Run by hand when a text is updated, never in a build: the files it writes are in the repository, so a church's copy needs nobody's server to open one.
+
+THE WORDS ARE NOT TOUCHED. Both texts are in the public domain, and the World English Bible's name is a trademark whose owner asks one thing: change the text and call it something else. So this keeps every word and mark, and leaves out only what is not the text: footnotes, cross-references, Strong's numbers, printed paragraph signs, and the headings editors add. tests/the-bible-beside-the-notes.mjs pins a digest of what it writes.
+
+One file a book: { n: name, c: [chapter, ...] }, a chapter being its verses in order, chapter[0] the words above verse 1 (a psalm's title). Inside a verse "\n" starts a new paragraph and "\t" a new line of poetry. `h`, where there is one, is the words above a later verse: { "119:9": "BETH" }.
+
 #### `scripts/check-links.mjs`
 
 Does every resource on the shelf still open?
@@ -3105,6 +3341,14 @@ Writes the list of files the app needs to work with no signal, once per build, f
 WHY THIS FILE EXISTS. The worker used to keep the pages and nothing else. The code those pages run was kept only once something had asked for it, so a phone kept exactly what its owner happened to open while online. Measured on 16 October 2026 with the server stopped, after opening Home and the Church online: 10 of 27 screens opened. Three showed "Beacon needs a fresh copy" because a piece of their code had never been fetched, fourteen showed "You're offline" or nothing, and the Tuner, the Conductor, Pieces and Play all failed, because each is loaded only when its folder is opened. An app that says it works offline has to keep its code before it is asked for.
 
 Nobody can write that list by hand: the bundler names the files and splits them differently on every build. So the bundler writes it, from what it knows about every chunk:
+
+#### `scripts/pdf-decoders.mjs`
+
+Puts pdf.js's picture decoders where the app itself serves them.
+
+WHY. Most scanned PDFs hold their pages the way a fax does (CCITT or JBIG2), and some as JPEG 2000. pdf.js unpacks those with WebAssembly, which this app's security policy does not allow (next.config.mjs), and when it cannot, it draws the page BLANK and says nothing. Found on 23 December 2026 with an old hymnal page: white paper in the Library and in the Music room alike.
+
+pdf.js ships the same decoders as plain JavaScript for exactly this. They are copied out of the installed package into public/pdfjs/ before every build and every dev server, so they are always the version the reader expects, and lib/pdfjs.ts says where they are. A phone fetches one the first time it opens a PDF that needs it, from this site and nowhere else. The policy is not touched.
 
 #### `scripts/refresh-docs.mjs`
 

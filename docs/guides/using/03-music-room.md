@@ -23,7 +23,7 @@ Play there is a tick box, **Advanced settings**, that opens the rest. It is off
 until you tick it, the phone remembers it, and unticking it puts that folder
 back exactly as it was.
 
-![Listen and Tuner on a phone.](../../screenshots/complete/phone-guide-music-1-listen.jpg) ![](../../screenshots/complete/phone-guide-music-2-tuner.jpg)
+![Listen and Tuner on a phone.](../../screenshots/complete/phone-guide-music-1-listen.jpg) ![](../../screenshots/complete/phone-guide-music-3-tuner.jpg)
 
 ## Listen: your music, your playlists, calming sounds
 
@@ -228,7 +228,7 @@ stops listening.
 
 ## Conductor: a steady beat, and the conductor's hand
 
-![The Conductor on a computer: the pattern for four beats, numbered where the hand falls.](../../screenshots/complete/computer-guide-music-3-conductor.jpg)
+![The Conductor on a computer: the pattern for four beats, numbered where the hand falls.](../../screenshots/complete/computer-guide-music-4-conductor.jpg)
 
 1. Open **Conductor** and choose the beats in a bar: **2**, **3**, **4** or
    **6**. The drawing shows the pattern a conductor's hand makes, numbered
@@ -261,14 +261,24 @@ Tick **Advanced settings** under **Sound the clicks**.
 
 ## Pieces: the choir's music, on the phone
 
-**Pieces** keeps the music your choir sings, in two kinds.
+**Pieces** keeps the music your choir sings.
 
-**A printed page, made clean.**
+**Try these** is a shelf of six pieces, from *Amazing Grace* to a chorus for
+choir and orchestra. Tap one to hear and see what the room can do.
+
+**A printed page, that plays.**
 
 1. Tap **Scan a page** and choose a photo of the printed page.
-2. Drag the four dots onto the four corners of the paper.
+2. The app puts four dots on the corners of the paper. Drag any that is out.
 3. Tap **Make a clean page**. The page is straightened, cropped to the paper,
    and turned black on white, even with a shadow across it.
+4. Give it a name. For a piece of several pages, tap **Add the next page**.
+5. Tap **Keep this page**, then **Read its notes and play**. The phone shows how
+   far it is, and then it plays like any score. This takes some seconds a page,
+   once.
+
+A sharp photo, straight from above and in good light, is read best. The app
+tells you to check it against the page, and how many bars did not add up.
 
 Only the clean page is kept, never the photo, so nothing the camera wrote into
 the photo (such as where it was taken) is kept either.
@@ -277,8 +287,8 @@ the photo (such as where it was taken) is kept either.
 
 1. Tap **Open a score or PDF** and choose either:
    - a MusicXML file (`.musicxml`, `.xml` or a compressed `.mxl`), which
-     MuseScore, Sibelius, Finale and Dorico all save; or
-   - a **PDF that a notation program made**, such as MuseScore or Dorico. It is
+     every notation program saves; or
+   - a **PDF that a notation program made**. It is
      read note by note on the phone: the notes and rhythms of every part, the
      key, time and tempo, ties, two voices on one staff, the words, and the
      loud and soft markings.
@@ -303,11 +313,10 @@ time you open it.
 > **NOTE** · Which PDFs can be read
 >
 > A PDF exported by a notation program carries its notes as exact symbols, and
-> those are read. On 80 Bach chorales made with MuseScore that it had never
-> seen, it read 99.78% of the notes exactly right; on 49 much harder pieces
-> (quartets, piano music, madrigals), 94.5%. A **scanned** PDF, or a photo saved
-> as a PDF, is only a picture, and PDFs from older Sibelius and Finale use their
-> own music fonts: Pieces says so, and keeps them as pages to read from. Repeats,
+> those are read. On 80 Bach chorales that it had never
+> seen, it read 99.78% of the notes exactly right; on 230 public domain hymns,
+> 95.8%. A **scanned** PDF is read as pictures, which takes longer and gets
+> more notes wrong. What cannot be read is kept as pages to read from. Repeats,
 > second verses and grace notes are not read.
 
 **About this piece.** Under the notes, the score explains itself, from its own
@@ -341,13 +350,11 @@ tempo (6/8 is beaten in six, 2/2 in two, 12/8 in four).
 Above the strip it says what it will play, such as *Looping beats 1 to 2, up 2
 semitones*. Unticking Advanced plays the score as written again.
 
-> **NOTE** · A scanned page does not play
+> **NOTE** · Your music stays on your phone
 >
-> Turning a photo of printed music into notes that play needs either a server
-> to send the photo to, or software the app's security rules do not allow on a
-> phone. The project decided to leave it out for now: scanned pages are for
-> reading, and scores play from MusicXML files and from PDFs that notation
-> programs made.
+> The reading is done by the phone itself. No page, photo or note is sent to
+> anybody. Handwritten music, and photocopies that are badly worn, are not read
+> well: a MusicXML file or a PDF from a notation program is always surer.
 
 ## Play: a band, bells, a keyboard and your own beat
 
@@ -368,7 +375,7 @@ Choose the kind of music above the players: *Joyful*, *Gentle*, *Marching* or
 *Clapping*. Your tune stays and moves to the new key. Nothing is scored, and
 nothing is recorded: only where you rang each bell is kept, on this phone.
 
-![Play on a phone: an octave of keys at the choir's concert pitch.](../../screenshots/complete/phone-guide-music-5-play.jpg)
+![Play on a phone: an octave of keys at the choir's concert pitch.](../../screenshots/complete/phone-guide-music-6-play.jpg)
 
 **The keyboard.** An octave of piano keys. Press and hold a key and it sounds
 for as long as you hold it; several fingers play several notes. **Lower** and
@@ -396,7 +403,7 @@ Leaving Play, or locking the phone, stops every sound.
 ## For a choir director: a rehearsal with the room
 
 1. Before the rehearsal, ask a section leader to export each piece from
-   MuseScore as **MusicXML** and send it round. Each singer opens it in
+   its notation program as **MusicXML** and send it round. Each singer opens it in
    **Pieces** and chooses their own part.
 2. At the start, use **Starting note** in the **Tuner** to give the first note,
    and **Tuner** itself for anybody unsure of their pitch.

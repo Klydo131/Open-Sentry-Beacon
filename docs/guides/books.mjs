@@ -90,7 +90,7 @@ export const USING = {
   ],
   footer: 'Hope Beacon · The General Guide to Using It',
   about: 'docs/guides/using/00-about.md',
-  coverPictures: ['docs/screenshots/complete/phone-explorer-home-1-notices.jpg', 'docs/screenshots/complete/phone-guide-music-3-conductor.jpg'],
+  coverPictures: ['docs/screenshots/complete/phone-explorer-home-1-notices.jpg', 'docs/screenshots/complete/phone-guide-music-4-conductor.jpg'],
   parts: [
     {
       title: 'Welcome',

@@ -103,7 +103,10 @@ function publicExtras(root) {
   // licences, not by anybody using the app; icons are kept by the worker's
   // own list. The Bible is 8 MB that most people never open: a book is kept
   // when it is first read, and all of it when somebody asks (lib/study/bible.ts).
-  return out.filter((f) => f !== '/third-party-notices.txt' && !f.startsWith('/icons/') && !f.startsWith('/bible/')).sort();
+  // The Music room's shelf is kept once a piece on it is opened (lib/music/shelf.ts).
+  // Of the PDF reader's picture decoders (scripts/pdf-decoders.mjs) the fax one is
+  // kept, as most scans need it; the large JPEG 2000 one waits until it is used.
+  return out.filter((f) => f !== '/third-party-notices.txt' && !(f.startsWith('/pdfjs/') && !f.includes('jbig2_')) && !f.startsWith('/music/') && !f.startsWith('/icons/') && !f.startsWith('/bible/')).sort();
 }
 
 export class OfflineFilesPlugin {

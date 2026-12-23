@@ -1,8 +1,7 @@
 // Reading a MusicXML score into lines a choir can practise: each voice of each
 // part, as notes on a timeline, with its lyrics and the tempo.
 //
-// MusicXML is the score format every notation program exports (MuseScore,
-// Finale, Sibelius, Dorico). Only the partwise form is read, which is what
+// MusicXML is the score format every notation program exports. Only the partwise form is read, which is what
 // they all write by default. What is read is what practising a part needs:
 // pitches, lengths, voices, ties, the first verse's lyrics, the tempo; and,
 // since 6 October 2026, what explaining the piece needs (lib/music/explain.ts):
@@ -100,8 +99,8 @@ export const LIMITS = {
 
 /** Every dynamic MusicXML names, softest to loudest where it has a place. */
 const DYNAMICS = ['pppp', 'ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff', 'ffff', 'sf', 'sfz', 'sfp', 'fp', 'rf', 'rfz', 'fz', 'sffz', 'pf'] as const;
-/** Words that set a tempo, as a choir's music writes them. */
-const TEMPO_WORDS = /^(grave|largo|larghetto|lento|adagio|adagietto|andante|andantino|moderato|allegretto|allegro|vivace|presto|prestissimo|maestoso|a tempo|tempo i|rit|ritard|ritardando|rall|rallentando|accel|accelerando|slowly|slow|gently|moderately|brightly|joyfully|quickly|fast|lively|steady|reverently|with movement|flowing)\b/i;
+/** Words that set a tempo, as a choir's music writes them; anything else over the music is a verse or a name. */
+export const TEMPO_WORDS = /^(grave|largo|larghetto|lento|adagio|adagietto|andante|andantino|moderato|allegretto|allegro|vivace|presto|prestissimo|maestoso|a tempo|tempo i|rit|ritard|ritardando|rall|rallentando|accel|accelerando|slowly|slow|gently|moderately|brightly|joyfully|quickly|fast|lively|steady|reverently|with movement|flowing)\b/i;
 
 const STEPS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 

@@ -68,6 +68,15 @@ board's old "Helvetica" style uses the device's own sans-serif instead.
 
 ---
 
+## PDF picture decoders
+
+`public/pdfjs/` holds two decoders for scanned pages, copied unchanged from the
+`pdfjs-dist` package by `scripts/pdf-decoders.mjs`: a JBIG2 and fax decoder
+(from PDFium, BSD-3-Clause) and OpenJPEG (BSD-2-Clause), each wrapped by pdf.js
+(Apache-2.0). Their licences are beside them in the same folder.
+
+---
+
 ## BlockSuite — the study room's editor
 
 `components/study/StudyRoomEditor.tsx` assembles BlockSuite's editor following

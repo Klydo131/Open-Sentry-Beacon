@@ -105,6 +105,17 @@ export async function pieceBlob(id: string): Promise<Blob | undefined> {
   return stored.bytes ? new Blob([stored.bytes], { type: stored.mime || '' }) : undefined;
 }
 
+/** What was read from a scan's pages (lib/music/picture-read.ts), kept so that it is read once. `VERSION_READ` goes up when the reader improves. */
+const VERSION_READ = 1;
+const readingOf = (id: string) => `${id}:notes`;
+export async function keepReading(id: string, pages: unknown): Promise<void> {
+  await run('readwrite', (_meta, blobs) => { blobs.put({ version: VERSION_READ, pages }, readingOf(id)); });
+}
+export async function keptReading(id: string): Promise<unknown> {
+  const got = await run<{ version?: number; pages?: unknown }>('readonly', (_meta, blobs) => blobs.get(readingOf(id)));
+  return got?.version === VERSION_READ ? got.pages : undefined;
+}
+
 export async function deletePiece(id: string): Promise<void> {
-  await run('readwrite', (meta, blobs) => { meta.delete(id); blobs.delete(id); });
+  await run('readwrite', (meta, blobs) => { meta.delete(id); blobs.delete(id); blobs.delete(readingOf(id)); });
 }

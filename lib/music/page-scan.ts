@@ -2,7 +2,7 @@
 // to the paper, and made black on white so it reads on a phone in a dim church.
 //
 // HOW. The person drags four corners onto the corners of the paper (the room
-// starts them just inside the photo's edges). The four points define a
+// puts them where it sees the paper, or just inside the photo's edges). The four points define a
 // perspective map from the flat page to the photo; every pixel of the clean
 // page is looked up through it (`warp`). Then each pixel is compared with the
 // average brightness around it (`clean`): ink is darker than the paper near it,
@@ -16,8 +16,8 @@ export type Point = [number, number];
 
 /** A page's shape: A4 and US Letter are both close to 1 : 1.41. */
 export const PAGE_RATIO = 1.414;
-/** Wide enough to read a printed score on a phone, small enough to keep many. */
-export const PAGE_WIDTH = 1240;
+/** 200 dots to the inch on A4: enough for the smallest notes to be read back (lib/music/page-read.ts), small enough to keep many. */
+export const PAGE_WIDTH = 1654;
 
 export interface Pixels {
   width: number;
@@ -31,6 +31,76 @@ export function startingCorners(width: number, height: number): [Point, Point, P
   const x = width * 0.06;
   const y = height * 0.06;
   return [[x, y], [width - x, y], [width - x, height - y], [x, height - y]];
+}
+
+/**
+ * The paper's corners, found by looking: the largest light shape in the photo,
+ * and its four extreme points. Null when nothing looks like a page, for the
+ * person to place the dots by hand; it is only ever a first guess.
+ */
+export function findPage({ width, height, data }: Pixels): [Point, Point, Point, Point] | null {
+  const step = Math.max(1, Math.ceil(Math.max(width, height) / 320));
+  const w = Math.floor(width / step);
+  const h = Math.floor(height / step);
+  if (w < 20 || h < 20) return null;
+  const lum = new Uint8Array(w * h);
+  const count = new Array<number>(256).fill(0);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      // The lightest of a few places: paper, not the ink printed on it.
+      let top = 0;
+      for (const [a, b] of [[0, 0], [0.5, 0], [0, 0.5], [0.5, 0.5]]) {
+        const i = (Math.floor((y + b) * step) * width + Math.floor((x + a) * step)) * 4;
+        top = Math.max(top, (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8);
+      }
+      lum[y * w + x] = top;
+      count[top]++;
+    }
+  }
+  // The level that best parts light from dark (Otsu's method).
+  let all = 0;
+  for (let i = 0; i < 256; i++) all += i * count[i];
+  let under = 0;
+  let sum = 0;
+  let best = 0;
+  let level = 128;
+  for (let i = 0; i < 255; i++) {
+    under += count[i];
+    sum += i * count[i];
+    const over = w * h - under;
+    if (!under || !over) continue;
+    const apart = under * over * (sum / under - (all - sum) / over) ** 2;
+    if (apart > best) { best = apart; level = i; }
+  }
+  // The largest light shape, spreading from place to place.
+  const seen = new Uint8Array(w * h);
+  let page: number[] = [];
+  for (let s = 0; s < w * h; s++) {
+    if (seen[s] || lum[s] <= level) continue;
+    const shape = [s];
+    seen[s] = 1;
+    for (let k = 0; k < shape.length; k++) {
+      const x = shape[k] % w;
+      for (const [q, ok] of [[shape[k] - 1, x > 0], [shape[k] + 1, x < w - 1], [shape[k] - w, true], [shape[k] + w, true]] as [number, boolean][]) {
+        if (ok && q >= 0 && q < w * h && !seen[q] && lum[q] > level) { seen[q] = 1; shape.push(q); }
+      }
+    }
+    if (shape.length > page.length) page = shape;
+  }
+  const far = (score: (x: number, y: number) => number): Point => {
+    let top = -Infinity;
+    let at = 0;
+    for (const s of page) { const v = score(s % w, Math.floor(s / w)); if (v > top) { top = v; at = s; } }
+    return [((at % w) + 0.5) * step, (Math.floor(at / w) + 0.5) * step];
+  };
+  if (page.length < 0.15 * w * h) return null;
+  const c: [Point, Point, Point, Point] = [far((x, y) => -x - y), far((x, y) => x - y), far((x, y) => x + y), far((x, y) => y - x)];
+  if (!isPageShape(c)) return null;
+  // The shape must fill its four corners: a lamp or a table edge does not.
+  let area = 0;
+  for (let i = 0; i < 4; i++) area += c[i][0] * c[(i + 1) % 4][1] - c[(i + 1) % 4][0] * c[i][1];
+  area = Math.abs(area) / 2 / step / step;
+  return page.length > 0.8 * area && page.length < 1.15 * area ? c : null;
 }
 
 /** Solve a small linear system by Gaussian elimination with partial pivoting. */

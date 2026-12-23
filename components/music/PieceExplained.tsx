@@ -44,7 +44,7 @@ export function PieceExplained({ score, mine, onConduct }: {
       {e.conductor && onConduct && (
         <div className="mt-3">
           <Button className="text-base" onClick={() => onConduct({ title: score.title, meter: e.conductor!.meter, bpm: e.conductor!.bpm })}>
-            🎼 Conduct this piece
+            Conduct this piece
           </Button>
           <p className="mt-1 text-xs text-gray-600">Opens the Conductor at {e.conductor.bpm} a minute, {e.conductor.how}.</p>
         </div>

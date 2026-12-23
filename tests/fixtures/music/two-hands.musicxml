@@ -8,7 +8,6 @@
   <identification>
     <creator type="composer"> </creator>
     <encoding>
-      <software>MuseScore 3.2.3</software>
       <encoding-date>2026-12-22</encoding-date>
       <supports element="accidental" type="yes"/>
       <supports element="beam" type="yes"/>

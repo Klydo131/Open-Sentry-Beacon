@@ -1,6 +1,6 @@
 # Appendix C. Every check in the gate
 
-`npm run verify` runs these 222 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
+`npm run verify` runs these 227 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
 
 #### no secrets
 
@@ -1284,6 +1284,26 @@ WHY. A deployment guide is followed literally, by somebody who cannot tell a sta
 
 node tests/the-deploy-guide-matches-the-app.mjs
 
+#### the setup videos match the guides
+
+`tests/the-setup-video-matches-the-guide.mjs`
+
+The setup videos say what the written guides say.
+
+WHY. A video cannot be searched, so a step that changed in a guide would go on being taught wrongly with nothing failing. Every command, message and file a video shows must be in the guide it follows, and the captions beside it must be the ones its script would make today.
+
+node tests/the-setup-video-matches-the-guide.mjs
+
+#### the editor redraws its bar
+
+`tests/the-editor-redraws-its-bar.mjs`
+
+AFFiNE's bars can be drawn again after a selection.
+
+WHY. AFFiNE redraws a bar by turning a flag off and on inside one batch (ToolbarFlags.refresh). @preact/signals-core 1.14.0 began to skip exactly that ("A --> B --> A"), so a word double-clicked on another line had no Bold, Italic or Link. AFFiNE asks only for ^1.8.0, so npm took the newer one and nothing said so. package.json holds it at 1.13.0, the last that redraws.
+
+TO MOVE THE PIN: raise it, run this, and run the walk tests/e2e/the-bar-over-a-selection-is-on-top.js. Both must pass.
+
 #### a conversation can reply, react and speak
 
 `tests/a-conversation-can-reply-react-and-speak.mjs`
@@ -2129,6 +2149,36 @@ The Music room: a tuner, a conductor's metronome, a page scanner and a score to 
 Asked for on 4 October 2026..
 
 This runs the arithmetic every tool rests on, the score reader against a written-for-purpose piece, the zip reader against hostile archives, and the scanner's geometry, and reads the code for the promises that keep the room safe: the microphone is released, nothing is sent anywhere, nothing is evaluated. tests/e2e/the-music-room.js walks the room in a browser.
+
+#### the music room reads a scan
+
+`tests/the-music-room-reads-a-scan.mjs`
+
+The Music room reads the notes off a scan or a photo of printed music, on the phone itself (docs/MUSIC-RESEARCH.md, "Reading a scan or a photo").
+
+Two of our own CC0 scores are here as pictures of a page: turned a little, a shadow across them, slightly out of focus. Every note must come back. (The faintest mark is a tie: blurred a little more, the second page loses its one.) Then the parts that went wrong while it was built, one by one, and the promises: hostile pictures end quickly, what was kept is checked before it is used, and the "Try these" shelf holds only music that is credited.
+
+node tests/the-music-room-reads-a-scan.mjs
+
+#### learning to play
+
+`tests/practice.mjs`
+
+Learning to play, in the Music room: the lessons, the hymns, the games and the rules that say whether a note was right. Asked for on 22 December 2026.
+
+Plays whole pieces through the rules with no browser and no sound, and checks every lesson and hymn adds up. tests/e2e/practice.js walks the same screens in a browser.
+
+node tests/practice.mjs
+
+#### the Bible beside the notes
+
+`tests/the-bible-beside-the-notes.mjs`
+
+The Bible beside the notes in the Study Room.
+
+WHAT CAN GO WRONG HERE. Two whole translations are in the repository as files nobody will ever read through in a review. The World English Bible's owner asks one thing of a copy: change the words and call it something else. So the words are pinned by a digest, and this reads the arithmetic around them: every book and chapter is there, a place somebody types is the place that opens, a quote carries its source, and nobody pays for any of it before they open it.
+
+tests/e2e/study-bible.js walks it in a browser.
 
 #### the app works with no signal
 

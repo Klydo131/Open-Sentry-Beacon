@@ -1,0 +1,21 @@
+% A short four-part hymn written for this app's checks. Public domain (CC0).
+% The two evening-song PDFs are engraved from it.
+X:1
+T:Evening Song (test hymn)
+M:4/4
+L:1/4
+Q:1/4=84
+%%staves (S A) | (T B)
+V:S clef=treble
+V:A clef=treble
+V:T clef=bass
+V:B clef=bass
+K:F
+[V:S] F | A3/2 B/ c c | d3/2 c/
+[V:A] F | F3/2 F/ G A | x3/2 F/
+[V:T] A, | C3/2 D/ C C | B,3/2 A,/
+[V:B] F, | F,3/2 B,,/ C, F, | x3/2 F,/
+[V:S] z c | G3/4 A/4 B ^F G | F3 |]
+[V:A] z E | G3/4 F/4 =E _E D | F3 |]
+[V:T] z G, | C3/4 C/4 D C B, | A,3 |]
+[V:B] z C, | B,,3/4 A,,/4 G,, A,, G,, | F,,3 |]

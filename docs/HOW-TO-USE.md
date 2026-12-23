@@ -180,10 +180,11 @@ folder for more, and untick it to put the folder back as it was.
   voice over the last ten seconds, a **drone** to sing against, and the notes
   as a clarinet, trumpet, saxophone or horn reads them.
 - **Pieces** keeps your choir's music. **Scan a page**: take a photo of a printed
-  page, drag the four dots onto its corners, and tap **Make a clean page**.
-  **Open a score or PDF**: a MusicXML file from MuseScore, Sibelius, Finale or
-  Dorico, or a PDF that MuseScore or Dorico made, read note by note on the
-  phone (check it against the page; a scanned PDF stays a picture). Choose
+  page, check the four dots on its corners, and tap **Make a clean page**;
+  **Read its notes and play** does just that. **Try these** has six pieces ready to open.
+  **Open a score or PDF**: a MusicXML file from any notation
+  program, or a PDF that one made, read note by note on the
+  phone, scans too (check it against the page). Choose
   **Your part** to hear it louder, slow it down, and tap the notes
   to start from anywhere. In **Advanced**: move it up or down to suit your
   voices, loop a hard passage, silence your own part to sing it, and choose

@@ -26,7 +26,7 @@ import { Drone, InstrumentChoice, PitchTrail } from '@/components/music/TunerAdv
 import { SingTheNote } from '@/components/music/SingTheNote';
 import { OctaveLamp, Strings, Stripes } from '@/components/music/TunerStrings';
 import { handful } from '@/lib/music/sparks';
-import { BASS_LOWEST_HZ, STRINGED, STRING_IN_TUNE, StringTicks, pegWords, stringHeard, type StringedId } from '@/lib/music/strings';
+import { STRINGED, STRING_IN_TUNE, StringTicks, pegWords, stringHeard, type StringedId } from '@/lib/music/strings';
 
 /** The calibration a choir chose, remembered on this phone. A convenience only. */
 const A4_KEY = 'beacon:music-a4';
@@ -150,7 +150,7 @@ export function TunerPanel() {
     setChosen(null);
     ticks.current = new StringTicks();
     setDone(new Set());
-    setLowest(id === 'bass' ? BASS_LOWEST_HZ : undefined);
+    setLowest(STRINGED.find((x) => x.id === id)?.lowest);
   }, [setLowest]);
   useEffect(() => {
     try {
@@ -552,7 +552,7 @@ function PitchPipe({ a4 }: { a4: number }) {
 
   return (
     <Card className="p-4">
-      <div className="flex items-center justify-between gap-2" data-pitch-pipe>
+      <div className="flex flex-wrap items-center justify-between gap-2" data-pitch-pipe>
         <h2 className="min-w-0 text-base font-bold leading-tight text-navy">Starting note</h2>
         <div className="flex shrink-0 items-center gap-1">
           <RoundButton label="A semitone lower" onClick={() => step(-1)} disabled={midi <= PIPE_NOTES[0]}>−</RoundButton>

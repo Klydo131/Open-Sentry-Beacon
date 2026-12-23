@@ -181,6 +181,7 @@ export function intervalName(semitones: number): string {
 }
 
 function partOf(score: Score, line: ScoreLine): PartSummary {
+  const named = (midi: number) => midiName(midi, score.key?.fifths);
   const midis = line.notes.map((n) => n.midi);
   const lo = Math.min(...midis);
   const hi = Math.max(...midis);
@@ -197,8 +198,8 @@ function partOf(score: Score, line: ScoreLine): PartSummary {
       leap = {
         semitones: Math.abs(d),
         name: intervalName(d),
-        from: midiName(melody[i - 1].midi),
-        to: midiName(melody[i].midi),
+        from: named(melody[i - 1].midi),
+        to: named(melody[i].midi),
         where: whereIs(score, melody[i].start),
         hard: Math.abs(d) >= 8 || Math.abs(d) === 6,
       };
@@ -207,9 +208,9 @@ function partOf(score: Score, line: ScoreLine): PartSummary {
   return {
     id: line.id,
     name: line.name,
-    low: midiName(lo),
-    high: midiName(hi),
-    range: `${midiName(lo)} to ${midiName(hi)}, ${intervalName(hi - lo)}`,
+    low: named(lo),
+    high: named(hi),
+    range: `${named(lo)} to ${named(hi)}, ${intervalName(hi - lo)}`,
     leap: leap && leap.semitones > 0 ? leap : null,
   };
 }

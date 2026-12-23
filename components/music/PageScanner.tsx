@@ -16,11 +16,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Button, Card } from '@/components/ui';
-import { PAGE_WIDTH, clean, isPageShape, startingCorners, warp, type Point } from '@/lib/music/page-scan';
+import { PAGE_WIDTH, clean, findPage, isPageShape, startingCorners, warp, type Point } from '@/lib/music/page-scan';
 import { PieceError, savePiece, type Piece } from '@/lib/music/pieces';
 
 /** Photos are shrunk to this on their longest side first: plenty for a page, and quick. */
-const PHOTO_MAX = 2000;
+const PHOTO_MAX = 2800;
 /** Larger than any phone photo; a file this big is not a photo of a page. */
 const PHOTO_MAX_BYTES = 40 * 1024 * 1024;
 /**
@@ -29,6 +29,9 @@ const PHOTO_MAX_BYTES = 40 * 1024 * 1024;
  * nothing), and drawing it would take all of the phone's memory.
  */
 const PHOTO_MAX_PIXELS = 220_000_000;
+
+/** More pages than this is a book, and past what a piece may weigh. */
+const MAX_PAGES = 12;
 
 type Corners = [Point, Point, Point, Point];
 const CORNER_NAMES = ['Top-left', 'Top-right', 'Bottom-right', 'Bottom-left'];
@@ -74,6 +77,8 @@ export function PageScanner({ onSaved, onCancel }: { onSaved: (piece: Piece) => 
   const [dragging, setDragging] = useState<number | null>(null);
   const [page, setPage] = useState<{ blob: Blob; url: string } | null>(null);
   const [title, setTitle] = useState('');
+  /** Clean pages of the same piece made before this one. */
+  const [earlier, setEarlier] = useState<Blob[]>([]);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
 
@@ -97,7 +102,9 @@ export function PageScanner({ onSaved, onCancel }: { onSaved: (piece: Piece) => 
     try {
       const canvas = await readPhoto(file);
       setPhoto(canvas);
-      setCorners(startingCorners(canvas.width, canvas.height));
+      const g = canvas.getContext('2d');
+      const seen = g && findPage({ width: canvas.width, height: canvas.height, data: g.getImageData(0, 0, canvas.width, canvas.height).data });
+      setCorners(seen || startingCorners(canvas.width, canvas.height));
       setPage(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'This photo could not be opened.');
@@ -176,13 +183,29 @@ export function PageScanner({ onSaved, onCancel }: { onSaved: (piece: Piece) => 
     if (!page) return;
     setBusy('Keeping it…');
     try {
-      const piece = await savePiece('page', title || 'Scanned page', page.blob);
-      onSaved(piece);
+      const pages = [...earlier, page.blob];
+      if (pages.length === 1) {
+        onSaved(await savePiece('page', title || 'Scanned page', page.blob));
+        return;
+      }
+      // Several pages are one piece: a PDF of them, in order.
+      const { pagesAsPdf, photoOfPage } = await import('@/lib/music/page-pdf');
+      const photos = [];
+      for (const p of pages) photos.push(await photoOfPage(p));
+      onSaved(await savePiece('score', title || 'Scanned piece', pagesAsPdf(photos)));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'This phone would not keep it.');
     } finally {
       setBusy('');
     }
+  };
+
+  const another = () => {
+    if (!page) return;
+    setEarlier((all) => [...all, page.blob]);
+    setPage(null);
+    setPhoto(null);
+    setCorners(null);
   };
 
   const r = photo ? Math.max(photo.width, photo.height) * 0.025 : 0;
@@ -212,6 +235,7 @@ export function PageScanner({ onSaved, onCancel }: { onSaved: (piece: Piece) => 
 
       {!photo && (
         <div className="mt-4">
+          {earlier.length > 0 && <p role="status" className="mb-3 text-sm font-semibold text-navy">{earlier.length === 1 ? 'Page 1 is ready.' : `Pages 1 to ${earlier.length} are ready.`} Now page {earlier.length + 1}.</p>}
           <Button variant="gold" onClick={() => fileRef.current?.click()} disabled={!!busy}>📷 Take or choose a photo</Button>
         </div>
       )}
@@ -219,7 +243,7 @@ export function PageScanner({ onSaved, onCancel }: { onSaved: (piece: Piece) => 
       {photo && corners && !page && (
         <div className="mt-4 space-y-3">
           <p className="text-sm font-semibold text-navy">
-            Drag the four dots onto the four corners of the paper. On a keyboard, choose a dot with Tab and move it with the arrows.
+            Check the four dots are on the four corners of the paper, and drag any that are not. On a keyboard, choose a dot with Tab and move it with the arrows.
           </p>
           <div className="relative mx-auto w-full max-w-xl">
             <canvas ref={shown} className="block h-auto w-full rounded-xl" aria-hidden />
@@ -288,7 +312,8 @@ export function PageScanner({ onSaved, onCancel }: { onSaved: (piece: Piece) => 
             />
           </label>
           <div className="flex flex-wrap gap-2">
-            <Button variant="gold" onClick={() => void keep()} disabled={!!busy}>Keep this page</Button>
+            <Button variant="gold" onClick={() => void keep()} disabled={!!busy}>{earlier.length ? `Keep all ${earlier.length + 1} pages` : 'Keep this page'}</Button>
+            {earlier.length + 1 < MAX_PAGES && <Button variant="ghost" onClick={another} disabled={!!busy}>Add the next page</Button>}
             <Button variant="ghost" onClick={() => setPage(null)}>Move the dots again</Button>
           </div>
         </div>

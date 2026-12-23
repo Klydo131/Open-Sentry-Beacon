@@ -186,16 +186,16 @@ export function ScoreView({ score, sheet, piece, onClose, onConduct, note }: {
 
   return (
     <Card className="p-5" data-panel="score-view">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <h2 className="break-words text-xl font-bold text-navy" data-score-title>{score.title}</h2>
           <p className="mt-1 text-sm text-gray-600">
             {score.lines.length} {score.lines.length === 1 ? 'part' : 'parts'} · about {minutes(score.length, tempo)} at this tempo
           </p>
-          {note && <p className="mt-1 text-sm text-gray-600" data-score-note>{note}</p>}
         </div>
-        <Button variant="ghost" onClick={() => { player.stop(); onClose(); }}>Close</Button>
+        <button type="button" className="tap-sm shrink-0 rounded-xl px-3 text-sm font-bold text-navy ring-1 ring-navy/20 hover:bg-sky-50" onClick={() => { player.stop(); onClose(); }}>Close</button>
       </div>
+      {note && <p className="mt-2 text-sm text-gray-600" data-score-note>{note}</p>}
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {playing
@@ -301,16 +301,16 @@ export function ScoreView({ score, sheet, piece, onClose, onConduct, note }: {
             <li key={line.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3 ring-1 ring-navy/10">
               <div className="min-w-0">
                 <p className="break-words font-bold text-navy">{line.name}</p>
-                <p className="text-sm text-gray-500">{range ? `${midiName(range[0])} to ${midiName(range[1])}` : 'No notes'}</p>
+                <p className="text-sm text-gray-500">{range ? `${midiName(range[0], score.key?.fifths)} to ${midiName(range[1], score.key?.fifths)}` : 'No notes'}</p>
               </div>
-              <div className="flex gap-1" role="group" aria-label={`How ${line.name} is heard`}>
+              <div className="flex flex-wrap gap-1" role="group" aria-label={`How ${line.name} is heard`}>
                 {MIXES.map((m) => (
                   <button
                     key={m}
                     type="button"
                     onClick={() => player.setMix({ [line.id]: m })}
                     aria-pressed={heard === m}
-                    className={`tap-sm rounded-lg px-3 text-sm font-bold ring-1 ${heard === m ? 'bg-navy text-white ring-navy' : 'bg-white text-navy ring-navy/20 hover:bg-sky-50'}`}
+                    className={`tap-sm rounded-lg px-2.5 text-sm font-bold ring-1 ${heard === m ? 'bg-navy text-white ring-navy' : 'bg-white text-navy ring-navy/20 hover:bg-sky-50'}`}
                   >
                     {MIX_LABEL[m]}
                   </button>

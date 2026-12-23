@@ -36,7 +36,7 @@ The words the app uses, and what each one means in it.
 | **Look** | How the whole app is drawn: its colours and shapes. Chosen in Settings, General, Look, and kept on the device. |
 | **Mail** | In the sample church, a mailbox showing what the app sends. In a church's own app, the invitations still open, for leaders. |
 | **Menu** | The list of every room you have. The first of the three words along the bottom. |
-| **MusicXML** | A file format for written music that MuseScore, Sibelius, Finale and Dorico all save. The Music room plays it. |
+| **MusicXML** | A file format for written music that every notation program saves. The Music room plays it. |
 | **My Files** | Your own files, on this device. Never uploaded. |
 | **My Journey** | An Explorer's own room: My Guide, Study, Church and Prayer. |
 | **New** | A green mark on anybody who joined in the last seven days. |

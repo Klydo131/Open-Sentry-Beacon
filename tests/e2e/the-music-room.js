@@ -730,10 +730,16 @@ async function deskPhoto(page) {
       await page.locator('[data-scan-input]').setInputFiles({ name: 'page.png', mimeType: 'image/png', buffer: await deskPhoto(page) });
       await page.locator('[data-corner="0"]').waitFor({ timeout: 8000 }).catch(() => {});
       ok((await page.locator('[data-corner]').count()) === 4, `${size}: the photo opens with four dots to put on the corners`);
+      const paper = [[260, 90], [930, 130], [960, 840], [220, 800]];
+      const dots = () => page.locator('[data-corner]').evaluateAll((els) => els.map((el) => [Number(el.getAttribute('cx')), Number(el.getAttribute('cy'))]));
+      const off = (got) => Math.max(...got.map(([x, y], i) => Math.hypot(x - paper[i][0], y - paper[i][1])));
+      const found = await dots();
+      ok(off(found) < 14, `${size}: and it found the paper's corners by itself (${found.map((p) => p.map(Math.round).join(',')).join(' ')})`);
       // A dot is a button and the arrows move it, for anybody not dragging.
       if (size === 'computer') {
-        // Dragged onto the paper's corners, on the computer.
-        const paper = [[260, 90], [930, 130], [960, 840], [220, 800]];
+        // Put back to the edges, then dragged onto the paper's corners.
+        await page.getByRole('button', { name: 'Reset the dots' }).click();
+        ok(off(await dots()) > 60, `${size}: the dots can be put back to the edges`);
         for (let i = 0; i < 4; i += 1) {
           await page.locator(`[data-corner="${i}"]`).scrollIntoViewIfNeeded();
           const box = await page.locator('[data-panel="page-scanner"] svg').boundingBox();
@@ -743,8 +749,8 @@ async function deskPhoto(page) {
           await page.mouse.move(box.x + (paper[i][0] / 1200) * box.width, box.y + (paper[i][1] / 900) * box.height, { steps: 8 });
           await page.mouse.up();
         }
-        const moved = await page.locator('[data-corner]').evaluateAll((els) => els.map((el) => [Number(el.getAttribute('cx')), Number(el.getAttribute('cy'))]));
-        ok(moved.every(([x, y], i) => Math.abs(x - paper[i][0]) < 12 && Math.abs(y - paper[i][1]) < 12),
+        const moved = await dots();
+        ok(off(moved) < 14,
            `${size}: the dots can be dragged onto the corners (${moved.map((p) => p.map(Math.round).join(',')).join(' ')})`);
       }
       await page.locator('[data-corner="1"]').focus();
@@ -767,7 +773,7 @@ async function deskPhoto(page) {
         };
         if (img.complete && img.naturalWidth) measure(); else img.addEventListener('load', measure, { once: true });
       })).catch(() => null);
-      ok(made && made.w === 1240 && made.h === 1753, `${size}: the clean page is a page's shape (${made ? `${made.w}×${made.h}` : 'none'})`);
+      ok(made && made.w === 1654 && made.h === 2339, `${size}: the clean page is a page's shape (${made ? `${made.w}×${made.h}` : 'none'})`);
       ok(made && made.white > 0.85 && made.black > 0.002, `${size}: white paper with black ink, the shadow gone (${made ? `${Math.round(made.white * 100)}% white, ${(made.black * 100).toFixed(1)}% ink` : ''})`);
       await page.locator('#scan-title').fill('Hymn 100, page 1');
       await page.getByRole('button', { name: 'Keep this page' }).click();
@@ -790,6 +796,40 @@ async function deskPhoto(page) {
       ok((await page.locator('[data-piece-list] li').filter({ hasText: 'Hymn 100' }).count()) === 0, `${size}: and then it is gone`);
       ok((await sideways(page)) <= 1, `${size}: nothing scrolls sideways in Pieces`);
 
+      // 5·. FROM PAPER TO A TUNE (23 December 2026): a scan has no notes in it,
+      //     only a picture of some, and the phone reads the picture. The page is
+      //     one from the shelf: a real hymnal, printed in 1920 and scanned.
+      const workerFiles = () => page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name).filter((u) => /pdf\.worker/.test(u)));
+      ok((await page.evaluate(() => typeof globalThis.pdfjsLib)) === 'undefined' && (await workerFiles()).length === 0,
+         `${size}: the PDF reader is not downloaded until somebody opens a PDF`);
+      await page.locator('.shelf-piece', { hasText: 'Hosanna' }).click();
+      await page.locator('[data-panel="piece-reading"]').waitFor({ timeout: 10000 }).catch(() => {});
+      const bar = page.locator('[data-panel="piece-reading"] [role="progressbar"]');
+      ok(await bar.isVisible().catch(() => false), `${size}: a scan says it is being read, and how far it is`);
+      ok((await sideways(page)) <= 1, `${size}: and that screen fits`);
+      await page.locator('[data-panel="score-view"]').waitFor({ timeout: 90000 }).catch(() => {});
+      ok(/4 parts/.test(await say(page, '[data-panel="score-view"]')) && /Soprano.*Alto.*Tenor.*Bass/s.test(await say(page, '[data-panel="score-view"]')) && /Read from a picture/.test(await say(page, '[data-panel="score-view"]')),
+         `${size}: a scanned hymn page opens as soprano, alto, tenor and bass, and says it was read from a picture`);
+      await page.locator('[data-panel="score-view"] [data-sheet-ready]').waitFor({ timeout: 15000 }).catch(() => {});
+      ok(await page.locator('[data-panel="score-view"] [data-sheet-ready]').count() > 0, `${size}: beside the scanned page itself`);
+      await page.locator('[data-panel="score-view"]').getByRole('button', { name: 'Close' }).click();
+      const again = Date.now();
+      await page.locator('.shelf-piece', { hasText: 'Hosanna' }).click();
+      await page.locator('[data-panel="score-view"]').waitFor({ timeout: 20000 }).catch(() => {});
+      ok(await page.locator('[data-panel="score-view"]').isVisible() && (await page.evaluate(() => new Promise((done) => {
+        const open = indexedDB.open('beacon-music');
+        open.onsuccess = () => { const q = open.result.transaction('pieces', 'readonly').objectStore('pieces').getAll(); q.onsuccess = () => { done(q.result.filter((p) => /Hosanna/.test(p.title)).length); open.result.close(); }; };
+      }))) === 1, `${size}: the second time it is kept once, and opens without reading again (${Date.now() - again} ms)`);
+      await page.locator('[data-panel="score-view"]').getByRole('button', { name: 'Close' }).click();
+      const scanned = page.locator('[data-piece-list] li').filter({ hasText: 'Hosanna' });
+      await scanned.getByRole('button', { name: 'Delete' }).click();
+      await scanned.getByRole('button', { name: 'Tap again to delete' }).click();
+      await page.waitForTimeout(300);
+      ok(await page.evaluate(() => new Promise((done) => {
+        const open = indexedDB.open('beacon-music');
+        open.onsuccess = () => { const q = open.result.transaction('blobs', 'readonly').objectStore('blobs').getAllKeys(); q.onsuccess = () => { done(q.result.filter((k) => /:notes$/.test(String(k))).length); open.result.close(); }; };
+      })) === 0, `${size}: deleting it deletes what was read from it too`);
+
       // 5a. A MUSIC PDF (6 October 2026): read on the phone, under the site's
       //     own security policy (this walk runs against `next start`), and
       //     kept as itself. tests/the-music-room.mjs holds what it must read.
@@ -801,9 +841,6 @@ async function deskPhoto(page) {
         window.__refused = [];
         document.addEventListener('securitypolicyviolation', (e) => window.__refused.push(`${e.violatedDirective} ${e.blockedURI}`));
       });
-      const workerFiles = () => page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name).filter((u) => /pdf\.worker/.test(u)));
-      ok((await page.evaluate(() => typeof globalThis.pdfjsLib)) === 'undefined' && (await workerFiles()).length === 0,
-         `${size}: the PDF reader is not downloaded until somebody opens a PDF`);
       await page.locator('[data-score-input]').setInputFiles(HYMN_PDF);
       await page.locator('[data-score-note]').waitFor({ timeout: 20000 });
       const fromPdf = await say(page, '[data-piece-summary]');
@@ -847,7 +884,7 @@ async function deskPhoto(page) {
       ok(/bar 3: getting louder/.test(await say(page, '[data-piece-journey]')) && /Practise this/.test(await say(page, '[data-piece-parts]'))
          && /Hallelujah! Sing out/.test(await say(page, '[data-piece-words]')),
          `${size}: with its loud and soft, the leap to practise, and its words`);
-      await page.getByRole('button', { name: '🎼 Conduct this piece' }).click();
+      await page.getByRole('button', { name: 'Conduct this piece' }).click();
       await page.locator('[data-conductor-preset]').waitFor({ timeout: 10000 });
       ok(/Set for Praise the Lord \(test hymn\): 3 beats at 72/.test(await say(page, '[data-conductor-preset]')) && (await say(page, '[data-tempo]')).trim() === '72',
          `${size}: Conduct this piece opens the Conductor on three beats at 72`);

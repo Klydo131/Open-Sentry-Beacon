@@ -60,9 +60,9 @@ reason comes from what the project says about itself.
 | Pitch | CREPE (and ml5.js's pitch detection) | MIT | A trained model that has to be downloaded and run, which is far more than a tuner needs and is a network fetch the room otherwise never makes. | From its documentation |
 | Metronome | Tone.js | MIT | A whole audio framework for one job the browser's own audio clock already does well. | From its documentation |
 | Page scanner | jscanify | MIT | Built on OpenCV.js, which is WebAssembly of several megabytes. | From its documentation |
-| Notes from a photo (OMR) | Audiveris | AGPL-3.0 | A Java desktop and server program; it cannot run on a phone, so a photo would have to be sent to a server. | From its documentation |
-| Notes from a photo (OMR) | oemer | MIT | A Python deep-learning program; the same problem as Audiveris. | From its documentation |
-| Notes from a PDF | Audiveris on a server, or a hosted reading service | AGPL-3.0 / paid | The PDF would leave the phone. Offered to the founder on 6 October 2026 with reading on the phone; the founder chose the phone. | From their documentation |
+| Notes from a photo (OMR) | An open-source desktop reader | AGPL-3.0 | It runs on a computer or a server; it cannot run on a phone, so a photo would have to be sent to a server. | From its documentation |
+| Notes from a photo (OMR) | An open-source deep-learning reader | MIT | It needs Python and models far too large for a phone: the same problem. | From its documentation |
+| Notes from a PDF | A reader on a server, or a hosted reading service | AGPL-3.0 / paid | The PDF would leave the phone. Offered to the founder on 6 October 2026 with reading on the phone; the founder chose the phone. | From their documentation |
 
 ## What was written here, and how it stays safe
 
@@ -117,8 +117,8 @@ the notes, their lengths, the tempo and the character of the piece, so that
 singers and conductors understand how it works before rehearsal. The founder was told plainly that no reader of
 printed music is perfect, and chose **Read music PDFs on phone**.
 
-**How it reads.** A PDF that a notation program exports (MuseScore, Dorico and
-others that use a SMuFL music font) is not a picture. Every notehead, clef,
+**How it reads.** A PDF that a notation program exports is not a
+picture. Every notehead, clef,
 rest and sharp is a character of the music font at an exact place, and every
 staff line, stem, barline and beam is drawn as a line or a filled shape.
 `lib/music/pdf-ink.ts` asks pdf.js for exactly those; `lib/music/pdf-score.ts`
@@ -129,8 +129,9 @@ and puts the words under the notes they sit under. The result is the same kind
 of score a MusicXML file gives, so it plays, is explained, and can be
 conducted like one.
 
-**How well, measured.** Bach's four-part chorales from the music21 corpus
-(their MusicXML is the known answer) were engraved with MuseScore 3.2.3 and
+**How well, measured.** Bach's four-part chorales from a research corpus
+(their MusicXML is the known answer) were engraved with an
+open-source notation program and
 read back. The corpus is kept out of this repository because of its terms;
 the measurement was made, not shipped.
 
@@ -139,18 +140,17 @@ Exactly right means the right pitch, at the right time, for the right length.
 | Set | First full reading | Now |
 |---|---|---|
 | 60 chorales the reader was built on | about 10% (an early version) | 100% (60 of 60 pieces) |
-| 80 more, used next | 93.95% | 99.72% (79 of 80; the last one's PDF itself is missing notes that MuseScore did not print) |
+| 80 more, used next | 93.95% | 99.72% (79 of 80; the last one's PDF itself is missing notes the program did not print) |
 | 80 kept back, read once to measure | **99.78% of 19,381 notes; 78 of 80 pieces perfect** | 100%, after giving each staff its own key signature |
 
 The line that counts is the last: notes the reader had never seen, before any
 change was made for them. In the app's checks, `tests/fixtures/music/` holds
-two pieces written for the purpose (CC0) with their MuseScore PDFs, and each
+two pieces written for the purpose (CC0) with their PDFs, and each
 PDF must read exactly as its MusicXML does.
 
 **What it does not read, and says so.** A scan or a photo saved as a PDF has
-no music characters, and is told so. The fonts of programs that do not use
-SMuFL (older Sibelius and Finale) are not known yet; such a PDF is kept as pages
-to read from. Tuplets inside tuplets, repeats (it plays
+no music characters, and goes to the reader of pictures (below). A few older
+music fonts are not known yet; such a PDF is read as a picture too. Tuplets inside tuplets, repeats (it plays
 straight through, as the MusicXML reader does), lyrics beyond the first verse
 and notes that cross between staves are not read. Grace notes are left out on
 purpose: they take no time of their own. Every PDF score says it was read from
@@ -174,11 +174,138 @@ just above a staff is no longer taken for one of its lines. What still goes
 wrong: tuplets inside tuplets, a printed time signature that is itself wrong,
 and very dense piano writing.
 
+**More kinds of music PDF (23 December 2026).** The reader knew one kind: a
+page whose symbols are characters of a standard (SMuFL) music font. Public
+domain music is often engraved in two other ways, and every such PDF was
+refused:
+
+- with an older music font, where a symbol has a name and not a standard code.
+  `lib/music/pdf-fonts.ts` knows one such family, by the font's own name;
+- with no music font at all, every symbol drawn as an outline. The outline is
+  always the same, so its steps and proportions name it.
+
+Both are translated into the same ink as before, so there is still one reader.
+Each set below was split before any work began, tuned on one part and measured
+on the other. "Within its bar" forgives a bar that is too long or too short
+further back, which moves everything after it.
+
+| Notes never seen while tuning | Before | Exactly right | Within its bar |
+|---|---|---|---|
+| 230 public domain hymns, drawn symbols, 47,311 notes | all refused | **95.8%** | 98.5% |
+| 48 mixed pieces, older music font, 35,275 notes | all refused | 48.0% (the middle piece 99.3%) | 61.5% (the middle piece 99.6%) |
+| 48 pieces of the harder set above engraved again with that font, 49,172 notes | all refused | 75.6% | 97.9% |
+| 49 pieces of the harder set, SMuFL font, 49,300 notes | 95.3% | 95.5% | 99.1% |
+
+212 of the 230 hymns are at least 98% exact. The 48 mixed pieces are judged by
+MIDI files published beside them, and some do not play what the page prints:
+one organ piece, a third of all the notes, has twice as many notes in its MIDI
+as on its page. Two of the 48 are refused. Twelve
+more were set aside by rule, because their source says the MIDI is made
+differently from the page; with them counted, the 60 read 31.0% exactly and
+41.0% within the bar. Seventeen hymns had no source to
+check against and are not counted.
+
+On the way, for every kind of PDF: two voices that share one notehead are both
+heard, a rest printed once for two voices counts for both, a bar begun on one
+line and finished on the next keeps its length, and a flat pushed aside by a
+neighbour's sharp still belongs to its note.
+
 **What it costs.** Nothing for anybody who never opens a PDF. Opening one
-downloads the reader (9 KB compressed), pdf.js (148 KB) and its worker
+downloads the reader (16 KB compressed), pdf.js (148 KB) and its worker
 (379 KB), once; the service worker keeps them for offline use after that. The
 PDF itself is kept on the phone as it is, and read again each time it opens,
 so a better reader later improves every kept piece.
+
+## Reading a scan or a photo (23 December 2026)
+
+A page photographed with the phone, or a PDF that is only pictures, is now read
+note by note and plays. On 4 October it was left out, because every way that was
+found then sent the page to a server or needed the security policy loosened.
+This one does neither: it was written here, runs on the phone as ordinary
+arithmetic in a thread of its own, and the picture stays where it is.
+
+**How it reads** (`lib/music/page-read.ts`):
+
+1. Each point is compared with the light around it, so a shadow is not ink.
+2. The staves are found and followed across the page, crooked or curled.
+3. Each staff is cut out, made straight, and given to a small neural network
+   (`lib/music/page-net.ts`), which marks every notehead, stem end, clef, sign,
+   rest, dot, digit and bar line it sees. All of it is 60 KB to download, once.
+4. Music's own rules settle what is doubtful. All the lines of a system share
+   their bar lines and their key; a treble clef stands on one line and a bass
+   clef on another; a note above the staff hangs on a ledger line, or it is the
+   little note of a tempo mark.
+5. What is left is the same ink a music PDF gives, so the reader above turns it
+   into notes, lengths and voices.
+
+**What it was taught on.** Pieces made up by a program for the purpose: random
+notes, no composer's music, engraved in several open music fonts (SIL Open Font
+License), then turned, bent, blurred, shaded, speckled and worn by arithmetic.
+No fonts and no training pages are in this repository; only the numbers learned.
+
+**How well, measured.** Printed pieces were made into four kinds of picture: a
+clean scan, a faint one, a photo in poor light with grain, and a photocopy of a
+photocopy. The answer is what the PDF reader makes of the same page. "Exactly
+right" is the right pitch, at the right time, for the right length.
+
+These are 17 pieces, 4,261 notes, that were never used while the reader was
+being tuned:
+
+| Picture | Exactly right | Right pitch and time | Right pitch |
+|---|---|---|---|
+| Clean scan | 93.3% | 94.6% | 99.1% |
+| Faint scan | 93.7% | 94.8% | 99.0% |
+| Photo in poor light | 82.3% | 84.3% | 99.0% |
+| Copy of a copy | 83.1% | 84.7% | 98.5% |
+
+**This is the second time these pieces were looked at.** The first time gave
+92.7, 92.8, 60.8 and 75.1 in the first column. The photos showed a real fault:
+the grain of a photo was taken for the line that joins two staves, so two lines
+of music were squeezed into one. It was mended on other pieces, and then these
+were measured again. So the photo row is a little kinder than a first look at
+new music would be. The averages also hide a spread: on most pieces nearly
+every note is right, and on a few one lost bar line moves everything after it.
+
+**What still goes wrong:** badly worn photocopies, dense piano writing, signs
+that move a passage an octave (8va), and time signatures in very old prints. A
+bar line that is missed moves every note after it, which is why the middle
+column is the kinder one. A real hymnal page of 1920 was compared by hand: 175
+of the 178 notes read had the right pitch, of 191 on the page.
+
+**What it refuses, and says.** When it was guessing at too much it says the
+page is too unclear and what helps, and keeps the pages to read from. When it
+plays, it says how many bars did not add up, and to check it against the page.
+
+**What it costs.** Nothing until a scan is opened. Then a few seconds a page
+(5 to 6 in a desktop browser on the machine it was built on), once: what was read
+is kept with the piece. A phone was not timed.
+
+**Not verified:** a real phone's camera, Safari, handwritten music.
+
+**Scans that opened blank.** Many scanned PDFs hold their pages in the format
+of a fax machine, which pdf.js unpacks with WebAssembly. The security policy
+does not allow that, so it drew a white page and said nothing, here and in the
+Library's reader. pdf.js also ships plain JavaScript that does the same work,
+and the build now puts it beside the app (`scripts/pdf-decoders.mjs`). The
+policy is unchanged.
+
+**Four voices on two staves.** A hymnal prints four voices as chords on two
+staves and names none of them. Where a piece is plainly written that way,
+`lib/music/choir.ts` takes it apart into Soprano, Alto, Tenor and Bass, so each
+can be heard, practised and followed alone. Any other piece is left as read.
+
+**A file made to do harm.** What a picture may claim to be, how long a page may
+take to draw or to read, and how many marks it may hold all have limits, and
+stopping ends the threads at once (`lib/pdfjs.ts`).
+
+## The shelf of pieces to try (23 December 2026)
+
+**Try these** in Pieces holds six pieces, from Amazing Grace to a chorus for
+choir and orchestra, so that a newcomer hears what the room does before finding
+music of their own. Each is a real, freely licensed edition or a scan old
+enough to be in the public domain; `public/music/CREDITS.txt` says where each
+came from and under what terms. They are not special: each is opened by the same
+reader as anybody's own file, and one is fetched only when it is tapped.
 
 ## Sheet music and practice (22 December 2026)
 
@@ -416,6 +543,98 @@ pretend microphone to sing into), more than one real singer, children's
 voices, and singing in a full room. The first check on a real iPhone is still
 the founder's.
 
+## The tuner on real instruments (23 December 2026)
+
+The tuner had been measured on made-up sounds and one real singer. This time it
+was measured on recordings, with noise, echo, hum and a thin microphone added.
+
+**The recordings**, used for measuring only; none was added here:
+
+- 416 single notes in 24 sets: guitar, plucked and bowed strings, pianos,
+  harp, organ, woodwind and brass. They come from the
+  [University of Iowa Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html),
+  offered "without restrictions", and from a public-domain (CC0) sample library.
+  Their true pitch was measured from a long stretch of each note: the frequency
+  of its lowest partial. Notes outside the tuner's range were left out.
+- 40 songs by 29 singers with the pitch marked by people:
+  [vocadito](https://zenodo.org/records/5557945), CC BY 4.0.
+
+Notes and singers were split in two. The tuner was adjusted on one half; the
+tables show the **other** part (271 notes, 18 songs). That part was measured
+twice in full, before and after the hum was fixed, so it is not wholly unseen;
+after one last small change, for bass guitars, only some of it was run again.
+"Wrong" is more than half a semitone out, as a share of all the moments scored.
+
+| Real instruments, not tuned on | Given a reading, before → now | Wrong, before → now |
+|---|---|---|
+| As recorded | 73.7% → 94.0% | 1.88% → 1.31% |
+| A small phone's microphone (little below 300 Hz) | 76.2% → 90.6% | 1.54% → 1.00% |
+| Noise 20 dB under the note | 56.5% → 80.0% | 0.72% → 0.96% |
+| Noise 10 dB under the note | 36.4% → 64.4% | 0.28% → 0.51% |
+| Very soft | 72.1% → 90.0% | 1.74% → 1.13% |
+| A 60-cycle hum 22 dB under the note | 73.9% → 74.8% | 16.63% → 10.34% |
+
+| Real singers, not tuned on, in held notes | Given a reading, before → now | An octave or so out, of the readings |
+|---|---|---|
+| As recorded | 95.6% → 97.2% | 1.18% → 0.34% |
+| Noise 10 dB under the voice | 4.6% → 80.1% | 6.30% → 1.13% |
+| A small phone's microphone | 83.2% → 94.3% | 2.58% → 1.36% |
+| A room's echo | 90.6% → 94.8% | 1.41% → 0.41% |
+
+**What was wrong, and is fixed:**
+
+1. **Rumble and hiss made it doubt everything.** Quietly plucked guitar was
+   read 22.7% of the time as recorded, and now 78.1%. What lies below and above
+   the notes is taken off first.
+2. **A loud second harmonic was read as the note**, an octave up. A real oboe
+   note went from wrong for most of its length to right.
+3. **Stiff strings read sharp**, because their overtones are (the nth sits at
+   n·f·√(1 + B·n²), see [inharmonicity](https://en.wikipedia.org/wiki/Inharmonicity)).
+   The note itself is now measured. Made-up piano notes went from 8.1 cents out
+   to 0.02, plucked strings from 1.7 to 0.01; a real upright piano from 2.2 to
+   1.1 (the middle error of each).
+4. **A dying string jumped an octave** when only its overtones were left. The
+   note now stays for up to a second unless the sound grows again.
+5. **The hum of the mains was a note.** A 60-cycle hum by itself was read all
+   the time, and now never. Between sung phrases with a hum in the room, a note
+   showed 88% of the time and now 1.6%.
+
+White, pink and brown noise, a fan, whispering, knocks, claps and silence
+showed no note before or after. The first reading comes as soon as before
+(73 ms, the middle case, on the real notes).
+
+**What it costs.** Timed three times beside the old tuner on a shared, busy
+machine, a low note's frame took between 9% less and 23% more time than before
+(about 0.4 to 0.5 ms), a high note's about the same or less.
+
+**What still goes wrong, or got worse:**
+
+- In noise a few more moments are wrong than before (the table), because many
+  more are read at all.
+- A hum nearly as loud as a fading note is still misread one moment in ten.
+- Some plucked cello notes are wrong for a sixth of their length, and one note
+  of a small folk lute is read an octave out for much of its length.
+- Seven made-up voices talking at once show a note 9.7% of the time, from 7.8%.
+- On singers, readings sit 7.5 cents from the marked pitch in the middle case,
+  from 5.9, though more are within half a semitone (98.1%, from 97.3%). On a
+  made-up vibrato whose true pitch is known the new readings are the closer
+  (4.2 cents from 9.6 on A2), so they may follow the voice more closely than
+  the marks do; that is a guess.
+- A made-up pure tone through the thinnest microphone was up to 8.5 cents out
+  at its worst twentieth, from 4.7.
+- A note within a cycle of 60 (a very flat B1) does not start a reading, except
+  when a bass is being tuned.
+
+**Not verified:** a phone's own microphone, an instrument played live into the
+app, and any iPhone. The recordings are studio ones made worse by arithmetic.
+
+**Ideas read about:** McLeod and Wyvill, "A smarter way to find pitch" (2005),
+the method kept; [pYIN](https://code.soundsoftware.ac.uk/projects/pyin), which
+keeps several candidates and follows the smoothest path, the idea behind asking
+less of a reading that agrees with the last; and
+[SWIPE](https://scholarsmine.mst.edu/ele_comeng_facwork/7041), which compares
+overtones to avoid reading a note an octave out.
+
 ## Why there is a mix for today (22 December 2026)
 
 Playing one piece over and over feels like progress and keeps less. Ten
@@ -433,9 +652,7 @@ counted: somebody who comes back after a month has lost nothing.
 ## The conductor's hand, and the sheet on an upright phone (22 December 2026)
 
 A conductor's hand does not go from beat to beat in straight lines. It lands on
-the beat, rebounds, and approaches the next one
-([Music Appreciation, Lumen](https://courses.lumenlearning.com/suny-musicappreciationtheory/chapter/conducting/);
-[ConductIT](https://conductit.eu/study-room/technique/technique-6/6-1-developing-control-between-the-beats/)).
+the beat, rebounds, and approaches the next one, as conducting courses teach.
 `BENDS` in `lib/music/beat.ts` bends each way between beats downwards, as the
 founder drew it, and the dot is quickest at the beat and slowest between. The
 exact curves are ours, not from a handbook. Straight lines are one tap away.
@@ -452,13 +669,7 @@ crosses the cut is cut with it. Pieces still shows the page as printed.
 - **A piano plugged in by cable** (MIDI) would be the most exact way to be
   heard. The security policy turns it off for this site, and turning it on is
   the founder's decision. The microphone does the job for one note at a time.
-- **Turning a photo, or a scanned PDF, into notes that play** (optical music
-  recognition) is not built. Every working approach either sends the picture
-  to a server (Audiveris, oemer) or runs a model on the phone that needs the
-  security policy to allow WebAssembly. The founder decided on 4 October 2026 to
-  leave it out: scanned pages stay pictures to read. On 6 October 2026 the
-  owner chose the narrower thing that can be done on the phone: PDFs exported
-  by notation programs are read note by note (above).
+- **Handwritten music** is not read: the reader was taught on print.
 - **Safari's microphone** has not been tested with a real voice. The browser
   walks can feed a tone into Chromium's microphone; WebKit offers no such thing,
   so on Safari the walk checks only that Start either listens or says why it
@@ -525,8 +736,7 @@ The first instrument was walnut and brass, and read as old. Looked into again on
   Both are Google's own work about its own design system, read in summary.
   So the three ways to practise are the largest and brightest things, and they
   are still plain buttons with words on them.
-- **Music classrooms share a colour for each note**, C red to B violet
-  ([Soundslice's list](https://www.soundslice.com/help/en/player/advanced/336/boomwhackers-colors/)).
+- **Music classrooms share a colour for each note**, C red to B violet.
   So the same colour is on a key, a bell and a tune (`NOTE_COLOUR` in
   `lib/music/notes.ts`), always with the letter.
 

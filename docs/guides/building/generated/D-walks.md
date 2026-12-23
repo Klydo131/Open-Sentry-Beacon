@@ -1,6 +1,6 @@
 # Appendix D. Every browser walk
 
-103 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
+106 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
 
 #### `a-book-opens-in-the-library.js`
 
@@ -400,6 +400,12 @@ WHY THIS EXISTS RATHER THAN A UNIT TEST. Every part of this feature is a browser
 
 The playlists live in the Music room's Listen folder (they were in My Files until 4 October 2026), which needs somebody signed in to the sample church.
 
+#### `practice.js`
+
+Learning to play, walked the way a beginner would. Asked for on 22 December 2026. tests/practice.mjs holds the rules; this proves the screens:
+
+- a first lesson: real notation, the next key lit, a wrong key red and the music waiting, stars at the end, kept after a reload - Play counts in, moves the line, marks what was missed, and offers the hard bars again - a hymn's parts, bars and speed; the sheet tapped to start there - both games to the end - a score file and a music PDF practised on their own sheets, and a PDF with no notes to read kept as pages - the site's own security policy refuses nothing, no error is thrown, and every sound clock is closed on leaving
+
 #### `prayer.js`
 
 Asking for prayer, and somebody answering.
@@ -455,6 +461,14 @@ Every other role has had one since the beginning. A seeker had to go looking to 
 #### `seeker-no-stage.js`
 
 Phase 2 verification: walk every screen a seeker can reach and prove no stage label appears anywhere in the rendered text.
+
+#### `study-bible.js`
+
+The Bible beside the notes in the Study Room, used the way a person would.
+
+What only a browser can say: that the Bible is not fetched until it is opened, that a verse lands on the page where the writing was, that one Undo takes it off again and leaves the writing, that the page and the panel fit each other on a phone, a tablet and a computer, and that a book once read opens with no signal.
+
+npm run build && node scripts/run-next.mjs start -p 4415 node tests/e2e/study-bible.js 4415 [folder for screenshots]
 
 #### `text-size-is-tried-first.js`
 
@@ -561,6 +575,14 @@ The Mission pulse opens the leaders' numbers, and it moves.
 The Executive Director and the Director open Analytics and find the pulse at the top: what needs attention, the outcomes of the period against the one before with a little chart each, the journey stage by stage with what has stalled, people and engagement, and the app's own health. Choosing another period changes the numbers and is remembered; Refresh works; nothing scrolls sideways on a phone; no script errors. Sample church only.
 
 npm run build && node scripts/run-next.mjs start -p 4395 node tests/e2e/the-mission-pulse.js 4395
+
+#### `the-music-room-sideways.js`
+
+The Music room on a phone, a pad and a computer, and the Tuner's strings.
+
+The room is a place of its own, like the Study Room: the app's bars are away and there is a way out. Upright, the six parts are across the top; sideways, they stand down the left and the instrument has the rest. Only a phone held upright is offered "Turn sideways".
+
+node tests/e2e/the-music-room-sideways.js [port] [folder for pictures]
 
 #### `the-music-room.js`
 

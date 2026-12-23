@@ -99,7 +99,16 @@
   "group": "rooms"
  },
  {
-  "file": "screenshots/complete/computer-explorer-music-2-tuner.jpg",
+  "file": "screenshots/complete/computer-explorer-music-2-learn.jpg",
+  "device": "computer",
+  "role": "Explorer",
+  "room": "Music",
+  "folder": "Learn",
+  "caption": "Explorer · Music · Learn",
+  "group": "rooms"
+ },
+ {
+  "file": "screenshots/complete/computer-explorer-music-3-tuner.jpg",
   "device": "computer",
   "role": "Explorer",
   "room": "Music",
@@ -108,7 +117,7 @@
   "group": "rooms"
  },
  {
-  "file": "screenshots/complete/computer-explorer-music-3-conductor.jpg",
+  "file": "screenshots/complete/computer-explorer-music-4-conductor.jpg",
   "device": "computer",
   "role": "Explorer",
   "room": "Music",
@@ -117,7 +126,7 @@
   "group": "rooms"
  },
  {
-  "file": "screenshots/complete/computer-explorer-music-4-pieces.jpg",
+  "file": "screenshots/complete/computer-explorer-music-5-pieces.jpg",
   "device": "computer",
   "role": "Explorer",
   "room": "Music",
@@ -126,7 +135,7 @@
   "group": "rooms"
  },
  {
-  "file": "screenshots/complete/computer-explorer-music-5-play.jpg",
+  "file": "screenshots/complete/computer-explorer-music-6-play.jpg",
   "device": "computer",
   "role": "Explorer",
   "room": "Music",
@@ -324,7 +333,16 @@
   "group": "rooms"
  },
  {
-  "file": "screenshots/complete/computer-guide-music-2-tuner.jpg",
+  "file": "screenshots/complete/computer-guide-music-2-learn.jpg",
+  "device": "computer",
+  "role": "Guide",
+  "room": "Music",
+  "folder": "Learn",
+  "caption": "Guide · Music · Learn",
+  "group": "rooms"
+ },
+ {
+  "file": "screenshots/complete/computer-guide-music-3-tuner.jpg",
   "device": "computer",
   "role": "Guide",
   "room": "Music",
@@ -333,7 +351,7 @@
   "group": "rooms"
  },
  {
-  "file": "screenshots/complete/computer-guide-music-3-conductor.jpg",
+  "file": "screenshots/complete/computer-guide-music-4-conductor.jpg",
   "device": "computer",
   "role": "Guide",
   "room": "Music",
@@ -342,7 +360,7 @@
   "group": "rooms"
  },
  {
-  "file": "screenshots/complete/computer-guide-music-4-pieces.jpg",
+  "file": "screenshots/complete/computer-guide-music-5-pieces.jpg",
   "device": "computer",
   "role": "Guide",
   "room": "Music",
@@ -351,7 +369,7 @@
   "group": "rooms"
  },
  {
-  "file": "screenshots/complete/computer-guide-music-5-play.jpg",
+  "file": "screenshots/complete/computer-guide-music-6-play.jpg",
   "device": "computer",
   "role": "Guide",
   "room": "Music",
@@ -603,7 +621,16 @@
   "group": "rooms"
  },
  {
-  "file": "screenshots/complete/computer-director-music-2-tuner.jpg",
+  "file": "screenshots/complete/computer-director-music-2-learn.jpg",
+  "device": "computer",
+  "role": "Director",
+  "room": "Music",
+  "folder": "Learn",
+  "caption": "Director · Music · Learn",
+  "group": "rooms"
+ },
+ {
+  "file": "screenshots/complete/computer-director-music-3-tuner.jpg",
   "device": "computer",
   "role": "Director",
   "room": "Music",
@@ -612,7 +639,7 @@
   "group": "rooms"
  },
  {
-  "file": "screenshots/complete/computer-director-music-3-conductor.jpg",
+  "file": "screenshots/complete/computer-director-music-4-conductor.jpg",
   "device": "computer",
   "role": "Director",
   "room": "Music",
@@ -621,7 +648,7 @@
   "group": "rooms"
  },
  {
-  "file": "screenshots/complete/computer-director-music-4-pieces.jpg",
+  "file": "screenshots/complete/computer-director-music-5-pieces.jpg",
   "device": "computer",
   "role": "Director",
   "room": "Music",
@@ -630,7 +657,7 @@
   "group": "rooms"
  },
  {
-  "file": "screenshots/complete/computer-director-music-5-play.jpg",
+  "file": "screenshots/complete/computer-director-music-6-play.jpg",
   "device": "computer",
   "role": "Director",
   "room": "Music",
@@ -909,7 +936,16 @@
   "group": "rooms"
  },
  {
-  "file": "screenshots/complete/computer-executive-music-2-tuner.jpg",
+  "file": "screenshots/complete/computer-executive-music-2-learn.jpg",
+  "device": "computer",
+  "role": "Executive Director",
+  "room": "Music",
+  "folder": "Learn",
+  "caption": "Executive Director · Music · Learn",
+  "group": "rooms"
+ },
+ {
+  "file": "screenshots/complete/computer-executive-music-3-tuner.jpg",
   "device": "computer",
   "role": "Executive Director",
   "room": "Music",
@@ -918,7 +954,7 @@
   "group": "rooms"
  },
  {
-  "file": "screenshots/complete/computer-executive-music-3-conductor.jpg",
+  "file": "screenshots/complete/computer-executive-music-4-conductor.jpg",
   "device": "computer",
   "role": "Executive Director",
   "room": "Music",
@@ -927,7 +963,7 @@
   "group": "rooms"
  },
  {
-  "file": "screenshots/complete/computer-executive-music-4-pieces.jpg",
+  "file": "screenshots/complete/computer-executive-music-5-pieces.jpg",
   "device": "computer",
   "role": "Executive Director",
   "room": "Music",
@@ -936,7 +972,7 @@
   "group": "rooms"
  },
  {
-  "file": "screenshots/complete/computer-executive-music-5-play.jpg",
+  "file": "screenshots/complete/computer-executive-music-6-play.jpg",
   "device": "computer",
   "role": "Executive Director",
   "room": "Music",

@@ -311,11 +311,10 @@ const WATCH = () => {
         const buffer = await words.pdf();
         await words.close();
         await page.locator('[data-score-input]').setInputFiles({ name: 'Bulletin.pdf', mimeType: 'application/pdf', buffer });
-        await page.getByText(/“Bulletin” is kept, and opens as pages to read/).waitFor({ timeout: 15000 });
-        await page.locator('[data-piece-list] li').filter({ hasText: 'Bulletin' }).getByRole('button', { name: 'Open' }).click();
-        await page.locator('[data-pdf-reader] canvas').first().waitFor({ timeout: 15000 });
-        ok(true, `${size}: a PDF with no notes to read is kept, and opens as pages`);
+        await page.locator('[data-pdf-reader] canvas').first().waitFor({ timeout: 30000 });
+        ok(/do not play\. No lines of music were found/.test(await page.locator('[data-pdf-note]').innerText()), `${size}: a PDF with no music in it opens as pages, and says why it does not play`);
         await page.getByRole('button', { name: 'Close the reader' }).click();
+        ok(await page.locator('[data-piece-list] li').filter({ hasText: 'Bulletin' }).count() === 1, `${size}: and it is kept`);
       }
 
       const refused = await page.evaluate(() => window.__refused);

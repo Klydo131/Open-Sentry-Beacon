@@ -11,7 +11,7 @@
 
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { MinusGlyph, PlusGlyph } from '@/components/Glyph';
-import { loadPdfJs } from '@/lib/pdfjs';
+import { loadPdfJs, openPdf } from '@/lib/pdfjs';
 import type { Engraved } from '@/lib/music/engrave';
 import type { Mark } from '@/lib/music/practice';
 import { NOTE_COLOUR } from '@/lib/music/notes';
@@ -23,7 +23,6 @@ interface PdfPage {
   render(o: { canvasContext: CanvasRenderingContext2D; viewport: Viewport }): { promise: Promise<void>; cancel(): void };
 }
 interface PdfDoc { getPage(n: number): Promise<PdfPage> }
-interface PdfJs { getDocument(src: Record<string, unknown>): { promise: Promise<PdfDoc>; destroy(): Promise<void> } }
 
 /** Clear space above the first line of music, for the buttons that float there. A phone on its side has none to spare. */
 const clearAbove = () => (window.innerHeight > 480 ? 52 : 16);
@@ -336,20 +335,20 @@ function PdfPages({ source, crop, tops, pieces, scale, title }: {
   const [error, setError] = useState('');
   useEffect(() => {
     let live = true;
-    let task: ReturnType<PdfJs['getDocument']> | null = null;
+    let file: ReturnType<typeof openPdf<PdfDoc>> | null = null;
     void (async () => {
       try {
-        const pdfjs = await loadPdfJs<PdfJs>();
+        const pdfjs = await loadPdfJs();
         const data = new Uint8Array(await source.blob.arrayBuffer());
         if (!live) return;
-        task = pdfjs.getDocument({ data, isEvalSupported: false, enableXfa: false, useSystemFonts: true, useWasm: false, disableAutoFetch: true, disableStream: true, verbosity: 0 });
-        const opened = await task.promise;
+        file = openPdf<PdfDoc>(pdfjs, data);
+        const opened = await file.doc;
         if (live) setDoc(opened);
       } catch {
         if (live) setError('The page could not be shown. It still plays.');
       }
     })();
-    return () => { live = false; void task?.destroy().catch(() => {}); };
+    return () => { live = false; file?.end(); };
   }, [source]);
   if (error) return <p role="alert" className="p-4 text-center">{error}</p>;
   if (byPage) return <>{source.places.pages.map((p, i) => <PageInRows key={i} doc={doc} n={i + 1} width={p.width} pieces={byPage[i]} scale={scale} title={title} />)}</>;

@@ -13,7 +13,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { CloseGlyph, MinusGlyph, PlusGlyph } from '@/components/Glyph';
-import { loadPdfJs } from '@/lib/pdfjs';
+import { loadPdfJs, openPdf } from '@/lib/pdfjs';
 
 interface Viewport { width: number; height: number }
 interface PdfPage {
@@ -22,7 +22,6 @@ interface PdfPage {
   cleanup(): void;
 }
 interface PdfDoc { numPages: number; getPage(n: number): Promise<PdfPage> }
-interface PdfJs { getDocument(src: Record<string, unknown>): { promise: Promise<PdfDoc>; destroy(): Promise<void> } }
 
 const ZOOMS = [0.75, 1, 1.25, 1.5, 2, 2.5] as const;
 
@@ -89,7 +88,8 @@ function Page({ doc, n, width, zoom }: { doc: PdfDoc; n: number; width: number; 
   );
 }
 
-export function PdfReader({ blob, title, onClose }: { blob: Blob; title: string; onClose: () => void }) {
+/** `note` says something about the file above its pages, such as why its notes could not be read. */
+export function PdfReader({ blob, title, note, onClose }: { blob: Blob; title: string; note?: string; onClose: () => void }) {
   const [doc, setDoc] = useState<PdfDoc | null>(null);
   const [error, setError] = useState('');
   const [zoom, setZoom] = useState(1);
@@ -110,29 +110,20 @@ export function PdfReader({ blob, title, onClose }: { blob: Blob; title: string;
 
   useEffect(() => {
     let live = true;
-    // The loading task, not the document, is what releases the worker's copy.
-    let task: ReturnType<PdfJs['getDocument']> | null = null;
+    let file: ReturnType<typeof openPdf<PdfDoc>> | null = null;
     (async () => {
       try {
-        const pdfjs = await loadPdfJs<PdfJs>();
+        const pdfjs = await loadPdfJs();
         const data = new Uint8Array(await blob.arrayBuffer());
         if (!live) return;
-        task = pdfjs.getDocument({
-          data,
-          isEvalSupported: false,
-          enableXfa: false,
-          useSystemFonts: true,
-          disableAutoFetch: true,
-          disableStream: true,
-          verbosity: 0,
-        });
-        const opened = await task.promise;
+        file = openPdf<PdfDoc>(pdfjs, data);
+        const opened = await file.doc;
         if (live) setDoc(opened);
       } catch {
         if (live) setError('This PDF could not be opened here. Try Download, or ask whoever sent it for a fresh copy.');
       }
     })();
-    return () => { live = false; void task?.destroy().catch(() => {}); };
+    return () => { live = false; file?.end(); };
   }, [blob]);
 
   // Fit the page to the screen's width, and again when the phone turns.
@@ -236,6 +227,7 @@ export function PdfReader({ blob, title, onClose }: { blob: Blob; title: string;
           <CloseGlyph size={20} />
         </button>
       </div>
+      {note && <p role="status" data-pdf-note className="bg-amber-50 px-4 py-2 text-sm text-amber-900">{note}</p>}
       <div ref={scroller} onScroll={track} className="relative min-h-0 flex-1 overflow-auto overscroll-contain px-3 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
         {error ? (
           <p role="alert" className="mx-auto mt-10 max-w-md rounded-2xl bg-white p-4 text-center text-navy">{error}</p>

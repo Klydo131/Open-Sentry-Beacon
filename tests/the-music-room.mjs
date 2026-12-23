@@ -215,6 +215,76 @@ const ST = await bundle(['lib/music/strings'], 'strings');
     ok(held.length > 0 && gone && (gone.t - 1) * 1000 <= PT.HOLD_MS + (PT.LONG_WINDOW / SR) * 1000 + 40 && held.every((o) => note(o.hz) === note(330)),
        'when the singing stops, the last note is held for a moment, then cleared');
   }
+
+  // What recordings of real instruments showed on 23 December 2026, each made
+  // here as small as it can be (docs/MUSIC-RESEARCH.md, "The tuner on real
+  // instruments"). The tuner before that day fails every one of them.
+  // `parts`: [overtone, loudness, seconds it takes to die to a third (0: never)].
+  const string = (hz, seconds, parts, { stiff = 0, noise = 0, also = () => 0 } = {}) => {
+    seed = 7;
+    const f1 = Math.sqrt(1 + stiff);
+    return Float32Array.from({ length: Math.round(seconds * SR) }, (_, i) => {
+      const t = i / SR;
+      return parts.reduce((v, [n, loud, dies]) => v + loud * (dies ? Math.exp(-t / dies) : 1)
+        * Math.sin(2 * Math.PI * hz * n * (Math.sqrt(1 + stiff * n * n) / f1) * t + n), noise * gauss() + also(t));
+    });
+  };
+  const hears = (x, lowest) => {
+    const tracker = new PT.PitchTracker(SR, lowest);
+    const out = [];
+    for (let end = PT.LONG_WINDOW; end <= x.length; end += 800) {
+      const r = tracker.push(x.subarray(end - PT.LONG_WINDOW, end), (end / SR) * 1000);
+      out.push({ t: end / SR, hz: r && !r.held ? r.hz : null });
+    }
+    return out;
+  };
+  const right = (got, hz, within) => got.filter((o) => o.hz && Math.abs(cents(o.hz, hz)) <= within).length / got.length;
+  const share = (v) => `${Math.round(v * 100)}% of readings`;
+  const plucked = [[1, 0.1], [2, 0.06], [3, 0.04], [4, 0.02]].map((p) => [...p, 0]);
+  {
+    const rumble = right(hears(string(196, 1.5, plucked, { also: (t) => 0.12 * Math.sin(2 * Math.PI * 24 * t) })), 196, 5);
+    ok(rumble > 0.95, `a quiet G3 under a rumble louder than itself is read (${share(rumble)})`);
+    const hiss = right(hears(string(196, 1.5, plucked, { noise: 0.05 })), 196, 10);
+    ok(hiss > 0.9, `and through a hiss (${share(hiss)})`);
+  }
+  {
+    const loudSecond = right(hears(string(262, 1, [[1, 0.06, 0], [2, 0.3, 0], [4, 0.1, 0]])), 262, 20);
+    ok(loudSecond > 0.95, `a note whose second harmonic is five times as loud is read as itself, not an octave up (${share(loudSecond)})`);
+  }
+  {
+    const stiff = (hz, parts) => Math.max(...hears(string(hz, 1.2, parts, { stiff: 4e-4 })).slice(12).map((o) => (o.hz ? Math.abs(cents(o.hz, hz)) : Infinity)));
+    const piano = stiff(262, [[1, 0.2, 1], [2, 0.16, 0.8], [3, 0.12, 0.7], [4, 0.1, 0.6], [5, 0.08, 0.5]]);
+    ok(piano < 1, `a stiff string is read at its note, not pulled sharp by its overtones (within ${piano.toFixed(2)} cents)`);
+    const thin = stiff(262, [[1, 0.01, 1], [2, 0.16, 0.8], [3, 0.12, 0.7], [4, 0.1, 0.6]]);
+    ok(thin < 1.5, `even where a small microphone has lost the note itself (within ${thin.toFixed(2)} cents)`);
+  }
+  {
+    // The note itself dies first and leaves its second harmonic ringing, quietly.
+    const dying = hears(string(220, 1.3, [[1, 0.3, 0.12], [2, 0.03, 0], [3, 0.1, 0.1]])).filter((o) => o.t > 0.1);
+    ok(dying.every((o) => o.hz && note(o.hz) === note(220)), 'a string dying away keeps its note while its overtones ring on, and does not jump an octave');
+    const loudAgain = hears(render([[0.6, 220], [0.8, 440]], { harm: voice })).filter((o) => o.t > 0.8);
+    ok(loudAgain.every((o) => o.hz && note(o.hz) === note(440)), 'but an octave really sung is shown');
+    const fading = hears(string(196, 1.6, plucked.map(([n, a]) => [n, a, 0.6]), { noise: 0.03 }));
+    const kept = right(fading, 196, 25);
+    ok(kept > 0.7, `a note sinking into the noise of the room is followed down (${share(kept)})`);
+  }
+  {
+    const hum = (hz) => string(hz, 1, [[1, 0.02, 0], [2, 0.01, 0], [3, 0.007, 0]]);
+    ok([50, 60].every((hz) => [undefined, ST.BASS_LOWEST_HZ].every((lowest) => hears(hum(hz), lowest).every((o) => !o.hz))),
+       'the hum of the mains, 50 or 60 a second, is not a note, even with a bass being tuned');
+    const lowB = hears(string(61.2, 1.2, [[1, 0.05, 0.6], [2, 0.3, 0.6], [3, 0.2, 0.5]]), ST.BASS_LOWEST_HZ);
+    ok(right(lowB, 61.2, 5) > 0.95, 'while a flat low B on a bass, a cycle away from the mains, is still heard');
+    let ph = 0;
+    const past = Float32Array.from({ length: SR * 2 }, (_, i) => {
+      ph += (2 * Math.PI * (56 + 3 * Math.min(4, (i / SR) * 1.2))) / SR;
+      return 0.2 * Math.sin(ph) + 0.1 * Math.sin(2 * ph);
+    });
+    ok(hears(past).every((o) => o.hz), 'and a string turned up past 60 is followed all the way');
+    ok(ST.STRINGED.every((x) => !x.lowest || x.lowest < 440 * 2 ** ((Math.min(...x.strings) - 12 - 69) / 12) || x.id === 'bass')
+      && ['ukulele', 'violin'].every((id) => hears(hum(60), ST.STRINGED.find((x) => x.id === id).lowest).every((o) => !o.hz))
+      && /setLowest\(STRINGED\.find\(\(x\) => x\.id === id\)\?\.lowest\)/.test(fs.readFileSync(path.join(root, 'components/music/TunerPanel.tsx'), 'utf8')),
+       'each instrument is listened for from an octave under its lowest string');
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -460,7 +530,14 @@ function zip(files) {
     ? fs.readdirSync(path.join(root, 'components/music')).map((f) => `components/music/${f}`) : [];
   const all = [...music, ...room, 'app/music/page.tsx'].filter((f) => fs.existsSync(path.join(root, f)));
   const sent = all.filter((f) => /\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|import\(\s*['"`]https?:/.test(code(f)));
-  ok(sent.length === 0, `nothing in the Music room sends or fetches anything${sent.length ? `: ${sent.join(', ')}` : ''}`);
+  // One thing is fetched: a piece of the "Try these" shelf, from this app's own
+  // files, by a name written in the code. Nothing is sent with it.
+  const shelf = code('lib/music/shelf.ts');
+  const fetches = shelf.match(/\bfetch\([^;]*/g) ?? [];
+  ok(fetches.length === 1 && /^fetch\(`\/music\/\$\{piece\.file\}\.pdf`\)/.test(fetches[0]) && !/XMLHttpRequest|WebSocket|sendBeacon|EventSource/.test(shelf),
+     'the shelf fetches only its own pieces, from this app');
+  const others = sent.filter((f) => f !== 'lib/music/shelf.ts');
+  ok(others.length === 0, `nothing else in the Music room sends or fetches anything${others.length ? `: ${others.join(', ')}` : ''}`);
   const evaluated = all.filter((f) => /\beval\(|new Function\(|dangerouslySetInnerHTML|innerHTML\s*=/.test(code(f)));
   ok(evaluated.length === 0, `nothing in the Music room evaluates code or writes HTML${evaluated.length ? `: ${evaluated.join(', ')}` : ''}`);
 
@@ -708,16 +785,15 @@ function wordsOnlyPdf(words) {
 }
 
 // ---------------------------------------------------------------------------
-// 10. MUSIC PDFs: chosen on 6 October 2026.. The
-//     two fixture PDFs are our own CC0 test scores, engraved by MuseScore 3.2
-//     (its fonts are embedded under their font exceptions: MScore GPL-2 with
-//     font exception, MScoreText and Bravura OFL-1.1, FreeSerif GPL-3 with
-//     font exception). Read back, each must give exactly what its MusicXML
-//     gives. Measured more widely while it was built: 220 Bach chorales from
-//     the music21 corpus, kept out of this repository because of their terms.
+// 10. MUSIC PDFs: chosen on 6 October 2026. The fixture PDFs are our own CC0
+//     test scores, engraved by three notation programs (their music fonts are
+//     embedded under the fonts' own exceptions: GPL with font exception, and
+//     OFL-1.1). Read back, each must give exactly what its score gives.
+//     Measured more widely while it was built: docs/MUSIC-RESEARCH.md says on
+//     what, and how well, and why those scores are not in this repository.
 // ---------------------------------------------------------------------------
 {
-  const PDF = await bundle(['lib/music/pdf-ink', 'lib/music/pdf-score'], 'pdf');
+  const PDF = await bundle(['lib/music/pdf-ink', 'lib/music/pdf-score', 'lib/music/pdf-fonts'], 'pdf');
   const pdfjs = await import(pathToFileURL(path.join(root, 'node_modules/pdfjs-dist/legacy/build/pdf.mjs')).href);
   const fromPdf = async (file) => PDF.readPdfScore(await PDF.readPdfInk(pdfjs, new Uint8Array(fs.readFileSync(path.join(root, file)))));
   const fromXml = (file) => M.readScore(tree(read(file)));
@@ -758,6 +834,43 @@ function wordsOnlyPdf(words) {
        'two-hands.pdf: every note knows its place on the page, and when it starts and stops sounding');
   }
 
+  // The same four-part hymn engraved twice more: once with a music font that is
+  // not SMuFL, and once by a program that draws each symbol with no font at
+  // all. Two voices share a head, and a rest; a bar is begun on one line, by
+  // two voices of the four, and finished on the next; and a flat is pushed out by the sharp beside it.
+  {
+    const EVENING = [
+      [[65, 1], [69, 1.5], [70, 0.5], [72, 1], [72, 1], [74, 1.5], [72, 0.5], [0, 1], [72, 1], [67, 0.75], [69, 0.25], [70, 1], [66, 1], [67, 1], [65, 3]],
+      [[65, 1], [65, 1.5], [65, 0.5], [67, 1], [69, 1], [0, 1.5], [65, 0.5], [0, 1], [64, 1], [67, 0.75], [65, 0.25], [64, 1], [63, 1], [62, 1], [65, 3]],
+      [[57, 1], [60, 1.5], [62, 0.5], [60, 1], [60, 1], [58, 1.5], [57, 0.5], [0, 1], [55, 1], [60, 0.75], [60, 0.25], [62, 1], [60, 1], [58, 1], [57, 3]],
+      [[53, 1], [53, 1.5], [46, 0.5], [48, 1], [53, 1], [0, 1.5], [53, 0.5], [0, 1], [48, 1], [46, 0.75], [45, 0.25], [43, 1], [45, 1], [43, 1], [41, 3]],
+    ].map((voice) => { let t = 0; return voice.flatMap(([midi, length]) => { const start = t; t += length; return midi ? [`${start}:${midi}/${length}`] : []; }).join(' '); });
+    for (const [name, how] of [['evening-song-font', 'an older music font'], ['evening-song-drawn', 'symbols drawn without a font']]) {
+      const { score, report } = await fromPdf(`tests/fixtures/music/${name}.pdf`);
+      const got = score.lines.map((l) => l.notes.map((n) => `${n.start}:${n.midi}/${n.length}`).join(' '));
+      const off = EVENING.findIndex((v, i) => v !== got[i]);
+      ok(off < 0 && got.length === 4, `${name}.pdf: ${how}: every note of the four voices is right${off < 0 ? '' : ` (not voice ${off + 1}: ${got[off]})`}`);
+      ok(score.key?.fifths === -1 && score.time?.beats === 4 && score.time?.beatType === 4 && score.tempo === 84 && score.title === 'Evening Song (test hymn)' && report.unevenBars === 0,
+         `${name}.pdf: its key, time, tempo and title too (${score.key?.fifths}, ${score.time?.beats}/${score.time?.beatType}, ${score.tempo}, "${score.title}")`);
+    }
+    // A font is translated only when it is known by name, never by its shapes' names alone.
+    const differences = new Map([[33, 'noteheads.s2']]);
+    ok(PDF.translatorFor({ name: 'ABCDEF+Emmentaler-20', differences })?.(33, '!') === 0xe0a4
+       && ['ABCDEF+Times-Roman', 'ABCDEF+NotEmmentaler', undefined].every((n) => PDF.translatorFor({ name: n, differences }) === null),
+       'a font this reader does not know is left as words, never taken for music');
+    // An "8" printed under a clef lowers that clef, and no other.
+    const eight = PDF.settle([{ cp: 0xe0a4, x: 200, y: 100, size: 20 }, { cp: 0xe050, x: 50, y: 100, size: 20 }, { cp: 0xe062, x: 50, y: 145, size: 20 }], [{ text: '8', x: 53, y: 117.6, size: 8, width: 4 }]);
+    ok(eight.map((g) => g.cp.toString(16)).join(' ') === 'e0a4 e052 e062', `an 8 under a choir's tenor clef belongs to that clef (${eight.map((g) => g.cp.toString(16)).join(' ')})`);
+    // A lens is not a notehead unless it has a notehead's proportions, and a page of flags ends quickly.
+    const box = { x0: 0, y0: 0, x1: 7.965, y1: 7.98 };
+    ok(PDF.outlineOf('MCC', box, [7, 3])?.cp === 0xe0a4 && PDF.outlineOf('MCC', { ...box, x1: 30 }, [7, 3]) === null && PDF.outlineOf('MLC', box, [7, 3]) === null,
+       'a drawn shape is a notehead only by its own steps and proportions');
+    const from = performance.now();
+    PDF.drawnMusic([{ cp: 0xe0a4, x: 1, y: 1, size: 18 }, ...Array.from({ length: 50000 }, (_, i) => ({ cp: 0xe240, x: 100, y: i * 0.01, size: 18 }))],
+      Array.from({ length: 50000 }, () => ({ text: '4', x: 50, y: 100, size: 12, width: 6 })), Array.from({ length: 9000 }, (_, i) => ({ x1: 0, x2: 500, y1: 100 + (i % 9), y2: 100 + (i % 9), width: 1 })));
+    ok(performance.now() - from < 2000, `a page of 50,000 drawn flags is sorted out quickly (${Math.round(performance.now() - from)} ms)`);
+  }
+
   // On an upright phone a printed line is cut at its bar lines into rows that fit.
   {
     const SHEET = await bundle(['lib/music/sheet-map'], 'sheet');
@@ -791,6 +904,9 @@ function wordsOnlyPdf(words) {
      'a file that is not a PDF is refused as one');
   ok(/no music characters.*scan or a photo/.test(await refused(async () => PDF.readPdfScore(await PDF.readPdfInk(pdfjs, wordsOnlyPdf('Order of service'))))),
      'a PDF with words and no music (a scan, a photo, a bulletin) is told so');
+  const lines = [0, 6, 12, 18, 24].map((dy) => ({ x1: 40, x2: 560, y1: 400 + dy, y2: 400 + dy, width: 0.5 }));
+  ok(/has staves, but its notes/.test(await refused(async () => PDF.readPdfScore([{ width: 600, height: 800, glyphs: [], words: [], strokes: lines, shapes: [], curves: [] }]))),
+     'one with staves and no symbol this reader knows is told that, and not that it is a scan');
 
   // Limits: a hostile file can make the room say no, never hang it.
   const fake = (numPages, ops) => ({
@@ -826,6 +942,9 @@ function wordsOnlyPdf(words) {
   const signs = (n) => Array.from({ length: n }, (_, i) => ({ cp: 0xE510, x: 50 + (i % 400), y: 380, size: 24 }));
   const thousands = await tangled([note, ...signs(20000)], dashes);
   ok(/too tangled/.test(thousands.said) && thousands.ms < 3000, `a page of 20,000 octave signs is refused quickly (${thousands.ms} ms)`);
+  // Pages of short level lines that never meet: nothing to read, and a lot to compare.
+  const ruled = await tangled([note], Array.from({ length: 40000 }, (_, i) => ({ x1: 1000 + i * 20, x2: 1012 + i * 20, y1: i * 0.02, y2: i * 0.02 })));
+  ok(ruled.ms < 3000, `a page of 40,000 short lines that never meet is looked through quickly (${ruled.ms} ms)`);
   const some = await tangled([note, ...signs(200)], dashes);
   ok(some.ms < 3000, `and one of 200 among 20,000 lines is read quickly (${some.ms} ms)`);
   const chord = await tangled(Array.from({ length: 4000 }, (_, i) => ({ ...note, y: 395 + (i % 40) })), [{ x1: 207, x2: 207, y1: 380, y2: 440 }]);
@@ -846,7 +965,7 @@ function wordsOnlyPdf(words) {
   const scoreFile = code('lib/music/score-file.ts');
   const staticImports = ['app', 'components', 'lib'].flatMap((d) => fs.readdirSync(path.join(root, d), { recursive: true })
     .filter((f) => /\.(tsx?|mjs)$/.test(f)).map((f) => path.join(d, f)))
-    .filter((f) => /^import (?!type )[^;]*['"](pdfjs-dist[^'"]*|@\/lib\/music\/pdf-(read|ink|score))['"]/m.test(code(f)) && !/lib[\\/]music[\\/]pdf-/.test(f));
+    .filter((f) => /^import (?!type )[^;]*['"](pdfjs-dist[^'"]*|@\/lib\/music\/(pdf-(read|ink|score)|picture-read|page-(read|net|net-numbers|worker)))['"]/m.test(code(f)) && !/lib[\\/]music[\\/](pdf-|page-(read|worker|net)|picture-read)/.test(f));
   ok(/await import\('@\/lib\/music\/pdf-read'\)/.test(scoreFile) && staticImports.length === 0,
      `pdf.js and the reader load only when somebody opens a PDF${staticImports.length ? ` (imported up front by ${staticImports.join(', ')})` : ''}`);
   ok(/new URL\('pdfjs-dist\/legacy\/build\/pdf\.worker\.min\.mjs', import\.meta\.url\)/.test(code('lib/pdfjs.ts')) && /loadPdfJs/.test(code('lib/music/pdf-read.ts')),

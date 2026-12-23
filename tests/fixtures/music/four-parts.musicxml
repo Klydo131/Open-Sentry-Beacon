@@ -6,8 +6,8 @@
      a tempo. tests/the-music-room.mjs says what each line should hold. Each
      note also names its <type>, the tie is drawn (<tied>) as well as heard
      (<tie>), and the men have their clefs, as notation programs expect:
-     tests/fixtures/music/four-parts.pdf is this piece, engraved by MuseScore
-     3.2, and without them it engraves every note a quarter, no tie, and the
+     tests/fixtures/music/four-parts.pdf is this piece, engraved by a
+     notation program, and without them it engraves every note a quarter, no tie, and the
      bass in the treble clef. -->
 <score-partwise version="4.0">
   <work><work-title>Sing, my soul (test piece)</work-title></work>
