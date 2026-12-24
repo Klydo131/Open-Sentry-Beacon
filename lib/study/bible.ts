@@ -10,10 +10,10 @@
 // psalm's title), chapter[16] verse 16. In a verse "\n" starts a paragraph and
 // "\t" a line of poetry. A verse this translation does not have is ''.
 
-export type Version = 'web' | 'kjv';
+export type Version = 'kjv' | 'bsb';
 export const VERSIONS: Record<Version, { name: string; short: string; about: string }> = {
-  web: { name: 'World English Bible', short: 'WEB', about: 'Today’s English' },
   kjv: { name: 'King James Version', short: 'KJV', about: 'The English of 1769' },
+  bsb: { name: 'Berean Standard Bible', short: 'BSB', about: 'Today’s English' },
 };
 
 export interface Book { code: string; name: string; chapters: number; also: string[] }
@@ -190,7 +190,10 @@ export function readBook(version: Version, code: string): Promise<BookText> {
 /** How many of the 66 books this device already keeps. */
 export async function booksKept(version: Version): Promise<number> {
   if (!hasCache()) return 0;
-  const keys = await (await caches.open(KEPT)).keys();
+  const shelf = await caches.open(KEPT);
+  const keys = await shelf.keys();
+  // A translation the app had until 24 December 2026: its room is given back.
+  await Promise.all(keys.filter((r) => new URL(r.url).pathname.startsWith('/bible/web/')).map((r) => shelf.delete(r)));
   return keys.filter((r) => new URL(r.url).pathname.startsWith(`/bible/${version}/`)).length;
 }
 

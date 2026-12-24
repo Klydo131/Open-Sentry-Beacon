@@ -24,6 +24,7 @@ async function start(browser, options) {
   return { context, page, asked, caught };
 }
 const step = (page) => page.locator('[data-guided-step]').getAttribute('data-guided-step');
+const kinds = (urls) => [...new Set(urls.filter((u) => u.includes('/bible/aloud/')).map((u) => u.split('/').at(-2)))].join();
 const next = async (page) => { await page.locator('[data-guided-next]').click(); await page.waitForTimeout(350); };
 const over = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
@@ -44,10 +45,19 @@ async function walk(browser, label, options) {
   ok(!asked.some((u) => u.includes('/bible/aloud/')), `${label}: no sound is fetched until somebody asks to hear it`);
   ok(await page.locator('[data-guided-verse]').count() === 17, `${label}: the whole passage is there to read`);
 
+  // THE BIBLE IS THE READER'S CHOICE: King James first, and each has a reader of its own.
+  ok(/^16For God so loved/.test(await page.locator('[data-guided-verse="16"]').innerText()) && /believeth/.test(await page.locator('[data-guided-verse="16"]').innerText()) && /Michael Armenta/.test(await page.locator('.sr-guided-time').innerText()), `${label}: it opens in the King James, with its reader named`);
+  await page.locator('[data-guided-bible="bsb"]').click();
+  await page.waitForFunction(() => /one and only Son/.test(document.querySelector('[data-guided-verse="16"]')?.textContent ?? ''));
+  ok(/Barry Hays/.test(await page.locator('.sr-guided-time').innerText()), `${label}: Today's English changes the words and the reader`);
+  await page.locator('[data-guided-bible="kjv"]').click();
+  await page.waitForFunction(() => /believeth/.test(document.querySelector('[data-guided-verse="16"]')?.textContent ?? ''));
+
   // LISTEN, from a verse in the middle, and the light follows the voice.
   await page.locator('[data-guided-verse="16"]').click();
   await page.waitForFunction(() => document.querySelector('[data-lit]')?.getAttribute('data-guided-verse') === '16', null, { timeout: 15000 }).catch(() => {});
   ok(await page.locator('[data-lit]').getAttribute('data-guided-verse').catch(() => '') === '16', `${label}: tapping verse 16 reads from verse 16`);
+  ok(kinds(asked) === 'kjv', `${label}: and only the chosen reading was fetched (${kinds(asked)})`);
   await page.waitForTimeout(400);
   await shot('2-listen');
   const looks = await page.evaluate(() => { const p = document.querySelector('.sr-guided-player').getBoundingClientRect(); const v = document.querySelector('[data-lit]').getBoundingClientRect(); return { top: p.top, foot: p.bottom, verse: v.top, down: window.innerHeight }; });

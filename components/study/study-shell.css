@@ -1240,6 +1240,7 @@
  * pages under them is on the first screen. The sentence on each steps aside;
  * what it is, and how you study with it, stay. */
 @media (max-width: 640px) {
+  .sr-start-head { padding-bottom: 6px; }
   .sr-start-grid { gap: 8px; }
   .sr-start-card {
     display: grid;
@@ -1248,8 +1249,8 @@
     row-gap: 3px;
     align-content: center;
     align-items: center;
-    min-height: 68px;
-    padding: 10px;
+    min-height: 62px;
+    padding: 7px 10px;
     border-radius: 14px;
   }
   .sr-start-mark { grid-row: span 2; width: 34px; height: 34px; margin: 0; border-radius: 10px; font-size: 18px; }
@@ -1327,7 +1328,7 @@
 /* A phone upright: the two share a row, so the pages below are on the first screen. */
 @media (max-width: 639.98px) {
   .sr-strips { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .sr-strips > .sr-review-strip { position: relative; align-items: flex-start; padding: 10px 12px; }
+  .sr-strips > .sr-review-strip { position: relative; align-items: flex-start; padding: 8px 12px; }
   .sr-strips .sr-review-mark, .sr-strips .sr-reading-mark { position: absolute; top: 8px; right: 8px; transform: scale(0.72); transform-origin: top right; }
   .sr-strips .sr-review-about { margin-top: 4px; font-size: 13px; }
 }
@@ -1435,7 +1436,11 @@
 }
 .sr-guided-mark { width: 48px; height: 48px; }
 .sr-guided-way { flex: 0 0 auto; margin-top: 0; white-space: nowrap; }
-@media (max-width: 479.98px) { .sr-guided-card { flex-wrap: wrap; } .sr-guided-card > .min-w-0 { flex-basis: calc(100% - 62px); } .sr-guided-way { margin: -6px 0 0 62px; } }
+@media (max-width: 640px) {
+  .sr-guided-card { gap: 10px; margin-bottom: 8px; padding: 7px 10px; border-radius: 14px; }
+  .sr-guided-card .sr-guided-mark { width: 40px; height: 40px; }
+  .sr-guided-card .sr-start-about { font-size: 13px; }
+}
 
 .sr-guided-list { display: grid; gap: 10px; margin-top: 20px; }
 @media (min-width: 900px) { .sr-guided-list { grid-template-columns: 1fr 1fr; } }
@@ -1501,6 +1506,7 @@
 [dir='rtl'] .sr-guided-bar > span { transform-origin: 100% 50%; }
 .sr-guided-trouble { margin-top: 10px; font-size: 15px; font-weight: 600; }
 .sr-guided-text { margin-top: 18px; }
+.sr-guided-bibles { max-width: 420px; margin-bottom: 12px; }
 .sr-guided-verse { display: block; width: calc(100% + 16px); margin: 4px -8px; padding: 4px 8px; border-radius: 10px; font: inherit; text-align: start; color: inherit; transition: background 160ms ease; }
 /* Lit by more than a colour: a line under it as well. */
 .sr-guided-verse[data-lit], .sr-guided-verse[data-lit]:hover:not([aria-pressed='true']) {

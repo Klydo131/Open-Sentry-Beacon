@@ -212,8 +212,7 @@ export function StudyShelf({
 
       {walkthrough && (
         <p className="sr-note mt-4">
-          This is the walkthrough, so nothing you write here is saved anywhere.
-          In the real app it is kept in your church&rsquo;s own database.
+          Walkthrough: nothing you write here is saved.<span className="max-sm:hidden"> In the real app it is kept in your church&rsquo;s own database.</span>
         </p>
       )}
 

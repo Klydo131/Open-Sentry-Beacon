@@ -76,9 +76,9 @@ export function StudyGuidedCard({ onOpen, done }: { onOpen: () => void; done: nu
       <span aria-hidden className="sr-guided-mark"><PlayGlyph size={22} /></span>
       <span className="min-w-0 flex-1">
         <span className="sr-start-title block">Meet Jesus</span>
-        <span className="sr-start-about block">Seven people who met him. Listen, look, and make it yours.</span>
+        <span className="sr-start-about block">{done ? `${done} of ${MEETINGS.length} begun` : 'Seven people who met him'}<span className="max-sm:hidden">. Listen, look, and make it yours.</span></span>
       </span>
-      <span className="sr-start-way sr-guided-way">{done ? `${done} of ${MEETINGS.length} begun` : 'Read aloud'}</span>
+      <span className="sr-start-way sr-guided-way">Read aloud</span>
     </button>
   );
 }

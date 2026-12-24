@@ -98,11 +98,13 @@ can serve everybody, and nothing has to make a voice at all. The passage is put
 away for the question that asks for it in one's own words. No study was found of
 lighting each verse as it is read; that is a judgement, not a finding.
 
-**Three recordings were measured** on John 3:1-17. One was fast (about 190 words
-a minute) with a hiss and distorted peaks. One was clean and slow (about 147), but
-its page does not plainly allow it to be put in an app. The third was clean, with
-natural pauses (about 172), and in the public domain, so it was chosen.
-**Slower** plays at 85 hundredths of the pace.
+**Which recording.** Free recordings of two free Bibles were compared for rights,
+a named reader, pace and noise. For the King James Version one reader was
+chosen out of four: 116 to 142 words a minute, almost no hiss, and in the
+public domain. For the Berean Standard Bible one of three was chosen: 139 to 153
+words a minute, with the widest rise and fall in the voice of the three.
+Measurements do not say whether a voice is pleasant; people have to. **Slower** plays at 85 hundredths of
+the pace.
 
 ## Left out, and why
 

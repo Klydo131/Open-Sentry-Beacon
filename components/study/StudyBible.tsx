@@ -26,8 +26,8 @@ type Open = { version: Version; book: string; chapter: number };
 type Related = { of: string; back: Open; verses: number[]; places: Required<Place>[] };
 type Results = { typed: string; found: Found[]; total: number };
 
-const START: Open = { version: 'web', book: 'JHN', chapter: 1 };
-const isVersion = (v: unknown): v is Version => v === 'web' || v === 'kjv';
+const START: Open = { version: 'kjv', book: 'JHN', chapter: 1 };
+const isVersion = (v: unknown): v is Version => v === 'kjv' || v === 'bsb';
 const NO_SIGNAL = 'This book is not on this device yet. Open it once with a signal and it stays here.';
 
 function whereLeftOff(key: string): Open {

@@ -321,14 +321,15 @@ app cannot be sure that the voice stays on the phone.
 
 **Meet Jesus**, at the top of the Study Room, is a good place to begin. Choose one
 of seven people who met Jesus and press **Play**: a person reads the passage to
-you, and each verse lights up as it is read. Tap a verse to hear it again, or
-press **Slower**. Then come four short questions, one at a time. Your answers are
+you, and each verse lights up as it is read. Choose **King James** or
+**Today's English**, tap a verse to hear it again, or press **Slower**. Then come four short questions, one at a time. Your answers are
 kept on a page only you can read, and you can stop and come back. The last one is
 what you want to ask your Guide: **Copy my question** puts it ready to paste in a
 message.
 
 **The Study Room** is for your own notes. On a page, tap **Bible** to read beside
-what you are writing: the World English Bible or the King James Version. Type a
+what you are writing: the King James Version (**KJV**) or the Berean
+Standard Bible in today's English (**BSB**). Type a
 place such as *John 3 16*, or a word to look for. Tap a verse, then **Add to my
 page** to put it in your notes, **Related verses** to see other places that
 speak of the same thing, or **From memory** to say it with more words

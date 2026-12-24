@@ -86,14 +86,15 @@ board's old "Helvetica" style uses the device's own sans-serif instead.
 votes for a verse, none with fewer than two, and none that run into another
 chapter. [docs/BIBLE-TEXTS.md](docs/BIBLE-TEXTS.md) says how it is made.
 
-## Bible passages read aloud: LibriVox
+## Bibles, and passages read aloud
 
-**Upstream:** [The New Testament of the World English Bible](https://archive.org/details/web_new_testament_0811_librivox1),
-read by the volunteers of [LibriVox](https://librivox.org), public domain in the
-United States.
-
-`public/bible/aloud/` holds seven passages of John cut from it. `CREDITS.txt`
-there says what was changed.
+The **Berean Standard Bible** (`public/bible/bsb/`) is in the [public
+domain](https://berean.bible/licensing.htm), and so are its recordings by Barry
+Hays ([CC0 1.0](https://bereanbible.com/audio/)). The **King James Version**
+passages are read by Michael Armenta for
+[LibriVox](https://archive.org/details/bible_kjv_complete_2001_librivox), public
+domain in the United States. `public/bible/aloud/CREDITS.txt` says what was
+changed.
 
 ## BlockSuite — the study room's editor
 
