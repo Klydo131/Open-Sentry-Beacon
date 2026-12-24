@@ -2694,7 +2694,7 @@ dialog.practice { margin: 0 !important; }
    top; sideways, as a phone is held to play and a computer always is, it stands
    down the left and the instrument has everything else. A call still rings: it
    is drawn over the whole app (components/live/CallHost.tsx). */
-.music-turn-say, .music-sample { display: none; }
+.music-turn-say, .music-sample, .music-bar > .music-upright { display: none; }
 body:has([data-music-room]) :is([data-app-header], [data-desktop-nav], .tab-bar, .desk-tab, .desk-drawer, .desk-rail, [data-talk-bubble], [data-steps-aside-for-chat]) { display: none !important; }
 body:has([data-music-room]) { padding-left: 0 !important; }
 body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
@@ -2715,7 +2715,7 @@ body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
 }
 @media (orientation: portrait) and (max-width: 560px) and (pointer: coarse) {
   .music-bar > .music-turn { display: flex; }
-  .music-turn-say { display: block; margin: 0 0 10px; border-radius: 14px; padding: 10px 14px; background: #ffffff; color: var(--deep); font-weight: 600; }
+  .music-turn-say[data-way='landscape'] { display: block; margin: 0 0 10px; border-radius: 14px; padding: 10px 14px; background: #ffffff; color: var(--deep); font-weight: 600; }
 }
 @media (orientation: landscape) and (min-width: 560px) {
   :root { --stand: 184px; }
@@ -2768,7 +2768,12 @@ body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
   body:has([data-music-room]) [data-tutorial-bar] { display: none; }
   html body:has([data-music-room]) { padding-top: 0; }
   .music-stage { top: 0; }
-  .music-sample { display: block; margin: -2px auto 0; width: fit-content; border-radius: 6px; padding: 0 6px; background: #ffffff; color: var(--deep); font-size: 0.6875rem; line-height: 1.3; }
+  /* The way back upright, however the phone came to be on its side. */
+  .music-bar > button { min-width: 0; padding: 0 2px; font-size: 0.8125rem; }
+  .music-bar > .music-upright { display: flex; flex: 0 0 44px; align-items: center; justify-content: center; padding: 0; }
+  .music-upright svg { width: 24px; }
+  .music-turn-say[data-way='portrait'] { position: fixed; z-index: 40; right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); display: block; max-width: 24rem; border-radius: 14px; padding: 10px 14px; background: #ffffff; color: var(--deep); font-weight: 600; box-shadow: 0 0 0 2px var(--deep), 0 10px 30px rgb(0 0 0 / 0.3); }
+  .music-sample { display: block; color: #ffffff; font-size: 0.6875rem; font-weight: 600; line-height: 1.2; }
 }
 .band-players { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .band-player { padding: 12px 0 10px; font-size: 0.75rem; }

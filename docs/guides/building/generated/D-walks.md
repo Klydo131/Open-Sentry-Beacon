@@ -622,7 +622,7 @@ npm run build && node scripts/run-next.mjs start -p 4395 node tests/e2e/the-miss
 
 The Music room on a phone, a pad and a computer, and the Tuner's strings.
 
-The room is a place of its own, like the Study Room: the app's bars are away and there is a way out. Upright, the six parts are across the top; sideways, they stand down the left and the instrument has the rest. Only a phone held upright is offered "Turn sideways".
+The room is a place of its own, like the Study Room: the app's bars are away and there is a way out. Upright, the six parts are across the top; sideways, they stand down the left and the instrument has the rest. A phone held upright is offered "Turn sideways", and one on its side a small button to stand it up: each really turns it, or says to turn it by hand. A pad and a computer are offered neither.
 
 node tests/e2e/the-music-room-sideways.js [port] [folder for pictures]
 

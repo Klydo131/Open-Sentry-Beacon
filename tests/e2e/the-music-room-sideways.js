@@ -2,8 +2,9 @@
 //
 // The room is a place of its own, like the Study Room: the app's bars are away
 // and there is a way out. Upright, the six parts are across the top; sideways,
-// they stand down the left and the instrument has the rest. Only a phone held
-// upright is offered "Turn sideways".
+// they stand down the left and the instrument has the rest. A phone held upright
+// is offered "Turn sideways", and one on its side a small button to stand it up: each really turns
+// it, or says to turn it by hand. A pad and a computer are offered neither.
 //
 //   node tests/e2e/the-music-room-sideways.js [port] [folder for pictures]
 
@@ -37,7 +38,7 @@ function flatD() {
 // phone's font is nobody's to choose.
 const measure = () => {
   const wide = document.documentElement.scrollWidth - window.innerWidth;
-  const tiles = [...document.querySelectorAll('.music-thing, .music-bar > button')].filter((b) => b.offsetParent !== null || getComputedStyle(b).display !== 'none').map((b) => ({ r: b.getBoundingClientRect(), over: b.scrollWidth - b.clientWidth, t: b.textContent.trim() })).filter((b) => b.r.height);
+  const tiles = [...document.querySelectorAll('.music-thing, .music-bar > button')].filter((b) => b.offsetParent !== null || getComputedStyle(b).display !== 'none').map((b) => ({ rail: Boolean(b.closest('.music-stage')), r: b.getBoundingClientRect(), over: b.scrollWidth - b.clientWidth, t: b.textContent.trim() })).filter((b) => b.r.height);
   const tight = [...document.querySelectorAll('.stage button')].filter((b) => {
     const words = document.createRange();
     words.selectNodeContents(b);
@@ -50,6 +51,8 @@ const measure = () => {
     const s = b.closest('.stage').getBoundingClientRect();
     return r.width > 1 && !b.closest('[style*="overflow"], .overflow-x-auto') && (r.left < s.left - 1 || r.right > s.right + 1);
   }).map((b) => b.getAttribute('aria-label') || b.textContent.trim() || b.type);
+  const rail = document.querySelector('.music-stage').getBoundingClientRect();
+  out.push(...tiles.filter((b) => b.rail && (b.r.left < rail.left - 1 || b.r.right > rail.right + 1)).map((b) => `${b.t} past the rail`));
   return { wide, out, tight, small: tiles.filter((b) => b.r.height < 43.5 || b.over > 1).map((b) => b.t), below: tiles.filter((b) => b.r.bottom > window.innerHeight + 1).map((b) => b.t) };
 };
 const WIDE_FONT = "*, *::before, *::after { font-family: 'DejaVu Sans', Verdana, sans-serif !important; }";
@@ -86,6 +89,33 @@ const DEVICES = [
     const [stand, stage] = await Promise.all(['.music-stage', '[data-music-listen]'].map((x) => page.locator(x).first().boundingBox()));
     ok(kind === 'side' ? stand.x === 0 && stage.x >= stand.width : stage.y >= stand.y + stand.height, `${name}: the parts are ${kind === 'side' ? 'down the left' : 'across the top'}, clear of the instrument`);
     ok((await shown('[data-music-turn]')) === (kind === 'phone'), `${name}: "Turn sideways" is ${kind === 'phone' ? 'offered' : 'not offered'}`);
+    const onSide = touch && height <= 500;
+    ok((await shown('[data-music-upright]')) === onSide, `${name}: turning upright is ${onSide ? 'offered' : 'not offered'}, though nobody pressed anything to turn it`);
+    if (kind === 'phone' || onSide) {
+      const [press, way, other] = onSide ? ['[data-music-upright]', 'portrait', 'landscape'] : ['[data-music-turn]', 'landscape', 'portrait'];
+      const lock = (yes) => page.evaluate((can) => {
+        window.turnedTo = [];
+        screen.orientation.lock = (to) => { window.turnedTo.push(to); return can ? Promise.resolve() : Promise.reject(new Error('no')); };
+      }, yes);
+      await lock(false);
+      await page.locator(press).click();
+      await page.locator('.music-turn-say').waitFor({ timeout: 4000 }).catch(() => {});
+      const said = page.locator('.music-turn-say');
+      ok(await said.isVisible().catch(() => false) && (onSide ? /phone upright/ : /on its side/).test(await said.innerText()), `${name}: a phone that will not turn is told how to do it by hand`);
+      const r = await said.boundingBox();
+      ok(r && r.x >= 0 && r.y >= 0 && r.x + r.width <= width && r.y + r.height <= height, `${name}: and the words are on the screen`);
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `turn-${width}.png`) });
+      await page.setViewportSize({ width: height, height: width });
+      await page.waitForTimeout(300);
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(300);
+      ok(!(await said.count()), `${name}: and turned by hand, the words are gone`);
+      await lock(true);
+      await page.locator(press).click();
+      await said.waitFor({ state: 'detached', timeout: 4000 }).catch(() => {});
+      const asked = await page.evaluate(() => window.turnedTo);
+      ok(asked[0] === way && !asked.includes(other) && !(await said.count()), `${name}: one that will is turned ${way === 'portrait' ? 'upright' : 'on its side'} and held there (${asked})`);
+    }
     ok((await page.locator('[data-music-room] h1').count()) === 1, `${name}: the page still has its heading for a screen reader`);
     for (const id of ['listen', 'learn', 'conductor', 'pieces', 'play', 'tuner']) {
       await page.locator(`[data-room="${id}"]`).click();

@@ -2672,7 +2672,7 @@ The "Try these" shelf in Pieces: real music in the public domain, from one page 
 
 #### `lib/music/sideways.ts`
 
-Turning the Music room on its side from a button, for a phone whose own rotation is locked. A browser allows it only full screen, or in the installed app; an iPhone does not allow it at all, and there the person turns the phone. The layout itself is only CSS (app/globals.css, THE ROOM ON ITS SIDE) and follows the phone however it was turned.
+Turning the Music room on its side, or upright again, from a button, for a phone whose own rotation is locked. A browser allows it only full screen, or in the installed app; an iPhone does not allow it at all, and there the person turns the phone. The layout itself is only CSS (app/globals.css, THE ROOM ON ITS SIDE) and follows the phone however it was turned.
 
 #### `lib/music/sing-the-note.ts`
 

@@ -18,6 +18,15 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-24-music-upright',
+    date: '2026-12-24',
+    title: 'Music: turn back upright',
+    items: [
+      'With your phone sideways in the Music room, a small button beside Leave turns it back upright. Look for the phone with a turning arrow. It is always there, even if you turned the phone by hand.',
+      'If your phone does not let the app turn it, as on an iPhone, the button tells you how to do it yourself.',
+    ],
+  },
+  {
     id: '2026-12-24-related-verses',
     date: '2026-12-24',
     title: 'Related verses in the Study Room',

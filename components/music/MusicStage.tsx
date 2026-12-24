@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTutorialMode } from '@/lib/tutorial';
 import { dealIn, hop } from '@/lib/music/sparks';
-import { isInstalledPhone, keepUpright, keptUpright, turnBack, turnSideways } from '@/lib/music/sideways';
+import { isInstalledPhone, keepUpright, keptUpright, turnBack, turnTo, type Way } from '@/lib/music/sideways';
 
 const INK = 'var(--deep)';
 
@@ -81,36 +81,50 @@ export function MusicStage({ room, onChoose }: { room: string; onChoose: (id: st
   const nav = useRef<HTMLElement | null>(null);
   useEffect(() => { dealIn(nav.current); }, []);
   const router = useRouter();
-  const [turned, setTurned] = useState(false);
-  const [byHand, setByHand] = useState(false);
+  // Which way this phone would not turn for us, so the person has to.
+  const [byHand, setByHand] = useState<Way | null>(null);
   // On a phone the room is held sideways, like the instruments in it. The
   // installed app can turn by itself as the room opens; a browser turns only
-  // when somebody presses the button. Leaving lets the phone turn as it likes.
+  // when somebody presses the button. Whichever way it is held, and however it
+  // came to be, the button for the other way is there (app/globals.css shows the
+  // right one). Leaving lets the phone turn as it likes.
   useEffect(() => {
     let gone = false;
-    if (isInstalledPhone() && !keptUpright()) void turnSideways(false).then((did) => { if (gone) turnBack(); else setTurned(did); });
+    if (isInstalledPhone() && !keptUpright()) void turnTo('landscape', false).then(() => { if (gone) turnBack(); });
     return () => { gone = true; turnBack(); };
   }, []);
-  const turn = async () => {
-    keepUpright(false);
-    const did = await turnSideways();
-    setTurned(did);
-    setByHand(!did);
+  // Once the phone has been turned, what to do is done.
+  useEffect(() => {
+    const held = window.matchMedia('(orientation: portrait)');
+    const done = () => setByHand(null);
+    held.addEventListener('change', done);
+    return () => held.removeEventListener('change', done);
+  }, []);
+  const turn = async (way: Way) => {
+    keepUpright(way === 'portrait');
+    setByHand((await turnTo(way)) ? null : way);
   };
-  const upright = () => { keepUpright(true); turnBack(); setTurned(false); };
   const { tutorial } = useTutorialMode();
   const leave = () => { if (window.history.length > 1) router.back(); else router.push('/'); };
   return (
     <nav ref={nav} className="music-stage" aria-label="The Music room">
       <div className="music-bar" data-music-bar>
         <button type="button" onClick={leave} data-music-leave>‹ Leave{tutorial && <small className="music-sample">Tutorial</small>}</button>
-        <button type="button" className="music-turn" onClick={() => void turn()} data-music-turn>
+        <button type="button" className="music-turn" onClick={() => void turn('landscape')} data-music-turn>
           <svg viewBox="0 0 32 32" aria-hidden><rect x="4" y="11" width="24" height="13" rx="3" fill="currentColor" /><path d="M9 7a10 10 0 0 1 14 0m0-4v4h-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
           Turn sideways
         </button>
-        {turned && <button type="button" className="music-upright" onClick={upright} aria-label="Turn the room upright">↻</button>}
+        <button type="button" className="music-upright" onClick={() => void turn('portrait')} aria-label="Turn upright" title="Turn upright" data-music-upright>
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="4.5" y="8" width="13" height="20" rx="3" /><path d="M9.5 24h3M28 21A13.5 13.5 0 0 0 21 7.5m4.6-2.3L21 7.4l1.9 4.9" /></svg>
+        </button>
       </div>
-      {byHand && <p className="music-turn-say" role="status">Turn your phone on its side. If the room stays upright, switch off your phone&rsquo;s rotation lock.</p>}
+      {byHand && (
+        <p className="music-turn-say" data-way={byHand} role="status">
+          {byHand === 'landscape'
+            ? <>Turn your phone on its side. If the room stays upright, switch off your phone&rsquo;s rotation lock.</>
+            : <>Turn your phone upright. If the room stays sideways, switch off your phone&rsquo;s rotation lock.</>}
+        </p>
+      )}
       <div className="music-things">
         {THINGS.map((t) => (
           <button key={t.id} type="button" className="music-thing" style={{ ['--tile' as string]: t.tile }} aria-current={t.id === now.id ? 'page' : undefined} aria-label={`${t.label}: ${t.about}`} onClick={(e) => { hop(e.currentTarget.querySelector('svg')); onChoose(t.id); }} data-room={t.id} data-quest={`room-${t.id}`}>

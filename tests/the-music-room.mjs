@@ -991,5 +991,18 @@ function wordsOnlyPdf(words) {
     + (sung.status === 0 ? '' : `\n${sung.stdout}${sung.stderr}`));
 }
 
+// ---------------------------------------------------------------------------
+// A phone on its side can always be turned back. The way back was once shown
+// only when the app had done the turning, so a phone turned by hand had none
+// (24 December 2026). tests/e2e/the-music-room-sideways.js presses it.
+// ---------------------------------------------------------------------------
+{
+  const stage = code('components/music/MusicStage.tsx');
+  ok(/turn\('landscape'\)/.test(stage) && /turn\('portrait'\)/.test(stage), 'the Music room turns a phone on its side, and upright again');
+  ok(!/&&\s*\(?\s*<button[^>]*music-upright/.test(stage), 'the way back upright does not wait for the app to have done the turning');
+  ok(/lock\(way\)/.test(code('lib/music/sideways.ts')), 'and it holds the phone that way, not only lets go of it');
+  ok(/pointer: coarse\) \{(?:(?!@media)[\s\S])*\.music-bar > \.music-upright \{ display: flex/.test(read('app/globals.css')), 'it is shown on every phone held sideways');
+}
+
 console.log(bad === 0 ? '\nRESULT: ALL OK' : `\nRESULT: ${bad} FAILURE(S)`);
 process.exit(bad === 0 ? 0 : 1);

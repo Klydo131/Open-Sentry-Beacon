@@ -154,7 +154,7 @@ folder for more, and untick it to put the folder back as it was.
 - **The room is a place of its own**, like the Study Room: the app's bars are
   away, and **Leave** brings them back. On a phone tap **Turn sideways**, or turn
   the phone on its side: the sheet is on top and the piano runs across the bottom.
-  An iPhone cannot be turned by a button, so turn it by hand, with its rotation
+  The small phone with a turning arrow, beside Leave, turns it back upright. An iPhone cannot be turned by a button, so turn it by hand, with its rotation
   lock off.
 - **Learn** teaches the piano a minute at a time, with the keys on the screen:
   short lessons, twelve hymns and two games. It lights the next key and waits
