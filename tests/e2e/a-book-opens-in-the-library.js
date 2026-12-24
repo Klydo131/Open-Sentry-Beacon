@@ -58,6 +58,17 @@ const showing = (page, words) => page.waitForFunction((w) => {
   return f && f.style.opacity === '1' && f.contentDocument && f.contentDocument.body.textContent.includes(w);
 }, words, { timeout: 15000 });
 const place = (page) => page.locator('[data-epub-place]').innerText();
+/** The page count once it has stopped changing (a resize can still be landing). */
+async function settledPages(page) {
+  let last = -1;
+  for (let i = 0; i < 15; i++) {
+    await page.waitForTimeout(200);
+    const now = Number(/of (\d+)/.exec(await place(page))?.[1]);
+    if (now === last) return now;
+    last = now;
+  }
+  return last;
+}
 const ready = (page) => page.waitForFunction(() => {
   const f = document.querySelector('[data-epub-frame]');
   return f && f.style.opacity === '1' && f.contentDocument && f.contentDocument.body.textContent.length > 10;
@@ -135,12 +146,15 @@ async function walk(browser, viewport) {
   ok(await frameEval(page, (d) => d.body.textContent.includes('Second paragraph 1.')), `${tag}: the link inside the book opens the chapter it points to`);
 
   // A look and a size.
+  // Opening the bar makes the page shorter, which can add a page: count only once it has settled.
   await reader.locator('[data-epub-look]').click();
-  const pagesNow = Number(/of (\d+)/.exec(await place(page))?.[1]);
-  await reader.getByRole('button', { name: 'Larger text' }).click();
-  await reader.getByRole('button', { name: 'Larger text' }).click();
-  await page.waitForTimeout(400);
-  const pagesBigger = Number(/of (\d+)/.exec(await place(page))?.[1]);
+  const pagesNow = await settledPages(page);
+  const larger = reader.getByRole('button', { name: 'Larger text' });
+  let pagesBigger = pagesNow;
+  for (let i = 0; i < 4 && pagesBigger <= pagesNow && !(await larger.isDisabled()); i++) {
+    await larger.click();
+    pagesBigger = await settledPages(page);
+  }
   ok(pagesBigger > pagesNow, `${tag}: larger text makes more pages (${pagesNow} to ${pagesBigger})`);
   await reader.getByRole('button', { name: /Night/ }).click();
   await page.waitForTimeout(300);
