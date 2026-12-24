@@ -130,7 +130,7 @@ const DM_STEPS: QuestStep[] = [
     id: 'react',
     where: 'My Explorers \u203a an Explorer \u203a Message',
     learn:
-      'Tap any message for its menu: react with 🙏 to say you are praying, Reply to answer that one message, Copy, or change and delete your own. "More reactions" in the same menu has twenty-four more. With nothing typed, the round button records a voice message instead, for when speaking is easier than typing.',
+      'A message\'s menu can react, Reply to that one message, or Copy it. You can change or delete your own. To speak instead, press the round button with nothing typed.',
     title: 'React or reply',
     hint: 'Tap 🙏 to tell them you are praying for them. Or choose Reply to answer that message.',
     target: 'chat-react',

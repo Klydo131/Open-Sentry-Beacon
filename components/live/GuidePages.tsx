@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { MinorBadge } from '@/components/MinorBadge';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useKeepUp, KEEP_UP_MY_PAIRING, KEEP_UP_ROSTER, KEEP_UP_REASONS, KEEP_UP_PRAYER, KEEP_UP_TALK } from '@/lib/live/keep-up';
+import { useKeepUp, KEEP_UP_MY_PAIRING, KEEP_UP_ROSTER, KEEP_UP_REASONS, KEEP_UP_PRAYER } from '@/lib/live/keep-up';
 import { stageInfo, previousStage, STAGES, nextStage } from '@/lib/brand';
-import { TURN_MARK, turnFirst, whyTurnTo, type Turn } from '@/lib/turn-first';
+import { TURN_MARK, silence, turnFirst, whyTurnTo, type Turn } from '@/lib/turn-first';
 import { useLiveSession } from '@/lib/live/session';
 import * as live from '@/lib/live/data';
 import type { Profile, Stage } from '@/lib/types';
@@ -21,6 +21,8 @@ import { NewBadge } from '@/components/NewBadge';
 import { Avatar, Button, Card, Tabs } from '@/components/ui';
 import { JourneyPath } from '@/components/JourneyPath';
 import { Notice, errorText } from '@/components/live/shared';
+import { readTouch } from '@/lib/in-touch';
+import { SayHello } from '@/components/SayHello';
 import { MessageButton, ProfileButton } from '@/components/talk/MessageButton';
 import { useFaces, faceOf } from '@/components/live/Face';
 import { LiveAnnouncements } from '@/components/LiveAnnouncements';
@@ -114,10 +116,10 @@ export function LiveGuidePage() {
   // WHO TO TURN TO FIRST, AND WHY (lib/turn-first.ts, 23 December 2026). Each of
   // the three is an aid: one that cannot be read is left out, and the list
   // stays in its own order.
-  const [facts, setFacts] = useState<{ threads: live.Thread[]; meetings: Awaited<ReturnType<typeof live.listRosterMeetings>>; follow: live.FollowUp[] }>({ threads: [], meetings: [], follow: [] });
+  const [facts, setFacts] = useState<{ threads: live.Thread[] | null; meetings: Awaited<ReturnType<typeof live.listRosterMeetings>> | null; follow: live.FollowUp[] }>({ threads: null, meetings: null, follow: [] });
   const loadFacts = useCallback(async () => {
     const [threads, meetings, follow] = await Promise.all([
-      live.listMyThreads().catch(() => []), live.listRosterMeetings().catch(() => []), live.listFollowUps().catch(() => []),
+      live.listMyThreads().catch(() => null), live.listRosterMeetings().catch(() => null), live.listFollowUps().catch(() => []),
     ]);
     setFacts({ threads, meetings, follow });
   }, []);
@@ -129,9 +131,13 @@ export function LiveGuidePage() {
     for (const r of rows) {
       out[r.id] = whyTurnTo({
         prayers: unprayed[r.ds_id] ?? 0,
-        unread: facts.threads.find((t) => t.pairing_id === r.id)?.unread ?? 0,
-        meetings: facts.meetings.filter((m) => m.pairing_id === r.id).map((m) => ({ startsAt: m.starts_at, status: m.status, theirs: m.created_by === r.ds_id })),
+        unread: facts.threads?.find((t) => t.pairing_id === r.id)?.unread ?? 0,
+        meetings: (facts.meetings ?? []).filter((m) => m.pairing_id === r.id).map((m) => ({ startsAt: m.starts_at, status: m.status, theirs: m.created_by === r.ds_id })),
         due: facts.follow.filter((f) => f.pairing_id === r.id && f.owner_id === profile?.id && !f.done_at).map((f) => f.due_on),
+        since: r.created_at,
+        // Silence is only said when both could be read: a poor signal is not silence.
+        wrote: facts.threads && facts.meetings ? facts.threads.find((t) => t.pairing_id === r.id)?.last_at ?? null : undefined,
+        touched: profile ? readTouch(profile.id, r.id) : null,
       }, now);
     }
     return out;
@@ -426,6 +432,8 @@ export function LiveConversationPage() {
   // What is waiting from them, on the Message button. The bubble reads and
   // marks the conversation; this only counts it.
   const [waiting, setWaiting] = useState(0);
+  // Nothing between the two of them for a while: said here with a way to begin.
+  const [hello, setHello] = useState<Turn | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -466,21 +474,32 @@ export function LiveConversationPage() {
   // THE COUNT ON THE MESSAGE BUTTON. One call for every conversation's
   // count (the same one the bubble makes), filtered to this one. Failing must
   // never take the page down: the button simply draws without a number.
+  const since = pairing?.created_at;
+  const me = profile?.id;
   const loadWaiting = useCallback(async () => {
     try {
       const threads = await live.listMyThreads();
-      setWaiting(Number(threads.find((t) => t.pairing_id === pairingId)?.unread) || 0);
+      const thread = threads.find((t) => t.pairing_id === pairingId);
+      setWaiting(Number(thread?.unread) || 0);
+      const times = since ? await live.listRosterMeetings().catch(() => null) : null;
+      setHello(since && times ? silence({
+        since,
+        wrote: thread?.last_at ?? null,
+        touched: me ? readTouch(me, pairingId) : null,
+        meetings: times.filter((m) => m.pairing_id === pairingId).map((m) => ({ startsAt: m.starts_at, status: m.status, theirs: false })),
+      }, Date.now()) : null);
     } catch {
       setWaiting(0);
+      setHello(null);
     }
-  }, [pairingId]);
+  }, [pairingId, since, me]);
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { void loadWaiting(); }, [loadWaiting]);
   // The pairing, their stage and the Care count.
   useKeepUp(KEEP_UP_MY_PAIRING, load);
   // A message arriving, or being read in the bubble, moves the count.
-  useKeepUp(KEEP_UP_TALK, loadWaiting);
+  useKeepUp(KEEP_UP_REASONS, loadWaiting);
 
   const advance = async () => {
     setBusy(true);
@@ -574,6 +593,7 @@ export function LiveConversationPage() {
               <MessageButton className="flex-1 sm:flex-none" pairingId={pairing.id} name={pairing.ds_name} waiting={waiting} />
               <ProfileButton open={openProfile} onToggle={() => setOpenProfile((was) => !was)} />
             </div>
+            <SayHello me={me ?? ''} pairingId={pairing.id} name={pairing.ds_name} why={hello} />
           </Card>
 
           {/* UNDER THE HEADER, NOT OVER THE CONVERSATION. A Guide opens this to

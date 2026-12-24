@@ -308,6 +308,10 @@ export function ChatView({
     newestEl.current?.scrollIntoView({ block: 'nearest' });
     landed.current = true;
     lastId.current = newestKey;
+    // The first message of a new conversation has nothing before it to land on,
+    // so it looked like an old one being opened, and its effect never played.
+    if (timeline.length === 1 && newest?.kind === 'message' && !newest.deletedAt && Date.now() - new Date(newest.at).getTime() < 10_000) playEffect(newest);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
   }, [timeline.length, newestKey]);
 
   // New message: always follow your own; follow theirs only if already at the

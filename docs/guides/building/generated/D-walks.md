@@ -1,6 +1,6 @@
 # Appendix D. Every browser walk
 
-113 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
+114 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
 
 #### `a-book-opens-in-the-library.js`
 
@@ -21,6 +21,12 @@ A chat can say it your way: emoji you pick, stickers, an effect, a look.
 Asked for on 14 November 2026 (lib/talk/expression.ts). This walks the sample conversation in a real browser and checks what a person would see:
 
 * the smiling face opens a panel between the thread and the message bar, and the bar's form still holds exactly one text box and one button; * an emoji is ADDED to what is being written and nothing is sent; * a sticker goes at once and is drawn as a sticker, not as its words; * an effect is named above the bar, travels with the next message, plays once and can be played again from the message; * a colour and a ground change only this side, with ink that reads, and are still there after a reload; * a reaction from behind "More" lands on the message; * nothing scrolls sideways at a phone's width.
+
+#### `a-guide-says-hello.js`
+
+When nothing has passed between a Guide and an Explorer: the reason on the list, a first sentence to start from, on every shape of device and in every look.
+
+npm run build && node scripts/run-next.mjs start -p 4412 node tests/e2e/a-guide-says-hello.js 4412 [folder for pictures]
 
 #### `a-lesson-is-read-aloud.js`
 

@@ -5,6 +5,8 @@
 const PREFIX = 'beacon.reading.';
 /** Where a book reader (components/EpubReader.tsx) keeps the same thing. */
 const EPUB = 'hb-epub:';
+/** Also a person's own, and so also gone: unsent messages (lib/drafts.ts) and "Already in touch" (lib/in-touch.ts). */
+const THEIRS = ['hb-draft:', 'hb-touch:'];
 
 /** Whose places these are: the account's own id, which the sign-in already keeps here. */
 const WHO = 'beacon.reading-who';
@@ -40,6 +42,6 @@ export function readingAs(who: string) {
 export function forgetEveryPlace() {
   try {
     localStorage.removeItem(WHO);
-    for (const k of Object.keys(localStorage)) if (k.startsWith(PREFIX) || k.startsWith(EPUB)) localStorage.removeItem(k);
+    for (const k of Object.keys(localStorage)) if ([PREFIX, EPUB, ...THEIRS].some((p) => k.startsWith(p))) localStorage.removeItem(k);
   } catch { /* refused: nothing was kept */ }
 }

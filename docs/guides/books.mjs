@@ -232,6 +232,7 @@ export const BUILDING = {
         { src: { file: 'docs/CHURCH-TOOLS.md' }, title: 'A church\u2019s own tools' },
         { src: { file: 'docs/STUDY-RESEARCH.md' }, title: 'Research record: the Study Room' },
         { src: { file: 'docs/MUSIC-RESEARCH.md' }, title: 'Research record: the Music room' },
+        { src: { file: 'docs/STAYING-IN-TOUCH.md' }, title: 'Research record: staying in touch' },
       ],
     },
     {

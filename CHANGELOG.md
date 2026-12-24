@@ -10,6 +10,23 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 24 December 2026: nobody drifts away unnoticed
+
+- **Nothing to do for a copy** beyond taking the update. No database update, no
+  new package, no new outside service.
+- **Security: an unsent message now belongs to its writer.** It was kept under
+  the conversation, which two people share, and outlived sign-out. The writer is
+  now part of its name, and signing out removes it. A message left unsent before
+  this update will not be found again.
+- A Guide is told when nothing has passed between them and an Explorer for two
+  weeks (`lib/turn-first.ts`), with words to begin from
+  (`components/SayHello.tsx`). A copy must not turn this into a list for leaders,
+  a score or an automatic message: `docs/STAYING-IN-TOUCH.md` says why.
+- Fixed: the first message of a new conversation now plays the effect it was sent
+  with, and the tutorial's panel no longer touches what it points at on a phone.
+- The Guide's list now also reads finished meetings from the last 100 days. The
+  same rules decide who may.
+
 ## 24 December 2026: a guided study, read by people
 
 - **Nothing to do for a copy** beyond taking the update. No database update, no

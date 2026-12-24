@@ -38,7 +38,7 @@ const spring = sameTimeNext(new Date(2026, 2, 5, 10, 0).toISOString(), new Date(
 ok(spring.getHours() === 10 && spring.getDate() === 12, 'ten o\u2019clock stays ten o\u2019clock when the clocks change');
 ok(sameTimeNext(at(-15), now).getTime() > now, 'and the time offered is always ahead');
 
-const none = { prayers: 0, unread: 0, meetings: [], due: [] };
+const none = { prayers: 0, unread: 0, meetings: [], due: [], since: at(-60), wrote: at(-1) };
 const mt = (days, status, theirs = false, h = 15) => ({ startsAt: at(days, h), status, theirs });
 const why = (f) => whyTurnTo({ ...none, ...f }, now);
 ok(why({}) === null, 'no reason is no reason: nothing is said');
@@ -51,9 +51,23 @@ ok(why({ meetings: [mt(4, 'confirmed')] }) === null, 'one later in the week can 
 ok(why({ due: ['2026-12-23'] })?.kind === 'follow-up' && why({ due: ['2026-12-24', null] }) === null, 'a follow-up counts on its day and not before');
 ok(why({ meetings: [mt(-2, 'confirmed')] })?.kind === 'did-you-meet', 'and a time that passed is asked about');
 ok(/\d/.test(why({ meetings: [mt(12, 'proposed', true)] })?.words) && !/\d/.test(why({ meetings: [mt(3, 'proposed', true)] })?.words), 'a day in another week has its date');
+ok(why({ wrote: at(-13) }) === null && /2 weeks/.test(why({ wrote: at(-15) })?.words), 'two weeks with no word from either is said, and not before');
+ok(why({ wrote: at(-40), meetings: [mt(-5, 'done')] }) === null, 'having met counts as much as having written');
+ok(why({ wrote: at(-40), touched: at(-3) }) === null && why({ wrote: null, touched: at(-3) }) === null && why({ wrote: at(-40), touched: at(-20) })?.kind === 'silence', 'the Guide can say they were in touch another way, for two weeks');
+ok(['proposed', 'confirmed'].every((s) => why({ wrote: at(-40), meetings: [mt(9, s)] }) === null), 'and so does having something arranged');
+ok(/yet/.test(why({ wrote: null, since: at(-4) })?.words) && why({ wrote: null, since: at(-1) }) === null, 'a new pair who have not begun have a few days first');
+ok(why({ wrote: undefined }) === null, 'what could not be read is not called silence');
+ok(why({ wrote: at(-200) })?.words.endsWith('over three months') && why({ wrote: at(-40), due: ['2026-12-01'] })?.kind === 'follow-up', 'a long silence is not counted out, and anything waiting comes before it');
+const said = readFileSync('components/SayHello.tsx', 'utf8').replace(/^\/\/.*$/gm, '');
+ok(!/miss(ed)? you|where have you|have not seen you|sendMessage|\.insert|live\./i.test(said), 'the words offered never say they were counted, and nothing is sent');
+for (const f of ['components/live/GuidePages.tsx', 'app/dm/[id]/page.tsx']) ok(/<SayHello/.test(readFileSync(f, 'utf8')), `${f} offers a way to begin`);
+const { draftKey } = await load('lib/drafts.ts');
+ok(draftKey('p', 'guide') !== draftKey('p', 'explorer') && draftKey('p', null) === null && draftKey('', 'guide') === null, 'an unsent message is kept for its writer, never for the conversation alone');
+for (const f of ['components/Chat.tsx', 'components/live/TalkSurface.tsx']) { const s = readFileSync(f, 'utf8'); ok((s.match(/(useDraft|clearDraft)\((?=[^)])/g) ?? []).length === (s.match(/(useDraft|clearDraft)\(draftKey\(/g) ?? []).length, `${f} names the writer each time`); }
+ok(/if \(!asked && now - at\.current < QUIET_MS\) return;/.test(readFileSync('components/Celebration.tsx', 'utf8')), 'an effect somebody chose is never swallowed by another celebration');
 const people = ['a', 'b', 'c', 'd'].map((id) => ({ id }));
-const order = turnFirst(people, { a: null, b: why({ due: ['2026-12-01'] }), c: null, d: why({ prayers: 1 }) }).map((p) => p.id).join('');
-ok(order === 'dbac', `those waiting come first and the rest stay as they were (${order})`);
+const order = turnFirst(people, { a: null, b: why({ due: ['2026-12-01'] }), c: why({ wrote: at(-30) }), d: why({ prayers: 1 }) }).map((p) => p.id).join('');
+ok(order === 'dbca', `those waiting come first and the rest stay as they were (${order})`);
 ok(!/score|last_seen|engag/i.test(readFileSync('lib/turn-first.ts', 'utf8').replace(/^\/\/.*$/gm, '')), 'no score, and nothing about how often somebody opens the app');
 for (const f of ['components/LiveMeetings.tsx', 'components/Meetings.tsx']) ok(/<AfterMeeting/.test(readFileSync(f, 'utf8')), `${f} asks`);
 

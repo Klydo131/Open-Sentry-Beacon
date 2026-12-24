@@ -16,8 +16,12 @@
 // the church, and never readable by a Guide, a Director or anybody else. There
 // is deliberately no server side to this file.
 //
-// ONE DRAFT PER CONVERSATION, and the key is what makes that safe. Every draft
-// is stored under the pairing it belongs to. A single shared key would be a
+// ONE DRAFT PER CONVERSATION AND PER WRITER, and the key is what makes that
+// safe. Every draft is stored under the pairing it belongs to and the person
+// writing it: both people in a conversation have the same pairing, so on a
+// shared phone the pairing alone would open one person's words in the other's
+// box (found and closed 24 December 2026). Signing out removes them all
+// (lib/reading-place.ts, forgetEveryPlace). A single shared key would be a
 // genuine privacy incident in an app like this one: half a message meant for one
 // Explorer would appear in the box open to another.
 //
@@ -30,6 +34,13 @@
 import { useCallback, useEffect, useState } from 'react';
 
 const PREFIX = 'hb-draft:';
+
+/** The name a draft is kept under. null while either is not known yet. */
+export function draftKey(pairingId: string | null | undefined, writer: string | null | undefined): string | null {
+  return pairingId && writer ? `${pairingId}:${writer}` : null;
+}
+
+const BEGUN = 'beacon:draft-begun';
 
 /**
  * Storage that cannot take the app down with it.
@@ -72,9 +83,20 @@ export function clearDraft(key: string | null | undefined): void {
 }
 
 /**
+ * Put words in the box before it is opened, for somebody to change and send.
+ * Never over what they had already begun.
+ */
+export function beginDraft(key: string, text: string): void {
+  if (read(key)) return;
+  write(key, text);
+  // The conversation may already be open beside the page, with its own copy.
+  window.dispatchEvent(new CustomEvent(BEGUN, { detail: { key, text } }));
+}
+
+/**
  * A text value that remembers itself, per conversation.
  *
- * Drop-in for `useState('')` in a composer: `useDraft(pairingId)` returns the
+ * Drop-in for `useState('')` in a composer: `useDraft(draftKey(pairingId, me))` returns the
  * same `[value, setValue]` pair.
  *
  * `key` may be null, and often is — the Explorer's own page does not know which
@@ -102,6 +124,15 @@ export function useDraft(key: string | null): readonly [string, (next: string) =
   // make the first paint disagree with the markup that was sent.
   useEffect(() => {
     setEntry({ key, text: key ? read(key) : '' });
+  }, [key]);
+
+  useEffect(() => {
+    const begun = (e: Event) => {
+      const d = (e as CustomEvent<{ key: string; text: string }>).detail;
+      if (d.key === key) setEntry((was) => (was.key === key && was.text.trim() ? was : { key, text: d.text }));
+    };
+    window.addEventListener(BEGUN, begun);
+    return () => window.removeEventListener(BEGUN, begun);
   }, [key]);
 
   const text = entry.key === key ? entry.text : '';

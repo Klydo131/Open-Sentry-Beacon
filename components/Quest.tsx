@@ -481,7 +481,7 @@ export function Quest() {
 
         {/* Capped and scrollable, so the text never decides whether the panel fits. */}
         {open && (
-          <div className="mt-2 max-h-[34vh] overflow-y-auto [max-height:34dvh] sm:max-h-[40vh] sm:[max-height:40dvh]">
+          <div className="mt-2 max-h-[30vh] overflow-y-auto [max-height:30dvh] sm:max-h-[40vh] sm:[max-height:40dvh]">
             {step ? (
               <>
                 {/* Where this happens, before what to do. */}

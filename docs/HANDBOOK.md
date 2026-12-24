@@ -300,6 +300,8 @@ A Guide and an Explorer arrange a time together on the same card, and both see i
 
 **A Guide's list says who to turn to first, and why.** In **My Explorers**, anybody waiting on the Guide is at the top with one plain reason: a prayer request, a time they suggested, a message, a meeting today or tomorrow, a follow-up that is due, or a time that passed. It is worked out on the Guide's own screen from what they can already read. There is no score, nothing is stored, leaders do not see it, and how often somebody opens the app plays no part in it.
 
+**When nothing has passed between them for a while, the Guide is told, last of all.** After two weeks with no message and no time together, and nothing arranged, the line reads *No word between you here for 2 weeks*; a new pair who have not begun get three days first. The Explorer's page then offers three first sentences. Tapping one writes it in the box for the Guide to change, and nothing is sent. **Already in touch** puts it away for two weeks, for a Guide who phoned or met them; that is kept on that device only and goes at sign-out. The Explorer and the leaders see none of it. The reasons are in [STAYING-IN-TOUCH.md](STAYING-IN-TOUCH.md).
+
 **The card is the first thing you reach, on both sides.** A Guide's page for one Explorer opens on **Appointments**, and an Explorer's own screen has the card right after their Guide and the church's notices. Until 30 September 2026 the card sat under the conversation, so arranging a time meant scrolling past the whole thread; the conversation now lives in the **Talk** bubble, and **Message** on either screen opens it. The card has never lived under **Journey**, the one tab the Explorer never sees, and must not: it is a thing the two of them do *together*, not something the Guide does *about* them.
 
 **In person asks where, and will not let you skip it.** Start typing a place and the box suggests where you might mean: places you two have met before first, then places from the map, each with its street, barangay, city and province. Type *jollibee imus* and you see each branch with its own street, so you can tell which one you mean. Tap one and it is pinned: the card says **Meeting here** with the name and address, and **Check it on the map** opens that exact spot before anybody is asked to go there. The other person's **Open in Maps** button opens the same spot in whichever map app they already use.
@@ -1644,6 +1646,10 @@ That raises the standard in four ways: consent has to be **express** rather than
 - **A voice message** is a recording, kept and protected exactly like a photo in the conversation: only the two people can play it, and it goes when its sender removes it. The microphone is asked for only when somebody taps to record, and released when they stop.
 - **A reaction** is seen by the two people, like the conversation itself.
 - **Playing a shared YouTube or Facebook video** loads that company's player, and only when Play is tapped. From that tap the company sees the browser play the video, as on its own site. The privacy notice now says so, and `docs/DATA-PROTECTION.md` lists them as separate controllers rather than processors.
+
+### Unsent messages, 24 December 2026
+
+- **An unsent message is kept for the person who wrote it, and goes when they sign out.** It stays on that device and is never sent anywhere. Until this date it was kept under the conversation alone, which both people share, and signing out left it: on a phone two people both used, one could have opened the other's unsent words. Now the writer's account is part of its name, and signing out, or another account signing in, removes it (`lib/drafts.ts`, `lib/reading-place.ts`).
 
 ### The Sabbath program, 2 October 2026
 

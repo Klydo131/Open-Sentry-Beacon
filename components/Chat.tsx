@@ -23,7 +23,7 @@
 import { useEffect } from 'react';
 import { useDemo } from '@/lib/demo/store';
 import { emitQuest } from '@/lib/quest';
-import { useDraft, clearDraft } from '@/lib/drafts';
+import { useDraft, clearDraft, draftKey } from '@/lib/drafts';
 import { getBlob } from '@/lib/localMedia';
 import { ChatView, type ChatEntry } from '@/components/talk/ChatView';
 
@@ -32,7 +32,7 @@ export function Chat({ pairingId }: { pairingId: string }) {
     db, userId, sendMessage, editMessage, deleteMessage, reactTo,
     markMessagesRead, attachMedia, removeMedia, mediaFor,
   } = useDemo();
-  const [text, setText] = useDraft(pairingId);
+  const [text, setText] = useDraft(draftKey(pairingId, userId));
 
   const messages = db.messages.filter((m) => m.pairing_id === pairingId);
   const media = mediaFor(pairingId);
@@ -94,7 +94,7 @@ export function Chat({ pairingId }: { pairingId: string }) {
         onSend={(body, replyTo, effect) => {
           sendMessage(pairingId, body, replyTo, effect);
           emitQuest('beacon:message');
-          clearDraft(pairingId);
+          clearDraft(draftKey(pairingId, userId));
           setText('');
         }}
         onEdit={(id, body) => editMessage(id, body)}

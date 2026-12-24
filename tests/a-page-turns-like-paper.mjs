@@ -94,7 +94,7 @@ const contents = await contentsOf({ ...doc, getOutline: async () => [{ title: 'O
 ok(contents.map((c) => `${c.title}:${c.page}:${c.depth}`).join() === 'One:1:0,Deeper:4:1', `contents that lead nowhere are left out (${contents.map((c) => c.title).join()})`);
 
 // ---- What was read goes when they sign out -------------------------------------------------
-const store = new Map([['hb-epub:abc', '1'], ['hb-epub-prefs', '{}'], ['beacon-ui-theme', 'focus']]);
+const store = new Map([['hb-epub:abc', '1'], ['hb-epub-prefs', '{}'], ['hb-draft:p:me', 'half a thought'], ['hb-touch:me:p', '2026-12-24'], ['beacon-ui-theme', 'focus']]);
 globalThis.localStorage = new Proxy({ getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) }, { ownKeys: () => [...store.keys()], getOwnPropertyDescriptor: (_, k) => ({ value: store.get(k), enumerable: true, configurable: true }) });
 const { readPlace, keepPlace, forgetEveryPlace, readingAs } = await load('lib/reading-place.ts');
 keepPlace('book-1', { page: 47, marks: [9, 3] });

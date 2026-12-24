@@ -10,6 +10,11 @@
 //   app is not here and never decides anything.
 //   ONE REASON EACH, in a fixed order that anybody can read below. No number,
 //   no colour for "at risk", nothing kept, and nobody else sees it.
+//   SILENCE BETWEEN THE TWO OF THEM comes last (24 December 2026). In a survey
+//   of 925 people who had left the church, four in ten said nobody contacted
+//   them (docs/STAYING-IN-TOUCH.md). So a Guide is told when nothing has passed
+//   between them here. It counts what BOTH did, never what one person opened,
+//   and says "here", because they may well have met or phoned.
 //   NOTHING TO SAY IS SAID BY SAYING NOTHING. The rest stay in their own order.
 // ---------------------------------------------------------------------------
 
@@ -21,16 +26,28 @@ export interface TurnFacts {
   meetings: readonly { startsAt: string; status: string; theirs: boolean }[];
   /** The Guide's own follow-ups about them that are not done. YYYY-MM-DD. */
   due: readonly (string | null)[];
+  /** When the two were connected. */
+  since: string;
+  /** The last message either wrote. null: none yet. undefined: could not be read, so nothing is said. */
+  wrote?: string | null;
+  /** When the Guide said they had been in touch another way (lib/in-touch.ts). */
+  touched?: string | null;
 }
 
-export type Turn = { kind: 'prayer' | 'time' | 'wrote' | 'meeting' | 'follow-up' | 'did-you-meet'; words: string };
+export type Turn = { kind: 'prayer' | 'time' | 'wrote' | 'meeting' | 'follow-up' | 'did-you-meet' | 'silence'; words: string };
 
 export const TURN_MARK: Record<Turn['kind'], string> = {
-  prayer: '🙏', time: '📅', wrote: '💬', meeting: '🤝', 'follow-up': '📋', 'did-you-meet': '📅',
+  prayer: '🙏', time: '📅', wrote: '💬', meeting: '🤝', 'follow-up': '📋', 'did-you-meet': '📅', silence: '👋',
 };
 
 const HOUR = 3_600_000;
-const ORDER: Turn['kind'][] = ['prayer', 'time', 'wrote', 'meeting', 'follow-up', 'did-you-meet'];
+const ORDER: Turn['kind'][] = ['prayer', 'time', 'wrote', 'meeting', 'follow-up', 'did-you-meet', 'silence'];
+
+const DAY = 24 * HOUR;
+/** Two Sabbaths with nothing said. A judgement, not a finding. */
+const SILENT = 14 * DAY;
+/** A new pair who have not begun. */
+const NOT_BEGUN = 3 * DAY;
 
 const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const clock = (d: Date) => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
@@ -55,7 +72,26 @@ export function whyTurnTo(f: TurnFacts, now: number): Turn | null {
   if (f.due.some((d) => d && d.slice(0, 10) <= today)) return { kind: 'follow-up', words: 'You said you would follow up' };
   const open = [...soonest].reverse().find((m) => m.status === 'confirmed' && at(m) <= now - HOUR && at(m) > now - 21 * 24 * HOUR);
   if (open) return { kind: 'did-you-meet', words: `Did you meet on ${day(new Date(open.startsAt), now)}?` };
-  return null;
+  return silence(f, now);
+}
+
+/** When either of them last wrote in this conversation. */
+export function lastWrote(messages: readonly { pairing_id: string; created_at: string }[], pairingId: string): string | null {
+  return messages.reduce<string | null>((last, m) => (m.pairing_id === pairingId && (!last || m.created_at > last) ? m.created_at : last), null);
+}
+
+/** Nothing between them for a while, and nothing arranged. */
+export function silence(f: Pick<TurnFacts, 'meetings' | 'since' | 'wrote' | 'touched'>, now: number): Turn | null {
+  if (f.wrote === undefined) return null;
+  const at = (iso: string) => new Date(iso).getTime();
+  if (f.meetings.some((m) => at(m.startsAt) > now - HOUR && (m.status === 'proposed' || m.status === 'confirmed'))) return null;
+  const met = f.meetings.filter((m) => m.status === 'done').map((m) => at(m.startsAt));
+  if (f.touched) met.push(at(f.touched));
+  if (f.wrote === null && !met.length) return now - at(f.since) >= NOT_BEGUN ? { kind: 'silence', words: 'You have not written to each other yet' } : null;
+  const gone = now - Math.max(...met, f.wrote ? at(f.wrote) : 0);
+  if (gone < SILENT) return null;
+  const weeks = Math.floor(gone / (7 * DAY));
+  return { kind: 'silence', words: `No word between you here for ${weeks > 12 ? 'over three months' : `${weeks} weeks`}` };
 }
 
 /** Those with a reason first, in the order above; everybody else as they were. */
