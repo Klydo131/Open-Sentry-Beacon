@@ -261,7 +261,11 @@ for (const id of Object.keys(B.VERSIONS)) {
   const importing = (what) => files.filter((f) => new RegExp(`^\\s*import (?!type )[^;]*${what}['"]`, 'm').test(code(f)));
   ok(same(importing('study/StudyBible'), []), 'the panel is never imported outright');
   ok(/await import\('@\/components\/study\/StudyBible'\)/.test(code('components/study/StudyRoomEditor.tsx')), 'it is fetched when somebody presses Bible');
-  ok(same(importing('study/bible'), [`${PANEL}.tsx`]), `only the panel reads the Bible (${importing('study/bible').join(', ')})`);
+  // The guided study reads its passages from it (24 December 2026), and is held
+  // to the same rule: nobody fetches it by opening the room.
+  const GUIDED = 'components/study/StudyGuided';
+  ok(same(importing('study/bible'), [`${PANEL}.tsx`, `${GUIDED}.tsx`]), `only the panel and the guided study read the Bible (${importing('study/bible').join(', ')})`);
+  ok(same(importing('study/StudyGuided'), []) && /await import\('@\/components\/study\/StudyGuided'\)/.test(code('components/study/StudyRoomEditor.tsx')), 'and the guided study is fetched when somebody opens it, never outright');
 
   ok(/!f\.startsWith\('\/bible\/'\)/.test(code('scripts/offline-files.mjs')), 'its 8 MB is not in the list every phone fetches for no signal');
   ok(/pathname\.startsWith\('\/bible\/'\)\) return;/.test(read('app/sw.js/route.ts')), 'and the worker does not keep a second copy of what the app keeps');

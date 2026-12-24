@@ -1646,6 +1646,10 @@ ASKED FOR on 20 October 2026: a shelf of books over the bookcase, a reading lamp
 
 DRAWN HERE, INLINE, AND NOTHING ELSE. No image is downloaded (the room must open with no signal), nothing here can be tapped or read aloud (each is aria-hidden and pointer-events: none in study-shell.css), and each is only drawn where there is room for it, so a 360px phone gives every pixel to the writing.
 
+#### `components/study/StudyGuided.tsx`
+
+Guided study (lib/study/guided.ts): a passage read aloud by a person, each verse lit as it is spoken, then four questions, one to a screen.
+
 #### `components/study/StudyInsertBar.tsx`
 
 The way to add something to a page, without a `/` key and without hunting.
@@ -3113,6 +3117,20 @@ ASKED FOR, WITH A SCREENSHOT OF AFFiNE'S OWN "Getting Started" DOCUMENT:
 WHY A PAGE AND NOT A HELP SCREEN. docs/STUDY-ROOM.md exists and is thorough and almost nobody will read it, because it is somewhere else. AFFiNE's answer is the right one: the tutorial IS a document in the workspace, made of the blocks it is describing, so the first thing a person does is tick a box in a real to-do list and the feature has taught itself.
 
 GIVEN ONCE, NEVER PUT BACK. The same rule as the Faithlife tile in the pocket, and for the same reason: a page the app restores is not a default, it is a nag. Somebody who reads it and deletes it has said what they want. The room records that it has been given its guide, so the answer does not depend on the page still being there.
+
+#### `lib/study/guided-page.ts`
+
+A guided study's page: the four answers, each under its own heading, in the room's ordinary blocks. The heading is how an answer is found again, so a person may write more on the page, move things, or change an answer there.
+
+#### `lib/study/guided.ts`
+
+Guided study: seven people who met Jesus, one meeting at a time.
+
+24 December 2026. A page of headings leaves a new reader alone with it. Here the passage is read aloud by a person, then four short questions, one to a screen: look, say it in your own words with the passage put away, choose one thing to do, and write a question for whoever walks with you. The answers become an ordinary page of the reader's own.
+
+A PERSON'S VOICE, NEVER A MACHINE'S. Scripture does not change, so one good reading serves everybody: no voice is made on the device and no words are sent away to be spoken. The readings are LibriVox's, in the public domain (public/bible/aloud/CREDITS.txt).
+
+NOTHING IS MARKED. No score, no right answer, no count of days, and nobody else is told that a study was begun.
 
 #### `lib/study/local-names.ts`
 

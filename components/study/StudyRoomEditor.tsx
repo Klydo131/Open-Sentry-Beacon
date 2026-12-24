@@ -54,6 +54,9 @@ import { BibleGlyph, Ribbon } from '@/components/study/StudyFurniture';
 import type { StudyBible } from '@/components/study/StudyBible';
 import { StudyReading } from '@/components/study/StudyReading';
 import { StudyReview } from '@/components/study/StudyReview';
+import type { StudyGuided } from '@/components/study/StudyGuided';
+import { NO_ANSWERS, type Answers, type Meeting } from '@/lib/study/guided';
+import { answersOn, writeAnswers } from '@/lib/study/guided-page';
 import { notesTitle, writeNote } from '@/lib/study/book-notes';
 import { CARDS_MAX, newCard, type ReviewCard } from '@/lib/study/review';
 import { coverAll, covered, tapCover, uncoverAll } from '@/lib/study/cover';
@@ -132,8 +135,8 @@ export function StudyRoomEditor({ makeSources, ownerId, role, demo = false, onEx
   const [entries, setEntries] = useState<ShelfEntry[]>([]);
   const [openPage, setOpenPage] = useState('');
   const [cards, setCards] = useState<ReviewCard[]>([]);
-  /** A room beside the pages: Review, or Read. */
-  const [beside, setBeside] = useState<'' | 'review' | 'read'>('');
+  /** A room beside the pages: Review, Read, or a guided study. */
+  const [beside, setBeside] = useState<'' | 'review' | 'read' | 'guided'>('');
   const [view, setView] = useState<ShelfView>('all');
   const [tag, setTag] = useState('');
   const [folder, setFolder] = useState('');
@@ -146,6 +149,8 @@ export function StudyRoomEditor({ makeSources, ownerId, role, demo = false, onEx
   const [titleDraft, setTitleDraft] = useState('');
   // The Bible beside the page: its code is fetched the first time it is opened.
   const [bible, setBible] = useState<typeof StudyBible | null>(null);
+  // The guided study, fetched the same way: it reads the Bible too.
+  const [guided, setGuided] = useState<typeof StudyGuided | null>(null);
   const [bibleOpen, setBibleOpen] = useState(false);
   // The notice of a kept card is about what was just done, so it does not follow somebody elsewhere.
   useEffect(() => { setKept(null); }, [openPage, beside, bibleOpen]);
@@ -989,6 +994,68 @@ export function StudyRoomEditor({ makeSources, ownerId, role, demo = false, onEx
     }
   };
 
+  const openGuided = async () => {
+    try {
+      if (!guided) {
+        const { StudyGuided: study } = await import('@/components/study/StudyGuided');
+        setGuided(() => study);
+      }
+      setBeside('guided');
+    } catch (cause) {
+      setHiccup(humanError(cause, 'This could not be opened. Try again when you have a signal.'));
+    }
+  };
+
+  // MEET JESUS (components/study/StudyGuided.tsx): one page for each meeting,
+  // made by the first thing written and found again by the meeting it studies.
+  const guidedPage = (m: Meeting) => (workspace.current ? readShelf(workspace.current.meta).find((e) => !e.trashed && e.guidedId === m.id) : undefined);
+  /** The page's own blocks, waited for: null when there is no page, a throw when it has not arrived. */
+  const guidedStore = async (m: Meeting) => {
+    const room = workspace.current;
+    if (!room) throw new Error('Your study room is closed. Open it and try again.');
+    let had = guidedPage(m);
+    for (let i = 0; i < 20 && !had && remote.current && navigator.onLine && !room.everythingLoaded(); i += 1) { await wait(200); had = guidedPage(m); }
+    const doc = had && room.getDoc(had.id);
+    if (!had || !doc) return null;
+    doc.load();
+    const store = doc.getStore();
+    if (!store.root) room.putFirst(had.id);
+    for (let i = 0; i < 40 && !store.root; i += 1) await wait(200);
+    // Writing now would make a second start to a page that is on its way.
+    if (!store.root) throw new Error('Your page on this has not reached this device yet. Try again when you have a connection.');
+    return { id: had.id, store };
+  };
+  const loadGuided = async (m: Meeting): Promise<Answers> => {
+    const had = await guidedStore(m);
+    return had ? answersOn(had.store, role) : NO_ANSWERS;
+  };
+  // One at a time: leaving a step and leaving the room can both ask at once,
+  // and two at once would each make a page.
+  const guidedTurn = useRef<Promise<unknown>>(Promise.resolve());
+  const keepGuided = (m: Meeting, answers: Answers): Promise<string | null> => {
+    const turn = guidedTurn.current.then(async () => {
+      const room = workspace.current;
+      if (!room) return 'Your study room is closed. Open it and try again.';
+      try {
+        let at = await guidedStore(m);
+        if (!at) {
+          const made = room.createDoc();
+          made.load();
+          room.meta.setDocMeta(made.id, { title: m.who, guidedId: m.id, folder: 'Meet Jesus' } as Partial<DocMeta>);
+          at = { id: made.id, store: made.getStore() };
+        }
+        writeAnswers(at.store, m, answers, role);
+        room.meta.setDocMeta(at.id, { updatedDate: Date.now(), preview: previewFrom(Object.values(answers).filter(Boolean).join(' ')) } as Partial<DocMeta>);
+        refresh();
+        return null;
+      } catch (cause) {
+        return humanError(cause, 'That could not be kept. Your words are still here: try again.');
+      }
+    });
+    guidedTurn.current = turn;
+    return turn;
+  };
+
   /** Today's journal page: found by its date if it exists, made if not. */
   const openToday = useCallback(() => {
     const room = workspace.current;
@@ -1122,6 +1189,18 @@ export function StudyRoomEditor({ makeSources, ownerId, role, demo = false, onEx
         />
       );
     }
+    if (!openPage && beside === 'guided' && guided) {
+      const Guided = guided;
+      return (
+        <Guided
+          role={role}
+          begun={entries.filter((e) => !e.trashed && e.guidedId).map((e) => e.guidedId)}
+          load={loadGuided}
+          onKeep={keepGuided}
+          onOpenPage={(m) => { const page = guidedPage(m); if (page) open(page.id); }}
+        />
+      );
+    }
     if (!openPage && beside === 'review') {
       return (
         <StudyReview
@@ -1172,6 +1251,7 @@ export function StudyRoomEditor({ makeSources, ownerId, role, demo = false, onEx
             cards={cards}
             onReview={() => setBeside('review')}
             onRead={() => setBeside('read')}
+            onGuided={() => void openGuided()}
             onExportVault={exportVault}
             onImportVault={importVault}
             vaultBusy={vaultBusy}
@@ -1367,7 +1447,7 @@ export function StudyRoomEditor({ makeSources, ownerId, role, demo = false, onEx
       onExit={onExit}
       onHome={() => { setOpenPage(''); setBeside(''); }}
       showingPage={Boolean(inside)}
-      pageTitle={openPage ? current?.title ?? 'Study Room' : beside === 'read' ? 'Read' : 'Review'}
+      pageTitle={openPage ? current?.title ?? 'Study Room' : beside === 'read' ? 'Read' : beside === 'guided' ? 'Meet Jesus' : 'Review'}
       scene={openPage ? `page:${openPage}:${mode === 'edgeless' ? 'board' : 'write'}` : beside || `shelf:${view}`}
       action={!ready || view === 'trash' ? undefined
         : view === 'journal' ? { label: "Today's page", onClick: openToday }

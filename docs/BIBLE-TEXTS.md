@@ -25,6 +25,21 @@ for a verse, none with fewer than two votes, and the 632 that run into another
 chapter are left out, as is one at a verse number our texts do not have. They are readers' votes on an old public list, not a
 church's teaching, and the app shows them as places to read, never as an answer.
 
+**Read aloud** (`public/bible/aloud/`) are seven passages of John read by people,
+for the guided study (`lib/study/guided.ts`). They are cut from
+[LibriVox's New Testament](https://archive.org/details/web_new_testament_0811_librivox1),
+whose recordings are [in the public domain in the United
+States](https://librivox.org/pages/public-domain/) and may be used without
+asking; in another country, check its own law. **What was changed:** cut, made
+equally loud and saved smaller, with no word removed, added or moved. The
+readers follow an earlier printing (John 3:16 has "one and only Son").
+
+**Before adding a reading:** listen to all of it with the text open. A volunteer
+can skip a line, and one passage was left out here because part of a verse
+was missing. Then give the time each verse begins, in seconds, in
+`lib/study/guided.ts`; `tests/a-guided-study-is-read-by-a-person.mjs` refuses
+times that no reader could keep. Do not use a voice made by a machine.
+
 **Only add a text you may give away.** Most modern translations, including most
 in Filipino languages, belong to a publisher who has to agree in writing before
 a word goes in a public repository. A church's own licence to use one in

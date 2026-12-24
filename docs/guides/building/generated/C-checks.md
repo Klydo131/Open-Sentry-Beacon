@@ -1,6 +1,6 @@
 # Appendix C. Every check in the gate
 
-`npm run verify` runs these 235 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
+`npm run verify` runs these 236 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
 
 #### no secrets
 
@@ -2025,6 +2025,14 @@ node tests/a-lesson-can-be-studied.mjs
 Listen (lib/listen.ts, components/Listen.tsx), and small things a hand or a screen reader meets on every page.
 
 node tests/a-lesson-can-be-heard.mjs
+
+#### a guided study is read by a person
+
+`tests/a-guided-study-is-read-by-a-person.mjs`
+
+Guided study (lib/study/guided.ts): the readings are whole, they are where the app says they are, and no voice is made by a machine.
+
+node tests/a-guided-study-is-read-by-a-person.mjs
 
 #### colours follow the look
 

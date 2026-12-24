@@ -334,6 +334,7 @@ const staticChecks = [
   ['a study can have a drawing', 'tests/a-study-can-have-a-drawing.mjs'],
   ['a lesson can be studied', 'tests/a-lesson-can-be-studied.mjs'],
   ['a lesson can be heard', 'tests/a-lesson-can-be-heard.mjs'],
+  ['a guided study is read by a person', 'tests/a-guided-study-is-read-by-a-person.mjs'],
   ['colours follow the look', 'tests/colours-follow-the-look.mjs'],
   ['an invitation password runs out', 'tests/an-invitation-password-runs-out.mjs'],
   ['an ended session ends at once', 'tests/an-ended-session-ends-at-once.mjs'],

@@ -1,6 +1,14 @@
 # What changed, release by release
 
-The app's own release notes (`lib/release-notes.ts`), newest first: 100 releases, as members read them in Settings, What's new.
+The app's own release notes (`lib/release-notes.ts`), newest first: 101 releases, as members read them in Settings, What's new.
+
+### Study Room: Meet Jesus
+
+*2026-12-24*
+
+- Seven people who met Jesus, in the Gospel of John. Press play and a person reads the passage to you, with each verse lit as it is read. Tap any verse to hear it from there, or choose Slower.
+- Then four short questions, one at a time: what you notice, what it says in your own words, one thing to do this week, and what you want to ask your Guide. Your answers are kept on a page only you can read, and you can stop and go on later.
+- A reading is about 1 MB, fetched only when you press play. After that it plays with no signal.
 
 ### Music: turn back upright
 

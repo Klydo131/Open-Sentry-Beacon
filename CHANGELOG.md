@@ -10,6 +10,17 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 24 December 2026: a guided study, read by people
+
+- **Nothing to do for a copy** beyond taking the update. No database update, no
+  new package, no new outside service.
+- **Meet Jesus** in the Study Room (`lib/study/guided.ts`). Seven readings in
+  `public/bible/aloud/` add 6 MB to the repository; a member's device fetches one
+  only when Play is pressed. A page it makes carries `guidedId` in the room's own
+  list of pages.
+- The voices are recordings of people. A copy must not swap in a voice service:
+  the words would leave the device.
+
 ## 24 December 2026: a lesson can be heard
 
 - **Nothing to do for a copy** beyond taking the update. No database update, no

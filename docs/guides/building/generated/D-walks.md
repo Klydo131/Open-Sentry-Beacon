@@ -1,6 +1,6 @@
 # Appendix D. Every browser walk
 
-112 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
+113 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
 
 #### `a-book-opens-in-the-library.js`
 
@@ -249,6 +249,12 @@ Frutiger Aero: five looks under one row in Settings, Look, that opens to show th
 Asked for on 4 October 2026..
 
 What a person does, in order: finds the row, opens it, sees five looks with a picture and a description each, chooses one, and finds the whole app in it (the Menu with its own drawing and words, readable, nothing sideways), still chosen after a reload, with the row open on it. Then back to Classic. The invented sample church only. A phone and a computer.
+
+#### `guided-study.js`
+
+Guided study: a person reads, each verse is lit as it is spoken, and what somebody writes becomes a page of their own that goes on where it was left.
+
+npm run build && node scripts/run-next.mjs start -p 4415 node tests/e2e/guided-study.js 4415 [folder for pictures]
 
 #### `header-layers.js`
 
