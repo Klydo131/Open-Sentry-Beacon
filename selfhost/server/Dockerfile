@@ -10,7 +10,7 @@ ENV NODE_ENV=production \
 
 WORKDIR /app/selfhost/server
 COPY selfhost/server/package.json selfhost/server/package-lock.json ./
-RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+RUN npm ci --ignore-scripts --omit=dev --no-audit --no-fund && npm cache clean --force
 
 COPY selfhost/server/src ./src
 COPY selfhost/sql /app/selfhost/sql

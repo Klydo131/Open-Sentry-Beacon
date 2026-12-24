@@ -45,8 +45,11 @@ Read this once; every section below assumes it.
 - **The security headers travel with the app.** They are in `next.config.mjs`,
   so any host that runs Next.js serves them. There is nothing to configure per
   host, and nothing to copy into a `netlify.toml`.
-- **A free database is woken every day by itself.** `vercel.json` holds one
-  thing only: a daily call to `app/api/keep-awake/route.ts`, so a project on
+- **Packages are installed without running their own programs.** `vercel.json`
+  tells Vercel to install with `npm ci --ignore-scripts`. On another host, use the
+  same command.
+- **A free database is woken every day by itself.** `vercel.json` also
+  holds a daily call to `app/api/keep-awake/route.ts`, so a project on
   Supabase's Free plan is never paused for a quiet week. Vercel's free Hobby
   plan runs it; other hosts ignore the file, and can call `/api/keep-awake`
   from their own scheduler or keep the GitHub job below.
@@ -234,7 +237,7 @@ For a church that already has a server, or wants to own the whole thing.
 FROM node:22-slim
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 COPY . .
 # Read at BUILD time: the browser's copy and the security policy come from these.
 ARG NEXT_PUBLIC_SUPABASE_URL
@@ -261,7 +264,7 @@ into the image is fine. Never pass the service_role key here.
 
 ### 4c. Render, Railway, Fly.io and other "Node app" hosts
 
-Build command `npm ci && npm run build`, start command `npm run start`. These
+Build command `npm ci --ignore-scripts && npm run build`, start command `npm run start`. These
 hosts pass a `PORT`, and `next start` listens on it. Set Node 22 and the two
 settings as build-time variables.
 

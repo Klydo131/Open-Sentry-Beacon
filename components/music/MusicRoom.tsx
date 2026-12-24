@@ -28,6 +28,7 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { whenIdle } from '@/lib/when-idle';
 import { useRoom, type Room } from '@/components/Rooms';
 import { MusicStage } from '@/components/music/MusicStage';
 import { Listen } from '@/components/music/Listen';
@@ -75,13 +76,7 @@ export function MusicRoom({ theme }: { theme?: RoomTheme }) {
       void loadPlay().catch(() => {});
       void loadLearn().catch(() => {});
     };
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
-    if (w.requestIdleCallback) {
-      const id = w.requestIdleCallback(warm, { timeout: 4000 });
-      return () => w.cancelIdleCallback?.(id);
-    }
-    const id = window.setTimeout(warm, 1500);
-    return () => window.clearTimeout(id);
+    return whenIdle(warm);
   }, []);
 
   return (

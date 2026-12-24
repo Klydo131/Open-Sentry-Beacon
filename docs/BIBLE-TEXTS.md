@@ -40,9 +40,9 @@ for a verse, none with fewer than two votes, and the 632 that run into another
 chapter are left out, as is one at a verse number our texts do not have. They are readers' votes on an old public list, not a
 church's teaching, and the app shows them as places to read, never as an answer.
 
-**Read aloud** (`public/bible/aloud/`) are seven passages of John from the King
-James Version, for the guided study (`lib/study/guided.ts`), read by Michael
-Armenta [for LibriVox](https://archive.org/details/bible_kjv_complete_2001_librivox).
+**Read aloud** (`public/bible/aloud/`) are 35 passages from the King James
+Version: seven of John for the guided study (`lib/study/guided.ts`) and 28 for ten
+minutes at home (`lib/home-worship.ts`), read by Michael Armenta [for LibriVox](https://archive.org/details/bible_kjv_complete_2001_librivox).
 LibriVox recordings are [in the public domain in the United
 States](https://librivox.org/pages/public-domain/). In another country, check its
 own law.
@@ -54,8 +54,9 @@ removed, added or moved.
 cut and given away. Free to hear is not enough: one King James recording may
 only be passed on whole, and another names no reader. Then listen to all of it with
 the text open, and give the time each verse begins, in seconds, in
-`lib/study/guided.ts`; `tests/a-guided-study-is-read-by-a-person.mjs` refuses
-times that no reader could keep. Do not use a voice made by a machine.
+`lib/study/guided.ts` or `lib/home-worship-text.json`. Two checks refuse times that
+no reader could keep: `tests/a-guided-study-is-read-by-a-person.mjs` and
+`tests/ten-minutes-at-home.mjs`. Do not use a voice made by a machine.
 
 **Only add a text you may give away.** Most modern translations, including most
 in Filipino languages, belong to a publisher who has to agree in writing before

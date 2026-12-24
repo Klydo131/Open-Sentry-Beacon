@@ -28,6 +28,7 @@ import { GOLD } from '@/lib/brand';
 import { humanError } from '@/lib/live/errors';
 import { isPlanPost, planNotices } from '@/lib/home-plans';
 import { HomeBoard, postedWhen, type BoardItem } from '@/components/HomeBoard';
+import { HomeTogether } from '@/components/HomeTogether';
 import { HomeWelcome } from '@/components/HomeWelcome';
 import { ChurchUpdates } from '@/components/ChurchUpdates';
 import { DiscoverRow, type AppShelf } from '@/components/DiscoverRow';
@@ -212,6 +213,8 @@ export function LiveBillboard({ churchName, between }: {
 
       {/* What is new at the wider church, under what is new here. */}
       {/* Apps to discover, on their own: never news (lib/discover.ts). */}
+      <HomeTogether />
+
       <DiscoverRow addToPocket={addDiscoveredToPocket} shelf={LIVE_SHELF} canManage={leads} />
 
       <ChurchUpdates />

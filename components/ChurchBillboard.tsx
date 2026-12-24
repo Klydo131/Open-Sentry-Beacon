@@ -5,6 +5,7 @@ import { useDemo } from '@/lib/demo/store';
 import { Card } from '@/components/ui';
 import { isPlanPost, planNotices } from '@/lib/home-plans';
 import { HomeBoard, postedWhen, type BoardItem } from '@/components/HomeBoard';
+import { HomeTogether } from '@/components/HomeTogether';
 import { HomeWelcome } from '@/components/HomeWelcome';
 import { ChurchUpdates } from '@/components/ChurchUpdates';
 import { DiscoverRow, type AppShelf } from '@/components/DiscoverRow';
@@ -108,6 +109,8 @@ export function ChurchBillboard() {
       />
 
       {/* Sample stories here: the tutorial never asks the network for anything. */}
+      <HomeTogether />
+
       <DiscoverRow shelf={SAMPLE_SHELF} canManage={privileged} />
 
       <ChurchUpdates sample />

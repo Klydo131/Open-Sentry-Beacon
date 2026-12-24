@@ -32,7 +32,7 @@ import {
   GROUP_ORDER, dayInWords, foldersAcross, groupFor, hasTag, matchesCollection,
   nameForView, tagsAcross, whenWritten, type Collection, type ShelfEntry,
 } from '@/lib/study/shelf';
-import { StudyGuidedCard, StudyStart } from '@/components/study/StudyStart';
+import { StudyGuidedCard, StudyStart, TogetherCard } from '@/components/study/StudyStart';
 import { StudyReviewStrip } from '@/components/study/StudyReview';
 import { StudyReadingStrip } from '@/components/study/StudyReading';
 import type { ReviewCard } from '@/lib/study/review';
@@ -221,6 +221,7 @@ export function StudyShelf({
       {view === 'all' && (
         <StudyStart onTemplate={onTemplate} onToday={onToday}>
           <StudyGuidedCard onOpen={onGuided} done={new Set(entries.filter((e) => !e.trashed && e.guidedId).map((e) => e.guidedId)).size} />
+          <TogetherCard />
         </StudyStart>
       )}
       {view === 'all' && (

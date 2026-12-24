@@ -34,6 +34,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/ui';
 import { ChatGlyph, ChevronLeftGlyph, CloseGlyph, FlagGlyph, PhoneGlyph, VideoGlyph } from '@/components/Glyph';
 import { TALK_CLOSE_EVENT, TALK_OPEN_EVENT, type TalkOpenDetail } from '@/lib/talk-open';
+import { whenIdle } from '@/lib/when-idle';
 import { MOTION } from '@/lib/motion';
 
 /** Remembered per device, so the bubble opens the way it was left. */
@@ -194,6 +195,10 @@ export function TalkBubble({ total, onOpen }: { total: number; onOpen: () => voi
     if (total > before.current) setPop((n) => n + 1);
     before.current = total;
   }, [total]);
+
+  // The conversation itself is a page's worth of code. It comes once the page is
+  // up, so the first tap still opens at once.
+  useEffect(() => whenIdle(() => { void import('@/components/talk/ChatView').catch(() => { /* asked for again on the tap */ }); }), []);
 
   return (
     <div className="safe-bottom fixed bottom-4 right-4 z-40">

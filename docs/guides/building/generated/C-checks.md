@@ -1,6 +1,6 @@
 # Appendix C. Every check in the gate
 
-`npm run verify` runs these 238 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
+`npm run verify` runs these 239 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
 
 #### no secrets
 
@@ -2047,6 +2047,14 @@ node tests/online-is-between-two-people.mjs
 `tests/one-thing-is-told-to-somebody.mjs`
 
 One thing I will do this week, told to the person you walk with (lib/one-thing.ts). node tests/one-thing-is-told-to-somebody.mjs
+
+#### ten minutes at home
+
+`tests/ten-minutes-at-home.mjs`
+
+Ten minutes at home (lib/home-worship.ts): the words are the Bible's own, a person reads every one of them, and nothing about a home is kept or counted.
+
+node tests/ten-minutes-at-home.mjs
 
 #### colours follow the look
 

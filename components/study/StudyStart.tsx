@@ -22,8 +22,9 @@
 // should not have to open a card to find out which one it is.
 // ---------------------------------------------------------------------------
 
+import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { PlayGlyph } from '@/components/Glyph';
+import { HomeGlyph, PlayGlyph } from '@/components/Glyph';
 import { MEETINGS } from '@/lib/study/guided';
 
 type Way = 'screen' | 'paper' | 'either';
@@ -80,5 +81,19 @@ export function StudyGuidedCard({ onOpen, done }: { onOpen: () => void; done: nu
       </span>
       <span className="sr-start-way sr-guided-way">Read aloud</span>
     </button>
+  );
+}
+
+/** Ten minutes at home (app/together): the same card, for a home rather than a desk. */
+export function TogetherCard() {
+  return (
+    <Link href="/together" className="sr-guided-card" data-study-together>
+      <span aria-hidden className="sr-guided-mark"><HomeGlyph size={22} /></span>
+      <span className="min-w-0 flex-1">
+        <span className="sr-start-title block">Ten minutes at home</span>
+        <span className="sr-start-about block">Sing, read, talk and pray together<span className="max-sm:hidden">. Nothing to prepare.</span></span>
+      </span>
+      <span className="sr-start-way sr-guided-way">Today’s</span>
+    </Link>
   );
 }

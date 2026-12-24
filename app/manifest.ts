@@ -62,6 +62,15 @@ export default function manifest(): MetadataRoute.Manifest {
     // it fell back to a screenshot of the page. Several Android launchers and
     // the desktop shortcut paths also prefer a raster icon. The SVG entries stay
     // last, for anything that can use them and wants the sharper result.
+    // The install window on Android and in Chrome shows these. Taken by
+    // `node scripts/screenshots.mjs <port> install-home install-study ...`.
+    screenshots: [
+      { src: '/install/home.jpg', sizes: '600x1245', type: 'image/jpeg', form_factor: 'narrow', label: 'Home: today, and what comes next' },
+      { src: '/install/study.jpg', sizes: '600x1245', type: 'image/jpeg', form_factor: 'narrow', label: 'The Study Room' },
+      { src: '/install/together.jpg', sizes: '600x1245', type: 'image/jpeg', form_factor: 'narrow', label: 'Ten minutes at home' },
+      { src: '/install/wide.jpg', sizes: '1280x800', type: 'image/jpeg', form_factor: 'wide', label: 'Home on a computer' },
+    ],
+    categories: ['lifestyle', 'education'],
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

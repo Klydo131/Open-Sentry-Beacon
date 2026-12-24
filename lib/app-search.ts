@@ -35,6 +35,7 @@ const ROOMS: Findable[] = [
   { title: 'Numbers', where: 'Office', href: '/office?room=numbers', words: 'analytics statistics how the church is going' },
   { title: 'This Sabbath', where: 'Room', href: '/sabbath', words: 'shared program order of service this week' },
   { title: 'Study Room', where: 'Room', href: '/study', words: 'notes whiteboard documents study board draw read book pdf review remember memorize memorise verse' },
+  { title: 'Ten minutes at home', where: 'Home', href: '/together', words: 'family worship altar devotion evening morning children together pray sing read aloud sabbath welcome' },
   { title: 'Music', where: 'Room', href: '/music', words: 'tuner sing note playlist songs hymns pitch' },
   { title: 'My Files', where: 'Room', href: '/library', words: 'files library resources documents' },
   { title: 'My calendar', where: 'Side panel', href: CALENDAR, words: 'calendar appointments month week today coming up google phone save reminder schedule' },

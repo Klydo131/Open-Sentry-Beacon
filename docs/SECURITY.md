@@ -458,14 +458,18 @@ and the keyv, cacheable, @subql/common and tensorlake package
 compromises (none is in this project's dependency tree).
 
 **Known and accepted, until the Study Room's editor is updated:**
-`@blocksuite/*` 0.22.4 depends on zod 3.25.76 and KaTeX 0.16.47. The zod
-advisory (memory exhaustion while validating very large collections, fixed only
-in zod 4.6.6) and the KaTeX one (an existing prototype pollution can bypass its
-trust setting) both run in the reader's own browser, inside the editor, and
-`npm audit` reports them as 70 high and 6 low findings from those two causes.
-Their only fix is an older editor (0.20.0) without features the Study Room
-uses, so they are recorded here instead. Revisit when `@blocksuite/affine`
-publishes a release on zod 4.
+`@blocksuite/*` 0.22.4 depends on zod 3.25.76. Its advisory (memory exhaustion
+while validating very large collections, fixed only in zod 4.6.6) is about the
+reader's own browser, inside the editor. `npm audit` counts every editor package
+above it, so one cause is reported as many findings. The only fix is an older
+editor (0.20.0) without features the Study Room uses, so it is recorded in
+`security/accepted-advisories.json` with a review date. Revisit when
+`@blocksuite/affine` publishes a release on zod 4.
+
+**No longer accepted, since 24 December 2026:** KaTeX and minimatch, which the
+editor also pinned to older versions, are now forced to patched ones (0.18.10 and
+11.0.22) through `overrides` in `package.json`.
+`tests/the-november-2026-patches-hold.mjs` keeps them there.
 
 **Tables closed by default.** From 30 October 2026 Supabase stops opening new
 tables to the data API. Every table Hope Beacon's signed-in people reach is now

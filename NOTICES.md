@@ -89,8 +89,8 @@ chapter. [docs/BIBLE-TEXTS.md](docs/BIBLE-TEXTS.md) says how it is made.
 ## The Bible, and passages read aloud
 
 The **King James Version** (`public/bible/kjv/`) is in the public domain, except
-that printing it in the United Kingdom needs permission. Its seven passages are
-read by Michael Armenta for
+that printing it in the United Kingdom needs permission. The passages read
+aloud are read by Michael Armenta for
 [LibriVox](https://archive.org/details/bible_kjv_complete_2001_librivox), public
 domain in the United States. `public/bible/aloud/CREDITS.txt` says what was
 changed.

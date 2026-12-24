@@ -115,7 +115,7 @@ jobs:
 
       - name: The edition's server installs
         working-directory: selfhost/server
-        run: npm ci --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Every migration, on plain Postgres with no Supabase
         env:

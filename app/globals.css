@@ -2784,6 +2784,9 @@ body:has([data-music-room]) main { max-width: none; padding: 0 0 24px; }
 }
 /* The shortest phones, with the browser's own bar showing. */
 @media (orientation: landscape) and (max-height: 346px) and (min-width: 560px) { .music-stage, .music-stage .music-things { gap: 2px; } .music-stage { padding-block: 3px; } }
+/* Something that takes the whole screen is not covered by the strips and notes
+   that float over a page: they hid its steps and the way out. */
+html[data-whole-screen] [data-tutorial-bar], html[data-whole-screen] .page-note { display: none; }
 /* A phone on its side has nothing to spare for the tutorial's strip. */
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (pointer: coarse) {
   body:has([data-music-room]) [data-tutorial-bar] { display: none; }

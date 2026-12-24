@@ -282,6 +282,10 @@ WRITTEN TO BE READ, like the two pages beside it: short sentences, no clause num
 
 OUR OWN WORDS, for a church in the Philippines, not adapted from any other service's terms. The church named is the one in the link or the reader's own (components/ChurchLegal.tsx), never a name written into this public source.
 
+#### `app/together/page.tsx`
+
+Ten minutes at home, for every role on both halves of the app. It reads and writes nothing of the church's, so the two halves draw the same thing.
+
 #### `app/version.json/route.ts`
 
 *No header comment.*
@@ -581,6 +585,10 @@ ASKED FOR (7 October 2026).
 WHAT IT REPLACED. Home opened on a masthead and a grid of small text cards for the notices, with the blog a folder away. Nothing on it was a picture, and a post somebody had taken the trouble to write was two taps from where anybody would see it.
 
 A ROW EACH, SWIPED SIDEWAYS. Announcements in one, the blog in the next, the way a streaming app stacks its rows: both kinds are on the first screen, and a church with twelve posts does not push this Sabbath's notice twelve swipes out of sight, which one mixed row would. Each card is most of the screen's width, so the edge of the next one says there is more. A card is its picture first (a photo, a short clip, or a video link's player), then the words. Tap one and it opens whole, in a sheet over Home.
+
+#### `components/HomeTogether.tsx`
+
+The way into ten minutes at home (app/together), under the church's notices. It says the same thing every day and to everybody: no "you have not done today's", because nobody is counting.
 
 #### `components/HomeWelcome.tsx`
 
@@ -1340,6 +1348,16 @@ Excalidraw works out every font's address from window.EXCALIDRAW_ASSET_PATH and 
 
 AND THE FALLBACK IS TAKEN OFF. Even with the path set, Excalidraw adds esm.sh as a second source on every font. The Content-Security-Policy refuses it, so nothing is fetched from there -- but a browser checks every source a font names the moment the font is made, and each check is a "Refused to load the font" in the console: about 230 of them every time the board opened (found on 28 September 2026 by tests/e2e/a-study-can-have-a-drawing.js, which listens for any request that leaves the app). So a font made while the board is loaded has its esm.sh sources removed before the browser sees them, as long as a source of our own is left. Nothing else about any font changes.
 
+#### `components/home-worship/HomeWorship.tsx`
+
+Ten minutes at home (lib/home-worship.ts): sing, read, talk, pray. One phone in the middle of the table, so the words are large and one thing is on it at a time.
+
+IT TAKES THE WHOLE SCREEN, because the phone is passed round: a child holding it must not see that a message has come, or open somebody's files by accident.
+
+#### `components/home-worship/Hymn.tsx`
+
+One verse of a hymn to begin with, and its tune for a home that does not know it. The words, tune and setting are all in the public domain (lib/music/hymns.ts). Fetched only when somebody begins.
+
 #### `components/live/AdminPage.tsx`
 
 *No header comment.*
@@ -1928,6 +1946,10 @@ Pulled out of components/AutoUpdate so it can be exercised directly. The end-to-
 
 A test that only ever demonstrates the blocking case would pass just as happily on a guard that blocks FOREVER, which is a real bug wearing the costume of a working one. So the decision lives here, in a function with no timers and no side effects, and both answers get asserted.
 
+#### `lib/awake.ts`
+
+The screen stays lit while somebody is using it without touching it: a hymn on a music stand, or a phone in the middle of a table.
+
 #### `lib/backend/feedback.ts`
 
 Where feedback goes — and the one place this app talks to a server.
@@ -2129,6 +2151,16 @@ A shared Sabbath program or evangelistic meeting on Home: one announcement card 
 Asked for on 13 November 2026.
 
 Sharing a plan posts it on the blog, because the blog is how it reaches each Explorer's phone and stays there without a signal (This Sabbath reads it from there). Home no longer lists those posts under From the blog. In their place, Announcements carries at most two short cards, the coming Sabbath's program and the newest meetings, and each opens This Sabbath, where the whole order of service is.
+
+#### `lib/home-worship.ts`
+
+Ten minutes at home: something to sing, one reading, something to talk about, and a prayer, with nothing to prepare (docs/TEN-MINUTES-AT-HOME.md).
+
+THE SAME READING FOR EVERY HOME ON THE SAME DAY. It comes from the calendar, so nothing has to be remembered about anybody, and two homes can talk about it.
+
+NOTHING IS KEPT AND NOTHING IS COUNTED. No tick, no days in a row, no list of who opened it, on the device or anywhere else. A copy must not add one.
+
+Four weeks, Sunday to Sabbath. Friday's reading welcomes the Sabbath. The words are the King James Version (lib/home-worship-text.json).
 
 #### `lib/i18n.tsx`
 
@@ -3256,6 +3288,12 @@ WHY TEMPLATES. A teacher, a secretary or a ministry leader writes the same few p
 
 OUR OWN WORDS. Every heading and line below was written for this church app, not copied from another product's gallery (28 October 2026.).
 
+#### `lib/study/use-reading.ts`
+
+A recording of a passage, played in a page: which verse is being read, its pace, and a way to begin anywhere. The Study Room's guided study and ten minutes at home both listen through this.
+
+FETCHED ONLY WHEN PLAY IS PRESSED, and kept on the device once heard.
+
 #### `lib/study/vault-io.ts`
 
 Turning a page into Markdown, and Markdown into a page.
@@ -3477,6 +3515,10 @@ WHY THIS FILE EXISTS. `crypto.randomUUID()` is a SECURE-CONTEXT api. It is undef
 Turn a YouTube or Facebook video link into an embeddable player URL.
 
 No SDK, no API key, no dependency: both platforms expose a plain iframe endpoint and that is the entire integration. We never download, re-host or proxy the video — the person's browser talks to YouTube/Facebook directly, exactly as it would in a normal tab. That keeps this free and keeps us on the right side of both platforms' terms, which forbid re-hosting their video.
+
+#### `lib/when-idle.ts`
+
+Something the page will want soon but does not need to open: run once the device has nothing better to do, or after four seconds. Returns the way to call it off.
 
 #### `lib/words/door.ts`
 

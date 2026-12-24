@@ -41,14 +41,16 @@ const pkg = JSON.parse(read('package.json'));
   const plain = ['package.json', 'next.config.mjs'];
   // Named because they are NOT needed: the guide says so, and they must stay absent.
   const absent = ['supabase/config.toml', 'netlify.toml'];
-  // vercel.json exists for one reason only (17 November 2026): the daily
-  // wake-up for a Free-plan database. Anything else in it would be host
+  // vercel.json exists for two reasons only: the daily wake-up for a Free-plan
+  // database (17 November 2026), and installing without letting a package run a
+  // program of its own (24 December 2026). Anything else in it would be host
   // configuration the guide promises is not needed.
   const vercel = JSON.parse(read('vercel.json'));
-  ok(Object.keys(vercel).filter((k) => k !== '$schema').join() === 'crons'
+  ok(Object.keys(vercel).filter((k) => k !== '$schema').sort().join() === 'crons,installCommand'
+     && vercel.installCommand === 'npm ci --ignore-scripts'
      && vercel.crons.length === 1 && vercel.crons[0].path === '/api/keep-awake'
-     && exists('app/api/keep-awake/route.ts') && /vercel\.json/.test(guide),
-     'vercel.json holds only the daily wake-up, and the guide says so');
+     && exists('app/api/keep-awake/route.ts') && /vercel\.json/.test(guide) && /npm ci --ignore-scripts/.test(guide),
+     'vercel.json holds only the daily wake-up and the safe install, and the guide says so');
   ok(absent.every((p) => !exists(p)), `${absent.join(', ')} are still absent, as the guide says`);
   const missing = [...named].filter((p) => {
     if (absent.includes(p)) return false;

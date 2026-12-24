@@ -37,3 +37,4 @@ Each page under `app/`, the address it answers, and who may open it. `allow` is 
 | `/study` | `app/study/page.tsx` | Explorer, Guide, Director, Executive Director |
 | `/talk` | `app/talk/page.tsx` | Explorer, Guide |
 | `/terms` | `app/terms/page.tsx` | Anyone (no shell gate on this page) |
+| `/together` | `app/together/page.tsx` | Executive Director, Director, Guide, Explorer |

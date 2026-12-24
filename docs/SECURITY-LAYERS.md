@@ -44,7 +44,10 @@ nobody was told, and a build pipeline taken over through a pull request.
 
 **Where it lives**
 - `package-lock.json` and `selfhost/server/package-lock.json`: exact versions,
-  installed with `npm ci`.
+  installed with `npm ci --ignore-scripts`, so no package runs a program of its
+  own while it is being installed (in CI, on Vercel and in both Docker images).
+- `.npmrc`: a release younger than seven days is not chosen by an update. npm
+  11.10 and later obey it; older versions ignore it.
 - `package.json` `overrides`: a patched version forced on a package nested
   inside another (DOMPurify, fast-uri, postcss-selector-parser, vite).
 - `.github/dependabot.yml`: update pull requests every week for the app, the

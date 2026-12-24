@@ -1040,6 +1040,12 @@ A **Bible** button on every page of the Study Room (22 December 2026; `component
 
 **The voices are people.** The King James Version is read by Michael Armenta for LibriVox. The recordings are in the public domain in the United States and kept in `public/bible/aloud/` with their credits. No voice is made on the device and no words are sent away to be spoken. A reading is fetched when Play is pressed, then stays on the device. How a reading is checked: [BIBLE-TEXTS.md](BIBLE-TEXTS.md). The questions are open ones, and a church should have somebody read them, as with any lesson.
 
+### Ten minutes at home
+
+Worship at home with nothing to prepare (24 December 2026; `app/together`, `components/home-worship/HomeWorship.tsx`, `lib/home-worship.ts`), for every role. A card on Home and one in the Study Room open it. **Sing** has a verse of a hymn and its tune, **Read** a short King James passage that a person can read to you, **Talk** a question for everybody and one for the youngest, and **Pray** a short prayer for a home without words of its own yet. There are 28 readings, the same for every home on the same day; Friday's welcomes the Sabbath. It opens with no signal, and the screen stays lit until the end.
+
+**It keeps nothing.** There is no tick, count, reminder or list of who opened it, on the device or for a leader, and a copy must not add one: [TEN-MINUTES-AT-HOME.md](TEN-MINUTES-AT-HOME.md) says why. A church should have its pastor or an elder read the questions and prayers first.
+
 ### Reading a book, and remembering it
 
 Two rooms beside the pages of the Study Room (23 December 2026; the reading behind them is in [STUDY-RESEARCH.md](STUDY-RESEARCH.md)).

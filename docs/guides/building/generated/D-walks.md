@@ -1,6 +1,6 @@
 # Appendix D. Every browser walk
 
-116 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
+117 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
 
 #### `a-book-opens-in-the-library.js`
 
@@ -529,6 +529,12 @@ npm run build && node scripts/run-next.mjs start -p 4415 node tests/e2e/study-bi
 Learning in the Study Room, used the way a person would: a verse kept for later, a question asked, both coming back when their day comes, notes covered and said from memory, and the Bible made small to write beside it.
 
 What only a browser can say: that a phone still shows the writing with the Bible open, that covering a page changes nothing on it, that Back closes Review, and that all of it can be read in every look (a light one, a dark one and Classic here; the-words-can-be-read-in-every-look.js does the rest).
+
+#### `ten-minutes-at-home.js`
+
+Ten minutes at home, from the card on Home to the blessing: on six screens, in ten looks, with the reader's voice, and with no signal at all.
+
+npm run build && node scripts/run-next.mjs start -p 4416 node tests/e2e/ten-minutes-at-home.js 4416 [folder for pictures]
 
 #### `text-size-is-tried-first.js`
 

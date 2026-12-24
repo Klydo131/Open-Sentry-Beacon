@@ -20,12 +20,19 @@
 // is drawn from its bytes and the URL made for it is freed when it leaves.
 // ---------------------------------------------------------------------------
 
+import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
 import { useDemo } from '@/lib/demo/store';
 import { emitQuest } from '@/lib/quest';
 import { useDraft, clearDraft, draftKey } from '@/lib/drafts';
 import { getBlob } from '@/lib/localMedia';
-import { ChatView, type ChatEntry } from '@/components/talk/ChatView';
+import type { ChatEntry } from '@/components/talk/ChatView';
+
+// Fetched when a conversation is first drawn, or once the phone is idle
+// (components/talk/Dock.tsx), so a page nobody chats on does not carry it.
+const ChatView = dynamic(() => import('@/components/talk/ChatView').then((m) => m.ChatView), {
+  ssr: false, loading: () => <p role="status" className="p-4 text-base text-gray-600">Opening the conversation…</p>,
+});
 
 export function Chat({ pairingId }: { pairingId: string }) {
   const {

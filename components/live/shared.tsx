@@ -1,13 +1,21 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import * as live from '@/lib/live/data';
 import type { Message, Profile } from '@/lib/types';
 import { Button, Card } from '@/components/ui';
 import { humanError } from '@/lib/live/errors';
 import { ATTACHMENT_ACCEPT } from '@/lib/live/attachments';
-import { ChatView, type ChatEntry } from '@/components/talk/ChatView';
+import type { ChatEntry } from '@/components/talk/ChatView';
 import type { Reaction, ReactionTarget } from '@/lib/talk/reactions';
+
+// Fetched when a conversation is first drawn, or once the phone is idle
+// (components/talk/Dock.tsx), so a page nobody chats on does not carry it.
+const ChatView = dynamic(() => import('@/components/talk/ChatView').then((m) => m.ChatView), {
+  ssr: false, loading: () => <p role="status" className="p-4 text-base text-gray-600">Opening the conversation…</p>,
+});
+
 // SPLIT OUT OF components/LiveCorePages.tsx, which had grown to three thousand
 // lines holding nineteen components: the signed-out door, the Director's whole
 // admin screen, both Guide screens, the Explorer's screen and every small piece
