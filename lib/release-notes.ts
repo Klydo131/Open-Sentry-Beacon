@@ -18,6 +18,27 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-24-lighter',
+    date: '2026-12-24',
+    title: 'Quicker to open, easier to install',
+    items: [
+      'Every page is lighter, so the app opens with less data.',
+      'On Android and on a computer, the install window now shows you what the app looks like first.',
+      'The guides are smaller files, easier to send to somebody.',
+    ],
+  },
+  {
+    id: '2026-12-24-ten-minutes-at-home',
+    date: '2026-12-24',
+    title: 'Ten minutes at home',
+    items: [
+      'A short worship for your home, with nothing to prepare: a verse to sing, a short Bible reading, something to talk about and a prayer. Tap Ten minutes at home on Home.',
+      'Put one phone where everybody can see it, or use it on your own. A person can read the passage to you, and you can hear the tune of the hymn.',
+      'Every home has the same reading today, and Friday’s welcomes the Sabbath. It opens with no signal.',
+      'Nobody is told that you opened it, and nothing is counted.',
+    ],
+  },
+  {
     id: '2026-12-24-what-comes-next',
     date: '2026-12-24',
     title: 'Typing, last online, and what comes next',

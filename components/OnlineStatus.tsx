@@ -49,7 +49,7 @@ export function OnlineStatus() {
   if (!online) {
     return (
       <div
-        className={`no-print pointer-events-none fixed right-3 ${shifted} z-[70] flex justify-end`}
+        className={`page-note no-print pointer-events-none fixed right-3 ${shifted} z-[70] flex justify-end`}
         role="status"
         aria-live="polite"
       >
@@ -67,7 +67,7 @@ export function OnlineStatus() {
   if (justBack) {
     return (
       <div
-        className={`no-print pointer-events-none fixed right-3 ${shifted} z-[70] flex justify-end`}
+        className={`page-note no-print pointer-events-none fixed right-3 ${shifted} z-[70] flex justify-end`}
         role="status"
         aria-live="polite"
       >

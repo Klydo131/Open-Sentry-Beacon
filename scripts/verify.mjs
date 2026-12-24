@@ -337,6 +337,7 @@ const staticChecks = [
   ['a guided study is read by a person', 'tests/a-guided-study-is-read-by-a-person.mjs'],
   ['online is between two people', 'tests/online-is-between-two-people.mjs'],
   ['one thing is told to somebody', 'tests/one-thing-is-told-to-somebody.mjs'],
+  ['ten minutes at home', 'tests/ten-minutes-at-home.mjs'],
   ['colours follow the look', 'tests/colours-follow-the-look.mjs'],
   ['an invitation password runs out', 'tests/an-invitation-password-runs-out.mjs'],
   ['an ended session ends at once', 'tests/an-ended-session-ends-at-once.mjs'],

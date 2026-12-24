@@ -174,6 +174,8 @@ async function meetingSeries(p) {
 const DESK = { viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2 };
 const PHONE = { viewport: { width: 412, height: 880 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
 
+const INSTALL_PHONE = { viewport: { width: 400, height: 830 }, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true };
+
 const SHOTS = [
   { name: 'guide-people', size: DESK, what: "A Guide's desk",
     go: async (p) => {
@@ -260,6 +262,22 @@ const SHOTS = [
       await settle(p, 1400);
       await bringUp(p, p.locator('[data-explorers]'));
     } },
+
+  // THE INSTALL WINDOW (app/manifest.ts). Android and Chrome show these before
+  // somebody installs. JPEG or PNG, one shape for each kind of screen, and small:
+  // a phone fetches them to decide what to show.
+  ...[
+    ['install-home', INSTALL_PHONE, '/church'],
+    ['install-study', INSTALL_PHONE, '/study'],
+    ['install-together', INSTALL_PHONE, '/together'],
+    ['install-wide', { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }, '/church'],
+  ].map(([name, size, path]) => ({ name, size, what: `The install window: ${path}`, jpeg: join(root, `public/install/${name.slice(8)}.jpg`),
+    go: async (p) => {
+      await signIn(p, /John Reyes/i);
+      await p.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
+      await settle(p, 1900);
+      await toTop(p);
+    } })),
 ];
 
 (async () => {
@@ -281,6 +299,18 @@ const SHOTS = [
     try {
       await shot.go(page);
       await dismissBadge(page);
+      if (shot.jpeg) {
+        // The strip that says this is the tutorial is cut away: whoever installs
+        // is installing the app, not the sample church.
+        const strip = await page.evaluate(() => Math.round(document.querySelector('[data-tutorial-bar]')?.getBoundingClientRect().bottom ?? 0));
+        await page.setViewportSize({ ...shot.size.viewport, height: shot.size.viewport.height + strip });
+        await settle(page, 500);
+        mkdirSync(dirname(shot.jpeg), { recursive: true });
+        await page.screenshot({ path: shot.jpeg, type: 'jpeg', quality: 72, clip: { x: 0, y: strip, ...shot.size.viewport } });
+        console.log(`  wrote ${shot.jpeg.slice(root.length + 1)}  ${shot.what}`);
+        await context.close();
+        continue;
+      }
       const file = join(OUT, `${shot.name}.png`);
       await page.screenshot({ path: file });
       // These are flat-colour interface screens, not photographs, so a

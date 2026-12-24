@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { ChurchLegalForm } from '@/components/ChurchLegal';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -24,7 +25,6 @@ import { attemptsFor, MAX_ATTEMPTS, ATTEMPTS_KEY } from '@/lib/auto-update';
 import { QuestPicker } from '@/components/QuestPicker';
 import { TRACK_LABELS } from '@/lib/quest';
 import { OnlineRow } from '@/components/OnlineStatus';
-import { WhatsNewButton } from '@/components/WhatsNew';
 import { WhichApp } from '@/components/WhichApp';
 import { FeedbackButton } from '@/components/Feedback';
 import { MyFeedbackList } from '@/components/FeedbackReviewInbox';
@@ -36,6 +36,9 @@ import { pushSupported, permission as pushPermission, requestPermission, subscri
 import { rememberThisDevice, forgetThisDevice } from '@/lib/live/push-devices';
 import { APP_SHORT_NAME } from '@/lib/brand';
 import type { Role } from '@/lib/types';
+
+// The list of everything that ever changed, fetched beside the page.
+const WhatsNewButton = dynamic(() => import('@/components/WhatsNew').then((m) => m.WhatsNewButton), { ssr: false });
 
 // Executives included.
 //

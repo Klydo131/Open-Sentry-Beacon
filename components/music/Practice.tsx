@@ -24,6 +24,7 @@
 // score is shown to the person who played and kept only on their own phone.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAwake } from '@/lib/awake';
 import { CloseGlyph, StarGlyph } from '@/components/Glyph';
 import { Candles } from '@/components/music/Candles';
 import { Metronome, type MetronomeHandle } from '@/components/music/Metronome';
@@ -143,17 +144,7 @@ export function Practice({ score, sheet, piece, teaches, first = 'learn', nextLa
   onClosed.current = onClose;
 
   // A phone that dims in the middle of a slow piece stops the practice.
-  useEffect(() => {
-    if (!running) return undefined;
-    type Lock = { release: () => Promise<void> };
-    const nav = navigator as Navigator & { wakeLock?: { request: (kind: 'screen') => Promise<Lock> } };
-    let lock: Lock | null = null;
-    let gone = false;
-    nav.wakeLock?.request('screen')
-      .then((l) => { if (gone) void l.release().catch(() => {}); else lock = l; })
-      .catch(() => { /* not offered here */ });
-    return () => { gone = true; void lock?.release().catch(() => {}); };
-  }, [running]);
+  useAwake(running);
 
   const keySound = useKeySound(sound);
   /** The Amen at the end of a hymn, given up if somebody leaves or plays on. */

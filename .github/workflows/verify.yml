@@ -57,7 +57,7 @@ jobs:
           key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
           restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       - name: Install
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Safety checks
         run: node scripts/verify.mjs --quick
 
@@ -104,7 +104,7 @@ jobs:
           restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
       - name: Install
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       # THE SELF-HOST SERVER'S OWN DEPENDENCIES (17 November 2026). One check,
       # "what a request can learn", loads selfhost/server/src/realtime.mjs,
@@ -113,7 +113,7 @@ jobs:
       # ERR_MODULE_NOT_FOUND on every OS while passing on any machine that had
       # ever installed the server. Same lockfile, nothing new trusted.
       - name: Install the self-host server's dependencies
-        run: npm ci --prefix selfhost/server
+        run: npm ci --prefix selfhost/server --ignore-scripts
 
       # `npm test` is the same command a contributor runs locally, on purpose.
       # A CI script that drifts from the local one is a CI script that fails on
@@ -172,7 +172,7 @@ jobs:
           key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
           restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       - name: Install
-        run: npm ci
+        run: npm ci --ignore-scripts
       # The browser is a separate download from the npm package, and without it
       # every suite fails at launch with a message about a missing executable.
       - name: Get a browser

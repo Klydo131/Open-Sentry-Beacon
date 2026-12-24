@@ -71,12 +71,12 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       # The self-host server's own dependencies, for the check that loads it
       # (see the same step in verify.yml).
       - name: Install the self-host server's dependencies
-        run: npm ci --prefix selfhost/server
+        run: npm ci --prefix selfhost/server --ignore-scripts
 
       # Playwright is deliberately NOT a dependency of this project: it is a
       # ~300 MB install with its own browser downloads and the app does not use

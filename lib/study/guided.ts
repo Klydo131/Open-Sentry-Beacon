@@ -16,16 +16,15 @@
 
 import type { Role } from '@/lib/types';
 
-export interface Meeting {
-  id: string;
+/** A passage with a recording: its name, its first verse, and when each verse begins, in seconds. */
+export interface Reading { id: string; from: number; at: number[] }
+
+export interface Meeting extends Reading {
   /** Who met him, as the card says it. */
   who: string;
   about: string;
   chapter: number;
-  from: number;
   to: number;
-  /** When each verse begins, in seconds into the reading. */
-  at: number[];
   /** What to look for: about the words on the page, never a test. */
   look: string;
   /** What to put in one's own words. */
@@ -108,7 +107,7 @@ export function headings(role: Role): Record<AnswerKey, string> {
 export const placeOf = (m: Meeting) => `John ${m.chapter}:${m.from}-${m.to}`;
 
 /** The verse being read at a moment, or 0 before the first. */
-export function verseAt(m: Meeting, seconds: number): number {
+export function verseAt(m: Reading, seconds: number): number {
   const { at } = m;
   let n = 0;
   while (n < at.length && at[n] <= seconds + 0.05) n += 1;
@@ -119,15 +118,15 @@ export function verseAt(m: Meeting, seconds: number): number {
 
 // Beside the Bible's books, in the cache an update leaves alone (lib/study/bible.ts).
 const KEPT = 'bible-1';
-const address = (m: Meeting) => `/bible/aloud/${m.id}.mp3`;
+const address = (m: Reading) => `/bible/aloud/${m.id}.mp3`;
 
-export async function readingKept(m: Meeting): Promise<boolean> {
+export async function readingKept(m: Reading): Promise<boolean> {
   if (typeof caches === 'undefined') return false;
   return Boolean(await (await caches.open(KEPT)).match(address(m)).catch(() => undefined));
 }
 
 /** The whole reading, from this device if it has been heard before. */
-export async function readingOf(m: Meeting): Promise<Blob> {
+export async function readingOf(m: Reading): Promise<Blob> {
   const url = address(m);
   const shelf = typeof caches === 'undefined' ? null : await caches.open(KEPT).catch(() => null);
   const kept = await shelf?.match(url).catch(() => undefined);

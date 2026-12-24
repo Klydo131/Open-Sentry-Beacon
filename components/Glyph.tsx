@@ -365,6 +365,17 @@ export function ChevronLeftGlyph(props: GlyphProps) {
   );
 }
 
+/** A home with its door. */
+export function HomeGlyph(props: GlyphProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3.5 11 12 4l8.5 7" />
+      <path d="M5.5 9.5V20h13V9.5" />
+      <path d="M10 20v-5.5h4V20" />
+    </Svg>
+  );
+}
+
 /** Every page, as a grid of them. */
 export function GridGlyph(props: GlyphProps) {
   return (

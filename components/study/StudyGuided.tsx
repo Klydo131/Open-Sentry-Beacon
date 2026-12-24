@@ -5,93 +5,19 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { CheckGlyph, ChevronLeftGlyph, ChevronGlyph, CopyGlyph, PauseGlyph, PlayGlyph } from '@/components/Glyph';
-import { usePlayer } from '@/lib/player';
 import { addToDraft, draftKey } from '@/lib/drafts';
 import { firstName, oneQuestion, oneThing, type Companion } from '@/lib/one-thing';
 import { copyText } from '@/lib/share';
 import { VERSIONS, flat, readBook } from '@/lib/study/bible';
-import { ANSWER_KEYS, ANSWER_MAX, BOOK, MEETINGS, READER, headings, placeOf, readingKept, readingOf, verseAt, type AnswerKey, type Answers, type Meeting } from '@/lib/study/guided';
+import { ANSWER_KEYS, ANSWER_MAX, BOOK, MEETINGS, READER, headings, placeOf, type AnswerKey, type Answers, type Meeting } from '@/lib/study/guided';
+import { clockOf, useReading } from '@/lib/study/use-reading';
 import { openTalk } from '@/lib/talk-open';
 import type { Role } from '@/lib/types';
 
-const SLOW = 'beacon-reading-slow';
-const clockOf = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-
 /** The passage, with its reader. Mounted once a meeting, so moving between steps keeps the place. */
 function Passage({ meeting, verses, hidden }: { meeting: Meeting; verses: string[]; hidden: boolean }) {
-  const [state, setState] = useState<'still' | 'fetching' | 'playing'>('still');
-  const [now, setNow] = useState(0);
-  const [long, setLong] = useState(0);
-  const [slow, setSlow] = useState(false);
-  const [kept, setKept] = useState(true);
-  const [trouble, setTrouble] = useState('');
-  const sound = useRef<HTMLAudioElement | null>(null);
-  const address = useRef('');
-  const gone = useRef(false);
-  const lit = useRef<HTMLButtonElement | null>(null);
-  const player = usePlayer();
-
-  useEffect(() => {
-    gone.current = false;
-    try { setSlow(localStorage.getItem(SLOW) === '1'); } catch { /* the usual pace */ }
-    readingKept(meeting).then((k) => { if (!gone.current) setKept(k); }, () => setKept(false));
-    return () => {
-      gone.current = true;
-      sound.current?.pause();
-      sound.current = null;
-      if (address.current) URL.revokeObjectURL(address.current);
-      address.current = '';
-    };
-  }, [meeting]);
-
   // Put away with the passage: a voice reading what is meant to be remembered gives it away.
-  useEffect(() => { if (hidden) sound.current?.pause(); }, [hidden]);
-
-  const speaking = state === 'playing' || now > 0 ? verseAt(meeting, now) : 0;
-  useEffect(() => {
-    if (state !== 'playing' || !lit.current) return;
-    const box = lit.current.closest('[data-study-scroll]');
-    const spot = lit.current.getBoundingClientRect();
-    if (!box || (spot.top > 120 && spot.bottom < window.innerHeight - 160)) return;
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    lit.current.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
-  }, [speaking, state]);
-
-  const play = async (from?: number) => {
-    setTrouble('');
-    if (player?.playing) player.toggle();
-    try {
-      if (!sound.current) {
-        setState('fetching');
-        const blob = await readingOf(meeting);
-        if (gone.current) return;
-        setKept(true);
-        address.current = URL.createObjectURL(blob);
-        const el = new Audio(address.current);
-        el.ontimeupdate = () => setNow(el.currentTime);
-        el.onloadedmetadata = () => setLong(el.duration);
-        el.onplay = () => setState('playing');
-        el.onpause = () => setState('still');
-        el.onended = () => { el.currentTime = 0; setNow(0); };
-        sound.current = el;
-      }
-      const el = sound.current;
-      el.playbackRate = slow ? 0.85 : 1;
-      if (from !== undefined) { el.currentTime = from; setNow(from); }
-      await el.play();
-    } catch (cause) {
-      if (gone.current) return;
-      setState('still');
-      // Some browsers want the press again once the sound has arrived.
-      setTrouble(cause instanceof DOMException && cause.name === 'NotAllowedError' ? 'It is ready. Press Play once more.'
-        : 'The reading needs a connection the first time. You can still read it below.');
-    }
-  };
-  const pace = () => {
-    setSlow(!slow);
-    if (sound.current) sound.current.playbackRate = slow ? 1 : 0.85;
-    try { localStorage.setItem(SLOW, slow ? '0' : '1'); } catch { /* this visit only */ }
-  };
+  const { state, now, long, slow, kept, trouble, speaking, lit, play, pause, pace } = useReading(meeting, hidden);
 
   if (hidden) return null;
   const playing = state === 'playing';
@@ -100,7 +26,7 @@ function Passage({ meeting, verses, hidden }: { meeting: Meeting; verses: string
       <div className="sr-guided-player" role="group" aria-label={`${placeOf(meeting)}, read aloud`}>
         <button type="button" className="sr-guided-play" data-guided-play disabled={state === 'fetching'}
           aria-label={playing ? 'Pause' : now > 0 ? 'Go on listening' : 'Listen'}
-          onClick={() => { if (playing) sound.current?.pause(); else void play(); }}>
+          onClick={() => { if (playing) pause(); else void play(); }}>
           {playing ? <PauseGlyph size={26} /> : <PlayGlyph size={26} />}
         </button>
         <span className="min-w-0 flex-1">

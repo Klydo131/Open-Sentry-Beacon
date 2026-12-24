@@ -2,6 +2,7 @@
 
 // The live profile, settings and password pages.
 
+import dynamic from 'next/dynamic';
 import { ChurchLegalForm } from '@/components/ChurchLegal';
 import { useCallback, useEffect, useState } from 'react';
 import { useKeepUp, KEEP_UP_ACCOUNT, KEEP_UP_FEEDBACK } from '@/lib/live/keep-up';
@@ -22,7 +23,6 @@ import { showLocalNotification } from '@/lib/push';
 import { BeaconSoundSetting } from '@/components/BeaconSoundSetting';
 import { LiveMyData } from '@/components/LiveMyData';
 import { FaqCard } from '@/components/Faq';
-import { WhatsNewButton } from '@/components/WhatsNew';
 import { FeedbackButton } from '@/components/Feedback';
 import { humanError } from '@/lib/live/errors';
 import { PASSWORD_MIN, passwordProblem } from '@/lib/live/password';
@@ -34,6 +34,9 @@ import { LiveAdminReports } from '@/components/LiveAdminReports';
 import { TwoStepCard } from '@/components/live/TwoStep';
 import { LiveGivingRoom, useGivingAccess } from '@/components/live/HubGiving';
 import { ChurchSpaceCard } from '@/components/live/ChurchSpace';
+
+// The list of everything that ever changed, fetched beside the page.
+const WhatsNewButton = dynamic(() => import('@/components/WhatsNew').then((m) => m.WhatsNewButton), { ssr: false });
 
 const message = (cause: unknown) =>
   humanError(cause, 'Something went wrong. Please try again.');

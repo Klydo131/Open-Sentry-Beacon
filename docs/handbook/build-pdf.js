@@ -173,7 +173,28 @@ function embed(src) {
     console.error(`  ! unsupported image type ${src}`);
     return '';
   }
+  const small = type === 'image/png' ? printed(file) : null;
+  if (small) return `data:image/jpeg;base64,${small}`;
   return `data:${type};base64,${fs.readFileSync(file).toString('base64')}`;
+}
+
+/**
+ * A screenshot at the size it is printed, as a JPEG: a guide is sent over mobile
+ * data. Needs `sharp`, which Next.js installs; without it the picture goes in
+ * whole. In a process of its own, because sharp answers later and this does not wait.
+ */
+const shrunk = new Map();
+function printed(file) {
+  if (!shrunk.has(file)) {
+    const script = "const s=require('sharp');const f=process.argv[1];s(f).metadata().then(async(m)=>{"
+      + "if(m.hasAlpha&&!(await s(f).stats()).isOpaque)return;"
+      + "const w=m.height>m.width*1.4?520:1100;"
+      + "process.stdout.write((await s(f).flatten({background:'#fff'}).resize({width:w,withoutEnlargement:true}).jpeg({quality:68,mozjpeg:true}).toBuffer()).toString('base64'))})";
+    let out = '';
+    try { out = execFileSync(process.execPath, ['-e', script, file], { encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { /* goes in whole */ }
+    shrunk.set(file, out);
+  }
+  return shrunk.get(file);
 }
 
 /** The repository path of a link to one of its own documents, or ''. */

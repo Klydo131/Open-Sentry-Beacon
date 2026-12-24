@@ -48,6 +48,17 @@ ok(rsc.every((v) => atLeast(v, '19.0.9')), `no separate React server-components 
 // Windows command injection, terser's source leak, and ws's pong flood.
 ok(allAtLeast('dompurify', '3.5.1'), `DOMPurify is 3.5.1 or later in every copy (${copies('dompurify').join(', ')})`);
 ok(allAtLeast('cross-spawn', '7.1.2') && allAtLeast('terser', '5.51.4'), `cross-spawn and terser carry their November fixes (${copies('cross-spawn').join(', ')} / ${copies('terser').join(', ')})`);
+// 24 December 2026: KaTeX's trust setting and minimatch's slow patterns, one copy
+// of each forced under the Study Room's editor.
+ok(allAtLeast('katex', '0.18.2') && copies('katex').length === 1, `KaTeX is 0.18.2 or later, in one copy (${copies('katex').join(', ')})`);
+ok(allAtLeast('minimatch', '11.0.8') && copies('minimatch').length === 1, `minimatch is 11.0.8 or later, in one copy (${copies('minimatch').join(', ')})`);
+// Nothing installed runs a program of its own, and a new release waits a week.
+const installs = ['.github/workflows/verify.yml', '.github/workflows/safari.yml', '.github/workflows/fresh-install.yml', '.github/workflows/relay.yml',
+  'selfhost/app.Dockerfile', 'selfhost/server/Dockerfile', 'vercel.json']
+  .flatMap((f) => read(f).split('\n').filter((l) => /npm ci/.test(l) && !/^\s*#/.test(l)).map((l) => [f, l.trim()]));
+const loose = installs.filter(([, l]) => !l.includes('--ignore-scripts'));
+ok(installs.length >= 9 && !loose.length, `every install in CI, on Vercel and in the images leaves packages' own scripts out (${installs.length} installs${loose.length ? `; not: ${loose.join(' | ')}` : ''})`);
+ok(/^min-release-age=[7-9]$/m.test(read('.npmrc')) && !/^ignore-scripts/m.test(read('.npmrc')), 'a release waits seven days before an update can choose it, and our own prebuild still runs');
 const editionLock = JSON.parse(read('selfhost/server/package-lock.json')).packages;
 ok(atLeast(editionLock['node_modules/ws']?.version, '8.23.1'), `the edition's ws is 8.23.1 or later (${editionLock['node_modules/ws']?.version}): its live updates cannot be flooded with pings`);
 

@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { usePublishedHeight } from '@/lib/published-height';
 import { useDemo } from '@/lib/demo/store';
 import { NAVY, APP_SHORT_NAME } from '@/lib/brand';
-import { unseenCount } from '@/lib/release-notes';
+import { whenIdle } from '@/lib/when-idle';
 import { useUpdateState } from '@/lib/app-update';
 import type { Role } from '@/lib/types';
 import { NotificationBell } from './NotificationBell';
@@ -74,7 +74,10 @@ export function useDemoRooms() {
   // read after mount rather than during it.
   const appUpdate = useUpdateState();
   const [unseenNotes, setUnseenNotes] = useState(0);
-  useEffect(() => setUnseenNotes(unseenCount()), []);
+  // Every note ever written is a long read, so it is fetched after the page is up.
+  useEffect(() => whenIdle(() => {
+    void import('@/lib/release-notes').then((m) => setUnseenNotes(m.unseenCount()), () => { /* no number today */ });
+  }), []);
 
   const unreadMail = currentUser
     ? db.emails.filter((e) => e.to_user_id === currentUser.id && !e.opened_at).length

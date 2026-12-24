@@ -18,7 +18,8 @@ const g = await import(pathToFileURL(out).href);
 
 const dir = 'public/bible/aloud';
 const sounds = readdirSync(dir).filter((f) => f.endsWith('.mp3')).sort();
-ok(g.MEETINGS.length === 7 && sounds.join() === g.MEETINGS.map((m) => `${m.id}.mp3`).sort().join(), 'seven meetings, a reading of each, and none left over');
+const athome = Object.keys(JSON.parse(read('lib/home-worship-text.json')));
+ok(g.MEETINGS.length === 7 && sounds.join() === [...g.MEETINGS.map((m) => m.id), ...athome].map((id) => `${id}.mp3`).sort().join(), 'seven meetings, a reading of each, and none left over once those for home are counted');
 const john = JSON.parse(read('public/bible/kjv/JHN.json')).c;
 
 for (const m of g.MEETINGS) {
@@ -46,10 +47,11 @@ ok(await g.readingOf(n).then(() => false, () => true), 'a wifi sign-in page is n
 kind = 'audio/mpeg';
 ok((await g.readingOf(n)).size === 1 && asked === 2, 'and a real one is');
 const room = read('components/study/StudyGuided.tsx');
-const play = room.slice(room.indexOf('const play = async'), room.indexOf('const pace ='));
-ok((room.match(/readingOf\(/g) ?? []).length === 1 && play.includes('readingOf(meeting)'), 'a reading is fetched only when somebody presses to hear it');
-ok(!/speechSynthesis|SpeechSynthesis/.test(room + read('lib/study/guided.ts')), 'no voice here is made by the device');
-ok(!/https?:\/\//.test(room + read('lib/study/guided.ts')), 'and nothing here leads to another site');
+const player = read('lib/study/use-reading.ts');
+const play = player.slice(player.indexOf('const play = async'), player.indexOf('const pace ='));
+ok((player.match(/readingOf\(/g) ?? []).length === 1 && play.includes('readingOf(reading)') && !/readingOf\(/.test(room), 'a reading is fetched only when somebody presses to hear it');
+ok(!/speechSynthesis|SpeechSynthesis/.test(room + player + read('lib/study/guided.ts')), 'no voice here is made by the device');
+ok(!/https?:\/\//.test(room + player + read('lib/study/guided.ts')), 'and nothing here leads to another site');
 ok(/startsWith\('\/bible\/'\)/.test(read('scripts/offline-files.mjs')), 'nobody downloads the readings by opening the app');
 ok(/public domain/.test(read(`${dir}/CREDITS.txt`)) && /LibriVox/.test(read(`${dir}/CREDITS.txt`)) && read(`${dir}/CREDITS.txt`).includes(g.READER.split(',')[0]) && room.includes('{READER}'), 'and the reader is named, in the files and on the screen');
 

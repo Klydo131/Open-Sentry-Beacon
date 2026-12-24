@@ -10,6 +10,38 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 24 December 2026: lighter, and easier to install
+
+- **For a copy:** run `npm ci --ignore-scripts` when you take the update. On
+  Vercel the new `installCommand` in `vercel.json` does it for you.
+- **Security:** no installed package runs a program of its own any more, in CI, on
+  Vercel or in the Docker images. A new release waits a week before npm 11.10 or
+  later chooses it (`.npmrc`). KaTeX and minimatch, two accepted advisories, are
+  patched; one is left, in `security/accepted-advisories.json`.
+- Every signed-in page loads about 38 kB less, and the sign-in page 14 kB less:
+  the conversation and the list of changes come after the page. The limit in
+  `tests/the-door-is-light.mjs` is now 400 kB, down from 430.
+- The install window on Android and in Chrome shows pictures of the app
+  (`public/install/`, taken by `scripts/screenshots.mjs`). Change them for your
+  own if your copy looks different.
+- The printed guides are built with pictures at the size they are printed, so
+  they are quicker to send. They keep their headings for a screen reader.
+- What was measured and why: `docs/LIGHT-AND-QUICK.md`.
+
+## 24 December 2026: ten minutes at home
+
+- **Nothing to do for a copy** beyond taking the update. No database update, no
+  new package, no new outside service. The app grows by about 9 MB of recordings,
+  each fetched only when somebody presses Listen.
+- **Security:** the page stores nothing and sends nothing. A copy must not add a
+  count, a reminder or a list of who opened it: `docs/TEN-MINUTES-AT-HOME.md` says
+  why.
+- `/together` has a hymn, a King James passage, a question and a prayer for each of
+  28 days (`lib/home-worship.ts`). Have a pastor or an elder read the questions and
+  prayers before your church relies on them.
+- Keeping the screen lit is one hook now, `lib/awake.ts`, and playing a passage is
+  another, `lib/study/use-reading.ts`.
+
 ## 24 December 2026: what comes next, and who is there
 
 - **Database update:** `20261224120000_online_is_between_two_people.sql`. Without

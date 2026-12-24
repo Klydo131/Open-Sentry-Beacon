@@ -14,6 +14,7 @@
 // only the beat number does, once a beat.
 
 import { useEffect, useRef, useState } from 'react';
+import { useAwake } from '@/lib/awake';
 import { Card } from '@/components/ui';
 import { useMetronome } from '@/lib/music/metronome';
 import { METERS, PATTERNS, TEMPO_MAX, TEMPO_MIN, batonAt, defaultAccents, handPath, tap, tempoName, type HandWay, type Meter } from '@/lib/music/beat';
@@ -76,17 +77,7 @@ export function ConductorPanel({ preset }: { preset?: ConductSet | null } = {}) 
 
   // The screen stays on while the baton is moving: a conductor's phone going
   // dark mid-hymn is the failure this prevents. Released when it stops.
-  useEffect(() => {
-    if (!running) return;
-    type Lock = { release: () => Promise<void> };
-    const nav = navigator as Navigator & { wakeLock?: { request: (kind: 'screen') => Promise<Lock> } };
-    let lock: Lock | null = null;
-    let gone = false;
-    nav.wakeLock?.request('screen')
-      .then((l) => { if (gone) void l.release().catch(() => {}); else lock = l; })
-      .catch(() => { /* not offered here; the baton still works */ });
-    return () => { gone = true; void lock?.release().catch(() => {}); };
-  }, [running]);
+  useAwake(running);
 
   const onTap = () => {
     const next = tap(taps.current, performance.now());

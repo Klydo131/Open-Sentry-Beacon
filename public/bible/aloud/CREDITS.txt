@@ -1,4 +1,5 @@
-The Bible passages read aloud in the Study Room's guided study.
+The Bible passages read aloud in the Study Room's guided study and in
+ten minutes at home.
 
 The King James Version, read by Michael Armenta for LibriVox. LibriVox
 recordings are in the public domain in the United States and may be used in any
@@ -6,6 +7,6 @@ way without asking. Elsewhere, check the law of your own country.
 librivox.org
 archive.org/details/bible_kjv_complete_2001_librivox
 
-What was changed: seven passages were cut from the recording of John, made
-equally loud, and saved smaller. No word was taken out of a passage, moved or
+What was changed: 35 passages were cut from the recordings, made equally loud,
+and saved smaller. No word was taken out of a passage, moved or
 added. The reader is a person: no voice here was made by a machine.

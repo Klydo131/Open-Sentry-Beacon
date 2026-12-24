@@ -758,12 +758,14 @@ function zip(files) {
   // FAST: opening Music costs no more than another room. Only Listen is in the
   // page; the rest arrive in idle time and are kept for offline use.
   ok(['TunerPanel', 'ConductorPanel', 'PiecesPanel', 'PlayPanel'].every((p) => new RegExp(`import\\('@/components/music/${p}'\\)`).test(room)
-     && !new RegExp(`^import \\{ ${p} \\}`, 'm').test(room)) && /requestIdleCallback/.test(room),
+     && !new RegExp(`^import \\{ ${p} \\}`, 'm').test(room)) && /whenIdle\(warm\)/.test(room) && /requestIdleCallback/.test(code('lib/when-idle.ts')),
      'only Listen loads with the page; the other folders load when the phone is idle');
   ok(/'\/music'/.test(read('app/sw.js/route.ts')), 'the Music room is kept for opening with no signal');
 
   const conductor = code('components/music/ConductorPanel.tsx');
-  ok(/wakeLock/.test(conductor) && /release\(\)/.test(conductor), 'the conductor keeps the screen on only while the baton moves');
+  const awake = code('lib/awake.ts');
+  ok(/useAwake\(running\)/.test(conductor) && /useAwake\(running\)/.test(code('components/music/Practice.tsx')) && /if \(!on\) return undefined;/.test(awake)
+     && /wakeLock/.test(awake) && /return \(\) => \{ gone = true;[^\n]*release\(\)/.test(awake), 'the conductor and the practice keep the screen on only while they are running');
 }
 
 /** A one-page PDF of plain words in Helvetica: no music font, as a bulletin or a scan's text layer. */

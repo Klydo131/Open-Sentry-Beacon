@@ -74,7 +74,7 @@ try { COMMIT = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT
 
 // --------------------------------------------------------------- pictures ---
 // A phone screenshot is 780 pixels wide and is printed about 50 mm wide; a
-// computer one is 1440 and printed at most 174 mm. Both are shrunk to what the
+// computer one is 1440 and printed at most 174 mm, so 520 and 1100 are sharp on paper. Both are shrunk to what the
 // page can show, so a 250-page guide stays small enough to send.
 let sharp = null;
 try { sharp = require('sharp'); } catch { console.warn('  ! sharp not installed: pictures go in at full size'); }
@@ -88,7 +88,7 @@ async function prepare(abs) {
   if (sharp && /\.(png|jpe?g|webp)$/i.test(abs)) {
     const meta = await sharp(abs).metadata();
     const phone = meta.height > meta.width * 1.4;
-    const width = Math.min(meta.width, phone ? 640 : 1280);
+    const width = Math.min(meta.width, phone ? 520 : 1100);
     const name = rel(abs).replace(/[^\w.-]+/g, '_').replace(/\.\w+$/, '') + (meta.hasAlpha ? '.png' : '.jpg');
     let out = path.join(WORK, 'img', name);
     // Already a JPEG no wider than it will print: use it as it is, rather than
@@ -97,7 +97,7 @@ async function prepare(abs) {
     else if (!fs.existsSync(out) || fs.statSync(out).mtimeMs < fs.statSync(abs).mtimeMs) {
       fs.mkdirSync(path.dirname(out), { recursive: true });
       let img = sharp(abs).resize({ width, withoutEnlargement: true });
-      img = meta.hasAlpha ? img.png({ compressionLevel: 9, palette: true }) : img.jpeg({ quality: 70, mozjpeg: true });
+      img = meta.hasAlpha ? img.png({ compressionLevel: 9, palette: true }) : img.jpeg({ quality: 62, mozjpeg: true });
       await img.toFile(out);
     }
     info = { file: out, width: meta.width, height: meta.height };

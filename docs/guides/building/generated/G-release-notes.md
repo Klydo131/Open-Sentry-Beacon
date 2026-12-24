@@ -1,6 +1,23 @@
 # What changed, release by release
 
-The app's own release notes (`lib/release-notes.ts`), newest first: 104 releases, as members read them in Settings, What's new.
+The app's own release notes (`lib/release-notes.ts`), newest first: 106 releases, as members read them in Settings, What's new.
+
+### Quicker to open, easier to install
+
+*2026-12-24*
+
+- Every page is lighter, so the app opens with less data.
+- On Android and on a computer, the install window now shows you what the app looks like first.
+- The guides are smaller files, easier to send to somebody.
+
+### Ten minutes at home
+
+*2026-12-24*
+
+- A short worship for your home, with nothing to prepare: a verse to sing, a short Bible reading, something to talk about and a prayer. Tap Ten minutes at home on Home.
+- Put one phone where everybody can see it, or use it on your own. A person can read the passage to you, and you can hear the tune of the hymn.
+- Every home has the same reading today, and Friday’s welcomes the Sabbath. It opens with no signal.
+- Nobody is told that you opened it, and nothing is counted.
 
 ### Typing, last online, and what comes next
 

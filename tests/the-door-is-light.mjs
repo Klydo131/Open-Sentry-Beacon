@@ -66,13 +66,34 @@ for (const [page, name] of [
 // 379-413 kB: the Office, Admin and Settings. This does not make them lighter;
 // it stops them growing unnoticed, the way the sign-in page once grew to
 // 432 kB. Raise it only with a reason written beside it.
-const INSIDE_KB = 430;
+// 430 until 24 December 2026, when the conversation and the list of changes began
+// to load after the page: the heaviest went from 428 to 391.
+const INSIDE_KB = 400;
 const door = new Set(['/page', '/login/page', '/signup/page', '/join/page']);
 const inside = Object.keys(pages).filter((k) => k.endsWith('/page') && !door.has(k));
 const heavy = inside.map((k) => [k, firstLoad(k).kB]).filter(([, kB]) => kB > INSIDE_KB);
 const heaviest = inside.map((k) => [k, firstLoad(k).kB]).sort((a, b) => b[1] - a[1])[0];
 ok(inside.length > 20 && heavy.length === 0,
    `every page behind the door loads ${INSIDE_KB} kB of JavaScript or less (${inside.length} pages; heaviest ${heaviest?.[0]} at ${heaviest?.[1]} kB${heavy.length ? `; over: ${heavy.map(([k, kB]) => `${k} ${kB}`).join(', ')}` : ''})`);
+
+// WHAT COMES AFTER THE PAGE (24 December 2026). The conversation and the list of
+// everything that ever changed were on every page, the sign-in page included,
+// because one shared file named them. A page now asks for them when needed.
+const src = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const eager = ['components/live/shared.tsx', 'components/Chat.tsx', 'components/AppShell.tsx', 'app/settings/page.tsx', 'components/LiveAccountPages.tsx']
+  .filter((f) => /^import (?!type)[^;]*from '@\/(components\/talk\/ChatView|lib\/release-notes|components\/WhatsNew)'/m.test(src(f)));
+ok(!eager.length, `the conversation and the list of changes are fetched when they are needed, not with the page${eager.length ? `; not: ${eager.join(', ')}` : ''}`);
+
+// THE INSTALL WINDOW'S PICTURES: 320 to 3840 pixels a side, no longer than 2.3
+// times their width, one shape for each kind of screen, and small.
+const shots = [...src('app/manifest.ts').matchAll(/src: '(\/install\/[^']+)', sizes: '(\d+)x(\d+)', type: 'image\/jpeg', form_factor: '(narrow|wide)'/g)]
+  .map(([, file, w, h, form]) => ({ file, w: +w, h: +h, form, bytes: fs.readFileSync(path.join(root, 'public', file)) }));
+const jpegSize = (b) => { for (let i = 2; i < b.length;) { if (b[i + 1] >= 0xc0 && b[i + 1] <= 0xc2) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + b.readUInt16BE(i + 2); } return [0, 0]; };
+const wrong = shots.filter((s) => String(jpegSize(s.bytes)) !== `${s.w},${s.h}` || Math.min(s.w, s.h) < 320 || Math.max(s.w, s.h) > 3840
+  || Math.max(s.w, s.h) / Math.min(s.w, s.h) > 2.3 || s.bytes.length > 120_000);
+ok(shots.some((s) => s.form === 'narrow') && shots.some((s) => s.form === 'wide') && !wrong.length
+   && new Set(shots.filter((s) => s.form === 'narrow').map((s) => s.w / s.h)).size === 1,
+   `the install window has pictures a browser will show, for a phone and a computer, 120 kB each at most${wrong.length ? `; not: ${wrong.map((s) => s.file).join(', ')}` : ''}`);
 
 // And the file that carried every screen into them stays gone.
 ok(!fs.existsSync(path.join(root, 'components/LiveCorePages.tsx')),

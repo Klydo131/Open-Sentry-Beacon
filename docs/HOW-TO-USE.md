@@ -613,6 +613,22 @@ Office: in your church's app, your programs and meetings are there. Under
 **Saved** it says whether they have reached your account yet. With no signal,
 they wait on the phone and go up by themselves when the signal comes back.
 
+### Ten minutes at home
+
+On **Home**, tap **Ten minutes at home** for a short worship with nothing to
+prepare. Put one phone where everybody can see it, and tap **Begin**:
+
+1. **Sing** one verse. Tap **Hear the tune** if you do not know it.
+2. **Read** the passage, a verse each, or tap **Listen** and a person reads it to
+   you. Tap a verse to hear it from there.
+3. **Talk** about one question. There is another for the youngest.
+4. **Pray**, in your own words or with the prayer on the page.
+
+It works for one person too. Every home has the same reading today, and Friday's
+welcomes the Sabbath. To pick another, tap **Choose another reading**. It opens
+with no signal. A recording needs a connection the first time you hear it, and
+less than 1 MB. Nobody is told that you opened it, and nothing is counted.
+
 ### This Sabbath
 
 **This Sabbath**, in the Menu, shows the Sabbath program your Guide or your

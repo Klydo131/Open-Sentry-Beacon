@@ -120,8 +120,8 @@ export function BuildNotice({
       data-steps-aside-for-chat
       className={
         pinned
-          ? 'no-print pointer-events-none fixed inset-x-0 z-[65] flex justify-end px-3'
-          : 'no-print safe-bottom pointer-events-none fixed bottom-3 left-3 z-[65] flex px-0'
+          ? 'page-note no-print pointer-events-none fixed inset-x-0 z-[65] flex justify-end px-3'
+          : 'page-note no-print safe-bottom pointer-events-none fixed bottom-3 left-3 z-[65] flex px-0'
       }
       style={pinned ? { top } : undefined}
       role="status"
