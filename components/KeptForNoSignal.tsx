@@ -22,7 +22,7 @@ export function KeptForNoSignal() {
   if (!kept || kept.total === 0) return null;
   const all = kept.kept >= kept.total;
   return (
-    <p className={`mt-2 text-sm font-semibold ${all ? 'text-green-800' : 'text-amber-700'}`} data-kept-for-no-signal={all ? 'all' : 'some'}>
+    <p className={`mt-2 text-sm font-semibold ${all ? 'text-green-800' : 'text-amber-800'}`} data-kept-for-no-signal={all ? 'all' : 'some'}>
       {all
         ? '✓ Every screen and tool is on this device, ready for no signal.'
         : savingData()

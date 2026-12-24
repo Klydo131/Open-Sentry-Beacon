@@ -80,7 +80,7 @@ export const STUDY_THEMES: RoomTheme[] = [
     bg: 'linear-gradient(180deg, #FBF7F0 0%, #F4EEE4 100%)',
     panel: '#FFFDF9',
     ink: '#3A322A',
-    inkSoft: '#8A7E70',
+    inkSoft: '#766B5E',
     line: 'rgba(58,50,42,0.10)',
     accent: '#C08A3E',
   },

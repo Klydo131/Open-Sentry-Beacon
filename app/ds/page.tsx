@@ -8,10 +8,10 @@ import { StudyRoom } from '@/components/study/StudyRoom';
 import { RoomTabs, useRoom, type Room } from '@/components/Rooms';
 import { MessageButton } from '@/components/talk/MessageButton';
 import { Avatar, Button, Card, EmptyState } from '@/components/ui';
-import { NAVY } from '@/lib/brand';
 import { safeExternalUrl } from '@/lib/url';
 import { lessonById } from '@/lib/lessons';
 import { Meetings } from '@/components/Meetings';
+import { Listen } from '@/components/Listen';
 import { StudyThis } from '@/components/StudyThis';
 import { MySeries } from '@/components/MySeries';
 import { prayerAuthor, type MaterialType } from '@/lib/types';
@@ -86,14 +86,13 @@ function Home() {
     <div className="space-y-6">
       {/* Warm welcome + verse */}
       <div
-        className="rounded-2xl p-6 text-white"
-        style={{ background: `linear-gradient(135deg, ${NAVY}, #2F80ED)` }}
+        className="look-hero rounded-2xl p-6"
       >
-        <p className="text-white/85">Welcome home,</p>
+        <p className="text-white/90">Welcome home,</p>
         <h1 className="text-3xl font-extrabold">{me.full_name.split(' ')[0]}</h1>
         <div className="mt-4 rounded-xl bg-white/10 p-4">
           <p className="text-lg italic">{verse[0]}</p>
-          <p className="mt-1 text-sm text-white/85">{verse[1]}</p>
+          <p className="mt-1 text-sm text-white/90">{verse[1]}</p>
         </div>
       </div>
 
@@ -192,12 +191,12 @@ function MyLessons() {
                 <span className="text-2xl" aria-hidden>📖</span>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-navy">{lesson!.title}</p>
-                  <p className="truncate text-sm text-gray-500">
+                  <p className="text-sm text-gray-500">
                     {lesson!.description}
                   </p>
                 </div>
                 {isDone && (
-                  <span className="text-sm font-semibold text-green-700">
+                  <span className="text-sm font-semibold text-green-800">
                     ✓ Done
                   </span>
                 )}
@@ -226,6 +225,7 @@ function MyLessons() {
                   >
                     Mark done
                   </Button>
+                  <Listen title={lesson!.title} body={lesson!.description} />
                 </div>
               )}
             </div>
@@ -241,7 +241,7 @@ function MyLessons() {
 const PRAYER_STATUS: Record<string, { label: string; className: string }> = {
   open: { label: 'Shared', className: 'text-gray-600' },
   praying: { label: 'Being prayed for', className: 'text-blue-700' },
-  answered: { label: 'Answered 🙌', className: 'text-green-700' },
+  answered: { label: 'Answered 🙌', className: 'text-green-800' },
 };
 
 // A seeker's prayer corner: send a request to their missionary, optionally to
@@ -329,6 +329,7 @@ function PrayerCorner() {
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder="What can we pray with you about?"
+          aria-label="What can we pray with you about?"
           rows={3}
           className="w-full rounded-xl bg-white px-4 py-3 text-lg outline-none ring-1 ring-black/5 focus:ring-2 focus:ring-gold"
         />
@@ -533,9 +534,9 @@ function Paired({ pairingId }: { pairingId: string }) {
                 <div className="flex items-center gap-3 rounded-xl bg-gray-50 px-4 py-3">
                   <span className="text-2xl" aria-hidden>{MATERIAL_ICON[material.type]}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-navy">{material.title}</p>
+                    <p className="break-words font-semibold text-navy">{material.title}</p>
                     {share.note && (
-                      <p className="truncate text-sm text-gray-500">“{share.note}”</p>
+                      <p className="break-words text-sm text-gray-500">“{share.note}”</p>
                     )}
                   </div>
                   {url && <span className="text-navy underline">Open</span>}
@@ -590,11 +591,13 @@ function StudyShelf() {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Title (e.g. My notes on John 3)"
+          aria-label="Title"
           className="tap w-full min-w-0 rounded-xl bg-white px-4 text-lg outline-none ring-1 ring-black/5 focus:ring-2 focus:ring-gold sm:col-span-2"
         />
         <select
           value={type}
           onChange={(e) => setType(e.target.value as MaterialType)}
+          aria-label="What kind it is"
           className="tap w-full min-w-0 rounded-xl bg-white px-3 text-base ring-1 ring-black/5"
         >
           <option value="pdf">Note / document</option>
@@ -607,12 +610,14 @@ function StudyShelf() {
           value={link}
           onChange={(e) => setLink(e.target.value)}
           placeholder="Link (optional)"
+          aria-label="Link, optional"
           className="tap w-full min-w-0 rounded-xl bg-white px-4 text-base ring-1 ring-black/5"
         />
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="A short note (optional)"
+          aria-label="A short note, optional"
           className="tap w-full min-w-0 rounded-xl bg-white px-4 text-base ring-1 ring-black/5 sm:col-span-2"
         />
         <div className="sm:col-span-2">
@@ -632,11 +637,11 @@ function StudyShelf() {
               <div key={m.id} className="flex items-center gap-3 rounded-xl bg-gray-50 px-4 py-3">
                 <span className="text-2xl" aria-hidden>{MATERIAL_ICON[m.type]}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-navy">{m.title}</p>
-                  {m.note && <p className="truncate text-sm text-gray-500">{m.note}</p>}
+                  <p className="break-words font-semibold text-navy">{m.title}</p>
+                  {m.note && <p className="break-words text-sm text-gray-500">{m.note}</p>}
                 </div>
                 {url && (
-                  <a href={url} target="_blank" rel="noopener noreferrer" className="text-navy underline">
+                  <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Open “${m.title}”`} className="tap-sm inline-flex items-center justify-center text-navy underline">
                     Open
                   </a>
                 )}

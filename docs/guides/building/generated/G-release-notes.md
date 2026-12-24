@@ -1,6 +1,15 @@
 # What changed, release by release
 
-The app's own release notes (`lib/release-notes.ts`), newest first: 97 releases, as members read them in Settings, What's new.
+The app's own release notes (`lib/release-notes.ts`), newest first: 98 releases, as members read them in Settings, What's new.
+
+### Listen to a lesson
+
+*2026-12-24*
+
+- Lessons now have a Listen button. Your computer, iPhone or iPad reads the lesson to you, with the words on the screen as it goes. You can pause, stop, or slow it down.
+- It uses only a voice that is already on your device, so the lesson is not sent anywhere. Android phones do not have the button yet, because there we cannot be sure of that.
+- Colours were checked in every look, so words stay easy to read. Small words are bigger, switches are easier to press, and the browser tab says which room you are in.
+- New page: How you are kept safe. Two minutes, in plain words, with what the app cannot promise too. Find it on the sign-in page or in Search.
 
 ### Study a lesson, not only read it
 

@@ -123,6 +123,7 @@ export function Meetings({ pairingId }: { pairingId: string }) {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="What’s it about?"
+          aria-label="What it is about"
           className="tap w-full min-w-0 rounded-xl bg-white px-4 text-lg outline-none ring-1 ring-black/5 focus:ring-2 focus:ring-gold sm:col-span-2"
         />
         <input
@@ -219,7 +220,7 @@ export function Meetings({ pairingId }: { pairingId: string }) {
                       {m.title}
                     </p>
                     {soon && (
-                      <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-700">
+                      <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
                         Soon
                       </span>
                     )}

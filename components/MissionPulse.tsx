@@ -87,14 +87,14 @@ function Spark({ series, colour }: { series: number[]; colour: string }) {
 
 function Delta({ m, better }: { m: Measure; better: 'up' | 'down' | 'none' }) {
   const { diff, pct } = change(m);
-  if (diff === 0) return <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">Same as before</span>;
+  if (diff === 0) return <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600">Same as before</span>;
   const up = diff > 0;
   const good = better === 'none' ? null : (better === 'up') === up;
-  const tone = good === null ? 'bg-slate-100 text-slate-700' : good ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800';
+  const tone = good === null ? 'bg-slate-100 text-slate-700' : good ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800';
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${tone}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${tone}`}>
       <span aria-hidden>{up ? '↑' : '↓'}</span>{up ? '+' : '−'}{Math.abs(diff)}{pct !== null ? ` · ${Math.abs(pct)}%` : ''}
-      <span className="font-semibold opacity-75"> vs before</span>
+      <span className="font-semibold"> vs before</span>
     </span>
   );
 }
@@ -105,7 +105,7 @@ function Tile({ label, m, hint, better = 'up', colour = '#2F80ED' }: {
   const n = useCountUp(m.now);
   return (
     <div className="group flex flex-col rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/80 transition duration-200 hover:-translate-y-0.5 hover:shadow-md" data-pulse-tile>
-      <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+      <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
         <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: colour }} />{label}
       </p>
       <p className="mt-2 text-[2rem] font-extrabold leading-none tabular-nums text-navy" aria-label={`${m.now}`}>{n}</p>
@@ -304,21 +304,21 @@ export function MissionPulse({ load, live, actions }: { load: () => Promise<Puls
   return (
     <section className="overflow-hidden rounded-3xl bg-slate-50 shadow-sm ring-1 ring-slate-200" data-panel="mission-pulse" aria-labelledby="pulse-title">
       {/* The header: the three numbers anybody asks first. */}
-      <div className="bg-gradient-to-br from-[#1E2A4A] via-[#22406e] to-[#0f766e] px-4 pb-4 pt-5 text-white sm:px-6">
+      <div className="look-hero px-4 pb-4 pt-5 sm:px-6">
         <div className="flex flex-wrap items-start gap-3">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
             <h2 id="pulse-title" className="text-xl font-extrabold tracking-tight sm:text-2xl">Mission pulse</h2>
-            <p className="mt-0.5 text-sm text-white/75">
+            <p className="mt-0.5 text-sm text-white/90">
               What to act on, how journeys move, and what goes with progress.
               {input && <> <span className="inline-flex items-center gap-1 align-middle font-semibold text-white"><span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300 motion-reduce:animate-none" />Live</span> · updated {ago === 0 ? 'just now' : `${ago} min ago`}.</>}
             </p>
           </div>
           <button type="button" onClick={toggleAdvanced} aria-pressed={advanced}
-            className="tap-sm rounded-full bg-white/15 px-4 text-sm font-bold text-white ring-1 ring-white/25 transition hover:bg-white/25 aria-pressed:bg-white aria-pressed:text-navy" data-pulse-advanced>
+            className="tap-sm rounded-full bg-white/10 px-4 text-sm font-bold text-white ring-1 ring-white/25 transition hover:bg-white/25 aria-pressed:bg-white aria-pressed:text-navy" data-pulse-advanced>
             {advanced ? 'Advanced' : 'Simple'}
           </button>
           <button type="button" onClick={() => void refresh()} disabled={busy}
-            className="tap-sm rounded-full bg-white/15 px-4 text-sm font-bold text-white ring-1 ring-white/25 transition hover:bg-white/25 disabled:opacity-60" data-pulse-refresh>
+            className="tap-sm rounded-full bg-white/10 px-4 text-sm font-bold text-white ring-1 ring-white/25 transition hover:bg-white/25 disabled:opacity-60" data-pulse-refresh>
             {busy ? 'Refreshing…' : '↻ Refresh'}
           </button>
         </div>
@@ -331,7 +331,7 @@ export function MissionPulse({ load, live, actions }: { load: () => Promise<Puls
             ].map((h) => (
               <div key={h.label} className="rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/15">
                 <p className="text-2xl font-extrabold tabular-nums">{h.n}</p>
-                <p className="text-[11px] font-semibold uppercase leading-tight tracking-wider text-white/75">{h.label}</p>
+                <p className="text-xs font-semibold uppercase leading-tight tracking-wide text-white/90">{h.label}</p>
               </div>
             ))}
           </div>
@@ -343,7 +343,7 @@ export function MissionPulse({ load, live, actions }: { load: () => Promise<Puls
         <div className="grid w-full grid-cols-4 gap-1 rounded-full bg-white p-1 shadow-sm ring-1 ring-slate-200 sm:inline-flex sm:w-auto" role="group" aria-label="Period">
           {PERIODS.map((p) => (
             <button key={p.days} type="button" aria-pressed={period === p.days} onClick={() => choose(p.days)}
-              className="tap-sm whitespace-nowrap rounded-full px-1 text-[13px] font-bold text-slate-600 transition aria-pressed:bg-navy sm:px-3.5 sm:text-sm aria-pressed:text-white aria-pressed:shadow"
+              className={`tap-sm whitespace-nowrap rounded-full px-1 text-[13px] font-bold transition sm:px-3.5 sm:text-sm ${period === p.days ? 'bg-navy text-white shadow' : 'text-slate-600'}`}
               data-pulse-period={p.days}>
               {p.label}
             </button>
@@ -356,7 +356,7 @@ export function MissionPulse({ load, live, actions }: { load: () => Promise<Puls
                 className="tap-sm -mb-px border-b-2 border-transparent px-3 text-sm font-bold text-slate-500 transition hover:text-navy aria-selected:border-navy aria-selected:text-navy"
                 data-pulse-tab={t.key}>
                 {t.label}
-                {t.key === 'alerts' && acts > 0 && <span className="ml-1.5 inline-grid min-w-5 place-items-center rounded-full bg-rose-600 px-1.5 text-[11px] font-extrabold text-white" data-alert-count>{acts}</span>}
+                {t.key === 'alerts' && acts > 0 && <span className="ml-1.5 inline-grid min-w-5 place-items-center rounded-full bg-rose-600 px-1.5 text-xs font-extrabold text-white" data-alert-count>{acts}</span>}
               </button>
             ))}
           </div>

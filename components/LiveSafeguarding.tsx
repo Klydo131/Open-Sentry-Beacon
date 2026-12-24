@@ -342,7 +342,7 @@ export function LiveReportsForDirector({ onRemove }: { onRemove?: (id: string, n
                 </p>
                 <p className="mt-0.5 text-sm text-gray-600">
                   {REASON_LABEL[r.reason] ?? r.reason} ·{' '}
-                  <span className={r.status === 'actioned' ? 'text-green-700' : 'text-gray-500'}>
+                  <span className={r.status === 'actioned' ? 'text-green-800' : 'text-gray-500'}>
                     {r.status === 'actioned' ? 'Dealt with' : 'Nothing to answer'}
                   </span>
                 </p>

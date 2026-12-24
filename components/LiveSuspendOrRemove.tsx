@@ -113,7 +113,7 @@ export function LiveSuspendOrRemove({ me }: { me: Profile }) {
 
       {suspended.length > 0 && (
         <div className="mt-4">
-          <h3 className="text-sm font-bold uppercase tracking-wide text-amber-700">
+          <h3 className="text-sm font-bold uppercase tracking-wide text-amber-800">
             Suspended · {suspended.length}
           </h3>
           <ul className="mt-2 space-y-2">

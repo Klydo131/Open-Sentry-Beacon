@@ -48,7 +48,7 @@ const STATUS: Record<live.PrayerStatus, { label: string; className: string }> = 
 
 function Chip({ status }: { status: live.PrayerStatus }) {
   const s = STATUS[status];
-  return <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${s.className}`}>{s.label}</span>;
+  return <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${s.className}`}>{s.label}</span>;
 }
 
 function Err({ msg }: { msg: string }) {

@@ -267,7 +267,7 @@ function Reports() {
                 </p>
                 <p className="mt-0.5 text-sm text-gray-600">
                   {REASON_LABEL[r.reason] ?? r.reason} ·{' '}
-                  <span className={r.status === 'actioned' ? 'text-green-700' : 'text-gray-500'}>
+                  <span className={r.status === 'actioned' ? 'text-green-800' : 'text-gray-500'}>
                     {r.status === 'actioned' ? 'Dealt with' : 'Nothing to answer'}
                   </span>
                 </p>
@@ -387,7 +387,7 @@ function Recommendations() {
               <span
                 className={`ml-auto rounded-full px-2 py-0.5 text-xs font-bold ${
                   r.status === 'invited'
-                    ? 'bg-green-100 text-green-700'
+                    ? 'bg-green-100 text-green-800'
                     : 'bg-gray-200 text-gray-600'
                 }`}
               >
@@ -427,7 +427,7 @@ function Approvals() {
                   alone. The Church Board's approval of missionaries happens
                   off the app entirely. */}
               {p.recommended_by && (
-                <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-sm font-semibold text-green-700">
+                <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-sm font-semibold text-green-800">
                   🙋 Recommended by{' '}
                   {db.profiles.find((x) => x.id === p.recommended_by)?.full_name ??
                     'a Guide'}
@@ -672,6 +672,7 @@ function Materials() {
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="Link (optional)"
+          aria-label="Link, optional"
             className="tap w-full min-w-0 rounded-xl bg-gray-100 px-3 text-base sm:col-span-2"
           />
           <div className="sm:col-span-2">

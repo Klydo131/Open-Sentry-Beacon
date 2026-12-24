@@ -155,6 +155,9 @@ function DemoHome() {
               <Link href="/faq" className="font-semibold text-white underline underline-offset-4" data-faq-link>
                 Questions? Read the answers
               </Link>
+              <Link href="/safety" className="font-semibold text-white underline underline-offset-4" data-safety-link>
+                How you are kept safe
+              </Link>
             </p>
           </div>
 

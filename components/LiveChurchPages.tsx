@@ -545,7 +545,7 @@ export function LiveMailPage() {
                             account means the send never got that far, so no
                             message can have arrived, however it looked. */}
                         {!i.has_account && (
-                          <span className="ml-1 font-semibold text-amber-700">· never sent</span>
+                          <span className="ml-1 font-semibold text-amber-800">· never sent</span>
                         )}
                         {/* THE BADGE THAT USED TO SIT HERE SAID THE OPPOSITE OF
                             THE TRUTH, and it is gone rather than reworded.
@@ -732,7 +732,7 @@ export function LiveMailPage() {
                   <span className="block font-semibold text-navy">{i.full_name || i.email}</span>
                   <span className="block truncate text-sm text-gray-600">{i.email}</span>
                 </span>
-                <span className="text-sm text-green-700">✓ joined {ago(i.joined_at!)}</span>
+                <span className="text-sm text-green-800">✓ joined {ago(i.joined_at!)}</span>
               </li>
             ))}
           </ul>

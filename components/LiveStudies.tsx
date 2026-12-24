@@ -19,6 +19,7 @@ import { uuid } from '@/lib/uuid';
 import { useKeepUp, KEEP_UP_STUDIES } from '@/lib/live/keep-up';
 import { ReadingBar } from '@/components/live/ReadingProgress';
 import type { Role } from '@/lib/types';
+import { Listen } from '@/components/Listen';
 import { StudyThis } from '@/components/StudyThis';
 import { takePage, type CarriedPage } from '@/lib/lesson-to-study';
 
@@ -354,6 +355,7 @@ function SeriesBody({ series, mine, ownSeries }: {
                     ))}
                   </ul>
                 )}
+                {lesson.body && <Listen title={lesson.title} body={lesson.body} />}
                 <div className="mt-2 flex flex-wrap items-center gap-3">
                   {profile && (
                     <StudyThis

@@ -1,6 +1,6 @@
 # Appendix C. Every check in the gate
 
-`npm run verify` runs these 233 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
+`npm run verify` runs these 235 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
 
 #### no secrets
 
@@ -2017,6 +2017,24 @@ node tests/a-study-can-have-a-drawing.mjs
 "Study this" and "Make it a lesson" (lib/lesson-to-study.ts, lib/study/page-to-lesson.ts).
 
 node tests/a-lesson-can-be-studied.mjs
+
+#### a lesson can be heard
+
+`tests/a-lesson-can-be-heard.mjs`
+
+Listen (lib/listen.ts, components/Listen.tsx), and small things a hand or a screen reader meets on every page.
+
+node tests/a-lesson-can-be-heard.mjs
+
+#### colours follow the look
+
+`tests/colours-follow-the-look.mjs`
+
+Words that say something in colour, and the page about safety.
+
+24 December 2026. "Overdue", "unread" and the track names were one fixed colour each and could not be read on a dark card (2.3:1); welcome cards stayed Classic's navy under every look. Now they follow the look, and this keeps it so.
+
+node tests/colours-follow-the-look.mjs
 
 #### an invitation password runs out
 

@@ -11,7 +11,6 @@ import * as live from '@/lib/live/data';
 import { useKeepUp, KEEP_UP_POCKET } from '@/lib/live/keep-up';
 import { pocketWithStarters } from '@/lib/pocket';
 import { useIsLive } from '@/lib/tutorial';
-import { NAVY } from '@/lib/brand';
 
 function greetingAt(hour: number): string {
   if (hour < 12) return 'Good morning';
@@ -54,10 +53,9 @@ export function HomeWelcome({ name, churchName, children }: {
   return (
     <div
       data-church-masthead
-      className="overflow-hidden rounded-2xl p-5 text-white sm:p-6"
-      style={{ background: `linear-gradient(135deg, ${NAVY} 0%, #2b3d6b 100%)` }}
+      className="look-hero overflow-hidden rounded-2xl p-5 sm:p-6"
     >
-      <p className="text-xs font-semibold uppercase tracking-wider text-white/70 sm:text-sm" data-home-church>
+      <p className="text-xs font-semibold uppercase tracking-wider text-white/90 sm:text-sm" data-home-church>
         {churchName || 'Our church'}
       </p>
       <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl" data-home-greeting>

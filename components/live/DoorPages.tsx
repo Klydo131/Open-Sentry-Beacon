@@ -107,6 +107,7 @@ export function LiveHomePage() {
         <Link href="/faq" className="mt-3 text-sm font-semibold underline underline-offset-4" data-faq-link>
           {say('Questions? Read the answers')}
         </Link>
+        <Link href="/safety" className="mt-3 text-sm font-semibold underline underline-offset-4" data-safety-link>How you are kept safe</Link>
 
         {/* The way into the tutorial, below the real way in, so invited members never
            have to read past it. */}

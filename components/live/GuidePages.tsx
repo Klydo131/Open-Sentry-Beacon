@@ -812,7 +812,7 @@ function MyExplorersAtAGlance({
               style={n > 0 ? { backgroundColor: `${stage.color}22` } : undefined}
             >
               <p className={`text-2xl font-extrabold ${n === 0 ? 'text-gray-400' : 'text-navy'}`}>{n}</p>
-              <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+              <p className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
                 {stage.label}
               </p>
             </div>

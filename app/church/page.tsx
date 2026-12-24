@@ -141,7 +141,7 @@ function Body() {
                       // (6 October 2026: the inline blue read at 3.9:1 on white
                       // and the grey at 2.7:1 on a dark look's card).
                       className={`mt-1 text-sm font-semibold ${
-                        r.status === 'answered' ? 'text-green-700' : r.status === 'praying' ? 'text-blue-700' : 'text-gray-600'
+                        r.status === 'answered' ? 'text-green-800' : r.status === 'praying' ? 'text-blue-700' : 'text-gray-600'
                       }`}
                     >
                       {r.status === 'answered'

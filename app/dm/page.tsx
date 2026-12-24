@@ -6,7 +6,7 @@ import { useDemo } from '@/lib/demo/store';
 import { AppShell } from '@/components/AppShell';
 import { RoomTabs, useRoom, type Room } from '@/components/Rooms';
 import { Avatar, Badge, Button, Card, EmptyState } from '@/components/ui';
-import { STAGES, stageInfo, trackColor } from '@/lib/brand';
+import { STAGES, stageInfo, trackInk } from '@/lib/brand';
 import { emitQuest } from '@/lib/quest';
 import { TURN_MARK, turnFirst, whyTurnTo } from '@/lib/turn-first';
 import {
@@ -178,7 +178,7 @@ function Dashboard() {
               }
               count={totals.overdue + totals.dueToday}
               label={totals.overdue > 0 ? 'overdue' : 'due today'}
-              color="#DC2626"
+              tone="alert"
               hidden={totals.overdue + totals.dueToday === 0}
             />
             <Chip
@@ -186,7 +186,7 @@ function Dashboard() {
               onClick={() => setFilter(filter === 'unread' ? 'all' : 'unread')}
               count={totals.unread}
               label="unread"
-              color="#2F80ED"
+              tone="info"
               hidden={totals.unread === 0}
             />
             <Chip
@@ -194,7 +194,7 @@ function Dashboard() {
               onClick={() => setFilter(filter === 'quiet' ? 'all' : 'quiet')}
               count={totals.quiet}
               label="gone quiet"
-              color="#B45309"
+              tone="wait"
               hidden={totals.quiet === 0}
             />
             {filter !== 'all' && (
@@ -291,11 +291,11 @@ function Dashboard() {
                     <Avatar name={ds!.full_name} photo={ds!.photo} avatar={ds!.avatar} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <p className="truncate text-lg font-bold text-navy">
+                        <p className="break-words text-lg font-bold leading-tight text-navy">
                           {ds!.full_name}
                         </p>
                         {urgency.unread > 0 && (
-                          <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-red-500 px-1.5 text-xs font-bold text-white">
+                          <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">
                             {urgency.unread}
                           </span>
                         )}
@@ -311,12 +311,12 @@ function Dashboard() {
                       )}
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs font-semibold">
                         {urgency.overdue > 0 && (
-                          <span style={{ color: '#DC2626' }}>
+                          <span className="ink-alert">
                             ⚠️ {urgency.overdue} overdue
                           </span>
                         )}
                         {urgency.overdue === 0 && urgency.dueToday > 0 && (
-                          <span style={{ color: '#B45309' }}>
+                          <span className="ink-wait">
                             {urgency.dueToday} due today
                           </span>
                         )}
@@ -329,7 +329,7 @@ function Dashboard() {
                             </span>
                           )}
                         <span
-                          style={{ color: engagement.quiet ? '#B8860B' : '#9AA3B2' }}
+                          className={engagement.quiet ? 'ink-wait' : 'text-gray-500'}
                         >
                           {engagement.quiet
                             ? '⚠️ Needs check-in'
@@ -340,8 +340,7 @@ function Dashboard() {
                     <div className="flex flex-col items-end gap-1">
                       <Badge color={info.color}>{info.label}</Badge>
                       <span
-                        className="text-xs font-semibold"
-                        style={{ color: trackColor(p.track) }}
+                        className={`text-xs font-semibold ${trackInk(p.track)}`}
                       >
                         {p.track === 'digital' ? 'Digital' : 'Traditional'}
                       </span>
@@ -397,7 +396,7 @@ function Dashboard() {
               >
                 {s.count}
               </div>
-              <p className="mt-1 truncate text-[11px] font-semibold text-gray-500">
+              <p className="mt-1 truncate text-xs font-semibold text-gray-500">
                 {s.label}
               </p>
             </div>
@@ -413,14 +412,14 @@ function Chip({
   onClick,
   count,
   label,
-  color,
+  tone,
   hidden,
 }: {
   on: boolean;
   onClick: () => void;
   count: number;
   label: string;
-  color: string;
+  tone: 'alert' | 'info' | 'wait';
   hidden?: boolean;
 }) {
   if (hidden) return null;
@@ -428,12 +427,7 @@ function Chip({
     <button
       onClick={onClick}
       aria-pressed={on}
-      className="tap-sm rounded-xl px-3 text-sm font-semibold transition sm:px-4 sm:text-base"
-      style={
-        on
-          ? { backgroundColor: color, color: '#fff' }
-          : { backgroundColor: '#F3F4F6', color }
-      }
+      className={`tap-sm rounded-xl px-3 text-sm font-semibold sm:px-4 sm:text-base ink-${tone} chip-${tone}`}
     >
       {count} {label}
     </button>

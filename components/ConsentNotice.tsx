@@ -16,7 +16,7 @@ export function ConsentNotice() {
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 p-3 sm:items-center">
       <div className="overlay-sheet-tall w-full max-w-lg overflow-y-auto rounded-2xl solid-panel bg-white lift-3">
-        <div className="p-6 text-white" style={{ backgroundColor: NAVY }}>
+        <div className="look-hero p-6">
           <div className="text-3xl" aria-hidden>🤝</div>
           <h1 className="mt-2 text-2xl font-extrabold">
             Welcome, {me.full_name.split(' ')[0]}

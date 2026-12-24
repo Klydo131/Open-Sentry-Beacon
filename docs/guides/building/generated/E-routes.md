@@ -30,6 +30,7 @@ Each page under `app/`, the address it answers, and who may open it. `allow` is 
 | `/profile` | `app/profile/page.tsx` | Executive Director, Director, Guide, Explorer |
 | `/publish` | `app/publish/page.tsx` | Anyone (no shell gate on this page) |
 | `/sabbath` | `app/sabbath/page.tsx` | Executive Director, Director, Guide, Explorer |
+| `/safety` | `app/safety/page.tsx` | Anyone (no shell gate on this page) |
 | `/settings` | `app/settings/page.tsx` | Executive Director, Director, Guide, Explorer |
 | `/setup` | `app/setup/page.tsx` | Anyone (no shell gate on this page) |
 | `/signup` | `app/signup/page.tsx` | Anyone (no shell gate on this page) |

@@ -226,7 +226,7 @@ const SCREENS = {
   ],
   'Maria Santos': [
     { label: 'Profile', href: '/profile', at: 'h1', must: /^Guide\. Walks with people/ },
-    { label: 'Office, Lesson studies', href: '/office?room=studies', at: 'button[aria-expanded] .text-amber-700', must: / lessons$/ },
+    { label: 'Office, Lesson studies', href: '/office?room=studies', at: 'button[aria-expanded] .text-amber-800', must: / lessons$/ },
   ],
   'Pastor Ramos': [
     { label: 'Home, The numbers', href: '/church?room=numbers', at: 'text=Cultivate', must: /^Cultivate$/ },

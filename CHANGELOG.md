@@ -10,6 +10,25 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 24 December 2026: a lesson can be heard
+
+- **Nothing to do for a copy** beyond taking the update. No database update, no
+  new package, no new outside service.
+- **Listen** on every lesson (`components/Listen.tsx`, `lib/listen.ts`) uses the
+  browser's own speech. **Only voices marked as on the device are used**, because
+  the others may send the words to a speech service. A copy must keep that rule. For the same
+  reason it is not offered on Android, where a page cannot tell the two apart.
+- The tab names the room (`components/RoomTitle.tsx`), and never a person.
+- **`/safety`** tells members in plain words how they are kept safe, and what the app
+  cannot promise; `docs/SECURITY-FOR-LEADERS.md` is one page for a board. Change
+  a line in either only together with the thing it describes.
+- **Colours that say something** (`ink-alert`, `ink-wait`, `ink-info`) and welcome
+  cards (`look-hero`) follow the look. Do not write a fixed colour for words.
+- No label on a card is smaller than `text-xs`, every field has a name for a
+  screen reader, and a drawn switch takes a press on 44 px.
+
+---
+
 ## 23 December 2026: a lesson can be studied
 
 - **Nothing to do for a copy** beyond taking the update. No database update, no

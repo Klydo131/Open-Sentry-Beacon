@@ -726,6 +726,7 @@ export default function LibraryPage() {
                   value={linkUrl}
                   onChange={(event) => setLinkUrl(event.target.value)}
                   placeholder="https://…"
+          aria-label="Link"
                   inputMode="url"
                   className="tap w-full min-w-0 rounded-xl bg-white px-4 text-base ring-1 ring-black/5"
                 />
@@ -733,6 +734,7 @@ export default function LibraryPage() {
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
                   placeholder="A short note (optional)"
+          aria-label="A short note, optional"
                   className="tap w-full min-w-0 rounded-xl bg-white px-4 text-base ring-1 ring-black/5"
                 />
                 <div><Button variant="ghost" onClick={addLink}>➕ Add link</Button></div>

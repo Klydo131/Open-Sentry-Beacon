@@ -38,7 +38,7 @@ export function BeaconSoundSetting({ compact = false }: { compact?: boolean }) {
           aria-checked={on}
           aria-label={`${APP_SHORT_NAME}'s own sound`}
           onClick={() => flip(!on)}
-          className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${
+          className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[''] ${
             on ? 'bg-green-500' : 'bg-gray-300'
           }`}
         >

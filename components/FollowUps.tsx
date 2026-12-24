@@ -87,10 +87,7 @@ export function FollowUps({ pairingId }: { pairingId: string }) {
                 <p className="font-semibold text-navy">{f.title}</p>
                 {f.due_on && (
                   <p
-                    className="text-sm font-semibold"
-                    style={{
-                      color: overdue ? '#DC2626' : soon ? '#B45309' : '#9AA3B2',
-                    }}
+                    className={`text-sm font-semibold ${overdue ? 'ink-alert' : soon ? 'ink-wait' : 'text-gray-500'}`}
                   >
                     {overdue ? 'Overdue · ' : soon ? 'Due today · ' : 'Due '}
                     {new Date(`${f.due_on}T00:00:00`).toLocaleDateString([], {

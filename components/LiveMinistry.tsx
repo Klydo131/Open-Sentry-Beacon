@@ -78,7 +78,7 @@ export function LiveRecommend() {
               <p className="font-semibold text-navy">{r.full_name}</p>
               <p className="truncate text-xs text-gray-500">{r.email}</p>
             </div>
-            <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+            <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${
               r.status === 'pending' ? 'bg-gray-200 text-gray-700'
               : r.status === 'invited' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
               {r.status.toUpperCase()}

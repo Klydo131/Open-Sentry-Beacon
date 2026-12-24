@@ -3,7 +3,6 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
 import { useKeepUp, KEEP_UP_MY_PAIRING, KEEP_UP_PRAYER, KEEP_UP_TALK } from '@/lib/live/keep-up';
-import { NAVY } from '@/lib/brand';
 import { useLiveSession } from '@/lib/live/session';
 import * as live from '@/lib/live/data';
 import type { Profile } from '@/lib/types';
@@ -136,7 +135,7 @@ export function LiveExplorerPage() {
   return (
     <LiveAppShell allow={['ds']}>
       <div className="space-y-5">
-        <div className="rounded-2xl p-6 text-white" style={{ background: `linear-gradient(135deg, ${NAVY}, #2F80ED)` }}>
+        <div className="look-hero rounded-2xl p-6">
           <p className="text-white/85">Welcome,</p>
           <h1 className="text-3xl font-extrabold">{profile?.full_name.split(' ')[0]}</h1>
           <p className="mt-3 text-white/80">Your journey is a relationship, not a score.</p>

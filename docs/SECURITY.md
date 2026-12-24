@@ -5,6 +5,9 @@ volunteer, a developer, or somebody building with AI tools. It covers how to
 report a problem, who is responsible for what, and how to secure your own copy,
 with samples you can adapt.
 
+**[SECURITY-FOR-LEADERS.md](SECURITY-FOR-LEADERS.md) is one page for the people
+who answer for a church**, and members have `/safety` in the app.
+
 **[SECURITY-LAYERS.md](SECURITY-LAYERS.md) puts all of this in order**: eight
 layers, from the packages the app is built from to the people who run it, each
 with what it stops, where it lives, the check that proves it, how to keep it

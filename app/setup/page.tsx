@@ -110,8 +110,8 @@ function Step({
         <div className="min-w-0 flex-1">
           <h2 className="text-lg font-bold text-navy">
             {title}
-            {status === 'done' && <span className="ml-2 text-sm font-semibold text-green-700">done</span>}
-            {status === 'now' && <span className="ml-2 text-sm font-semibold text-amber-700">you are here</span>}
+            {status === 'done' && <span className="ml-2 text-sm font-semibold text-green-800">done</span>}
+            {status === 'now' && <span className="ml-2 text-sm font-semibold text-amber-800">you are here</span>}
           </h2>
           <div className="mt-2 space-y-2 text-gray-600">{children}</div>
         </div>

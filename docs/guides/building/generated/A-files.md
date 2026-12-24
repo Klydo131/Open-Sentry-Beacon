@@ -226,6 +226,12 @@ WHY THIS PAGE DOES NOT WAIT FOR THE DATABASE. Every other signed-in page asks th
 
 That fallback reads only this device's own storage, under this browser's own signed-in account. It unlocks nothing on the server, and the remembered role it uses decides only which of the device's own lists to show.
 
+#### `app/safety/page.tsx`
+
+How you are kept safe, on one page anybody can read in two minutes.
+
+24 December 2026. The full notice (app/privacy) is long because the law asks it to be, and studies of notices find that few people read one to the end. This is what a member, a parent or a church board asks first. Each line is something the app does today and a check proves (docs/SECURITY-LAYERS.md); what it cannot do is said as plainly. Change a line only with the thing itself.
+
 #### `app/settings/page.tsx`
 
 *No header comment.*
@@ -641,6 +647,10 @@ Settings, General, Language has offered sixteen languages for a long time, and i
 The renderer for lib/linkify.ts.
 
 The rules about what may become a link live in lib/linkify.ts, which is plain TypeScript with no JSX so the tests can import and exercise them directly. This file is only the drawing.
+
+#### `components/Listen.tsx`
+
+Listen: a lesson read aloud by a voice already on this device (lib/listen.ts). One lesson speaks at a time, and leaving the page stops it.
 
 #### `components/LiveAccountPages.tsx`
 
@@ -1113,6 +1123,10 @@ This is for text somebody WROTE -- a study, meant to be read later by somebody e
 #### `components/RoomRails.tsx`
 
 *No header comment.*
+
+#### `components/RoomTitle.tsx`
+
+The browser tab says which room is open. Every page used to be named only after the app, so tabs, history and a screen reader could not tell them apart. The room and never a person: a tab can be seen over somebody's shoulder.
 
 #### `components/Rooms.tsx`
 
@@ -2111,6 +2125,16 @@ Somebody shares a passage, a video, a church notice — and until now it landed 
 THIS IS AN INJECTION SURFACE, AND IT IS BUILT LIKE ONE.
 
 Everything below takes text that one member typed and renders it into a screen another member is reading. The obvious implementation — a regular expression that wraps matches in <a> tags, fed to dangerouslySetInnerHTML — is the single most common way an app of this shape gets an XSS hole, because the same string then carries both the link AND any markup the author felt like including.
+
+#### `lib/listen.ts`
+
+Listening to a lesson: what to say, and in whose voice.
+
+24 December 2026. About 7 in 10 Filipinos aged 10 to 64 both read and understand what they read (the 2024 national literacy survey), so a lesson that can only be read leaves people out.
+
+A VOICE ON THE DEVICE OR NONE. Some of a browser's voices send the words away to be spoken. A lesson is the church's own writing, so those are never used, even when there is no other.
+
+NOT ON ANDROID. There the browser calls every voice local, and the phone's own speech engine picks one that may be online. Nothing a page can ask tells the two apart, so the promise cannot be kept and the button is not offered.
 
 #### `lib/live/analytics.ts`
 

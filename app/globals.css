@@ -1785,13 +1785,35 @@ body:has([data-conversation-screen]) .tab-bar {
   }
 }
 
+/* COLOURS THAT FOLLOW THE LOOK (24 December 2026). Measured in all ten looks:
+   welcome cards kept Classic's navy and faded into a blue white words were
+   lost on (3.3:1), and "overdue", "unread" and the track names were one fixed
+   colour each, unreadable on a dark card (2.3:1). A colour never says anything
+   by itself: every one of these sits on words that say the same. */
+.look-hero {
+  --hero: var(--look-header, #1e2a4a);
+  background: linear-gradient(135deg, var(--hero), color-mix(in srgb, var(--hero) 80%, #3f6fc4));
+  color: #ffffff;
+}
+.ink-alert { color: #991b1b; }
+.ink-wait { color: #92400e; }
+.ink-info { color: #1d4ed8; }
+.chip-alert, .chip-info, .chip-wait { background-color: color-mix(in srgb, currentColor 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent); }
+.chip-alert[aria-pressed='true'], .chip-info[aria-pressed='true'], .chip-wait[aria-pressed='true'] { box-shadow: inset 0 0 0 3px currentColor; }
+@supports (color: light-dark(#000, #fff)) {
+  .ink-alert { color: light-dark(#991b1b, #fca5a5); }
+  .ink-wait { color: light-dark(#92400e, #fcd34d); }
+  .ink-info { color: light-dark(#1d4ed8, #93c5fd); }
+}
+
 /* PALE WASHES (6 October 2026). The header strip of a card, washed from one
    pale colour through white to another, and the featured card in My Files. A
    look repaints a card's white and its writing, but not a gradient drawn over
    them, so under a dark look (Focus, Dark Aero) the wash stayed pale beneath
    writing the look had turned pale: Featured titles measured 1.03:1, a lesson
-   count 1.6:1. In a light look, Classic included, these are exactly the
-   Tailwind gradients they replace; in a dark look (color-scheme: dark) they
+   count 1.6:1. In Classic these are exactly the Tailwind
+   gradients they replace; another light look washes in its own colours
+   (24 December 2026: pale blue sat coldly on Study's cream); in a dark look (color-scheme: dark) they
    are clear and the look's own card shows. A browser too old for light-dark()
    keeps the wash everywhere, as before. */
 .wash-sky-teal { background-image: linear-gradient(to right, #f0f9ff, #ffffff, #f0fdfa); }
@@ -1799,10 +1821,10 @@ body:has([data-conversation-screen]) .tab-bar {
 .wash-emerald-teal { background-image: linear-gradient(to right, #ecfdf5, #ffffff, #f0fdfa); }
 .wash-featured { background-image: linear-gradient(to bottom right, #ffffff, rgb(240 249 255 / 0.8)); }
 @supports (color: light-dark(#000, #fff)) {
-  .wash-sky-teal { background-image: linear-gradient(to right, light-dark(#f0f9ff, transparent), light-dark(#ffffff, transparent), light-dark(#f0fdfa, transparent)); }
-  .wash-teal-sky { background-image: linear-gradient(to right, light-dark(#f0fdfa, transparent), light-dark(#ffffff, transparent), light-dark(#f0f9ff, transparent)); }
-  .wash-emerald-teal { background-image: linear-gradient(to right, light-dark(#ecfdf5, transparent), light-dark(#ffffff, transparent), light-dark(#f0fdfa, transparent)); }
-  .wash-featured { background-image: linear-gradient(to bottom right, light-dark(#ffffff, transparent), light-dark(rgb(240 249 255 / 0.8), transparent)); }
+  .wash-sky-teal { background-image: linear-gradient(to right, light-dark(var(--look-inset, #f0f9ff), transparent), light-dark(var(--look-panel, #ffffff), transparent), light-dark(var(--look-panel, #f0fdfa), transparent)); }
+  .wash-teal-sky { background-image: linear-gradient(to right, light-dark(var(--look-inset, #f0fdfa), transparent), light-dark(var(--look-panel, #ffffff), transparent), light-dark(var(--look-panel, #f0f9ff), transparent)); }
+  .wash-emerald-teal { background-image: linear-gradient(to right, light-dark(var(--look-inset, #ecfdf5), transparent), light-dark(var(--look-panel, #ffffff), transparent), light-dark(var(--look-panel, #f0fdfa), transparent)); }
+  .wash-featured { background-image: linear-gradient(to bottom right, light-dark(var(--look-panel, #ffffff), transparent), light-dark(var(--look-panel, rgb(240 249 255 / 0.8)), transparent)); }
 }
 
 /* SING THE NOTE (14 October 2026; made simpler on 15 October 2026): a piano

@@ -212,7 +212,7 @@ export function Avatar({
       style={{
         width: size,
         height: size,
-        backgroundColor: onDark ? 'rgba(255,255,255,0.16)' : NAVY,
+        backgroundColor: onDark ? 'rgba(255,255,255,0.16)' : `var(--look-header, ${NAVY})`,
         fontSize: size / 2.4,
       }}
       aria-hidden

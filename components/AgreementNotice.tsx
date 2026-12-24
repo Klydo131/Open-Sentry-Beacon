@@ -25,7 +25,7 @@ export function AgreementNotice() {
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 p-3 sm:items-center" data-agreement-step>
       <div className="overlay-sheet-tall w-full max-w-lg overflow-y-auto rounded-2xl solid-panel bg-white lift-3">
-        <div className="p-6 text-white" style={{ backgroundColor: NAVY }}>
+        <div className="look-hero p-6">
           <h1 className="text-2xl font-extrabold">{before ? 'We have updated our terms' : 'Before you go on'}</h1>
           <p className="text-white/75">
             {before

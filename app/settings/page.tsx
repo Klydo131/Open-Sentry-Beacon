@@ -336,7 +336,7 @@ function SettingsToggle({
         aria-checked={checked}
         aria-label={label}
         onClick={() => onChange(!checked)}
-        className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${
+        className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[''] ${
           checked ? 'bg-green-500' : 'bg-gray-300'
         }`}
       >
@@ -395,7 +395,7 @@ function VersionCard() {
     : state === 'required'
       ? 'text-red-700'
       : state === 'ready'
-        ? 'text-amber-700'
+        ? 'text-amber-800'
         : state === 'unsupported'
           ? 'text-gray-500'
           : 'text-green-800';
@@ -531,7 +531,7 @@ function InstallSource() {
   if (!host) return null;
 
   return (
-    <p className={`text-sm ${canUpdate ? 'text-gray-500' : 'font-semibold text-amber-700'}`}>
+    <p className={`text-sm ${canUpdate ? 'text-gray-500' : 'font-semibold text-amber-800'}`}>
       {installed ? 'Installed from' : 'Running from'}{' '}
       <span className="font-mono">{host}</span>
       {canUpdate

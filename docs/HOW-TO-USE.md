@@ -308,6 +308,13 @@ your own words, one thing to do this week, and what to ask your Guide. Nothing i
 marked right or wrong, and nobody else can read it. Press it again another day and
 the same page opens, with what you wrote.
 
+**Listen** reads the lesson to you and shows the words as it goes. Press **Pause** to
+stop for a moment, **Go on** to carry on from the same place, or **Slower** if it is
+too quick. It uses a voice that is already on your device, so the lesson is not
+sent anywhere. If it says there is no voice yet, you can add one in your device's
+settings, under text to speech. Android phones do not show this button: there the
+app cannot be sure that the voice stays on the phone.
+
 ![Study. Your lessons, at your own pace.](screenshots/walkthrough/04-explorer-study.png)
 
 ![A lesson opened with Study this: the lesson, then questions to answer in your own words.](screenshots/walkthrough/53-study-a-lesson.png)

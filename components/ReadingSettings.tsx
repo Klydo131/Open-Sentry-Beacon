@@ -225,7 +225,7 @@ function LookChoice({ theme, chosen, picture = false }: { theme: UiTheme; chosen
         {/* Said in words as well as coloured, as the text size is. */}
         {chosen && <span className="text-sm font-semibold">Chosen</span>}
       </span>
-      <span className="mt-0.5 block text-sm" style={{ opacity: 0.85 }}>
+      <span className="mt-0.5 block text-sm">
         {theme.description}
       </span>
     </button>
@@ -260,7 +260,7 @@ function LookFamily({ family, look }: { family: UiFamily; look: string }) {
             <span className="text-lg font-bold">{family.name}</span>
             <span className="text-sm font-semibold">{chosen ? `${chosen.name} chosen` : `${looks.length} looks`}</span>
           </span>
-          <span className="mt-0.5 block text-sm" style={{ opacity: 0.85 }}>
+          <span className="mt-0.5 block text-sm">
             {family.description}
           </span>
         </span>

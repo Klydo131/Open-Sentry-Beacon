@@ -60,7 +60,7 @@ export function NewBadge({ person }: {
          members are Explorers to everybody who can see the list, which is
          exactly what lib/brand's roleLabel rule exists to prevent. Somebody
          new is somebody new. */
-      className="beacon-new shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-green-800"
+      className="beacon-new shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-green-800"
     >
       New
     </span>

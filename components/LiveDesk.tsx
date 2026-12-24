@@ -158,7 +158,7 @@ export function LiveDesk({ me, theme }: { me: Profile; theme: RoomTheme }) {
       className="rounded-2xl p-4"
       style={{ backgroundColor: theme.panel, border: `1px solid ${theme.line}` }}
     >
-      <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: theme.inkSoft }}>
+      <p className="text-xs font-bold uppercase tracking-wider" style={{ color: theme.inkSoft }}>
         On the desk
       </p>
       <p className="mt-0.5 text-sm font-bold" style={{ color: theme.ink }}>
@@ -167,7 +167,7 @@ export function LiveDesk({ me, theme }: { me: Profile; theme: RoomTheme }) {
 
       {items.length > 0 && (
         <div className="mt-3">
-          <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: theme.inkSoft }}>
+          <p className="text-xs font-bold uppercase tracking-wider" style={{ color: theme.inkSoft }}>
             Waiting for you
           </p>
           <div className="mt-1 space-y-1">

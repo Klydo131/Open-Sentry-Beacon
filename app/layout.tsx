@@ -17,6 +17,7 @@ import './themes/aero-dorfic.css';
 import './themes/aero-colors.css';
 // The looks other than Classic go here, each scoped to itself (lib/ui-themes.ts).
 import { DemoProvider } from '@/lib/demo/store';
+import { RoomTitle } from '@/components/RoomTitle';
 import { ServiceWorker } from '@/components/ServiceWorker';
 import { SelfHeal } from '@/components/SelfHeal';
 import { StrayFileDrops } from '@/components/StrayFileDrops';
@@ -173,6 +174,7 @@ export default function RootLayout({
           <OnlineStatus />
           <UiTheme />
         </LocaleProvider>
+        <RoomTitle />
         <ServiceWorker />
       </body>
     </html>

@@ -195,7 +195,7 @@ function Letter({
               <span
                 className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                   m.action_taken === 'approved'
-                    ? 'bg-green-100 text-green-700'
+                    ? 'bg-green-100 text-green-800'
                     : 'bg-gray-200 text-gray-600'
                 }`}
               >
@@ -449,7 +449,7 @@ function Recommend() {
                 <span
                   className={`ml-auto rounded-full px-2 py-0.5 text-xs font-bold ${
                     r.status === 'invited'
-                      ? 'bg-green-100 text-green-700'
+                      ? 'bg-green-100 text-green-800'
                       : r.status === 'declined'
                         ? 'bg-gray-200 text-gray-600'
                         : 'bg-amber-100 text-amber-800'

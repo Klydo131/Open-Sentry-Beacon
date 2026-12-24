@@ -35,6 +35,9 @@ export default function FaqPage() {
         <Faq />
 
         <div className="flex flex-col items-center gap-3 pb-10 text-center">
+          <Link href="/safety" className="font-semibold text-navy underline underline-offset-4">
+            How you are kept safe, on one page
+          </Link>
           <Link href="/privacy" className="font-semibold text-navy underline underline-offset-4">
             The full privacy notice
           </Link>

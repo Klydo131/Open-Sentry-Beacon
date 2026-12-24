@@ -136,7 +136,7 @@ export function InviteManager() {
                   {copied === 'last' ? '✓ Copied' : 'Copy link'}
                 </Button>
               </div>
-              <p className="mt-2 text-xs text-green-700">
+              <p className="mt-2 text-xs text-green-800">
                 Paste this into your own email or message. There is no mail server
                 in this build.
               </p>

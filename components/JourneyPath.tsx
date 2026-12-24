@@ -79,12 +79,12 @@ export function JourneyPath({
                     names the current stage beside it. Full labels and their
                     descriptions return as soon as there is room. */}
                 <p
-                  className={`whitespace-nowrap text-[11px] font-bold leading-tight sm:whitespace-normal sm:text-sm ${
+                  className={`whitespace-nowrap ${reached ? 'text-navy' : 'text-gray-500'} text-xs font-bold leading-tight sm:whitespace-normal sm:text-sm ${
                     active
                       ? 'absolute inset-x-0 top-0 sm:static'
                       : 'hidden sm:block'
                   }`}
-                  style={{ color: reached ? '#1E2A4A' : '#9AA3B2' }}
+                  
                 >
                   {s.label}
                 </p>

@@ -138,9 +138,9 @@ function Thread({ report, me, canWrite, onChanged }: {
                     mine ? 'bg-navy text-white' : 'bg-white text-navy ring-1 ring-black/5'
                   }`}
                 >
-                  {!mine && <p className="mb-0.5 text-[11px] font-bold opacity-70">{m.author_name}</p>}
+                  {!mine && <p className="mb-0.5 text-xs font-bold opacity-70">{m.author_name}</p>}
                   <p className="whitespace-pre-wrap break-words">{m.body}</p>
-                  <p className={`mt-0.5 text-[10px] ${mine ? 'text-white/60' : 'text-gray-500'}`}>
+                  <p className={`mt-0.5 text-xs ${mine ? 'text-white/60' : 'text-gray-500'}`}>
                     {when(m.created_at)}
                   </p>
                 </div>
@@ -181,7 +181,7 @@ function Thread({ report, me, canWrite, onChanged }: {
 
 function Joined({ report }: { report: live.AdminReport }) {
   return (
-    <p className="my-2 text-center text-[11px] font-bold uppercase tracking-wide text-gray-400" data-report-joined>
+    <p className="my-2 text-center text-xs font-bold uppercase tracking-wide text-gray-400" data-report-joined>
       {report.about_me ? 'You joined the conversation' : `${report.subject_name ?? 'The person it is about'} joined the conversation`}
     </p>
   );

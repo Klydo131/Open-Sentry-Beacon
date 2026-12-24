@@ -522,7 +522,7 @@ export function Quest() {
                   </button>
                 )}
                 {step.target && !rect && (!step.route || onRoute) && (
-                  <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700">
+                  <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
                     Scroll down to your Explorers and open one to carry on.
                   </p>
                 )}

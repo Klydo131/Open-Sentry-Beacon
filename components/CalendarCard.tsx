@@ -94,7 +94,7 @@ export function CalendarCard({ rows, email, error, theme, plan, inkOn }: {
       </div>
 
       <div className="mt-2 grid grid-cols-7 text-center" aria-hidden>
-        {WEEK.map((w) => <span key={w} className="text-[11px] font-bold" style={{ color: theme.inkSoft }}>{w}</span>)}
+        {WEEK.map((w) => <span key={w} className="text-xs font-bold" style={{ color: theme.inkSoft }}>{w}</span>)}
       </div>
       <div className="mt-1 grid grid-cols-7 gap-0.5" data-month>
         {monthGrid(month.getFullYear(), month.getMonth()).map((d) => {

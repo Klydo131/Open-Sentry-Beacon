@@ -59,7 +59,7 @@ export function NextStudy({ onOpen }: { onOpen: (seriesId: string) => void }) {
         </>
       ) : (
         <>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+          <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
             Read next
           </p>
           <h2 className="mt-1 text-xl font-extrabold text-navy">{at.next_title}</h2>

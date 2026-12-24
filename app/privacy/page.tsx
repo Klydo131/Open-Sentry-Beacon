@@ -409,6 +409,9 @@ export default function PrivacyPage() {
           <Link href="/faq" className="font-semibold text-navy underline underline-offset-4" data-faq-link>
             Questions people ask
           </Link>
+          <Link href="/safety" className="font-semibold text-navy underline underline-offset-4" data-safety-link>
+            How you are kept safe
+          </Link>
           <Link href="/" className="font-semibold text-navy underline underline-offset-4">
             ← Back to {APP_SHORT_NAME}
           </Link>

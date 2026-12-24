@@ -57,6 +57,7 @@ const SETTINGS: Findable[] = [
   { title: 'Church name', where: 'Settings, Church', href: '/settings?room=church', words: 'church name rename' },
   { title: 'Legal details', where: 'Settings, Church', href: '/settings?room=church', words: 'legal registration address privacy officer' },
   { title: 'Tutorial', where: 'Settings, Help', href: '/settings?room=tutorial', words: 'tutorial practice sample demo learn quest' },
+  { title: 'How you are kept safe', where: 'Settings, Help', href: '/safety', words: 'security safe privacy trust who can read encrypted two-step protect' },
   { title: 'Help and questions', where: 'Settings, Help', href: '/faq', words: 'help faq questions how do i' },
   { title: 'Full width page', where: 'Your office or room, on a computer', href: '/church', words: 'full width full screen hide desk right side tuck away' },
 ];

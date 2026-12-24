@@ -211,7 +211,7 @@ function ShareFallback({
           ) : (
             <div className="rounded-xl bg-amber-50 p-4">
               <p className="font-bold text-amber-800">This one lives on your device</p>
-              <p className="mt-1 text-sm leading-snug text-amber-700">
+              <p className="mt-1 text-sm leading-snug text-amber-800">
                 You uploaded this yourself, so it is stored here and nowhere else.
                 That means there is no web address for it to send. Save it, then
                 attach it in Messenger or wherever you want it to go.

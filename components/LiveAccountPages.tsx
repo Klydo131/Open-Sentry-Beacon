@@ -657,7 +657,7 @@ function NotificationCard() {
             This browser cannot show device notifications.
           </p>
         ) : perm === 'granted' ? (
-          <p className="mt-1 text-sm text-green-700">
+          <p className="mt-1 text-sm text-green-800">
             ✓ On. Turn them off in your browser&rsquo;s settings for this site.
           </p>
         ) : perm === 'denied' ? (

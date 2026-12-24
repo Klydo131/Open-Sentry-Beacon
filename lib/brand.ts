@@ -73,8 +73,9 @@ export function nextStage(stage: Stage): Stage | null {
   return i >= 0 && i < STAGE_ORDER.length - 1 ? STAGE_ORDER[i + 1] : null;
 }
 
-export function trackColor(track: Track): string {
-  return track === 'traditional' ? '#EA7C1F' : '#2F80ED';
+/** The track's words, in a colour that can be read in every look. */
+export function trackInk(track: Track): string {
+  return track === 'traditional' ? 'ink-wait' : 'ink-info';
 }
 
 // Role names on screen. The database keeps 'dm', 'ds', 'admin' and

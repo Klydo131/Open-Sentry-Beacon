@@ -70,6 +70,9 @@ function DemoLogin() {
           <Link href="/faq" className="mt-3 inline-block font-semibold text-navy underline underline-offset-4" data-faq-link>
             Questions people ask
           </Link>
+          <Link href="/safety" className="mt-3 inline-block font-semibold text-navy underline underline-offset-4" data-safety-link>
+            How you are kept safe
+          </Link>
         </Card>
 
         {/*

@@ -283,7 +283,7 @@ export function faqSections(): FaqSection[] {
           a: [
             'Your name, email address and date of birth; anything you choose to add, such as a photo, your city, your work or your interests; what you write; and what the church records, such as when you were approved and any safeguarding report or decision concerning you.',
           ],
-          links: [{ label: 'The privacy notice', href: '/privacy' }],
+          links: [{ label: 'How you are kept safe', href: '/safety' }, { label: 'The privacy notice', href: '/privacy' }],
         },
         {
           id: 'why-agree',

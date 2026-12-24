@@ -278,9 +278,9 @@ export function LiveBlogDesk() {
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="flex-1 text-lg font-bold text-navy">{p.title}</h3>
               {p.visibility === 'private' ? (
-                <span className="rounded-full bg-gray-200 px-2.5 py-1 text-[11px] font-bold text-gray-700">DRAFT</span>
+                <span className="rounded-full bg-gray-200 px-2.5 py-1 text-xs font-bold text-gray-700">DRAFT</span>
               ) : (
-                <span className="rounded-full bg-green-100 px-2.5 py-1 text-[11px] font-bold text-green-800">
+                <span className="rounded-full bg-green-100 px-2.5 py-1 text-xs font-bold text-green-800">
                   {p.audience === 'church'
                     ? 'THE WHOLE CHURCH'
                     : p.audience === 'all'
@@ -469,7 +469,7 @@ export function LiveBlogFeed({ selfId }: { selfId?: string }) {
                   last month is above this morning's notice. The label is what
                   turns an odd order into a deliberate one. */}
               {p.pinned && (
-                <p className="mb-1 text-xs font-bold uppercase tracking-wide text-amber-700">
+                <p className="mb-1 text-xs font-bold uppercase tracking-wide text-amber-800">
                   📌 Start here
                 </p>
               )}

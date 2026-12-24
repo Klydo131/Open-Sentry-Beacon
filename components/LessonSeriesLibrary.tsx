@@ -267,7 +267,7 @@ export function LessonSeriesLibrary() {
       )}
 
       {saved && (
-        <p className="mb-3 rounded-xl bg-green-50 px-4 py-3 font-semibold text-green-700">
+        <p className="mb-3 rounded-xl bg-green-50 px-4 py-3 font-semibold text-green-800">
           ✓ &ldquo;{saved}&rdquo; is on the shelf. Guides can start it now.
         </p>
       )}
@@ -296,7 +296,7 @@ export function LessonSeriesLibrary() {
                       <span aria-hidden className="mr-1 text-xs text-gray-400">{opened ? '▾' : '▸'}</span>
                       {s.title}
                     </span>
-                    <span className="block text-sm font-semibold text-amber-700">
+                    <span className="block text-sm font-semibold text-amber-800">
                       {s.topic} · {s.lesson_ids.length} lessons
                     </span>
                   </button>

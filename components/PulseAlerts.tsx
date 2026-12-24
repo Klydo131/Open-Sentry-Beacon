@@ -35,7 +35,7 @@ export function AlertsView({ warnings, settings, onChange, onReset }: {
               const s = SEV[w.severity];
               return (
                 <li key={w.key} className={`flex flex-wrap items-start gap-2 rounded-2xl p-3 ring-1 ${s.ring} ${s.bg}`} data-warning={w.key} data-severity={w.severity}>
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide ${s.chip}`}>{s.label}</span>
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide ${s.chip}`}>{s.label}</span>
                   <span className="min-w-0 flex-1 text-sm text-slate-800"><strong>{w.label}.</strong> {w.text}</span>
                 </li>
               );
@@ -58,7 +58,7 @@ export function AlertsView({ warnings, settings, onChange, onReset }: {
                 <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
                   <input type="checkbox" checked={set.on} onChange={(e) => onChange(r.key, { on: e.target.checked })} className="mt-1 h-5 w-5 shrink-0 accent-[#1E2A4A]" />
                   <span className="min-w-0">
-                    <span className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-navy">{r.label}<span className={`rounded-full px-1.5 text-[10px] font-extrabold uppercase ${SEV[r.severity].chip}`}>{SEV[r.severity].label}</span></span>
+                    <span className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-navy">{r.label}<span className={`rounded-full px-1.5 text-xs font-extrabold uppercase ${SEV[r.severity].chip}`}>{SEV[r.severity].label}</span></span>
                     <span className="block text-xs text-slate-500">{r.detail.replace('{n}', String(set.threshold))}</span>
                   </span>
                 </label>

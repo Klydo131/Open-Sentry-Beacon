@@ -512,7 +512,7 @@ function FocusTimer({ theme }: { theme: RoomTheme }) {
             className="flex-1 rounded-lg py-1.5 text-xs font-semibold"
             style={{
               backgroundColor: m === mins ? theme.accent : 'transparent',
-              color: m === mins ? '#fff' : theme.inkSoft,
+              color: m === mins ? inkOn(theme.accent) : theme.inkSoft,
               border: `1px solid ${m === mins ? theme.accent : theme.line}`,
             }}
           >
@@ -528,8 +528,8 @@ function FocusTimer({ theme }: { theme: RoomTheme }) {
             setRunning((r) => !r);
           }}
           disabled={left === 0}
-          className="flex-1 rounded-lg py-2 text-sm font-bold text-white disabled:opacity-40"
-          style={{ backgroundColor: theme.accent }}
+          className="flex-1 rounded-lg py-2 text-sm font-bold disabled:opacity-40"
+          style={{ backgroundColor: theme.accent, color: inkOn(theme.accent) }}
         >
           {running ? 'Pause' : 'Start'}
         </button>

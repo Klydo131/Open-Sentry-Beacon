@@ -407,6 +407,7 @@ shows how to do both properly, with samples.
 | **[docs/EMAIL.md](docs/EMAIL.md)** | Sending invitations by mail. Any provider, or none, since the app works without it. |
 | **[docs/ONBOARDING.md](docs/ONBOARDING.md)** | How a church actually uses it: who does what, in what order. |
 | **[docs/SECURITY.md](docs/SECURITY.md)** | Read before you put real people in it: securing your own copy, with samples. |
+| **[docs/SECURITY-FOR-LEADERS.md](docs/SECURITY-FOR-LEADERS.md)** | Security on one page, for pastors, boards and executives: what the app does, what only the church can do, and ten questions to ask. |
 | **[docs/SECURITY-LAYERS.md](docs/SECURITY-LAYERS.md)** | The app's security as eight layers: what each stops, where it lives, the check that proves it, and how to keep it current and make it stronger in your own copy. |
 | **[docs/UPDATES.md](docs/UPDATES.md)** | How an installed copy updates itself. |
 | **[docs/EMERGENCY-DEPLOY.md](docs/EMERGENCY-DEPLOY.md)** | When the live app is broken: roll back, then a short checked fix. |

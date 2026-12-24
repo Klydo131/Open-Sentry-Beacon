@@ -2,6 +2,7 @@
 
 import { useDemo } from '@/lib/demo/store';
 import { Card } from '@/components/ui';
+import { Listen } from '@/components/Listen';
 import { StudyThis } from '@/components/StudyThis';
 import { Linked } from '@/components/Linked';
 import { seriesProgress } from '@/lib/lessons';
@@ -54,7 +55,7 @@ export function MySeries() {
         <Card className="p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-sm font-bold uppercase tracking-wide text-amber-700">
+              <p className="text-sm font-bold uppercase tracking-wide text-amber-800">
                 {series.topic}
               </p>
               <h2 className="text-xl font-bold text-navy">{series.title}</h2>
@@ -64,7 +65,7 @@ export function MySeries() {
             </div>
             <span
               className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold ${
-                progress.finished ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
+                progress.finished ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-700'
               }`}
             >
               {progress.finished ? '✓ Finished' : `${progress.done} of ${progress.total}`}
@@ -91,7 +92,7 @@ export function MySeries() {
 
           {progress.finished && (
             <div className="mb-4 rounded-xl bg-green-50 p-4">
-              <p className="font-bold text-green-700">🎉 You finished the whole series.</p>
+              <p className="font-bold text-green-800">🎉 You finished the whole series.</p>
               <p className="mt-1 text-sm text-green-800">
                 Every lesson done. Tell the person walking with you. They will be
                 glad to hear it.
@@ -165,6 +166,7 @@ export function MySeries() {
                               Mark done
                             </button>
                           )}
+                          {assignment && <Listen title={lesson.title} body={lesson.description} />}
                           {!assignment && (
                             <p className="text-sm text-gray-500">
                               Your Guide will open this one for you next.

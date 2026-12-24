@@ -9,7 +9,7 @@ import { JourneyPath } from '@/components/JourneyPath';
 import { SeekerNotes } from '@/components/SeekerNotes';
 import { FollowUps } from '@/components/FollowUps';
 import { Avatar, Badge, Button, Card, Tabs } from '@/components/ui';
-import { nextStage, stageInfo, trackColor } from '@/lib/brand';
+import { nextStage, stageInfo, trackInk } from '@/lib/brand';
 import { emitQuest } from '@/lib/quest';
 import { StudyThis } from '@/components/StudyThis';
 import { lessonsForStage, offerableSeries, seriesProgress } from '@/lib/lessons';
@@ -147,8 +147,7 @@ function Detail() {
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <Badge color={info.color}>{info.label}</Badge>
               <span
-                className="text-sm font-semibold"
-                style={{ color: trackColor(pairing.track) }}
+                className={`text-sm font-semibold ${trackInk(pairing.track)}`}
               >
                 {pairing.track === 'digital' ? 'Digital track' : 'Traditional track'}
               </span>
@@ -310,7 +309,7 @@ function Detail() {
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="font-bold text-navy">{sr.title}</p>
-                          <p className="text-sm font-semibold text-amber-700">
+                          <p className="text-sm font-semibold text-amber-800">
                             {sr.topic} · {sr.lesson_ids.length} lessons
                           </p>
                         </div>
@@ -318,7 +317,7 @@ function Detail() {
                           <span
                             className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold ${
                               prog.finished
-                                ? 'bg-green-100 text-green-700'
+                                ? 'bg-green-100 text-green-800'
                                 : 'bg-blue-100 text-blue-700'
                             }`}
                           >
@@ -376,7 +375,7 @@ function Detail() {
                     <span className="text-2xl" aria-hidden>📖</span>
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-navy">{l.title}</p>
-                      <p className="truncate text-sm text-gray-500">
+                      <p className="text-sm text-gray-500">
                         {l.description}
                       </p>
                     </div>

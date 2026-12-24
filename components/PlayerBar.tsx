@@ -473,7 +473,7 @@ export function PlayerStrip({ theme }: { theme: RoomTheme }) {
                 onChange={(e) => setFind(e.target.value)}
                 placeholder="Search your media…"
                 aria-label="Search your media"
-                className="w-full rounded-xl px-3 py-2 text-sm"
+                className="w-full rounded-xl px-3 py-2 text-[16px]"
                 style={{
                   backgroundColor: '#fff',
                   color: '#1E2A4A',
