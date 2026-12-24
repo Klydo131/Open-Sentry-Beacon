@@ -18,6 +18,17 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-24-meet-jesus',
+    date: '2026-12-24',
+    title: 'Study Room: Meet Jesus',
+    items: [
+      'Seven people who met Jesus, in the Gospel of John. Press play and a person reads the passage to you, with each verse lit as it is read. Tap any verse to hear it from there, or choose Slower.',
+      'Then four short questions, one at a time: what you notice, what it says in your own words, one thing to do this week, and what you want to ask your Guide. Your answers are kept on a page only you can read, and you can stop and go on later.',
+      'The words are the King James Version. The Bible beside your notes is now the King James Version too, in place of the World English Bible. Verses you already added to a page stay as they are.',
+      'A reading is 1 to 2 MB, fetched only when you press play. After that it plays with no signal.',
+    ],
+  },
+  {
     id: '2026-12-24-music-upright',
     date: '2026-12-24',
     title: 'Music: turn back upright',

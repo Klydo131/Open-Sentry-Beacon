@@ -586,7 +586,7 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--sr-tint);
+  color: var(--sr-ink);
   background: var(--sr-tint-soft);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1056,8 +1056,6 @@
   border-bottom: 0.5px solid var(--sr-sep);
 }
 .sr-bible-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.sr-bible-versions { flex: 0 0 auto; }
-.sr-bible-versions > button { padding-inline: 12px; }
 .sr-bible-find { flex: 1 1 auto; min-width: 0; height: 48px; }
 .sr-bible-find input::-webkit-search-cancel-button { display: none; }
 .sr-bible-select {
@@ -1204,7 +1202,6 @@
 /* The smallest phones: more of the screen, and the three buttons on one line. */
 @media (max-width: 1099.98px) and (max-height: 700px) { .sr-bible { height: 76vh; height: 76dvh; } }
 @media (max-width: 380px) {
-  .sr-bible-versions > button { padding-inline: 8px; }
   .sr-bible-actions { gap: 6px; }
   .sr-bible-actions .sr-bible-button { padding-inline: 8px; font-size: 14px; }
   .sr-bible-find { padding-inline: 8px; gap: 6px; }
@@ -1240,6 +1237,7 @@
  * pages under them is on the first screen. The sentence on each steps aside;
  * what it is, and how you study with it, stay. */
 @media (max-width: 640px) {
+  .sr-start-head { padding-bottom: 6px; }
   .sr-start-grid { gap: 8px; }
   .sr-start-card {
     display: grid;
@@ -1248,8 +1246,8 @@
     row-gap: 3px;
     align-content: center;
     align-items: center;
-    min-height: 68px;
-    padding: 10px;
+    min-height: 62px;
+    padding: 7px 10px;
     border-radius: 14px;
   }
   .sr-start-mark { grid-row: span 2; width: 34px; height: 34px; margin: 0; border-radius: 10px; font-size: 18px; }
@@ -1327,7 +1325,7 @@
 /* A phone upright: the two share a row, so the pages below are on the first screen. */
 @media (max-width: 639.98px) {
   .sr-strips { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .sr-strips > .sr-review-strip { position: relative; align-items: flex-start; padding: 10px 12px; }
+  .sr-strips > .sr-review-strip { position: relative; align-items: flex-start; padding: 8px 12px; }
   .sr-strips .sr-review-mark, .sr-strips .sr-reading-mark { position: absolute; top: 8px; right: 8px; transform: scale(0.72); transform-origin: top right; }
   .sr-strips .sr-review-about { margin-top: 4px; font-size: 13px; }
 }
@@ -1409,3 +1407,136 @@
 .sr [data-cover='on'] * { visibility: hidden; }
 .sr [data-cover='seen'] { border-radius: 6px; background: var(--sr-glow); }
 @media (prefers-reduced-motion: reduce) { .sr-card { animation: none; } }
+
+/* ---- Guided study (components/study/StudyGuided.tsx) ----------------------- */
+.sr-guided-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  text-align: start;
+  color: var(--sr-ink);
+  background: linear-gradient(100deg, var(--sr-glow), transparent 60%), var(--sr-surface);
+  box-shadow: 0 0 0 0.5px var(--sr-sep), 0 1px 2px rgba(16, 24, 40, 0.05), 0 10px 24px -18px rgba(30, 42, 74, 0.45);
+}
+.sr-guided-card:focus-visible, .sr-guided-row:focus-visible, .sr-guided-play:focus-visible { outline: 3px solid var(--sr-tint); outline-offset: 2px; }
+.sr-guided-mark, .sr-guided-play {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--look-onPrimary, #fff);
+  background: var(--look-primary, var(--sr-tint));
+}
+.sr-guided-mark { width: 48px; height: 48px; }
+.sr-guided-way { flex: 0 0 auto; margin-top: 0; white-space: nowrap; }
+@media (max-width: 640px) {
+  .sr-guided-card { gap: 10px; margin-bottom: 8px; padding: 7px 10px; border-radius: 14px; }
+  .sr-guided-card .sr-guided-mark { width: 40px; height: 40px; }
+  .sr-guided-card .sr-start-about { font-size: 13px; }
+}
+
+.sr-guided-list { display: grid; gap: 10px; margin-top: 20px; }
+@media (min-width: 900px) { .sr-guided-list { grid-template-columns: 1fr 1fr; } }
+.sr-guided-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  text-align: start;
+  color: var(--sr-ink);
+  background: var(--sr-surface);
+  box-shadow: 0 0 0 0.5px var(--sr-sep), 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+.sr-guided-card .sr-start-about, .sr-guided-row .sr-start-about { display: block; }
+.sr-guided-n {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  font-family: var(--sr-serif);
+  font-size: 19px;
+  font-weight: 700;
+  background: var(--sr-tint-soft);
+}
+.sr-guided-n[data-begun] { color: var(--look-onPrimary, #fff); background: var(--look-primary, var(--sr-tint)); }
+.sr-guided-place { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--sr-tint); }
+
+/* Where you are: a bar for each step, and only this one's name on a phone. */
+.sr-guided-steps { display: flex; gap: 6px; margin: 8px 0 18px; }
+.sr-guided-steps > li { flex: 1 1 0; min-width: 0; padding-top: 8px; border-top: 4px solid var(--sr-fill-2); font-size: 13px; font-weight: 600; color: var(--sr-ink-2); }
+.sr-guided-steps > li[data-past], .sr-guided-steps > li[aria-current] { border-top-color: var(--sr-tint); }
+.sr-guided-steps > li[aria-current] { color: var(--sr-ink); }
+.sr-guided-title { text-wrap: balance; }
+.sr-guided-title:focus { outline: none; }
+
+.sr-guided-player {
+  position: sticky;
+  top: calc(var(--sr-bar-h) + 8px);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--sr-surface);
+  box-shadow: 0 0 0 0.5px var(--sr-sep), 0 8px 24px -14px rgba(16, 24, 40, 0.5);
+}
+/* The words go under it, and none show in the gap above. */
+.sr-guided-player::before { content: ''; position: absolute; inset: -9px -2px 50%; z-index: -1; background: var(--sr-bg); }
+.sr-guided-player::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--sr-surface); }
+.sr-guided-play { width: 56px; height: 56px; }
+.sr-guided-play:disabled { opacity: 0.6; }
+.sr-guided-said { display: block; font-size: 16px; font-weight: 700; }
+.sr-guided-time { display: block; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--sr-ink-2); }
+.sr-guided-bar { display: block; height: 4px; margin-top: 6px; overflow: hidden; border-radius: 4px; background: var(--sr-fill-2); }
+.sr-guided-bar > span { display: block; height: 100%; transform-origin: 0 50%; background: var(--sr-tint); }
+[dir='rtl'] .sr-guided-bar > span { transform-origin: 100% 50%; }
+.sr-guided-trouble { margin-top: 10px; font-size: 15px; font-weight: 600; }
+.sr-guided-text { margin-top: 18px; }
+.sr-guided-verse { display: block; width: calc(100% + 16px); margin: 4px -8px; padding: 4px 8px; border-radius: 10px; font: inherit; text-align: start; color: inherit; transition: background 160ms ease; }
+/* Lit by more than a colour: a line under it as well. */
+.sr-guided-verse[data-lit], .sr-guided-verse[data-lit]:hover:not([aria-pressed='true']) {
+  background: rgba(232, 184, 75, 0.3);
+  text-decoration: underline;
+  text-decoration-color: var(--sr-star);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.sr-guided-verse[data-lit] .sr-verse-n { color: inherit; }
+.sr-guided-box {
+  display: block;
+  width: 100%;
+  min-height: 132px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--sr-ink);
+  background: var(--sr-surface);
+  box-shadow: inset 0 0 0 1px var(--sr-ink-2);
+  resize: vertical;
+  field-sizing: content;
+}
+.sr-guided-box::placeholder { color: var(--sr-ink-2); opacity: 1; }
+.sr-guided-box:focus { outline: 3px solid var(--sr-tint); outline-offset: 1px; }
+.sr-guided-peek { margin: 8px 0 0 -10px; }
+.sr-guided-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 24px; }
+.sr-guided-foot > .sr-bible-button { min-width: 120px; font-size: 17px; }
+.sr-guided-foot > .sr-bible-button--main { margin-inline-start: auto; }
+.sr-guided-done dl { display: grid; gap: 16px; margin-top: 18px; padding: 18px 20px; border-radius: 16px; background: var(--sr-surface); box-shadow: 0 0 0 0.5px var(--sr-sep); }
+.sr-guided-done dl:empty { display: none; }
+.sr-guided-done dt { font-size: 13px; font-weight: 700; color: var(--sr-tint); }
+.sr-guided-done dd { margin-top: 2px; font-size: 18px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sr-guided-take { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; font-size: 15px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .sr-guided-verse { transition: none; } }

@@ -81,6 +81,31 @@ fewer dots. No real phone has been timed.
 - A page that is a photograph has no words to enlarge, find or tap, and the app
   says so.
 
+## A guided study that is read aloud (24 December 2026)
+
+**What was known.** Explaining a thing to yourself helps you learn it (g = .55
+over 64 studies: [2018](https://doi.org/10.1007/s10648-018-9434-x) (A)). Hearing
+while reading helps most people only a little (g = .18), though it may help
+those who find reading hard
+([2023](https://files.eric.ed.gov/fulltext/EJ1403866.pdf) (A)). Learners rate a
+human voice as more human and more engaging, even where they learn as much from
+a good made one
+([2025](https://link.springer.com/article/10.1007/s10639-025-13654-x) (A)).
+
+**What was decided from it.** The voice is there to welcome people in, and the
+questions do the teaching. Scripture does not change, so one good human reading
+can serve everybody, and nothing has to make a voice at all. The passage is put
+away for the question that asks for it in one's own words. No study was found of
+lighting each verse as it is read; that is a judgement, not a finding.
+
+**Which recording.** Free recordings of the King James Version were compared for
+rights, a named reader, pace and noise. The one chosen is read at 116 to 146
+words a minute with almost no hiss, and is in the public domain in the United
+States. Others were set aside: some may only be copied whole or for no profit,
+some name no reader, and some are read by a machine. Measurements do not say
+whether a voice is pleasant; people have to. **Slower** plays at 85 hundredths of
+the pace.
+
 ## Left out, and why
 
 | Idea | Why not |

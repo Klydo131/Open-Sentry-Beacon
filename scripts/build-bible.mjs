@@ -1,13 +1,11 @@
 // Makes public/bible/ from the USFM files eBible.org publishes.
 //
-//   node scripts/build-bible.mjs web=<folder of .usfm> kjv=<folder of .usfm>
+//   node scripts/build-bible.mjs kjv=<folder of .usfm>
 //
 // Run by hand when a text is updated, never in a build: the files it writes
 // are in the repository, so a church's copy needs nobody's server to open one.
 //
-// THE WORDS ARE NOT TOUCHED. Both texts are in the public domain, and the
-// World English Bible's name is a trademark whose owner asks one thing: change
-// the text and call it something else. So this keeps every word and mark, and
+// THE WORDS ARE NOT TOUCHED. Scripture is not ours to edit. So this keeps every word and mark, and
 // leaves out only what is not the text: footnotes, cross-references, Strong's
 // numbers, printed paragraph signs, and the headings editors add. tests/the-bible-beside-the-notes.mjs
 // pins a digest of what it writes.
@@ -81,7 +79,7 @@ if (process.argv[1] === import.meta.filename) {
       const left = JSON.stringify(book).match(/\\\\\S*/);
       if (left) throw new Error(`${code}: ${left[0]} was left in`);
       fs.writeFileSync(path.join(OUT, id, `${code}.json`), JSON.stringify(book));
-      if (id === 'web') books.push([code, book.n, book.c.length]);
+      books.push([code, book.n, book.c.length]);
     }
   }
   if (books.length) console.log(books.map((b) => `  ${JSON.stringify(b)},`).join('\n'));

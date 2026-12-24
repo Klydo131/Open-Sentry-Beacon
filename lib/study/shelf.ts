@@ -18,6 +18,8 @@ export type ShelfMeta = DocMeta & {
   folder?: string;
   /** The lesson this page studies (lib/lesson-to-study.ts), so pressing Study this again opens it. */
   lessonId?: string;
+  /** The meeting it studies (lib/study/guided.ts), so a guided study goes on where it was left. */
+  guidedId?: string;
 };
 
 /** A saved view of the shelf (tags and words). Pages match it; they are never put in it. */
@@ -49,6 +51,8 @@ export type ShelfEntry = {
   folder: string;
   /** The lesson it studies, or ''. */
   lessonId: string;
+  /** The guided study it holds, or ''. */
+  guidedId: string;
 };
 
 export function readShelf(meta: WorkspaceMeta): ShelfEntry[] {
@@ -68,6 +72,7 @@ export function readShelf(meta: WorkspaceMeta): ShelfEntry[] {
       journalDate: typeof m.journalDate === 'string' ? m.journalDate : '',
       folder: typeof m.folder === 'string' ? m.folder : '',
       lessonId: typeof m.lessonId === 'string' ? m.lessonId : '',
+      guidedId: typeof m.guidedId === 'string' ? m.guidedId : '',
     };
   });
 }

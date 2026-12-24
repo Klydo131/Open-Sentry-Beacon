@@ -32,7 +32,7 @@ import {
   GROUP_ORDER, dayInWords, foldersAcross, groupFor, hasTag, matchesCollection,
   nameForView, tagsAcross, whenWritten, type Collection, type ShelfEntry,
 } from '@/lib/study/shelf';
-import { StudyStart } from '@/components/study/StudyStart';
+import { StudyGuidedCard, StudyStart } from '@/components/study/StudyStart';
 import { StudyReviewStrip } from '@/components/study/StudyReview';
 import { StudyReadingStrip } from '@/components/study/StudyReading';
 import type { ReviewCard } from '@/lib/study/review';
@@ -61,6 +61,7 @@ export function StudyShelf({
   onDeleteForever,
   onAdd,
   onTemplate,
+  onGuided,
   onToday,
   cards,
   onReview,
@@ -96,6 +97,8 @@ export function StudyShelf({
   onAdd: () => void;
   /** A new page from a template (lib/study/templates.ts), by the template's id. */
   onTemplate: (id: string) => void;
+  /** Into the guided study (StudyGuided.tsx). */
+  onGuided: () => void;
   /** Open today's journal page, making it if today has not been written in. */
   onToday: () => void;
   /** What is being remembered, and the way to it (StudyReview.tsx). */
@@ -209,14 +212,17 @@ export function StudyShelf({
 
       {walkthrough && (
         <p className="sr-note mt-4">
-          This is the walkthrough, so nothing you write here is saved anywhere.
-          In the real app it is kept in your church&rsquo;s own database.
+          Walkthrough: nothing you write here is saved.<span className="max-sm:hidden"> In the real app it is kept in your church&rsquo;s own database.</span>
         </p>
       )}
 
       {/* START STUDYING (StudyStart.tsx): four pages already laid out, on
           screen and on paper, in Simple as much as Advanced. */}
-      {view === 'all' && <StudyStart onTemplate={onTemplate} onToday={onToday} />}
+      {view === 'all' && (
+        <StudyStart onTemplate={onTemplate} onToday={onToday}>
+          <StudyGuidedCard onOpen={onGuided} done={new Set(entries.filter((e) => !e.trashed && e.guidedId).map((e) => e.guidedId)).size} />
+        </StudyStart>
+      )}
       {view === 'all' && (
         <div className="sr-strips">
           <StudyReadingStrip onOpen={onRead} />

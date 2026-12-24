@@ -1,6 +1,6 @@
 # Appendix C. Every check in the gate
 
-`npm run verify` runs these 235 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
+`npm run verify` runs these 236 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
 
 #### no secrets
 
@@ -2026,6 +2026,14 @@ Listen (lib/listen.ts, components/Listen.tsx), and small things a hand or a scre
 
 node tests/a-lesson-can-be-heard.mjs
 
+#### a guided study is read by a person
+
+`tests/a-guided-study-is-read-by-a-person.mjs`
+
+Guided study (lib/study/guided.ts): the readings are whole, they are where the app says they are, and no voice is made by a machine.
+
+node tests/a-guided-study-is-read-by-a-person.mjs
+
 #### colours follow the look
 
 `tests/colours-follow-the-look.mjs`
@@ -2202,7 +2210,7 @@ node tests/practice.mjs
 
 The Bible beside the notes in the Study Room.
 
-WHAT CAN GO WRONG HERE. Two whole translations are in the repository as files nobody will ever read through in a review. The World English Bible's owner asks one thing of a copy: change the words and call it something else. So the words are pinned by a digest, and this reads the arithmetic around them: every book and chapter is there, a place somebody types is the place that opens, a quote carries its source, and nobody pays for any of it before they open it.
+WHAT CAN GO WRONG HERE. A whole Bible is in the repository as files nobody will ever read through in a review. Scripture is not ours to edit, not even by accident. So the words are pinned by a digest, and this reads the arithmetic around them: every book and chapter is there, a place somebody types is the place that opens, a quote carries its source, and nobody pays for any of it before they open it.
 
 tests/e2e/study-bible.js walks it in a browser.
 

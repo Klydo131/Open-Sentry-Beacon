@@ -21,7 +21,7 @@ import { dayKey } from '@/lib/study/shelf';
 export type ReviewCard = {
   id: string;
   kind: 'verse' | 'question';
-  /** The place ("John 3:16 (WEB)"), or the question. */
+  /** The place ("John 3:16 (KJV)"), or the question. */
   front: string;
   /** The verse's words, or the answer. */
   back: string;

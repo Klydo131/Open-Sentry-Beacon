@@ -1022,7 +1022,13 @@ What somebody listens to while they read is nobody else's business, which is why
 
 ### The Bible beside the notes
 
-A **Bible** button on every page of the Study Room (22 December 2026; `components/study/StudyBible.tsx`, `lib/study/bible.ts`). Two translations in the public domain are plain files in `public/bible/`, so no Bible website is asked for anything. It sits beside the page on a computer and over its foot on a phone; a verse is added as a quote with its place, **Related verses** lists other places that speak of the same thing, with their words (24 December 2026; `public/bible/related/`, OpenBible.info, CC BY 4.0), and **From memory** hides more of it at each step. Where the texts come from and what their owners ask: [BIBLE-TEXTS.md](BIBLE-TEXTS.md).
+A **Bible** button on every page of the Study Room (22 December 2026; `components/study/StudyBible.tsx`, `lib/study/bible.ts`). The King James Version, in the public domain, is plain files in `public/bible/`, so no Bible website is asked for anything. It sits beside the page on a computer and over its foot on a phone; a verse is added as a quote with its place, **Related verses** lists other places that speak of the same thing, with their words (24 December 2026; `public/bible/related/`, OpenBible.info, CC BY 4.0), and **From memory** hides more of it at each step. Where the words come from, and why only this Bible: [BIBLE-TEXTS.md](BIBLE-TEXTS.md).
+
+### A guided study, read aloud by a person
+
+**Meet Jesus** stands first under Start studying (24 December 2026; `components/study/StudyGuided.tsx`, `lib/study/guided.ts`, `lib/study/guided-page.ts`). Seven people who met Jesus in the Gospel of John, each in five steps: **Listen**, **Look**, **Say it**, **Live it**, **Ask**. The verse being read is lit and underlined, and a tap on a verse reads from there. The passage is put away for Say it, because saying a thing from memory is what helps it stay, and one tap brings it back. The answers go on one ordinary page for each meeting, in the folder Meet Jesus, as they are written, so somebody can stop halfway. Nothing is marked, and no leader is told.
+
+**The voices are people.** The King James Version is read by Michael Armenta for LibriVox. The recordings are in the public domain in the United States and kept in `public/bible/aloud/` with their credits. No voice is made on the device and no words are sent away to be spoken. A reading is fetched when Play is pressed, then stays on the device. How a reading is checked: [BIBLE-TEXTS.md](BIBLE-TEXTS.md). The questions are open ones, and a church should have somebody read them, as with any lesson.
 
 ### Reading a book, and remembering it
 

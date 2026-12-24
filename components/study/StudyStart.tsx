@@ -22,6 +22,10 @@
 // should not have to open a card to find out which one it is.
 // ---------------------------------------------------------------------------
 
+import type { ReactNode } from 'react';
+import { PlayGlyph } from '@/components/Glyph';
+import { MEETINGS } from '@/lib/study/guided';
+
 type Way = 'screen' | 'paper' | 'either';
 
 const STARTS: Array<{ id: string; title: string; about: string; way: Way; mark: string; template?: string }> = [
@@ -33,13 +37,16 @@ const STARTS: Array<{ id: string; title: string; about: string; way: Way; mark: 
 
 const WAY: Record<Way, string> = { screen: 'On screen', paper: 'Pen and paper', either: 'Either way' };
 
-export function StudyStart({ onTemplate, onToday }: {
+export function StudyStart({ onTemplate, onToday, children }: {
   onTemplate: (id: string) => void;
   onToday: () => void;
+  /** The guided study, above the four. */
+  children?: ReactNode;
 }) {
   return (
     <section aria-labelledby="sr-start-head" className="sr-start mt-6" data-study-start-row>
       <h2 id="sr-start-head" className="sr-start-head">Start studying</h2>
+      {children}
       <ul className="sr-start-grid">
         {STARTS.map((s) => (
           <li key={s.id}>
@@ -59,5 +66,19 @@ export function StudyStart({ onTemplate, onToday }: {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** The way in, at the head of Start studying. The study itself (StudyGuided.tsx) is fetched when this is pressed. */
+export function StudyGuidedCard({ onOpen, done }: { onOpen: () => void; done: number }) {
+  return (
+    <button type="button" className="sr-guided-card" data-study-guided-card onClick={onOpen}>
+      <span aria-hidden className="sr-guided-mark"><PlayGlyph size={22} /></span>
+      <span className="min-w-0 flex-1">
+        <span className="sr-start-title block">Meet Jesus</span>
+        <span className="sr-start-about block">{done ? `${done} of ${MEETINGS.length} begun` : 'Seven people who met him'}<span className="max-sm:hidden">. Listen, look, and make it yours.</span></span>
+      </span>
+      <span className="sr-start-way sr-guided-way">Read aloud</span>
+    </button>
   );
 }

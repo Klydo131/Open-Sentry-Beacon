@@ -1646,6 +1646,10 @@ ASKED FOR on 20 October 2026: a shelf of books over the bookcase, a reading lamp
 
 DRAWN HERE, INLINE, AND NOTHING ELSE. No image is downloaded (the room must open with no signal), nothing here can be tapped or read aloud (each is aria-hidden and pointer-events: none in study-shell.css), and each is only drawn where there is room for it, so a 360px phone gives every pixel to the writing.
 
+#### `components/study/StudyGuided.tsx`
+
+Guided study (lib/study/guided.ts): a passage read aloud by a person, each verse lit as it is spoken, then four questions, one to a screen.
+
 #### `components/study/StudyInsertBar.tsx`
 
 The way to add something to a page, without a `/` key and without hunting.
@@ -3024,7 +3028,7 @@ Pure functions only, so tests/the-plan-sets-the-allowance.mjs can hold every sen
 
 The Bible, beside the notes in the Study Room.
 
-THE WORDS ARE IN THE APP. public/bible holds two whole translations as plain files, one a book, so reading asks no other company for anything and nobody outside learns what somebody reads. Both are in the public domain (docs/BIBLE-TEXTS.md says where they come from and what their owners ask). Nothing about what is read leaves the device, or is kept anywhere but on it.
+THE WORDS ARE IN THE APP. public/bible holds the King James Version as plain files, one a book, so reading asks no other company for anything and nobody outside learns what somebody reads. It is in the public domain (docs/BIBLE-TEXTS.md says where it comes from, and what another would have to pass). Nothing about what is read leaves the device, or is kept anywhere but on it.
 
 A chapter is its verses in order: chapter[0] the words above verse 1 (a psalm's title), chapter[16] verse 16. In a verse "\n" starts a paragraph and "\t" a line of poetry. A verse this translation does not have is ''.
 
@@ -3113,6 +3117,20 @@ ASKED FOR, WITH A SCREENSHOT OF AFFiNE'S OWN "Getting Started" DOCUMENT:
 WHY A PAGE AND NOT A HELP SCREEN. docs/STUDY-ROOM.md exists and is thorough and almost nobody will read it, because it is somewhere else. AFFiNE's answer is the right one: the tutorial IS a document in the workspace, made of the blocks it is describing, so the first thing a person does is tick a box in a real to-do list and the feature has taught itself.
 
 GIVEN ONCE, NEVER PUT BACK. The same rule as the Faithlife tile in the pocket, and for the same reason: a page the app restores is not a default, it is a nag. Somebody who reads it and deletes it has said what they want. The room records that it has been given its guide, so the answer does not depend on the page still being there.
+
+#### `lib/study/guided-page.ts`
+
+A guided study's page: the four answers, each under its own heading, in the room's ordinary blocks. The heading is how an answer is found again, so a person may write more on the page, move things, or change an answer there.
+
+#### `lib/study/guided.ts`
+
+Guided study: seven people who met Jesus, one meeting at a time.
+
+24 December 2026. A page of headings leaves a new reader alone with it. Here the passage is read aloud by a person, then four short questions, one to a screen: look, say it in your own words with the passage put away, choose one thing to do, and write a question for whoever walks with you. The answers become an ordinary page of the reader's own.
+
+A PERSON'S VOICE, NEVER A MACHINE'S. Scripture does not change, so one good reading serves everybody: no voice is made on the device and no words are sent away to be spoken. One man read the whole King James Version and gave it away (public/bible/aloud/CREDITS.txt).
+
+NOTHING IS MARKED. No score, no right answer, no count of days, and nobody else is told that a study was begun.
 
 #### `lib/study/local-names.ts`
 
@@ -3446,11 +3464,11 @@ Every package also ships a complete, compiled `dist` with .js and .d.ts. So both
 
 Makes public/bible/ from the USFM files eBible.org publishes.
 
-node scripts/build-bible.mjs web=<folder of .usfm> kjv=<folder of .usfm>
+node scripts/build-bible.mjs kjv=<folder of .usfm>
 
 Run by hand when a text is updated, never in a build: the files it writes are in the repository, so a church's copy needs nobody's server to open one.
 
-THE WORDS ARE NOT TOUCHED. Both texts are in the public domain, and the World English Bible's name is a trademark whose owner asks one thing: change the text and call it something else. So this keeps every word and mark, and leaves out only what is not the text: footnotes, cross-references, Strong's numbers, printed paragraph signs, and the headings editors add. tests/the-bible-beside-the-notes.mjs pins a digest of what it writes.
+THE WORDS ARE NOT TOUCHED. Scripture is not ours to edit. So this keeps every word and mark, and leaves out only what is not the text: footnotes, cross-references, Strong's numbers, printed paragraph signs, and the headings editors add. tests/the-bible-beside-the-notes.mjs pins a digest of what it writes.
 
 One file a book: { n: name, c: [chapter, ...] }, a chapter being its verses in order, chapter[0] the words above verse 1 (a psalm's title). Inside a verse "\n" starts a new paragraph and "\t" a new line of poetry. `h`, where there is one, is the words above a later verse: { "119:9": "BETH" }.
 

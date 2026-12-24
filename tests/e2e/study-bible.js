@@ -117,7 +117,7 @@ async function walk(browser, label, options) {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await bible.getByRole('button', { name: 'Copy' }).click();
     await page.waitForTimeout(300);
-    ok(/John 3:16-17 \(WEB\)$/.test(await page.evaluate(() => navigator.clipboard.readText()))
+    ok(/John 3:16-17 \(KJV\)$/.test(await page.evaluate(() => navigator.clipboard.readText()))
       && /Copied/.test(await bible.getByRole('status').last().innerText()), `${label}: Copy takes the words and their place`);
   }
 
@@ -127,7 +127,7 @@ async function walk(browser, label, options) {
   await related.waitFor({ timeout: 10_000 });
   await page.waitForFunction(() => { const s = [...document.querySelectorAll('[data-bible-related] .sr-bible-snip')]; return s.length > 5 && s.every((e) => e.textContent !== '…'); }, null, { timeout: 20_000 }).catch(() => {});
   const listed = await related.locator('li').allInnerTexts();
-  ok(listed.length === 12 && listed.some((t) => /Romans 5:8[\s\S]*God commends his own love/.test(t)) && listed.every((t) => t.split('\n').pop().length > 10),
+  ok(listed.length === 12 && listed.some((t) => /Romans 5:8[\s\S]*God commendeth his love/.test(t)) && listed.every((t) => t.split('\n').pop().length > 10),
      `${label}: Related verses lists other places with their words (${listed.length}, Romans 5:8 among them)`);
   await shot('2b-related');
   await related.getByRole('button', { name: /Romans 5:8/ }).click();
@@ -142,7 +142,7 @@ async function walk(browser, label, options) {
   await bible.getByRole('button', { name: 'Add to my page' }).click();
   await page.waitForTimeout(600);
   let on = await blocks(page);
-  ok(on.length === 3 && on[0] === 'text: Before the verse' && /^quote: For God so loved the world[\s\S]*saved through him\.\s*John 3:16-17 \(WEB\)$/.test(on[1]) && on[2] === 'text: After the verse',
+  ok(on.length === 3 && on[0] === 'text: Before the verse' && /^quote: For God so loved the world[\s\S]*might be saved\.\s*John 3:16-17 \(KJV\)$/.test(on[1]) && on[2] === 'text: After the verse',
      `${label}: the quote lands after the line last written on, with its place under it (${on.map((b) => b.slice(0, 28)).join(' | ')})`);
   const seen = await page.evaluate(() => {
     const quote = [...document.querySelectorAll('editor-host affine-paragraph')][1].getBoundingClientRect();
@@ -202,15 +202,11 @@ async function walk(browser, label, options) {
   await shot('5-memory-hidden');
   await memory.getByRole('button', { name: 'Back to the chapter' }).click();
 
-  // --- The other translation, and a verse this one does not have ----------------------
+  // --- A verse most modern Bibles leave out ------------------------------------------
   await bible.getByLabel('Find a place').fill('Acts 8:37');
   await page.keyboard.press('Enter');
-  await bible.locator('[data-verse-none="37"]').waitFor({ timeout: 10_000 });
-  ok(/not in this translation/.test(await bible.locator('[data-verse-none="37"]').innerText()), `${label}: a verse this translation does not have says so`);
-  await bible.getByRole('button', { name: /King James/ }).click();
   await verse(37).waitFor({ timeout: 10_000 });
-  ok(/If thou believest/.test(await verse(37).innerText()), `${label}: and the King James Version shows it, at the same place`);
-  await bible.getByRole('button', { name: /World English/ }).click();
+  ok(/If thou believest/.test(await verse(37).innerText()), `${label}: Acts 8:37 is there`);
 
   // --- Poetry, and the ends of a book ---------------------------------------------------
   await bible.getByLabel('Book', { exact: true }).selectOption('PSA');
@@ -241,11 +237,7 @@ async function walk(browser, label, options) {
   await verse(21).waitFor({ timeout: 10_000 }).catch(() => {});
   ok(await verse(21).count() === 1, `${label}: with no signal, a book it has kept still opens`);
   ok(await bible.locator('[data-bible-kept]').count() === 1, `${label}: and it says the whole translation is on this device`);
-  await bible.getByRole('button', { name: /King James/ }).click();
-  await page.waitForTimeout(600);
-  ok(/not on this device yet/.test(await bible.locator('[data-bible-page]').innerText()), `${label}: one it has not says so, in words`);
   await shot('8-no-signal');
-  await bible.getByRole('button', { name: /World English/ }).click();
   await context.setOffline(false);
 
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
