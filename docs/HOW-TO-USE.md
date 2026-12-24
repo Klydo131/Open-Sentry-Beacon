@@ -258,6 +258,11 @@ bubble colour and a background for your own side only; it is kept on your device
 and nobody else sees it. Tap a message and choose **More reactions** for
 twenty-four more. Nothing is fetched from another company.
 
+**See when they are there.** Under the name at the top you can see when the
+other person is typing, online, or when they were last online. Only the two of
+you see this. Leaders do not. To hide it, open **Settings**, then **General**,
+then **Typing and last online**. You will not see theirs either.
+
 **Say it instead of typing it.** When the box is empty, the button beside it is
 a microphone. Tap it once and speak; the phone asks for the microphone the first
 time. Tap the arrow to send, or the bin to throw it away. It stops at two
@@ -364,15 +369,19 @@ for everybody. You can read it without owing anyone a reply.
 
 ### Prayer
 
-Ask for prayer. By default your request goes to your Guide alone. If you tick
-the box, the whole church can pray for it, and **your name is never shown when
-they do**.
+Ask for prayer. Your request goes to the Guide walking with you, and to nobody
+else.
+
+When God answers, press **God answered this** under your request. It moves to
+**Prayers God answered**, to come back to and give thanks for. You can tell your
+Guide, in your own words, or keep it to yourself. The app never asks you whether
+a prayer was answered.
 
 Your Guide can ask you to pray for them too. It shows at the top of Prayer.
 Press **I am praying for this** and they are told. If something in it worries
 you, **Report** is on the same card.
 
-![Prayer. Your request goes to your Guide unless you choose otherwise.](screenshots/walkthrough/06-explorer-prayer.png)
+![Prayer. Your request goes only to your Guide.](screenshots/walkthrough/06-explorer-prayer.png)
 
 ### Your shelf
 

@@ -57,7 +57,7 @@ ok(/<PlaceSearch[\s\S]{0,200}history=\{history\}/.test(page),
    'and the place field offers the places met before');
 
 // The history itself.
-const src = /const history = useMemo\(([\s\S]*?)\n  \}, \[rows, mode\]\);/.exec(page);
+const src = /const history = useMemo\(([\s\S]*?)\n  \}, \[used\.kept, mode\]\);/.exec(page);
 ok(!!src, 'the history is built from the meetings already loaded');
 const body = src ? src[1] : '';
 
@@ -65,7 +65,7 @@ ok(/m\.mode !== mode/.test(body),
    'filtered by mode, so a link is never offered as a place to meet');
 ok(/seen\.has\(key\)/.test(body) && /toLowerCase\(\)/.test(body),
    'the same place twice is offered once');
-ok(/starts_at/.test(body),
+ok(/startsAt/.test(body),
    'most recent first, because the last place used is the likeliest next one');
 
 // THE DECISION, AS IT NOW STANDS. The browser asks the church's own server and
@@ -85,6 +85,14 @@ ok(/functions\.invoke\('places'/.test(read('lib/live/data.ts')),
 const conf = read('next.config.mjs');
 ok(/connect-src/.test(conf) && !/googleapis|photon|komoot|nominatim|mapbox/i.test(conf),
    'the connect-src still names no lookup service');
+
+// A HISTORY SOMEBODY CAN EMPTY. Up to four are shown, and there can be more: an
+// older one sliding into the gap after "Delete all" is not all of them.
+const history = strip(read('components/UsedBefore.tsx'));
+ok(/value === undefined \? kept\.filter\(\(m\) => m\.mode === mode\)/.test(history), 'Delete all empties it, and not only the four on show');
+ok(/data-used-forget-all onClick=\{\(\) => onForget\(\)\}/.test(history), 'and that is what its button does');
+const chat = strip(read('components/talk/ChatView.tsx'));
+ok(/pointer-events-none sticky top-0/.test(chat), 'the day at the top of a conversation does not swallow a tap beside it');
 
 console.log(bad ? `\nRESULT: ${bad} FAILURE(S)` : '\nRESULT: ALL OK');
 process.exit(bad ? 1 : 0);

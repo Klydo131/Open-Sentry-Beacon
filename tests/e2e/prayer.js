@@ -61,7 +61,10 @@ const REQUEST = 'Please pray for my sister, she starts a new job on Monday.';
   // rendered until its tab is the chosen one.
   await openRoom(page, /Prayer/i);
 
-  const box = page.locator('textarea[placeholder*="pray with you"]');
+  // Behind one button once something has been asked, so that is what is seen first.
+  const asks = page.locator('[data-ask-for-prayer]');
+  if (!(await asks.count())) await page.getByRole('button', { name: 'Ask for prayer' }).click();
+  const box = asks.locator('textarea');
   ok(await box.count() > 0, 'there is somewhere to write the request');
   await box.fill(REQUEST);
 

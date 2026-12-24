@@ -41,6 +41,7 @@
 // data.ts says it in capitals and a check enforces it: never ask Supabase Auth
 // who is signed in, because this app has already verified and stored that, and
 // a second answer is a second thing that can disagree.
+import { myLastOnline } from '@/lib/live/last-online';
 import { db, uid } from '@/lib/live/data';
 
 export interface MyDataFile {
@@ -140,6 +141,10 @@ export async function collectMyData(): Promise<MyDataFile> {
       .select('id, type, title, body, read_at, created_at').eq('user_id', me);
     return data ?? [];
   }, out);
+
+  // The latest time only, because that is all that is kept. Nothing on a
+  // database without 20261224120000.
+  await section('when_i_was_last_online', () => myLastOnline(), out);
 
   await section('changes_to_my_details', async () => {
     const { data } = await client.from('profile_changes').select('*').eq('profile_id', me);

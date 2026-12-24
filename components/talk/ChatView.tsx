@@ -6,8 +6,7 @@
 //
 // Bubbles group into runs; time and receipt sit inside the bubble; hold,
 // right-click or ⋯ opens React/Reply/Copy/Edit/Delete; swipe right to reply;
-// one to three emoji are drawn large. There is no typing indicator and no
-// online status, and only one read receipt (see `lastMine`).
+// one to three emoji are drawn large. Only one read receipt (see `lastMine`).
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Card } from '@/components/ui';
@@ -599,7 +598,7 @@ export function ChatView({
             <div key={key}>
               {/* Day separator, sticky. */}
               {newDay && (
-                <div className="sticky top-0 z-10 flex justify-center py-2">
+                <div className="pointer-events-none sticky top-0 z-10 flex justify-center py-2">
                   <span className="rounded-full bg-white/90 px-3 py-1 text-[0.722rem] font-semibold text-slate-500 shadow-sm ring-1 ring-black/5 backdrop-blur">
                     {dayLabel(entry.at)}
                   </span>

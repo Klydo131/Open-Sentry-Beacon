@@ -1,6 +1,16 @@
 # What changed, release by release
 
-The app's own release notes (`lib/release-notes.ts`), newest first: 103 releases, as members read them in Settings, What's new.
+The app's own release notes (`lib/release-notes.ts`), newest first: 104 releases, as members read them in Settings, What's new.
+
+### Typing, last online, and what comes next
+
+*2026-12-24*
+
+- In a conversation you can see when the other person is typing, online, or when they were last online. Only the two of you see it. To hide yours, go to Settings, General. You then do not see theirs either.
+- Appointments open on the next one, with its day in words. Tap Plan a time to add another, or Same time a week on.
+- Used before is now a list you open when you want it. Delete one place, or all of them. Your appointments stay.
+- Prayer: when God answers something you asked prayer for, you can say so. It is kept in a list to come back to, and you can tell the person who prayed.
+- Lessons open on the next one you have not read. The others are one tap away.
 
 ### Meet Jesus: tell somebody your one thing
 

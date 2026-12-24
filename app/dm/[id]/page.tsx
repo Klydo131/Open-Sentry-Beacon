@@ -455,7 +455,7 @@ function Detail() {
                       )}
                       {r.share_with_board && (
                         <span className="text-sm text-gray-500">
-                          · on the church prayer wall
+                          On the church prayer wall
                         </span>
                       )}
                       {reportingPrayer !== r.id && (

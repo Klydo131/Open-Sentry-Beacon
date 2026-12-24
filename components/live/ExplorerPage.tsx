@@ -258,7 +258,7 @@ export function LiveExplorerPage() {
         {room === 'church' && <LiveBlogFeed selfId={profile?.id} />}
 
         {room === 'prayer' && (
-          <LiveAskForPrayer guide={pairing ? { id: pairing.dm_id, name: pairing.dm_name } : null} />
+          <LiveAskForPrayer pairingId={pairing?.id} guide={pairing ? { id: pairing.dm_id, name: pairing.dm_name } : null} />
         )}
       </div>
     </LiveAppShell>

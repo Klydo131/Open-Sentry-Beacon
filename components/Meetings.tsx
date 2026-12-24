@@ -1,18 +1,22 @@
 'use client';
 
 import { scrollMotion } from '@/lib/motion';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDemo } from '@/lib/demo/store';
 import { Card, Button } from '@/components/ui';
 import type { Meeting } from '@/lib/types';
-import { PlaceSearch } from '@/components/PlaceSearch';
+import dynamic from 'next/dynamic';
 import { AfterMeeting } from '@/components/AfterMeeting';
 import { AddToCalendar } from '@/components/AddToCalendar';
-import { UsedBefore } from '@/components/UsedBefore';
-import { usedBefore } from '@/lib/used-before';
+import { PlanTime } from '@/components/PlanTime';
+import { dayWords, weekOn } from '@/lib/meeting-day';
+import { UsedBefore, useUsedBefore } from '@/components/UsedBefore';
 import { MeetingRecord } from '@/components/MeetingRecord';
 import { searchSamplePlaces } from '@/lib/demo/sample-places';
 import { hasLink, joinLabel, joinUrl, placeLabel, placeUrl, wordsBesideLink } from '@/lib/live/meeting-link';
+
+// Wanted once the form is open, so it is not part of what every page loads first.
+const PlaceSearch = dynamic(() => import('@/components/PlaceSearch').then((m) => m.PlaceSearch), { ssr: false, loading: () => <div aria-hidden className="min-h-[5.5rem]" /> });
 
 // Shared scheduling card for a pairing — used by both the missionary and the
 // seeker. Schedule a call or an in-person study time, see what's coming up
@@ -43,13 +47,27 @@ export function Meetings({ pairingId }: { pairingId: string }) {
   // time and calls the old one off, as the live app does (LiveMeetings.tsx).
   const [changing, setChanging] = useState<Meeting | null>(null);
   const form = useRef<HTMLDivElement>(null);
+  const [planning, setPlanning] = useState(false);
+  const [filled, setFilled] = useState(0);
   const fillIn = (m: Meeting, at: Date) => {
     setTitle(m.title ?? '');
     setWhen(new Date(at.getTime() - at.getTimezoneOffset() * 60_000).toISOString().slice(0, 16));
     setMode(m.mode);
     setLocation(m.location ?? '');
-    form.current?.scrollIntoView({ block: 'center', behavior: scrollMotion() });
+    setPlanning(true);
+    setFilled((n) => n + 1);
+  };
+  useEffect(() => {
+    if (!planning) return;
+    form.current?.scrollIntoView({ block: 'nearest', behavior: scrollMotion() });
     form.current?.querySelector('input')?.focus({ preventScroll: true });
+  }, [planning, filled]);
+  const stop = () => {
+    setChanging(null);
+    setPlanning(false);
+    setTitle('');
+    setWhen('');
+    setLocation('');
   };
   const startChange = (m: Meeting) => { setChanging(m); fillIn(m, new Date(m.when)); };
   const record = useMemo(() => db.meetings
@@ -60,20 +78,20 @@ export function Meetings({ pairingId }: { pairingId: string }) {
       byName: m.answer_name, at: m.answered_at, note: m.answer_note,
     })), [db.meetings, pairingId]);
 
-  // Places this pair met before, most recent first, offered back as you type.
+  // What this pair used before, offered back; one deleted from it is offered nowhere.
+  const past = useMemo(() => db.meetings
+    .filter((m) => m.pairing_id === pairingId)
+    .map((m) => ({ title: m.title, startsAt: m.when, mode: m.mode, location: m.location })), [db.meetings, pairingId]);
+  const used = useUsedBefore(past, mode, pairingId);
   const history = useMemo(() => {
     const seen = new Set<string>();
-    return db.meetings
-      .filter((m) => m.pairing_id === pairingId && m.mode === 'in_person' && (m.location ?? '').trim())
-      .sort((a, b) => b.when.localeCompare(a.when))
+    return used.kept
+      .filter((m) => m.mode === 'in_person' && (m.location ?? '').trim())
+      .sort((a, b) => b.startsAt.localeCompare(a.startsAt))
       .map((m) => (m.location as string).trim())
       .filter((v) => { const k = v.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
       .slice(0, 8);
-  }, [db.meetings, pairingId]);
-
-  const before = useMemo(() => usedBefore(db.meetings
-    .filter((m) => m.pairing_id === pairingId)
-    .map((m) => ({ title: m.title, startsAt: m.when, mode: m.mode, location: m.location })), mode), [db.meetings, pairingId, mode]);
+  }, [used.kept]);
 
   const upcoming = db.meetings
     .filter(
@@ -98,11 +116,12 @@ export function Meetings({ pairingId }: { pairingId: string }) {
       const at = new Date(when).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
       cancelMeeting(changing.id, `Moved to ${at}.`);
     }
-    setChanging(null);
-    setTitle('');
-    setWhen('');
-    setLocation('');
+    stop();
   };
+  // The one to repeat a week on: the latest arranged, or the latest kept.
+  const last = db.meetings
+    .filter((m) => m.pairing_id === pairingId && (m.status === 'scheduled' || m.status === 'done'))
+    .sort((a, b) => b.when.localeCompare(a.when))[0];
 
   return (
     <Card className="p-5">
@@ -118,108 +137,29 @@ export function Meetings({ pairingId }: { pairingId: string }) {
           onAgain={(id, at) => { const m = db.meetings.find((x) => x.id === id); if (m) fillIn(m, at); }}
         />
       )}
-      <div ref={form} className="mt-4 grid grid-cols-1 gap-2 rounded-xl bg-gray-50 p-3 sm:grid-cols-2">
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="What’s it about?"
-          aria-label="What it is about"
-          className="tap w-full min-w-0 rounded-xl bg-white px-4 text-lg outline-none ring-1 ring-black/5 focus:ring-2 focus:ring-gold sm:col-span-2"
-        />
-        <input
-          type="datetime-local"
-          value={when}
-          onChange={(e) => setWhen(e.target.value)}
-          className="tap w-full min-w-0 rounded-xl bg-white px-3 text-base ring-1 ring-black/5"
-          aria-label="Date and time"
-        />
-        {/* TWO BUTTONS, NOT A DROPDOWN, matching the live screen. The select
-            defaulted to Online and said so whether or not anybody had looked at
-            it, so the place field, which exists only for the other choice, was
-            never reached: .
-            Two buttons show both choices at once. */}
-        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Online or in person">
-          {([['online', '💻 Online'], ['in_person', '📍 In person']] as const).map(([m, label]) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => { setMode(m); setLocation(''); }}
-              aria-pressed={mode === m}
-              className={`tap-sm rounded-xl px-3 py-2.5 text-sm font-bold ${
-                mode === m ? 'bg-navy text-white' : 'bg-gray-100 text-navy hover:bg-gray-200'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        {mode === 'online' && (
-          <div className="sm:col-span-2">
-            <UsedBefore list={before} value={location} onPick={setLocation} />
-            <input
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              inputMode="url"
-              placeholder="Link to join (optional)"
-              aria-label="Link to join the call"
-              className="tap w-full min-w-0 rounded-xl bg-white px-4 text-base outline-none ring-1 ring-black/5 focus:ring-2 focus:ring-gold"
-            />
-          </div>
-        )}
-        {mode === 'in_person' && (
-          <div className="sm:col-span-2">
-            <UsedBefore list={before} value={location} onPick={setLocation} />
-            {/* The same place box as the live app. Here it searches a short list
-                of sample landmarks, because the sample app talks to nothing. */}
-            <PlaceSearch
-              value={location}
-              onChange={setLocation}
-              search={searchSamplePlaces}
-              history={history}
-              source="sample"
-              hint={<>Type a place, then tap the right one. Try &ldquo;cathedral&rdquo;.</>}
-            />
-          </div>
-        )}
-        <div className="sm:col-span-2">
-          {/* An in-person meeting with no place is a time and nothing else. */}
-          <Button
-            variant="gold"
-            disabled={!when || (mode === 'in_person' && !location.trim())}
-            onClick={schedule}
-          >
-            {changing ? 'Send the change' : 'Schedule'}
-          </Button>
-          {changing && (
-            <button type="button" onClick={() => { setChanging(null); setTitle(''); setWhen(''); setLocation(''); }}
-              className="tap-sm ml-3 px-2 text-sm font-semibold text-gray-600 underline">
-              Keep it as it was
-            </button>
-          )}
-        </div>
-      </div>
-
       <div className="mt-4 space-y-2">
         {upcoming.length === 0 ? (
           <p className="text-gray-500">No meetings scheduled yet.</p>
         ) : (
-          upcoming.map((m) => {
+          upcoming.map((m, i) => {
             const d = new Date(m.when);
             const soon = d.getTime() - Date.now() < 24 * 60 * 60 * 1000;
             return (
               <div
                 key={m.id}
-                className="flex flex-wrap items-start gap-3 rounded-xl bg-gray-50 px-4 py-3"
+                data-meeting-next={i === 0 || undefined}
+                className={`flex flex-wrap items-start gap-3 rounded-xl bg-gray-50 px-4 py-3 ${i === 0 ? 'ring-2 ring-teal-700' : ''}`}
               >
+                {i === 0 && <p className="w-full text-xl font-extrabold leading-snug text-navy">{dayWords(m.when)}</p>}
                 <span className="text-2xl" aria-hidden>
                   {m.mode === 'in_person' ? '📍' : '📞'}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="min-w-0 truncate font-semibold text-navy">
-                      {m.title}
+                    <p className="min-w-0 break-words font-semibold text-navy">
+                      {m.title || 'A time together'}
                     </p>
-                    {soon && (
+                    {soon && i > 0 && (
                       <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
                         Soon
                       </span>
@@ -269,29 +209,117 @@ export function Meetings({ pairingId }: { pairingId: string }) {
                     </a>
                   )}
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-1 self-start">
+                <div className="-mt-1 w-full">
+                  <AddToCalendar on appointment={{ id: m.id, title: m.title, startsAt: m.when, mode: m.mode, location: m.location }} />
+                </div>
+                <div className="flex w-full items-center gap-5">
                   <button
                     onClick={() => startChange(m)}
                     data-meeting-change
-                    className="text-sm font-semibold text-navy underline"
+                    className="tap-sm text-sm font-semibold text-navy underline underline-offset-2"
                   >
                     Change
                   </button>
                   <button
                     onClick={() => cancelMeeting(m.id)}
-                    className="text-sm font-semibold text-gray-500 underline"
+                    className="tap-sm text-sm font-semibold text-gray-600 underline underline-offset-2"
                   >
                     Cancel
                   </button>
-                </div>
-                <div className="-mt-1 w-full">
-                  <AddToCalendar on appointment={{ id: m.id, title: m.title, startsAt: m.when, mode: m.mode, location: m.location }} />
                 </div>
               </div>
             );
           })
         )}
       </div>
+
+      {/* Behind one button, so the card opens on what comes next. */}
+      {!planning ? (
+        <PlanTime
+          again={last && weekOn(last.when)}
+          onPlan={() => setPlanning(true)}
+          onAgain={() => { if (last) { setChanging(null); fillIn(last, weekOn(last.when)); } }}
+        />
+      ) : (
+      <div ref={form} className="mt-4 grid grid-cols-1 gap-2 rounded-xl bg-gray-50 p-3 sm:grid-cols-2">
+        <label className="block text-sm font-semibold text-navy sm:col-span-2">What is it about?
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Bible study, prayer, a visit"
+          className="tap mt-1 w-full min-w-0 rounded-xl bg-white px-4 text-lg font-normal outline-none ring-1 ring-black/5 focus:ring-2 focus:ring-gold"
+        /></label>
+        <label className="block text-sm font-semibold text-navy">When
+        <input
+          type="datetime-local"
+          value={when}
+          onChange={(e) => setWhen(e.target.value)}
+          className="tap mt-1 w-full min-w-0 rounded-xl bg-white px-3 text-base font-normal ring-1 ring-black/5"
+        /></label>
+        {/* TWO BUTTONS, NOT A DROPDOWN, matching the live screen. The select
+            defaulted to Online and said so whether or not anybody had looked at
+            it, so the place field, which exists only for the other choice, was
+            never reached: .
+            Two buttons show both choices at once. */}
+        <div className="grid grid-cols-2 items-end gap-2" role="group" aria-label="Online or in person">
+          {([['online', '💻 Online'], ['in_person', '📍 In person']] as const).map(([m, label]) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => { setMode(m); setLocation(''); }}
+              aria-pressed={mode === m}
+              className={`tap-sm rounded-xl px-3 py-2.5 text-sm font-bold ${
+                mode === m ? 'bg-navy text-white' : 'bg-gray-100 text-navy hover:bg-gray-200'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {mode === 'online' && (
+          <div className="sm:col-span-2">
+            <UsedBefore list={used.list} value={location} onPick={setLocation} onForget={used.forget} />
+            <label className="block text-sm font-semibold text-navy">Link to join the call (optional)
+            <input
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              inputMode="url"
+              placeholder="https://zoom.us/j/1234567890"
+              className="tap mt-1 font-normal w-full min-w-0 rounded-xl bg-white px-4 text-base outline-none ring-1 ring-black/5 focus:ring-2 focus:ring-gold"
+            /></label>
+          </div>
+        )}
+        {mode === 'in_person' && (
+          <div className="sm:col-span-2">
+            <UsedBefore list={used.list} value={location} onPick={setLocation} onForget={used.forget} />
+            {/* The same place box as the live app. Here it searches a short list
+                of sample landmarks, because the sample app talks to nothing. */}
+            <PlaceSearch
+              value={location}
+              onChange={setLocation}
+              search={searchSamplePlaces}
+              history={history}
+              source="sample"
+              hint={<>Type a place, then tap the right one. Try &ldquo;cathedral&rdquo;.</>}
+            />
+          </div>
+        )}
+        <div className="sm:col-span-2">
+          {/* An in-person meeting with no place is a time and nothing else. */}
+          <Button
+            variant="gold"
+            disabled={!when || (mode === 'in_person' && !location.trim())}
+            onClick={schedule}
+          >
+            {changing ? 'Send the change' : 'Schedule'}
+          </Button>
+          <button type="button" onClick={stop}
+            className="tap-sm ml-3 px-2 text-sm font-semibold text-gray-600 underline">
+            {changing ? 'Keep it as it was' : 'Not now'}
+          </button>
+        </div>
+      </div>
+      )}
 
       {/* THE APPOINTMENT RECORD, the same as the live app's (MeetingRecord.tsx). */}
       <MeetingRecord

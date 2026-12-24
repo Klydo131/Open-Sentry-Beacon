@@ -1041,6 +1041,18 @@ body:has([role='dialog']) [data-install-prompt='card'] {
   to   { opacity: 1; transform: translateX(0); }
 }
 
+/* The line under a name: a dot for here, three for typing. The words carry the
+   meaning; the dots only catch the eye, and stand still for reduced motion. */
+.talk-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #15803d; vertical-align: 1px; }
+.talk-dots { display: inline-flex; gap: 3px; margin-left: 4px; }
+.talk-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .talk-dots i { animation: talk-dots 1.2s ease-in-out infinite; }
+  .talk-dots i:nth-child(2) { animation-delay: .16s; }
+  .talk-dots i:nth-child(3) { animation-delay: .32s; }
+}
+@keyframes talk-dots { 0%, 60%, 100% { opacity: .35; } 30% { opacity: 1; } }
+
 .talk-view-forward {
   animation: talkViewForward var(--motion-base) var(--ease-settle);
 }
@@ -1476,6 +1488,8 @@ body:has([role='dialog']) [data-install-prompt='card'] {
 
 @media (min-width: 1280px) {
   .talk-sheet {
+    /* A short laptop: the name at its top stays below the tutorial's bar. */
+    max-height: calc(100dvh - var(--beacon-chrome-top, 0px) - 1.5rem - var(--tab-bar, 0px));
     padding-top: 0;
     padding-bottom: 0;
   }

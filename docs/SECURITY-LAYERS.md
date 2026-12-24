@@ -391,6 +391,15 @@ same three things every such room has, and a few of its own
 Held by `supabase/tests/a-call-stays-inside-the-lines.sql`, run against a
 database built from nothing, and `tests/a-call-stays-inside-the-lines.mjs`.
 
+## Typing and last online stay between two people
+
+The table has row security on, no rule that lets anybody read it, and no grant.
+`talk_pulse()` is the only door: it answers for the other person in an active
+conversation the caller is in, when both show theirs, and says nothing about who
+is hiding. A suspended account or an unfinished second step is refused. It is
+never broadcast. Held by `supabase/tests/online-is-between-two-people.sql` and
+`tests/online-is-between-two-people.mjs`.
+
 ## Keeping it current: the routine
 
 | When | What | Who |

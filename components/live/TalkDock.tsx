@@ -9,6 +9,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import * as live from '@/lib/live/data';
 import { useLiveSession } from '@/lib/live/session';
 import { useKeepUp, KEEP_UP_MY_PAIRING, KEEP_UP_TALK } from '@/lib/live/keep-up';
+import { useHere } from '@/lib/live/last-online';
 import { TalkSurface } from '@/components/live/TalkSurface';
 import { TalkBubble, TalkSheet, useTalkDock } from '@/components/talk/Dock';
 import { showLocalNotification } from '@/lib/push';
@@ -61,6 +62,8 @@ export function TalkDock() {
   useKeepUp(KEEP_UP_MY_PAIRING, refresh);
   // Debounced: a burst of messages causes one reload, not one per row.
   useKeepUp(KEEP_UP_TALK, refresh);
+
+  useHere(threads.length > 0);
 
   if (!profile || (profile.role !== 'ds' && profile.role !== 'dm')) return null;
   if (path === '/talk') return null;

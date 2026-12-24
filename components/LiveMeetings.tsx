@@ -20,8 +20,9 @@
 
 import { AfterMeeting } from '@/components/AfterMeeting';
 import { AddToCalendar } from '@/components/AddToCalendar';
-import { UsedBefore } from '@/components/UsedBefore';
-import { usedBefore } from '@/lib/used-before';
+import { PlanTime } from '@/components/PlanTime';
+import { dayWords, weekOn } from '@/lib/meeting-day';
+import { UsedBefore, useUsedBefore } from '@/components/UsedBefore';
 import { MeetingRecord } from '@/components/MeetingRecord';
 import { scrollMotion } from '@/lib/motion';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -33,10 +34,13 @@ import {
   hasLink, joinLabel, joinUrl, placeLabel, placeUrl, wordsBesideLink,
 } from '@/lib/live/meeting-link';
 import { useKeepUp, KEEP_UP_MEETINGS } from '@/lib/live/keep-up';
-import { PlaceSearch } from '@/components/PlaceSearch';
+import dynamic from 'next/dynamic';
 import { ExternalGlyph, PinGlyph } from '@/components/Glyph';
 import { clearMeeting, clearedMeetings } from '@/lib/live/cleared-meetings';
 import { nearOf, pinOf } from '@/lib/live/place-pin';
+
+// Wanted once the form is open, so it is not part of what every page loads first.
+const PlaceSearch = dynamic(() => import('@/components/PlaceSearch').then((m) => m.PlaceSearch), { ssr: false, loading: () => <div aria-hidden className="min-h-[5.5rem]" /> });
 
 function when(iso: string): string {
   const d = new Date(iso);
@@ -78,10 +82,17 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
   // recurs -- the hall, that one cafe, the same Zoom room every week -- and it
   // is drawn from the meetings ALREADY on this screen, so nobody can be shown
   // a place from a pairing they cannot already see.
+  //
+  // The same places are buttons too (components/UsedBefore.tsx), and one deleted
+  // there is offered in neither.
+  const held = useMemo(() => (rows ?? []).map((m) => ({
+    title: m.title, startsAt: m.starts_at, mode: m.mode, location: m.location,
+  })), [rows]);
+  const used = useUsedBefore(held, mode, pairingId);
   const history = useMemo(() => {
     const seen = new Set<string>();
     const out: string[] = [];
-    for (const m of [...(rows ?? [])].sort((x, y) => y.starts_at.localeCompare(x.starts_at))) {
+    for (const m of [...used.kept].sort((x, y) => y.startsAt.localeCompare(x.startsAt))) {
       if (m.mode !== mode) continue;
       const value = (m.location ?? '').trim();
       if (!value) continue;
@@ -92,13 +103,7 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
       if (out.length === 8) break;
     }
     return out;
-  }, [rows, mode]);
-
-  // The same, as buttons to tap (lib/used-before.ts): phones hide a browser's
-  // own suggestion list until somebody types.
-  const before = useMemo(() => usedBefore((rows ?? []).map((m) => ({
-    title: m.title, startsAt: m.starts_at, mode: m.mode, location: m.location,
-  })), mode), [rows, mode]);
+  }, [used.kept, mode]);
 
   // Where to prefer suggestions near: the last place this pair pinned, rounded
   // to the nearest town inside nearOf before it goes anywhere.
@@ -125,6 +130,9 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
   // is called off with a note saying where it moved, in one press.
   const [changing, setChanging] = useState<live.Meeting | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
+  const [planning, setPlanning] = useState(false);
+  // Counts each filling-in, so pressing Change on a second one moves there too.
+  const [filled, setFilled] = useState(0);
   const fillIn = (m: live.Meeting, at: Date) => {
     const local = new Date(at.getTime() - at.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
     setTitle(m.title ?? '');
@@ -132,14 +140,20 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
     setMode(m.mode);
     setLocation(m.location ?? '');
     setNotes(m.notes ?? '');
-    formRef.current?.scrollIntoView({ behavior: scrollMotion(), block: 'start' });
-    formRef.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
+    setPlanning(true);
+    setFilled((n) => n + 1);
   };
+  useEffect(() => {
+    if (!planning) return;
+    formRef.current?.scrollIntoView({ behavior: scrollMotion(), block: 'nearest' });
+    formRef.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
+  }, [planning, filled]);
   const startChange = (m: live.Meeting) => { setChanging(m); fillIn(m, new Date(m.starts_at)); };
   // The same again a week on: a new one to propose, with last time's note left out.
   const startAgain = (m: live.Meeting, at: Date) => { setChanging(null); fillIn({ ...m, notes: null }, at); };
   const stopChange = () => {
     setChanging(null);
+    setPlanning(false);
     setTitle(''); setStartsAt(''); setLocation(''); setNotes('');
   };
   // What this person has cleared from their list on this device (lib/live/cleared-meetings.ts).
@@ -215,6 +229,10 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
   // deliver on somebody's behalf.
   const missed = all.filter((m) => m.status === 'proposed' && past(m));
 
+  // The one that comes next, drawn larger; and the one to repeat a week on.
+  const next = upcoming.find(stillOn);
+  const last = [...all].reverse().find((m) => stillOn(m) || m.status === 'done') ?? null;
+
   const record = useMemo(() => (rows ?? []).map((m) => ({
     id: m.id, title: m.title, startsAt: m.starts_at, mode: m.mode, status: m.status,
     byName: m.answer_name, at: m.answered_at, note: m.answer_note, notes: m.notes,
@@ -250,174 +268,6 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
         />
       )}
 
-      {/* grid-cols-1: ONE COLUMN AS WIDE AS THE CARD, and no wider. Without it
-          the column grew to the date box's natural width, about fifty pixels
-          more than a phone has, and the card cut off the right-hand side of
-          the form -- half the "In person" button, the end of every line.
-          Found on 26 September 2026 when the place box was added; it was
-          there before it. */}
-      <div ref={formRef} data-meeting-form={changing ? 'change' : 'new'}
-        className="mt-5 grid grid-cols-1 gap-3 rounded-2xl bg-slate-50 p-3 sm:p-4"
-        // A change is marked amber, so it is not mistaken for a new appointment.
-        style={changing ? { background: '#fffbeb', boxShadow: '0 0 0 1px #fde68a' } : undefined}>
-        <p className="text-sm font-bold text-navy">
-          {changing ? `Changing: ${changing.title || 'A time together'}, ${when(changing.starts_at)}` : 'Plan an appointment'}
-        </p>
-        {changing && (
-          <p className="text-sm text-gray-700">
-            Change what you need, then send it. They are asked to confirm the new time, and the old one is
-            called off with a note saying it moved.
-          </p>
-        )}
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="What is it about?"
-          aria-label="What the appointment is about"
-          className="tap w-full rounded-xl bg-white px-4 text-base ring-1 ring-navy/10 outline-none focus:ring-2 focus:ring-teal-600"
-        />
-        <input
-          type="datetime-local"
-          value={startsAt}
-          onChange={(e) => setStartsAt(e.target.value)}
-          aria-label="When"
-          className="tap w-full rounded-xl bg-white px-4 text-base ring-1 ring-navy/10 outline-none focus:ring-2 focus:ring-teal-600"
-        />
-
-        {/* TWO BUTTONS, NOT A DROPDOWN, and that is the whole reason the
-            location field went unnoticed. A <select> defaulted to Online and
-            said "Online (call)" whether or not anybody had looked at it, so the
-            place field, which only exists for the other choice, was never
-            reached. Two buttons show both choices at once, and pressing one is
-            one tap rather than open-scroll-choose. */}
-        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Online or in person">
-          {/* "Online" rather than "Online call": the longer words wrapped onto
-              two lines of a phone-sized button. */}
-          {([['online', '💻 Online'], ['in_person', '📍 In person']] as const).map(([m, label]) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => { setMode(m); setLocation(''); }}
-              aria-pressed={mode === m}
-              className={`tap-sm rounded-xl px-3 py-2.5 text-sm font-bold ${
-                mode === m
-                  ? 'bg-navy text-white'
-                  : 'bg-gray-100 text-navy hover:bg-gray-200'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {/* AN IN-PERSON MEETING WITHOUT A PLACE IS NOT A MEETING.
-            This used to be optional, so it was possible to propose meeting
-            somebody in person and send them a time and no location. The other
-            person then has to ask where, which is the one thing arranging it on
-            a shared card was supposed to save them. The Propose button stays
-            disabled until this is filled in.
-
-            The example is a real address shape on purpose: "Church hall" alone
-            maps to every church hall in the country. */}
-        {mode === 'in_person' && (
-          <div>
-            <UsedBefore list={before} value={location} onPick={setLocation} />
-            {/* TYPE, SEE, TAP. Suggestions arrive as you type, each with its
-                street and barangay, and tapping one pins that exact place.
-                Typing an address by hand, or pasting a map link, still works:
-                a suggestion is an offer, not a gate. */}
-            <PlaceSearch
-              value={location}
-              onChange={setLocation}
-              search={searchPlaces}
-              history={history}
-              source="openstreetmap"
-              hint={<>Type a place and its town, like &ldquo;Jollibee Imus&rdquo;, then tap the right one.</>}
-            />
-          </div>
-        )}
-
-        {/* THE JOINING LINK, which an online meeting had no way to carry.
-            The app arranged the time and then left the two of them to send the
-            Zoom link to each other in a message, which is the errand a shared
-            card was supposed to remove, and the one thing somebody is looking
-            for in the sixty seconds before a call starts.
-
-            Optional on purpose. "I will ring you at seven" is a real answer to
-            where, and it is kept and shown as written rather than refused. */}
-        {mode === 'online' && (
-          <div>
-            <UsedBefore list={before} value={location} onPick={setLocation} />
-            <input
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              list="appointment-history"
-              inputMode="url"
-              placeholder="https://zoom.us/j/1234567890"
-              aria-label="Link to join the call"
-              className="tap w-full rounded-xl bg-white px-4 text-base ring-1 ring-navy/10 outline-none focus:ring-2 focus:ring-teal-600"
-            />
-            <p className="mt-1 text-xs text-gray-500">
-              {location.trim() && !joinUrl('online', location)
-                ? 'That is not a link, so it will be shown as written rather than as a button. Paste a link starting with https:// to make it one tap.'
-                : `Paste the Zoom, Meet, Teams or Messenger link. It becomes a Join button for both of you. Leave it empty if you are ringing each other.`}
-            </p>
-          </div>
-        )}
-        {/* ONE LIST, because only one of the two inputs above is ever on the
-            screen, and `history` already follows the mode. */}
-        {history.length > 0 && (
-          <datalist id="appointment-history">
-            {history.map((v) => <option key={v} value={v} />)}
-          </datalist>
-        )}
-
-        {/* OPTIONAL, AND ASKED FOR ANYWAY. The rule the library's add form
-            already states: making it required would stop somebody arranging a
-            time they are in a hurry about, and a time with no note still beats
-            no time. The placeholder teaches by showing the shape of a useful
-            answer rather than describing one. */}
-        <label className="sr-only" htmlFor="meeting-notes">
-          Anything to bring or know beforehand
-        </label>
-        <textarea
-          id="meeting-notes"
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          rows={2}
-          /* The column's own limit, so a long note is stopped by the box rather
-             than by an error after the button. */
-          maxLength={2000}
-          placeholder="Anything to bring or know first? (optional)"
-          className="tap w-full rounded-xl bg-white px-4 py-2 text-base ring-1 ring-navy/10 outline-none focus:ring-2 focus:ring-teal-600"
-        />
-        <div>
-          <Button
-            variant="gold"
-            disabled={busy || !startsAt || (mode === 'in_person' && !location.trim())}
-            onClick={() => act(async () => {
-              const at = new Date(startsAt).toISOString();
-              await live.scheduleMeeting(pairingId, {
-                title, startsAt: at, mode, location, notes,
-              });
-              // The new one first: if calling the old one off then fails, both
-              // are on the list and nothing is lost.
-              if (changing) await callOff(changing.id, `Moved to ${when(at)}.`);
-              setChanging(null);
-              setTitle(''); setStartsAt(''); setLocation(''); setNotes('');
-            })}
-          >
-            {busy ? 'Saving…' : changing ? 'Send the change' : 'Propose this time'}
-          </Button>
-          {changing && (
-            <button type="button" onClick={stopChange} disabled={busy}
-              className="tap-sm ml-3 px-2 text-sm font-semibold text-gray-600 underline">
-              Keep it as it was
-            </button>
-          )}
-        </div>
-      </div>
-
       {/* ONE ROW PER MEETING, in the same shape as My lessons and Shared with
           you: what it is on the left, the one thing to do on the right. The
           previous version stacked four separate controls under every meeting
@@ -441,7 +291,11 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
           const shown = hasLink(m.location) ? wordsBesideLink(m.location) : (m.location ?? '');
           const mine = m.created_by === me;
           return (
-            <div key={m.id} className="rounded-2xl bg-slate-50 p-4 ring-1 ring-navy/5">
+            <div key={m.id} data-meeting-next={m === next || undefined}
+              className={`rounded-2xl bg-slate-50 p-4 ${m === next ? 'ring-2 ring-teal-700' : 'ring-1 ring-navy/5'}`}>
+              {m === next && (
+                <p className="mb-1 text-xl font-extrabold leading-snug text-navy">{dayWords(m.starts_at)}</p>
+              )}
               <div className="flex flex-wrap items-center gap-3">
                 {/* AT LEAST 14rem FOR THE DETAILS, so on a phone the button
                     wraps under them instead of squeezing the title, the time
@@ -449,7 +303,7 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
                 <div className="min-w-[14rem] flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-bold text-navy">{m.title || 'A time together'}</p>
-                    {soon(m.starts_at) && (
+                    {m !== next && soon(m.starts_at) && (
                       <span className="rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-navy">
                         Soon
                       </span>
@@ -712,6 +566,182 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
         })}
         </div>
 
+      {/* grid-cols-1: ONE COLUMN AS WIDE AS THE CARD, and no wider. Without it
+          the column grew to the date box's natural width, about fifty pixels
+          more than a phone has, and the card cut off the right-hand side of
+          the form -- half the "In person" button, the end of every line.
+          Found on 26 September 2026 when the place box was added; it was
+          there before it. */}
+        {/* PLANNING ONE COMES AFTER THE ONES THERE ARE, and opens when asked
+            for: until 24 December 2026 an empty form of five boxes stood
+            between somebody and the appointment they had come to look up. */}
+        {!planning ? (
+          <PlanTime
+            again={last && weekOn(last.starts_at)}
+            onPlan={() => setPlanning(true)}
+            onAgain={() => { if (last) startAgain(last, weekOn(last.starts_at)); }}
+          />
+        ) : (
+      <div ref={formRef} data-meeting-form={changing ? 'change' : 'new'}
+        className="mt-5 grid grid-cols-1 gap-3 rounded-2xl bg-slate-50 p-3 sm:p-4"
+        // A change is marked amber, so it is not mistaken for a new appointment.
+        style={changing ? { background: '#fffbeb', boxShadow: '0 0 0 1px #fde68a' } : undefined}>
+        <p className="text-sm font-bold text-navy">
+          {changing ? `Changing: ${changing.title || 'A time together'}, ${when(changing.starts_at)}` : 'Plan an appointment'}
+        </p>
+        {changing && (
+          <p className="text-sm text-gray-700">
+            Change what you need, then send it. They are asked to confirm the new time, and the old one is
+            called off with a note saying it moved.
+          </p>
+        )}
+        <label className="block text-sm font-semibold text-navy">What is it about?
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Bible study, prayer, a visit"
+          className="tap mt-1 w-full font-normal rounded-xl bg-white px-4 text-base ring-1 ring-navy/10 outline-none focus:ring-2 focus:ring-teal-600"
+        /></label>
+        <label className="block text-sm font-semibold text-navy">When
+        <input
+          type="datetime-local"
+          value={startsAt}
+          onChange={(e) => setStartsAt(e.target.value)}
+          className="tap mt-1 w-full rounded-xl bg-white px-4 text-base font-normal ring-1 ring-navy/10 outline-none focus:ring-2 focus:ring-teal-600"
+        /></label>
+
+        {/* TWO BUTTONS, NOT A DROPDOWN, and that is the whole reason the
+            location field went unnoticed. A <select> defaulted to Online and
+            said "Online (call)" whether or not anybody had looked at it, so the
+            place field, which only exists for the other choice, was never
+            reached. Two buttons show both choices at once, and pressing one is
+            one tap rather than open-scroll-choose. */}
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Online or in person">
+          {/* "Online" rather than "Online call": the longer words wrapped onto
+              two lines of a phone-sized button. */}
+          {([['online', '💻 Online'], ['in_person', '📍 In person']] as const).map(([m, label]) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => { setMode(m); setLocation(''); }}
+              aria-pressed={mode === m}
+              className={`tap-sm rounded-xl px-3 py-2.5 text-sm font-bold ${
+                mode === m
+                  ? 'bg-navy text-white'
+                  : 'bg-gray-100 text-navy hover:bg-gray-200'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* AN IN-PERSON MEETING WITHOUT A PLACE IS NOT A MEETING.
+            This used to be optional, so it was possible to propose meeting
+            somebody in person and send them a time and no location. The other
+            person then has to ask where, which is the one thing arranging it on
+            a shared card was supposed to save them. The Propose button stays
+            disabled until this is filled in.
+
+            The example is a real address shape on purpose: "Church hall" alone
+            maps to every church hall in the country. */}
+        {mode === 'in_person' && (
+          <div>
+            <UsedBefore list={used.list} value={location} onPick={setLocation} onForget={used.forget} />
+            {/* TYPE, SEE, TAP. Suggestions arrive as you type, each with its
+                street and barangay, and tapping one pins that exact place.
+                Typing an address by hand, or pasting a map link, still works:
+                a suggestion is an offer, not a gate. */}
+            <PlaceSearch
+              value={location}
+              onChange={setLocation}
+              search={searchPlaces}
+              history={history}
+              source="openstreetmap"
+              hint={<>Type a place and its town, like &ldquo;Jollibee Imus&rdquo;, then tap the right one.</>}
+            />
+          </div>
+        )}
+
+        {/* THE JOINING LINK, which an online meeting had no way to carry.
+            The app arranged the time and then left the two of them to send the
+            Zoom link to each other in a message, which is the errand a shared
+            card was supposed to remove, and the one thing somebody is looking
+            for in the sixty seconds before a call starts.
+
+            Optional on purpose. "I will ring you at seven" is a real answer to
+            where, and it is kept and shown as written rather than refused. */}
+        {mode === 'online' && (
+          <div>
+            <UsedBefore list={used.list} value={location} onPick={setLocation} onForget={used.forget} />
+            <label className="block text-sm font-semibold text-navy">Link to join the call (optional)
+            <input
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              list="appointment-history"
+              inputMode="url"
+              placeholder="https://zoom.us/j/1234567890"
+              className="tap mt-1 w-full rounded-xl bg-white px-4 text-base font-normal ring-1 ring-navy/10 outline-none focus:ring-2 focus:ring-teal-600"
+            /></label>
+            <p className="mt-1 text-xs text-gray-500">
+              {location.trim() && !joinUrl('online', location)
+                ? 'That is not a link, so it will be shown as written rather than as a button. Paste a link starting with https:// to make it one tap.'
+                : `Paste the Zoom, Meet, Teams or Messenger link. It becomes a Join button for both of you. Leave it empty if you are ringing each other.`}
+            </p>
+          </div>
+        )}
+        {/* ONE LIST, because only one of the two inputs above is ever on the
+            screen, and `history` already follows the mode. */}
+        {history.length > 0 && (
+          <datalist id="appointment-history">
+            {history.map((v) => <option key={v} value={v} />)}
+          </datalist>
+        )}
+
+        {/* OPTIONAL, AND ASKED FOR ANYWAY. The rule the library's add form
+            already states: making it required would stop somebody arranging a
+            time they are in a hurry about, and a time with no note still beats
+            no time. The placeholder teaches by showing the shape of a useful
+            answer rather than describing one. */}
+        <label className="-mb-2 text-sm font-semibold text-navy" htmlFor="meeting-notes">
+          Anything to bring or know first? (optional)
+        </label>
+        <textarea
+          id="meeting-notes"
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          rows={2}
+          /* The column's own limit, so a long note is stopped by the box rather
+             than by an error after the button. */
+          maxLength={2000}
+          placeholder="Bring your Bible and a pen"
+          className="tap w-full rounded-xl bg-white px-4 py-2 text-base ring-1 ring-navy/10 outline-none focus:ring-2 focus:ring-teal-600"
+        />
+        <div>
+          <Button
+            variant="gold"
+            disabled={busy || !startsAt || (mode === 'in_person' && !location.trim())}
+            onClick={() => act(async () => {
+              const at = new Date(startsAt).toISOString();
+              await live.scheduleMeeting(pairingId, {
+                title, startsAt: at, mode, location, notes,
+              });
+              // The new one first: if calling the old one off then fails, both
+              // are on the list and nothing is lost.
+              if (changing) await callOff(changing.id, `Moved to ${when(at)}.`);
+              stopChange();
+            })}
+          >
+            {busy ? 'Saving…' : changing ? 'Send the change' : 'Propose this time'}
+          </Button>
+          <button type="button" onClick={stopChange} disabled={busy}
+            className="tap-sm ml-3 px-2 text-sm font-semibold text-gray-600 underline">
+            {changing ? 'Keep it as it was' : 'Not now'}
+          </button>
+        </div>
+      </div>
+        )}
+
         {/* ---------------------------------------------------------------
             A TIME THAT PASSED WITHOUT AN ANSWER
             ---------------------------------------------------------------
@@ -735,7 +765,7 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
                     {when(m.starts_at)} · nobody answered before it came round
                   </p>
                   <p className="mt-1 text-sm text-gray-600">
-                    Suggest another time above, or tidy this away.
+                    Suggest another time, or tidy this away.
                   </p>
                   <button
                     type="button"

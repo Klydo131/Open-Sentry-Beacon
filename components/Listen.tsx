@@ -90,7 +90,7 @@ export function Listen({ title, body }: { title: string; body: string }) {
   if (!here) return null;
   const pill = 'tap-sm rounded-full px-4 text-sm font-semibold ring-1 ring-black/10 bg-white text-navy';
   return (
-    <div data-listen={state} className="mt-2 w-full">
+    <div data-listen={state} className={state === 'still' && !trouble ? 'inline-block' : 'w-full'}>
       <div className="flex flex-wrap items-center gap-2">
         {state === 'speaking'
           ? <button type="button" className={pill} onClick={pause}>Pause</button>

@@ -351,14 +351,11 @@ function Dashboard() {
                     </div>
                   </Link>
                   <div className="flex justify-end px-4 pb-3">
-                    {/* THE SHARED DANGER BUTTON, not a hand-rolled red one.
-                        This was a raw <button> with red classes and small
-                        padding, and it still rendered at 56px — every button
-                        in the app has a 56px floor in globals.css, so padding
-                        cannot make one smaller. It was the full height of an
-                        ordinary control while looking like it was not. */}
-                    <Button
-                      variant="danger"
+                    {/* A quiet link, not a red button on every card: it is the
+                        rarest thing done here, and it asks before it does it. */}
+                    <button
+                      type="button"
+                      className="tap-sm px-2 text-sm font-semibold text-red-700 underline underline-offset-2"
                       onClick={() => {
                         if (
                           confirm(
@@ -369,7 +366,7 @@ function Dashboard() {
                       }}
                     >
                       Remove Explorer
-                    </Button>
+                    </button>
                   </div>
                 </Card>
               );

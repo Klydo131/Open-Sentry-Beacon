@@ -10,6 +10,7 @@ import { SourceCard } from '@/components/SourceCard';
 import { LiveAppShell } from '@/components/LiveAppShell';
 import { LiveSettingsPage } from '@/components/LiveAccountPages';
 import { useIsLive } from '@/lib/tutorial';
+import { DemoLastOnline } from '@/components/DemoLastOnline';
 import { Card, Button } from '@/components/ui';
 import { useLocale } from '@/lib/i18n';
 import { ReadingSettings } from '@/components/ReadingSettings';
@@ -646,6 +647,8 @@ function Body() {
           product drifted because nothing compared them. Now both pages draw
           this, and tests/the-live-app-offers-what-the-tutorial-offers.mjs fails
           the build if either grows a folder the other lacks. */}
+      {room === 'general' && (currentUser?.role === 'dm' || currentUser?.role === 'ds') && <DemoLastOnline />}
+
       {room === 'general' && <ReadingSettings />}
     </div>
   );

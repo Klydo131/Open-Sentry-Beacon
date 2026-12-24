@@ -94,10 +94,27 @@ Refused in the same change: **GIF and sticker services.** A search sent to one
 tells another company what somebody was looking for and when, and what comes
 back is not chosen with children in mind.
 
+## Typing and last online (24 December 2026)
+
+Refused at first, because nobody should feel watched. Added since, in a form
+that keeps to that:
+
+- **The two people only.** No leader, list, count or reminder reads it. The
+  table has no read rule; one function answers about the person across from you.
+- **Both or neither.** Hiding yours hides theirs.
+- **The latest time only**, written over, rounded to five minutes, and deleted
+  when it is switched off. There is no history of when anybody was here.
+- **Off until chosen** for anybody not known to be an adult.
+- **"Seen" stays as it was**: once, under your own latest message.
+
+Seeing that somebody is writing gives a stronger sense that they are there
+([a study of live typing, 2023](https://jeffhuang.com/papers/LiveTyping_CHI23.pdf)).
+Receipts can make people anxious
+([Hoyle and others, 2017](https://www.cs.oberlin.edu/~rhoyle/papers/hoyle-chi17.pdf)),
+which is why there is a switch.
+
 ## What was refused, and why
 
-- **Typing indicators and online status.** A product rule: nobody should feel
-  watched, or watched for a reply.
 - **Link previews.** Fetching a link to preview it tells that site who is
   talking and when.
 - **Visible edit history.** Earlier wording is kept for safeguarding, where

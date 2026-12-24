@@ -29,6 +29,7 @@
 // there is one -- see `close` below.
 // ---------------------------------------------------------------------------
 
+import { whereaboutsLine, type Whereabouts } from '@/lib/talk/whereabouts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/ui';
 import { ChatGlyph, ChevronLeftGlyph, CloseGlyph, FlagGlyph, PhoneGlyph, VideoGlyph } from '@/components/Glyph';
@@ -266,6 +267,7 @@ export function TalkHeader({
   onCall,
   onFull,
   onClose,
+  them,
 }: {
   title: string;
   /** The person's name, for their initial. Absent on the list. */
@@ -283,7 +285,10 @@ export function TalkHeader({
   /** "Open full", on a desktop only, where a page is bigger than the panel. */
   onFull?: () => void;
   onClose?: () => void;
+  /** Whether they are typing, here, or when they last were (lib/talk/whereabouts.ts). */
+  them?: Whereabouts | null;
 }) {
+  const line = reporting ? '' : whereaboutsLine(them);
   return (
     <div className={`talk-head relative flex items-center ${onCall ? 'gap-1' : 'gap-1.5'} border-b border-black/5 bg-white px-2 py-2 sm:px-3`}>
       {onBack && (
@@ -301,9 +306,20 @@ export function TalkHeader({
       {avatarName && !onCall && <Avatar name={avatarName} size={34} />}
       {/* Two lines before it is ever cut: how wide a name is depends on the
           phone's own font, so no single-line width can be relied on. */}
-      <p className="line-clamp-2 min-w-0 flex-1 break-words px-1 text-base font-extrabold leading-tight text-navy" data-talk-title>
-        {title}
-      </p>
+      <div className="min-w-0 flex-1 px-1 leading-tight">
+        <p className="line-clamp-2 break-words text-base font-extrabold leading-tight text-navy" data-talk-title>
+          {title}
+        </p>
+        {line && (
+          /* NOT READ OUT AS IT CHANGES: a screen reader saying "typing" every
+             few seconds would talk over the message being read. */
+          <p className="talk-line mt-0.5 text-sm font-medium text-gray-600" data-talk-line={them?.typing ? 'typing' : them?.online ? 'online' : 'seen'}>
+            {them?.online && !them.typing && <span className="talk-dot" aria-hidden />}
+            {line}
+            {them?.typing && <span className="talk-dots" aria-hidden><i /><i /><i /></span>}
+          </p>
+        )}
+      </div>
       {onCall && !reporting && <CallChoice title={title} onCall={onCall} />}
       {onReport && (
         <button

@@ -32,6 +32,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import * as live from '@/lib/live/data';
 import { Button, Card } from '@/components/ui';
+import { AnsweredLine, AnsweredPrayers, GodAnswered } from '@/components/AnsweredPrayer';
+import { useLiveSession } from '@/lib/live/session';
 import { ReportDialog } from '@/components/ReportDialog';
 import { BeaconSpinner } from '@/components/BeaconLoader';
 import { humanError } from '@/lib/live/errors';
@@ -81,7 +83,12 @@ function PrayingFor({
   onError: (msg: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
-  if (request.status === 'praying' || request.status === 'answered') {
+  if (request.status === 'answered') {
+    return (
+      <p className="text-sm font-semibold text-green-800">🙌 {firstName(askerName)} says God answered this</p>
+    );
+  }
+  if (request.status === 'praying') {
     return (
       <p className="text-sm font-semibold text-teal-800">
         🙏 You told {firstName(askerName)} you are praying
@@ -159,14 +166,17 @@ function ReportPrayer({
 // ---------------------------------------------------------------------------
 // The Explorer's own corner.
 // ---------------------------------------------------------------------------
-export function LiveAskForPrayer({ guide }: {
+export function LiveAskForPrayer({ guide, pairingId }: {
   /**
    * The Guide walking with them, for the name on what that Guide asks. A
    * request from anybody else (a second Guide, which the data allows and no
    * church has yet) still shows, as "Your Guide".
    */
   guide?: { id: string; name: string } | null;
+  pairingId?: string;
 } = {}) {
+  const { profile } = useLiveSession();
+  const [asking, setAsking] = useState(false);
   const [rows, setRows] = useState<live.PrayerRequestRow[] | null>(null);
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
@@ -196,10 +206,74 @@ export function LiveAskForPrayer({ guide }: {
     try {
       await live.addPrayerRequest(body, false);
       setBody('');
+      setAsking(false);
       await load();
     } catch (cause) { setError(message(cause)); }
     finally { setBusy(false); }
   };
+
+  const setStatus = async (id: string, status: live.PrayerStatus) => {
+    setError('');
+    try { await live.setPrayerStatus(id, status); await load(); }
+    catch (cause) { setError(message(cause)); }
+  };
+  const waiting = mine?.filter((r) => r.status !== 'answered') ?? [];
+  const answered = mine?.filter((r) => r.status === 'answered') ?? [];
+  const empty = !mine?.length;
+
+  const row = (r: live.PrayerRequestRow) => (
+          <div key={r.id} className="rounded-2xl bg-slate-50 p-4 ring-1 ring-navy/5">
+            <div className="flex items-start gap-2">
+              <p className="flex-1 text-sm text-gray-700">{r.body}</p>
+              {r.status !== 'answered' && <Chip status={r.status} />}
+            </div>
+
+            {/* THE WHOLE REASON THE OTHER HALF EXISTS.
+                Asking for prayer is the most exposed thing anybody does in this
+                app, and the answer to it used to be nothing at all: the words
+                sat there exactly as they were written, however carefully the
+                Guide had read them. A chip saying "Praying" is a status; this
+                is a person. It says who, and it says when, because  is worth knowing the date of. */}
+            {r.status === 'praying' && (
+              <p className="mt-2 rounded-xl bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-900 ring-1 ring-teal-700/10">
+                🙏 Your Guide is praying for this
+                {r.praying_at && (
+                  <span className="font-normal text-teal-800">
+                    {' · '}
+                    {new Date(r.praying_at).toLocaleDateString([], {
+                      day: 'numeric', month: 'short',
+                    })}
+                  </span>
+                )}
+              </p>
+            )}
+
+            {r.status === 'answered' && (
+              <AnsweredLine
+                body={r.body}
+                who={guide ? firstName(guide.name) : undefined}
+                pairingId={pairingId}
+                me={profile?.id}
+                onUndo={() => void setStatus(r.id, r.praying_at ? 'praying' : 'open')}
+              />
+            )}
+
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              {r.status !== 'answered' && <GodAnswered onAnswered={() => setStatus(r.id, 'answered')} />}
+              <span className="flex-1" />
+              <button
+                onClick={async () => {
+                  setError('');
+                  try { await live.deletePrayerRequest(r.id); await load(); }
+                  catch (cause) { setError(message(cause)); }
+                }}
+                className="text-xs font-semibold text-gray-500 underline"
+              >
+                Withdraw
+              </button>
+            </div>
+          </div>
+  );
 
   return (
     <Card className="overflow-hidden p-0">
@@ -249,14 +323,20 @@ export function LiveAskForPrayer({ guide }: {
           box should sound like the question a person would actually be asked.
           The label matches the placeholder, so a screen reader hears the same
           question a sighted person reads rather than nothing at all. */}
+      {/* Open when there is nothing else here; behind one button once there is,
+          so what somebody already asked is on the first screen. */}
+      {!empty && !asking ? (
+        <Button onClick={() => setAsking(true)}>Ask for prayer</Button>
+      ) : (
+      <div data-ask-for-prayer>
+      <label className="block text-base font-bold text-navy">What would you like to pray for?
       <textarea
+        autoFocus={asking}
         value={body}
         onChange={(e) => setBody(e.target.value)}
         rows={3}
-        placeholder="What would you like to pray for?"
-        aria-label="What would you like to pray for?"
-        className="mt-4 w-full rounded-2xl bg-slate-50 px-4 py-3 text-base text-navy ring-1 ring-emerald-700/15 outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-emerald-500"
-      />
+        className="mt-2 w-full font-normal rounded-2xl bg-slate-50 px-4 py-3 text-base text-navy ring-1 ring-emerald-700/15 outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-emerald-500"
+      /></label>
       {/* THE CHOICE TO BROADCAST IS GONE, and the request now goes to one
           person: the Guide walking with them.
 
@@ -266,57 +346,24 @@ export function LiveAskForPrayer({ guide }: {
           be shown. Somebody exploring faith should be able to ask for prayer
           without weighing that up first. */}
       <div className="mt-3">
-        <Button onClick={submit} disabled={!body.trim() || busy}>Ask</Button>
+        <Button onClick={submit} disabled={!body.trim() || busy}>Ask for prayer</Button>
+        {!empty && (
+          <button type="button" onClick={() => setAsking(false)} className="tap-sm ml-3 px-2 text-sm font-semibold text-gray-600 underline">
+            Not now
+          </button>
+        )}
       </div>
+      </div>
+      )}
 
       <div className="mt-4 space-y-2">
         {mine === null && <BeaconSpinner inline label="Loading" className="mt-2" />}
         {mine?.length === 0 && !error && (
           <p className="text-sm text-gray-500">Nothing yet. You can ask for anything.</p>
         )}
-        {mine?.map((r) => (
-          <div key={r.id} className="rounded-2xl bg-slate-50 p-4 ring-1 ring-navy/5">
-            <div className="flex items-start gap-2">
-              <p className="flex-1 text-sm text-gray-700">{r.body}</p>
-              <Chip status={r.status} />
-            </div>
-
-            {/* THE WHOLE REASON THE OTHER HALF EXISTS.
-                Asking for prayer is the most exposed thing anybody does in this
-                app, and the answer to it used to be nothing at all: the words
-                sat there exactly as they were written, however carefully the
-                Guide had read them. A chip saying "Praying" is a status; this
-                is a person. It says who, and it says when, because  is worth knowing the date of. */}
-            {r.status === 'praying' && (
-              <p className="mt-2 rounded-xl bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-900 ring-1 ring-teal-700/10">
-                🙏 Your Guide is praying for this
-                {r.praying_at && (
-                  <span className="font-normal text-teal-800">
-                    {' · '}
-                    {new Date(r.praying_at).toLocaleDateString([], {
-                      day: 'numeric', month: 'short',
-                    })}
-                  </span>
-                )}
-              </p>
-            )}
-
-            <div className="mt-2 flex items-center gap-3">
-              <span className="flex-1" />
-              <button
-                onClick={async () => {
-                  setError('');
-                  try { await live.deletePrayerRequest(r.id); await load(); }
-                  catch (cause) { setError(message(cause)); }
-                }}
-                className="text-xs font-semibold text-gray-500 underline"
-              >
-                Withdraw
-              </button>
-            </div>
-          </div>
-        ))}
+        {waiting.map(row)}
       </div>
+      <AnsweredPrayers count={answered.length}>{answered.map(row)}</AnsweredPrayers>
       </div>
     </Card>
   );
@@ -468,9 +515,16 @@ export function LivePrayerForGuide({
                       {r.praying_at && <span className="font-normal"> · {shortDate(r.praying_at)}</span>}
                     </p>
                   ) : r.status === 'answered' ? (
-                    <p className="text-sm font-semibold text-green-800">Answered</p>
+                    <p className="text-sm font-semibold text-green-800">🙌 God answered this</p>
                   ) : (
                     <p className="text-sm text-gray-500">Sent</p>
+                  )}
+                  {r.status !== 'answered' && (
+                    <GodAnswered onAnswered={async () => {
+                      setError('');
+                      try { await live.setPrayerStatus(r.id, 'answered'); await load(); }
+                      catch (cause) { setError(message(cause)); }
+                    }} />
                   )}
                   <button
                     type="button"

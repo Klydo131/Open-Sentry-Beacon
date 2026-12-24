@@ -1,6 +1,6 @@
 # Appendix D. Every browser walk
 
-115 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
+116 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
 
 #### `a-book-opens-in-the-library.js`
 
@@ -853,6 +853,12 @@ What can this browser actually put in IndexedDB?
 WHY THIS EXISTS. Attachments fail on WebKit and pass on Chromium, and two attempts to fix it by reasoning failed: reading the File into an ArrayBuffer broke Chromium, and holding the bytes across the write did nothing. Both were guesses dressed as diagnoses, seventeen minutes of CI apart.
 
 So this stops guessing. It runs a battery of storage attempts against the real IndexedDB in the real browser and prints which ones survive, with the actual error for the ones that do not. The app is not involved: this is the platform being asked a direct question.
+
+#### `what-comes-next.js`
+
+What comes next is what each room opens on, and a conversation says whether the other person is there. The sample church, every shape of device, every look.
+
+npm run build && node scripts/run-next.mjs start -p 4417 node tests/e2e/what-comes-next.js 4417 [folder for pictures]
 
 #### `whose-words-are-whose.js`
 

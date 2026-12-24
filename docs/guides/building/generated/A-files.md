@@ -320,6 +320,12 @@ The cause is that `absolute right-0 w-80` aligns the panel's right edge to the B
 
 Turning the phone sideways made it look fixed. It was not fixed; there was simply room. That is why the report was (a bug report).
 
+#### `components/AnsweredPrayer.tsx`
+
+"God answered this", said by the person who asked, and by nobody else.
+
+It is offered, never asked about: a card that asked "has God answered?" would put that question to somebody still waiting. Nobody is told by pressing it. Telling the person who prayed is a second press, which puts words in the message box for them to finish and send. The live app and the tutorial both draw this.
+
 #### `components/AppSearch.tsx`
 
 The search box in the header: find a room, a setting, a look or a help answer by any word in it (lib/app-search.ts). On a phone it is a magnifier that opens a box across the header; wider, the box is always there.
@@ -437,6 +443,10 @@ The tutorial's analytics, and the two views under it.
 WHY THIS FILE EXISTS. All of this lived inside app/admin/page.tsx, which was fine while the Admin tab was the only place that showed it. The Office room shows the same screen, and a page file in the App Router may not export anything but the page, so the choice was to duplicate it or to move it. A second copy of an analytics screen is two screens that disagree the first time one of them is changed.
 
 Nothing here is altered from what the Admin tab already rendered. It is the same code in a file both callers can import.
+
+#### `components/DemoLastOnline.tsx`
+
+"Typing" and "Last online" in the tutorial: sample answers about sample people, and the same switch. Nothing is asked of anybody and nothing is sent.
 
 #### `components/DemoRibbon.tsx`
 
@@ -637,6 +647,10 @@ Sniffing the user agent gets the common browsers right and everything else wrong
 THE LANGUAGE, BEFORE ANYBODY HAS SIGNED IN.
 
 Settings, General, Language has offered sixteen languages for a long time, and it is behind the sign-in. Somebody who reads Cebuano or Arabic first met the app as an English front door and an English sign-in form, which are the two screens they most need to understand. So the same choice sits on both, small, in the corner where a phone puts it. It writes the same setting as Settings does (lib/i18n.tsx), so the app keeps the language after sign-in.
+
+#### `components/LastOnline.tsx`
+
+The switch for "typing" and "Last online", and the one time it is asked. The live app and the tutorial both draw these; what a press does is theirs.
 
 #### `components/LessonSeriesLibrary.tsx`
 
@@ -1022,6 +1036,10 @@ WHAT IT ADDS TO THE FOLDERS THAT WERE THERE (components/Folders.tsx). A folder w
 
 A folder is still a name on a plan (lib/folders.ts): New folder… asks for a name and moves the plan into it, and a folder with nothing left in it goes.
 
+#### `components/PlanTime.tsx`
+
+The way into planning an appointment, kept behind one button so the next one is what the card opens on. The live app and the tutorial both draw it.
+
 #### `components/PlayerBar.tsx`
 
 The player, in two sizes.
@@ -1268,7 +1286,7 @@ The server always sends <html data-ui-theme="classic">, so Classic is there from
 
 #### `components/UsedBefore.tsx`
 
-Rooms and places these two have used before (lib/used-before.ts).
+Rooms and places these two have used before (lib/used-before.ts), as a history: folded until asked for, and theirs to keep or delete from.
 
 #### `components/VersionWatch.tsx`
 
@@ -1388,6 +1406,10 @@ NO NAME, because tests/e2e/seeker-no-stage.js walks every screen an Explorer can
 
 NO "3 of 6", because the screen this sits on says "Your journey is a relationship, not a score" a few lines further up. A fraction is a score. It would also hand somebody the exact thing the missing label withholds.
 
+#### `components/live/LastOnlineSetting.tsx`
+
+The switch for "typing" and "Last online" in a live church's Settings.
+
 #### `components/live/LiveCalls.tsx`
 
 Where calls live: above the routes, beside the music player, so a call survives moving between pages. The host is fetched only for a signed-in member whose church has calls on; nobody else downloads it or opens a realtime channel for it. Once loaded it stays for the session, so a call is never cut off by a settings check; switching calls off stops new ones at the database at once.
@@ -1444,7 +1466,7 @@ Reported: (a bug report)
 
 Before this, an Explorer's conversation was a card on a page with a journey bar above it and a library below, and a Guide's was one tab of five inside one Explorer's page — so a Guide with five Explorers had five places to look and no way to see who was waiting.
 
-WHAT IT DELIBERATELY IS NOT. This is not a rebuild of anybody's messenger. The shapes a chat needs — a list that puts the waiting ones first, a thread, a count on the way in — are older than any of those products, and everything here is built out of this app's own pieces: the same `Conversation` the two pages already used, the same pairing rules, the same report control that must travel with a conversation wherever it goes. There is no presence, no typing indicator, no receipts beyond the one this app already had, and no channel that is not a pairing two people are already in.
+WHAT IT DELIBERATELY IS NOT. This is not a rebuild of anybody's messenger. The shapes a chat needs — a list that puts the waiting ones first, a thread, a count on the way in — are older than any of those products, and everything here is built out of this app's own pieces: the same `Conversation` the two pages already used, the same pairing rules, the same report control that must travel with a conversation wherever it goes. "Typing" and "Last online" are between the two people, and either may hide them. There are no receipts beyond the one this app already had, and no channel that is not a pairing two people are already in.
 
 #### `components/live/TwoStep.tsx`
 
@@ -1780,7 +1802,7 @@ WHERE THE BYTES COME FROM IS THE CALLER'S BUSINESS. The live half signs a short-
 
 The conversation, drawn by both halves of the app: the sample church (components/Chat.tsx) and the live app (components/live/shared.tsx) only fetch and save; everything shown is here.
 
-Bubbles group into runs; time and receipt sit inside the bubble; hold, right-click or ⋯ opens React/Reply/Copy/Edit/Delete; swipe right to reply; one to three emoji are drawn large. There is no typing indicator and no online status, and only one read receipt (see `lastMine`).
+Bubbles group into runs; time and receipt sit inside the bubble; hold, right-click or ⋯ opens React/Reply/Copy/Edit/Delete; swipe right to reply; one to three emoji are drawn large. Only one read receipt (see `lastMine`).
 
 #### `components/talk/Composer.tsx`
 
@@ -2086,6 +2108,12 @@ The same rules as the live table hold here because the same code builds what is 
 
 Folders for the Office's own documents, as plain functions: a folder is a name on an item, and these group by it. components/Folders.tsx draws them.
 
+#### `lib/forgotten-places.ts`
+
+Rooms and places somebody deleted from "Used before", on this device.
+
+The appointment they came from is kept: it is the other person's record too. What is written down here is a short code for the place, never the place, so deleting an address does not leave a copy of it behind. One used again in a later appointment comes back, as it would in any history.
+
 #### `lib/guide-commitments.ts`
 
 The Guide commitments: what a Guide promises before walking with anyone.
@@ -2272,6 +2300,14 @@ That was harmless while the kind was only a small icon. Then a filter was built 
 
 The fix is not a better dropdown. It is to stop asking somebody to classify something the address already says plainly. This reads the URL and offers the answer as the DEFAULT; the dropdown stays, and a deliberate choice still wins. See the add form for how "deliberate" is decided.
 
+#### `lib/live/last-online.ts`
+
+"typing", "Online" and "Last online", in a conversation.
+
+The database decides who may know (20261224120000_online_is_between_two_people): the other person in an active conversation, when both show theirs. One call says "I am here" and asks about them, so there is no second door to guard. It is asked for, not broadcast: a hidden or paused conversation goes quiet at the next question, and only the screen being looked at asks.
+
+A database without the update answers nothing, and nothing is shown.
+
 #### `lib/live/meeting-link.ts`
 
 The way in to a meeting, whichever kind it is.
@@ -2419,6 +2455,10 @@ Asked for on 3 October 2026.. The server cannot know what this device chose, bec
 So this runs first, as a script in <head> (components/LookBeforePaint.tsx): it reads the stored look and puts it on <html> before <body> exists, and a browser lays nothing out until <body> exists.
 
 WHY <head> AND NOT THE TOP OF <body>, where it was until 6 October 2026. A page can arrive in parts, as it does over a slow network, and the browser draws the part it has while it waits for the rest. Once <body> has begun, that first frame can come before a script further down has run, so a look set in <body> could be a frame late: Classic first, the chosen look after. tests/e2e/the-first-paint.js caught it on GitHub now and then, one look in about every other run; sending the page in two parts, cut after the first script in <body>, made it happen every time (20 of 20 first frames in Classic, the look a quarter of a second later). In <head> it was 0 of 20.
+
+#### `lib/meeting-day.ts`
+
+When the next appointment is, in the words somebody would use for it, and the same hour a week on.
 
 #### `lib/meeting-record.ts`
 
@@ -3311,6 +3351,10 @@ ASKED FOR ON 1 OCTOBER 2026, among the things people expect from a chat app: "Vo
 TAP TO START, THEN CANCEL OR SEND. Not hold-to-talk: holding a button down for a minute is hard on an older hand, and a slip of the thumb sends something half-said. Two clear buttons are slower by one tap and never send by accident.
 
 THE MICROPHONE IS ASKED FOR ON THE TAP, NEVER BEFORE, and released the moment recording stops or is cancelled, so the phone's "microphone in use" light goes off when it should. next.config.mjs allows the microphone for this site only (Permissions-Policy: microphone=(self)); camera and location stay off.
+
+#### `lib/talk/whereabouts.ts`
+
+The line under a name in a conversation: typing, Online, or when they were last here. Said the same way in the live app and the tutorial.
 
 #### `lib/talk-open.ts`
 

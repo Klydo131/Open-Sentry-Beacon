@@ -89,13 +89,34 @@ async function walk(browser, [name, width, height]) {
     await page.waitForTimeout(400);
 
     // The room they used before is one tap, and never offered as a place.
-    const used = page.locator('[data-used-before] button');
+    // Planning one, and what was used before, open when they are asked for.
+    await page.getByRole('button', { name: 'Plan a time' }).click();
+    const folded = page.locator('[data-used-before] [aria-expanded]');
+    ok(await folded.getAttribute('aria-expanded') === 'false', `${name}: what was used before is folded until asked for`);
+    await folded.click();
+    const used = page.locator('[data-used-pick]');
+    ok(await page.locator('[data-used-forget]').evaluateAll((all) => all.every((b) => { const r = b.getBoundingClientRect(); return r.height >= 43.5 && r.width >= 43.5; })), `${name}: each can be deleted, with a thumb`);
     await used.first().click();
     ok(/calls\.example\.org/.test(await page.getByLabel('Link to join the call').inputValue()), `${name}: the link used before is filled in with one tap`);
     ok(await used.evaluateAll((all) => all.every((b) => b.getBoundingClientRect().height >= 43.5)), `${name}: and big enough for a thumb`);
     await fits('the links used before'); await used.first().scrollIntoViewIfNeeded(); await shot('used');
     await page.getByRole('button', { name: /In person/ }).click();
     ok(!/example\.org/.test(await page.locator('[data-used-before]').innerText()), `${name}: in person offers places and not links`);
+
+    // DELETED IS DELETED: from the buttons and from the suggestions, and still after
+    // a reload; the appointments it came from stay.
+    await page.getByRole('button', { name: /Online$/ }).click();
+    const records = () => page.evaluate(() => Object.keys(localStorage).reduce((n, k) => { try { return n + (JSON.parse(localStorage.getItem(k))?.meetings?.length ?? 0); } catch { return n; } }, 0));
+    const had = await records();
+    const many = await used.count();
+    await page.locator('[data-used-forget]').first().click();
+    ok(await used.count() === many - 1, `${name}: one press deletes one`);
+    if (await page.locator('[data-used-forget-all]').count()) await page.locator('[data-used-forget-all]').click();
+    else if (many > 1) await page.locator('[data-used-forget]').first().click();
+    ok(await page.locator('[data-used-before]').count() === 0, `${name}: and all of them can go`);
+    ok(had > 0 && await records() === had, `${name}: and no appointment went with them`);
+    ok(!(await page.evaluate(() => localStorage.getItem('beacon-places-forgotten'))).includes('example'), `${name}: and what was deleted is not written down`);
+    await page.getByRole('button', { name: 'Not now' }).click();
 
     // The coming one is called off first: nothing is offered while one is arranged.
     for (let i = 0; i < 6 && await page.locator('[data-after-meeting="did-you-meet"]').count(); i += 1) await card.getByRole('button', { name: 'Yes, we met' }).click();

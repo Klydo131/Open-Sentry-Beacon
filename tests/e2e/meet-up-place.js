@@ -37,8 +37,10 @@ const ok = (c, m) => { if (!c) bad++; console.log(`${c ? 'OK ' : 'BAD'} ${m}`); 
   await page.waitForTimeout(1500);
   await openRoom(page, /My Guide/i);
 
+  await page.getByRole('button', { name: 'Plan a time' }).click();
   await page.getByRole('button', { name: /In person/ }).first().click();
   const box = page.getByRole('combobox', { name: 'Where you are meeting' });
+  await box.waitFor({ timeout: 8000 }).catch(() => {});
   ok(await box.count() === 1, 'an in-person meeting asks where, in a box that suggests places');
 
   await box.click();
@@ -69,7 +71,7 @@ const ok = (c, m) => { if (!c) bad++; console.log(`${c ? 'OK ' : 'BAD'} ${m}`); 
   await page.getByRole('option').filter({ hasText: 'Imus Cathedral' }).first().click();
 
   // Book it.
-  const title = page.getByPlaceholder(/What.s it about/i).first();
+  const title = page.getByLabel('What is it about?').first();
   await title.fill('Coffee and a first study');
   await page.locator('input[type="datetime-local"]').first().fill('2031-06-12T10:30');
   await page.getByRole('button', { name: 'Schedule' }).first().click();
@@ -83,6 +85,7 @@ const ok = (c, m) => { if (!c) bad++; console.log(`${c ? 'OK ' : 'BAD'} ${m}`); 
   ok(open === href, 'and its button opens the same spot that was checked');
 
   // The next time, the place they used comes first -- and only once.
+  await page.getByRole('button', { name: 'Plan a time' }).click();
   await page.getByRole('button', { name: /In person/ }).first().click();
   await box.click();
   await box.type('cathed', { delay: 60 });
