@@ -21,7 +21,7 @@ export function ConsentNotice() {
           <h1 className="mt-2 text-2xl font-extrabold">
             Welcome, {me.full_name.split(' ')[0]}
           </h1>
-          <p className="text-white/70">
+          <p className="text-white/90">
             Before you begin, here is how your information is cared for.
           </p>
         </div>

@@ -150,7 +150,7 @@ function Dashboard() {
         <h1 className="text-3xl font-extrabold text-navy">
           {greeting()}, {me.full_name.split(' ')[0]}
         </h1>
-        <p className="text-gray-500">
+        <p className="text-gray-600">
           You are walking with {rows.length}{' '}
           {rows.length === 1 ? 'person' : 'people'}.
         </p>

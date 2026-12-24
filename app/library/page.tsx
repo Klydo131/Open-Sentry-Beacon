@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button, Card, EmptyState } from '@/components/ui';
 import { SentryBeaconWordmark } from '@/components/SentryBeaconMark';
-import { NAVY, APP_SHORT_NAME } from '@/lib/brand';
+import { APP_SHORT_NAME } from '@/lib/brand';
 import { downloadBlob } from '@/lib/pdf';
 import { safeExternalUrl } from '@/lib/url';
 import { videoEmbed } from '@/lib/video';
@@ -499,28 +499,29 @@ export default function LibraryPage() {
         {/* PHONES AND PADS GET A TITLE, NOT A BANNER (6 October 2026.). The banner below filled a 390px phone's whole first
             screen with a welcome and two numbers before anything could be
             opened. Below 1280px, where the bar along the bottom is, this is
-            what shows; a computer keeps the banner exactly as it was. */}
+            what shows; a computer keeps the banner, in the colours of the look (Classic keeps its
+            own). */}
         <div className="xl:hidden" data-library-title>
           <h1 className="text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">My Files</h1>
           <p className="mt-1 text-sm text-gray-600">Church resources to read and share, and your own files kept on this device.</p>
         </div>
 
-        <section className="hidden gap-6 rounded-3xl xl:!mt-0 xl:grid bg-gradient-to-br from-navy via-[#173d77] to-[#056e81] p-6 text-white shadow-sm md:grid-cols-[1.3fr_0.7fr] md:p-8">
+        <section className="hidden gap-6 rounded-3xl xl:!mt-0 xl:grid bg-[linear-gradient(135deg,var(--look-header,#1e2a4a),var(--look-header,#173d77),color-mix(in_oklab,var(--look-header,#056e81),#056e81_30%))] p-6 text-white shadow-sm md:grid-cols-[1.3fr_0.7fr] md:p-8">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-teal-200">{APP_SHORT_NAME} Library</p>
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Learn, grow, and come back anytime.</h1>
-            <p className="mt-3 max-w-2xl text-base leading-relaxed text-white/80">
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-white">
               Trusted Bible, devotional, and church resources in one clear place. Save favorites on this device, share a resource, or build your own offline shelf below.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-3 self-end">
             <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
               <p className="text-2xl font-extrabold">{kit.length}</p>
-              <p className="mt-1 text-sm text-white/90">Published resources</p>
+              <p className="mt-1 text-sm text-white">Published resources</p>
             </div>
             <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
               <p className="text-2xl font-extrabold">{favoriteIds.length}</p>
-              <p className="mt-1 text-sm text-white/90">Saved favorites</p>
+              <p className="mt-1 text-sm text-white">Saved favorites</p>
             </div>
           </div>
         </section>

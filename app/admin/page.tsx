@@ -68,7 +68,7 @@ function AdminBody() {
   return (
     <div>
       <h1 className="mb-1 text-3xl font-extrabold text-navy">{t('admin')}</h1>
-      <p className="mb-5 text-gray-500">
+      <p className="mb-5 text-gray-600">
         Approve members, pair Guides with Explorers, and manage the library.
       </p>
 
