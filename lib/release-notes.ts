@@ -18,6 +18,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-24-related-verses',
+    date: '2026-12-24',
+    title: 'Related verses in the Study Room',
+    items: [
+      'Open the Bible beside your notes, tap a verse, and press Related verses. You see other places that speak of the same thing, with their words.',
+      'Tap one to read it in its chapter, then go back to where you began in one press.',
+      'Keep the whole Bible on your device and this works with no signal too.',
+    ],
+  },
+  {
     id: '2026-12-24-listen-to-a-lesson',
     date: '2026-12-24',
     title: 'Listen to a lesson',

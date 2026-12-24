@@ -3454,6 +3454,14 @@ THE WORDS ARE NOT TOUCHED. Both texts are in the public domain, and the World En
 
 One file a book: { n: name, c: [chapter, ...] }, a chapter being its verses in order, chapter[0] the words above verse 1 (a psalm's title). Inside a verse "\n" starts a new paragraph and "\t" a new line of poetry. `h`, where there is one, is the words above a later verse: { "119:9": "BETH" }.
 
+#### `scripts/build-related.mjs`
+
+Makes public/bible/related/ from OpenBible.info's cross references.
+
+node scripts/build-related.mjs <cross_references.txt>
+
+The file is a line for each pair: from verse, to verse (or verses), votes. Kept for a verse: the eight with the most votes, and none with fewer than two. A pair whose second half runs into another chapter is left out, because the app shows a place inside one chapter. docs/BIBLE-TEXTS.md says where the file comes from and what its licence asks; that a change was made is part of it.
+
 #### `scripts/check-links.mjs`
 
 Does every resource on the shelf still open?

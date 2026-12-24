@@ -203,10 +203,60 @@ export async function readAll(version: Version, step: (done: number) => void, st
       const b = BOOKS[next];
       next += 1;
       await readBook(version, b.code);
+      // Its related places go with it, so they are there with no signal too.
+      await relatedTo(b.code, 1, []).catch(() => { /* the book itself is what was asked for */ });
       done += 1;
       step(done);
     }
   }));
+}
+
+// ---- Verses that speak of the same thing ---------------------------------------
+
+/** The places related to each verse of a book, best first: { '3:16': 'ROM5:8 1JN4:9-10' }. */
+const heldRelated = new Map<string, Promise<Record<string, string>>>();
+const isPlaces = (o: unknown): o is Record<string, string> => Boolean(o) && typeof o === 'object' && !Array.isArray(o) && Object.values(o as object).every((v) => typeof v === 'string');
+
+async function fetchRelated(code: string): Promise<Record<string, string>> {
+  const url = `/bible/related/${code}.json`;
+  const shelf = hasCache() ? await caches.open(KEPT).catch(() => null) : null;
+  const kept = await shelf?.match(url).catch(() => undefined);
+  const old: unknown = await kept?.json().catch(() => null);
+  if (isPlaces(old)) return old;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('These are not on this device yet.');
+  const copy = res.clone();
+  const places: unknown = await res.json();
+  if (!isPlaces(places)) throw new Error('These did not arrive whole.');
+  await shelf?.put(url, copy).catch(() => { /* no room: they are still read */ });
+  return places;
+}
+
+export const RELATED_MAX = 12;
+
+/** Places related to the chosen verses: the best of each verse first, none twice, none of the chosen. */
+export async function relatedTo(code: string, chapter: number, verses: number[]): Promise<Required<Place>[]> {
+  let book = heldRelated.get(code);
+  if (!book) {
+    book = fetchRelated(code);
+    heldRelated.set(code, book);
+    book.catch(() => heldRelated.delete(code));
+  }
+  const all = await book;
+  const lists = verses.map((v) => (all[`${chapter}:${v}`] ?? '').split(' ').filter(Boolean));
+  const out: Required<Place>[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < Math.max(0, ...lists.map((l) => l.length)); i += 1) {
+    for (const list of lists) {
+      const m = list[i]?.match(/^([0-9A-Z]{3})(\d+):(\d+)(?:-(\d+))?$/);
+      if (!m || seen.has(m[0]) || out.length >= RELATED_MAX) continue;
+      seen.add(m[0]);
+      const place = { book: m[1], chapter: Number(m[2]), from: Number(m[3]), to: Number(m[4] ?? m[3]) };
+      const chosen = place.book === code && place.chapter === chapter && verses.some((v) => v >= place.from && v <= place.to);
+      if (!chosen) out.push(place);
+    }
+  }
+  return out;
 }
 
 export interface Found { book: string; chapter: number; verse: number; words: string }

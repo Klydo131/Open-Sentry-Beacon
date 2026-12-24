@@ -18,6 +18,10 @@ the part that goes wrong when nobody reads past the headline.
   browser's own speech. **Only voices marked as on the device are used**, because
   the others may send the words to a speech service. A copy must keep that rule. For the same
   reason it is not offered on Android, where a page cannot tell the two apart.
+- **Related verses** in the Study Room's Bible: about 2 MB of plain files in
+  `public/bible/related/`, fetched one book at a time and only when asked for.
+  The list is OpenBible.info's under CC BY 4.0: a copy must keep the credit
+  (`docs/BIBLE-TEXTS.md`).
 - The tab names the room (`components/RoomTitle.tsx`), and never a person.
 - **`/safety`** tells members in plain words how they are kept safe, and what the app
   cannot promise; `docs/SECURITY-FOR-LEADERS.md` is one page for a board. Change

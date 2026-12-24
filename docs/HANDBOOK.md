@@ -1022,7 +1022,7 @@ What somebody listens to while they read is nobody else's business, which is why
 
 ### The Bible beside the notes
 
-A **Bible** button on every page of the Study Room (22 December 2026; `components/study/StudyBible.tsx`, `lib/study/bible.ts`). Two translations in the public domain are plain files in `public/bible/`, so no Bible website is asked for anything. It sits beside the page on a computer and over its foot on a phone; a verse is added as a quote with its place, and **From memory** hides more of it at each step. Where the texts come from and what their owners ask: [BIBLE-TEXTS.md](BIBLE-TEXTS.md).
+A **Bible** button on every page of the Study Room (22 December 2026; `components/study/StudyBible.tsx`, `lib/study/bible.ts`). Two translations in the public domain are plain files in `public/bible/`, so no Bible website is asked for anything. It sits beside the page on a computer and over its foot on a phone; a verse is added as a quote with its place, **Related verses** lists other places that speak of the same thing, with their words (24 December 2026; `public/bible/related/`, OpenBible.info, CC BY 4.0), and **From memory** hides more of it at each step. Where the texts come from and what their owners ask: [BIBLE-TEXTS.md](BIBLE-TEXTS.md).
 
 ### Reading a book, and remembering it
 

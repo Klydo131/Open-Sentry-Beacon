@@ -187,6 +187,8 @@ phone's own Back, to put it away.
     translation written under it. It goes after the line you last wrote on.
     **Undo** takes it off again.
   - **Copy** takes them to paste somewhere else.
+  - **Related verses** lists other places that speak of the same thing, with
+    their words. Tap one to read it in its chapter; one press goes back.
   - **From memory** shows them with some words hidden, then only first letters,
     then nothing. Tap a gap to see its word.
 

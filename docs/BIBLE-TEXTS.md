@@ -15,6 +15,16 @@ been opened.
 Both are the 66 books. The WEB files are eBible.org's updated edition; the KJV
 files are the standard text of 1769.
 
+**Related verses** (`public/bible/related/`) are places, not words: which verses
+speak of the same thing. They are [OpenBible.info's cross
+references](https://www.openbible.info/labs/cross-references/), given under the
+Creative Commons Attribution licence (CC BY 4.0), which asks a copy to name
+them, link the licence and say what was changed. The app names them under every
+list. **What was changed:** only the eight places with the most votes are kept
+for a verse, none with fewer than two votes, and the 632 that run into another
+chapter are left out, as is one at a verse number our texts do not have. They are readers' votes on an old public list, not a
+church's teaching, and the app shows them as places to read, never as an answer.
+
 **Only add a text you may give away.** Most modern translations, including most
 in Filipino languages, belong to a publisher who has to agree in writing before
 a word goes in a public repository. A church's own licence to use one in
@@ -68,5 +78,10 @@ device** or looks for a word.
    digest. Put that in the test, and raise the number in `KEPT` in
    `lib/study/bible.ts` so devices that kept the old text fetch the new one.
 
+The related places are made by `node scripts/build-related.mjs
+<cross_references.txt>`, from the zip on that page; the test pins them the same
+way.
+
 The files in use now were made on 22 December 2026, from eBible.org's files
-dated 21 December 2026 (WEB) and 15 November 2026 (KJV).
+dated 21 December 2026 (WEB) and 15 November 2026 (KJV), and on 24 December 2026 from OpenBible.info's file dated
+21 December 2026.

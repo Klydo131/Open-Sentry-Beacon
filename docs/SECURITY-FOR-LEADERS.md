@@ -31,7 +31,7 @@ sensitive. The people in it trusted a church, not an app.
 9. Has anybody outside the team tested it? When, and what was fixed?
 10. What do we keep that we no longer need?
 
-"I will find out by Friday" is a good answer. "I do not know" twice is a reason to stop and fix it first.
+A date by which somebody will find out is a good answer. Two questions nobody can answer are a reason to stop and fix that first.
 
 ## What we will not claim
 

@@ -121,6 +121,51 @@ for (const id of Object.keys(B.VERSIONS)) {
 }
 
 // ---------------------------------------------------------------------------
+// 1b. VERSES THAT SPEAK OF THE SAME THING
+// ---------------------------------------------------------------------------
+{
+  const RELATED = 'bbc799c942a7b59831fce34029e7ba9c8d347d65744e8fb58bd216c8dccf5536';
+  const dir = path.join(root, 'public/bible/related');
+  ok(same(fs.readdirSync(dir).sort(), B.BOOKS.map((b) => `${b.code}.json`).sort()), 'related: 66 books and nothing else');
+  const hash = crypto.createHash('sha256');
+  const lost = [];
+  let places = 0;
+  const kjv = Object.fromEntries(B.BOOKS.map((b) => [b.code, JSON.parse(fs.readFileSync(path.join(root, 'public/bible/kjv', `${b.code}.json`), 'utf8')).c]));
+  for (const b of B.BOOKS) {
+    const raw = fs.readFileSync(path.join(dir, `${b.code}.json`), 'utf8');
+    hash.update(raw);
+    for (const [from, list] of Object.entries(JSON.parse(raw))) {
+      const [c, v] = from.split(':').map(Number);
+      if (!kjv[b.code][c - 1]?.[v]) lost.push(`${b.code} ${from}`);
+      for (const p of list.split(' ')) {
+        places += 1;
+        const m = p.match(/^([0-9A-Z]{3})(\d+):(\d+)(?:-(\d+))?$/);
+        if (!m || !kjv[m[1]]?.[m[2] - 1]?.[m[3]] || (m[4] && !kjv[m[1]][m[2] - 1][m[4]])) lost.push(`${b.code} ${from} to ${p}`);
+      }
+    }
+  }
+  ok(places > 180_000 && !lost.length, `related: every one of ${places} places is a verse that exists (${lost.length ? `${lost.length} do not: ${lost.slice(0, 5).join('; ')}` : 'none lost'})`);
+  const got = hash.digest('hex');
+  ok(got === RELATED, `related: the places are the ones that were checked${got === RELATED ? '' : ` (they are now ${got})`}`);
+
+  const say = (list) => list.map((p) => `${p.book} ${p.chapter}:${p.from}${p.to > p.from ? `-${p.to}` : ''}`);
+  const one = say(await B.relatedTo('JHN', 3, [16]));
+  ok(one.length === 8 && one.includes('ROM 5:8'), `John 3:16 leads to Romans 5:8 (${one.join(', ')})`);
+  // Every three verses together in Romans: a short example had no repeats to catch.
+  const poor = [];
+  for (let c = 1; c <= 16; c += 1) for (let v = 1; v < kjv.ROM[c - 1].length - 2; v += 1) {
+    const list = await B.relatedTo('ROM', c, [v, v + 1, v + 2]);
+    const own = list.some((p) => p.book === 'ROM' && p.chapter === c && p.from <= v + 2 && p.to >= v);
+    if (own || new Set(say(list)).size !== list.length || list.length > B.RELATED_MAX) poor.push(`${c}:${v}`);
+  }
+  ok(!poor.length, `three verses together give at most ${B.RELATED_MAX} places, none twice and none of the three (${poor.slice(0, 4).join(', ') || 'all of Romans'})`);
+  ok(same(await B.relatedTo('JHN', 3, [999]), []), 'a verse with nothing listed gives nothing, not an error');
+  const panel = read('components/study/StudyBible.tsx');
+  ok(/From OpenBible\.info/.test(panel) && /CC BY 4\.0, shortened/.test(panel) && /OpenBible\.info/.test(read('NOTICES.md')) && /OpenBible\.info/.test(read('docs/BIBLE-TEXTS.md')),
+     'and whoever gathered them is named where they are read, with the licence and that they were shortened');
+}
+
+// ---------------------------------------------------------------------------
 // 2. A PLACE SOMEBODY TYPES IS THE PLACE THAT OPENS
 // ---------------------------------------------------------------------------
 {
@@ -222,7 +267,7 @@ for (const id of Object.keys(B.VERSIONS)) {
   ok(/pathname\.startsWith\('\/bible\/'\)\) return;/.test(read('app/sw.js/route.ts')), 'and the worker does not keep a second copy of what the app keeps');
   ok(!/beacon-/.test(code('lib/study/bible.ts').match(/const KEPT = '([^']*)'/)?.[1] ?? 'beacon-'), 'the kept books are not in a cache an update throws away');
 
-  ok(asked.length > 0 && asked.every((u) => /^\/bible\/(web|kjv)\/[A-Z0-9]{3}\.json$/.test(u)), 'every address asked for is this app\'s own');
+  ok(asked.length > 0 && asked.every((u) => /^\/bible\/(web|kjv|related)\/[A-Z0-9]{3}\.json$/.test(u)), 'every address asked for is this app\'s own');
   for (const f of [`${PANEL}.tsx`, 'lib/study/bible.ts']) {
     const src = code(f);
     ok(!/https?:\/\/|dangerouslySetInnerHTML|innerHTML|\beval\(|new Function|lib\/live\/|supabase/i.test(src), `${f} reaches no other site, no database, and writes no raw HTML`);

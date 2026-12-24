@@ -322,7 +322,8 @@ app cannot be sure that the voice stays on the phone.
 **The Study Room** is for your own notes. On a page, tap **Bible** to read beside
 what you are writing: the World English Bible or the King James Version. Type a
 place such as *John 3 16*, or a word to look for. Tap a verse, then **Add to my
-page** to put it in your notes, or **From memory** to say it with more words
+page** to put it in your notes, **Related verses** to see other places that
+speak of the same thing, or **From memory** to say it with more words
 hidden each time.
 
 **Read** opens a PDF from your device. **Book** gives it pages that turn like

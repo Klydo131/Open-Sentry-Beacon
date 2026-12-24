@@ -121,6 +121,23 @@ async function walk(browser, label, options) {
       && /Copied/.test(await bible.getByRole('status').last().innerText()), `${label}: Copy takes the words and their place`);
   }
 
+  // --- Verses that speak of the same thing ---------------------------------------
+  await bible.getByRole('button', { name: 'Related verses' }).click();
+  const related = bible.locator('[data-bible-related]');
+  await related.waitFor({ timeout: 10_000 });
+  await page.waitForFunction(() => { const s = [...document.querySelectorAll('[data-bible-related] .sr-bible-snip')]; return s.length > 5 && s.every((e) => e.textContent !== '…'); }, null, { timeout: 20_000 }).catch(() => {});
+  const listed = await related.locator('li').allInnerTexts();
+  ok(listed.length === 12 && listed.some((t) => /Romans 5:8[\s\S]*God commends his own love/.test(t)) && listed.every((t) => t.split('\n').pop().length > 10),
+     `${label}: Related verses lists other places with their words (${listed.length}, Romans 5:8 among them)`);
+  await shot('2b-related');
+  await related.getByRole('button', { name: /Romans 5:8/ }).click();
+  await page.waitForFunction(() => document.querySelector('[data-study-bible] h2')?.textContent === 'Romans 5', null, { timeout: 10_000 }).catch(() => {});
+  ok(await verse(8).getAttribute('aria-pressed') === 'true', `${label}: tapping one opens it with the verse chosen`);
+  await shot('2c-opened');
+  await bible.getByRole('button', { name: 'Back to John 3:16-17' }).click();
+  await page.waitForFunction(() => document.querySelector('[data-study-bible] h2')?.textContent === 'John 3', null, { timeout: 10_000 }).catch(() => {});
+  ok(await verse(16).getAttribute('aria-pressed') === 'true' && await verse(17).getAttribute('aria-pressed') === 'true', `${label}: and one press goes back to where it began`);
+
   // --- On to the page ----------------------------------------------------------
   await bible.getByRole('button', { name: 'Add to my page' }).click();
   await page.waitForTimeout(600);

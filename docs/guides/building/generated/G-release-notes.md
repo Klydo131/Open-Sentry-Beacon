@@ -1,6 +1,14 @@
 # What changed, release by release
 
-The app's own release notes (`lib/release-notes.ts`), newest first: 98 releases, as members read them in Settings, What's new.
+The app's own release notes (`lib/release-notes.ts`), newest first: 99 releases, as members read them in Settings, What's new.
+
+### Related verses in the Study Room
+
+*2026-12-24*
+
+- Open the Bible beside your notes, tap a verse, and press Related verses. You see other places that speak of the same thing, with their words.
+- Tap one to read it in its chapter, then go back to where you began in one press.
+- Keep the whole Bible on your device and this works with no signal too.
 
 ### Listen to a lesson
 

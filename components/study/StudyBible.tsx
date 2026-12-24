@@ -18,11 +18,12 @@ import { copyText } from '@/lib/share';
 import { StudyMemory } from '@/components/study/StudyMemory';
 import {
   BOOKS, FOUND_MAX, VERSIONS,
-  bookOf, booksKept, flat, nameOf, parsePlace, quoteOf, readAll, readBook, search,
-  type Found, type Version,
+  bookOf, booksKept, flat, nameOf, parsePlace, quoteOf, readAll, readBook, relatedTo, search,
+  type Found, type Place, type Version,
 } from '@/lib/study/bible';
 
 type Open = { version: Version; book: string; chapter: number };
+type Related = { of: string; back: Open; verses: number[]; places: Required<Place>[] };
 type Results = { typed: string; found: Found[]; total: number };
 
 const START: Open = { version: 'web', book: 'JHN', chapter: 1 };
@@ -69,10 +70,11 @@ export function StudyBible({ who, onAdd, onLater, onClose }: {
   const [cursor, setCursor] = useState(1);
   const [typed, setTyped] = useState('');
   const [results, setResults] = useState<Results | null>(null);
+  const [related, setRelated] = useState<Related | null>(null);
   const [busy, setBusy] = useState('');
   const [kept, setKept] = useState<number | null>(null);
   const [memory, setMemory] = useState(false);
-  const [said, setSaid] = useState<{ words: string; button?: { label: string; press: () => void } } | null>(null);
+  const [said, setSaid] = useState<{ words: string; stays?: boolean; button?: { label: string; press: () => void } } | null>(null);
 
   // Two sizes, where it is a sheet over the page: big to read, small to write
   // beside. Remembered until the tab is closed.
@@ -107,7 +109,7 @@ export function StudyBible({ who, onAdd, onLater, onClose }: {
   }, []);
 
   useEffect(() => {
-    if (!said) return;
+    if (!said || said.stays) return;
     const t = setTimeout(() => setSaid(null), 8000);
     return () => clearTimeout(t);
   }, [said]);
@@ -151,6 +153,7 @@ export function StudyBible({ who, onAdd, onLater, onClose }: {
     setCursor(1);
     setMemory(false);
     setResults(null);
+    setRelated(null);
     setSaid(null);
     page.current?.scrollTo({ top: 0 });
     setAt({ ...to });
@@ -161,6 +164,7 @@ export function StudyBible({ who, onAdd, onLater, onClose }: {
   const lookFor = async (words: string) => {
     setMemory(false);
     setResults(null);
+    setRelated(null);
     setSaid(null);
     setBusy('Looking…');
     try {
@@ -269,6 +273,34 @@ export function StudyBible({ who, onAdd, onLater, onClose }: {
     setSaid({ words: done ? 'Copied.' : 'This device did not let the app copy. Hold a finger on the words to copy them.' });
   };
 
+  /** Other places that speak of the same thing. */
+  const showRelated = async () => {
+    if (!ready || !chosen.length) return;
+    const of = nameOf(at.book, at.chapter, chosen);
+    setSaid(null);
+    setBusy('Looking…');
+    const places = await relatedTo(at.book, at.chapter, chosen).catch(() => null);
+    if (!alive.current) return;
+    setBusy('');
+    if (!places) { setSaid({ words: 'Related verses are not on this device yet. Try again with a signal.' }); return; }
+    if (!places.length) { setSaid({ words: `Nothing is listed for ${of}. Try the verse beside it.` }); return; }
+    setMemory(false);
+    setRelated({ of, back: at, verses: chosen, places });
+    page.current?.scrollTo({ top: 0 });
+  };
+
+  /** Opens one, and leaves a way back to the verse it started from. */
+  const openRelated = (place: Required<Place>) => {
+    if (!related) return;
+    const { of, back, verses } = related;
+    move({ version, book: place.book, chapter: place.chapter }, { from: place.from, to: place.to });
+    setSaid({
+      words: nameOf(place.book, place.chapter, Array.from({ length: place.to - place.from + 1 }, (_, n) => place.from + n)),
+      stays: true,
+      button: { label: `Back to ${of}`, press: () => move({ ...back, version }, { from: verses[0], to: verses[verses.length - 1] }) },
+    });
+  };
+
   const before = beside(at, -1);
   const after = beside(at, 1);
 
@@ -313,7 +345,7 @@ export function StudyBible({ who, onAdd, onLater, onClose }: {
                 aria-pressed={version === v}
                 aria-label={`${VERSIONS[v].short}, ${VERSIONS[v].name}`}
                 title={`${VERSIONS[v].name}. ${VERSIONS[v].about}.`}
-                onClick={() => { setResults(null); setAt({ ...at, version: v }); }}
+                onClick={() => { setResults(null); setRelated(null); setAt({ ...at, version: v }); }}
               >
                 {VERSIONS[v].short}
               </button>
@@ -387,6 +419,8 @@ export function StudyBible({ who, onAdd, onLater, onClose }: {
             onOpen={(f) => move({ version, book: f.book, chapter: f.chapter }, { from: f.verse, to: f.verse })}
             onBack={() => setResults(null)}
           />
+        ) : related ? (
+          <RelatedList related={related} version={version} onOpen={openRelated} onBack={() => setRelated(null)} />
         ) : memory && ready && chosen.length ? (
           <div data-bible-memory>
             <button type="button" className="sr-bible-link sr-bible-back tap-sm" onClick={() => setMemory(false)}><ChevronLeftGlyph size={18} /> Back to the chapter</button>
@@ -456,15 +490,16 @@ export function StudyBible({ who, onAdd, onLater, onClose }: {
           {!busy && said?.button && (
             <button type="button" className="sr-bible-link tap-sm" onClick={said.button.press}>{said.button.label}</button>
           )}
-          {!busy && !said && !memory && chosen.length > 0 && (
+          {!busy && !said && !memory && !related && !results && chosen.length > 0 && (
             <button type="button" className="sr-bible-link tap-sm" onClick={() => setPicked([])}>Clear</button>
           )}
         </p>
-        {ready && chosen.length > 0 && !results && (
+        {ready && chosen.length > 0 && !results && !related && (
           <div className="sr-bible-actions">
             <button type="button" className="sr-bible-button sr-bible-button--main tap-sm" onClick={add}>Add to my page</button>
             <button type="button" className="sr-bible-button sr-bible-extra tap-sm" onClick={() => void copy()}>Copy</button>
             <button type="button" className="sr-bible-button tap-sm" onClick={later}>Review later</button>
+            {!memory && <button type="button" className="sr-bible-button sr-bible-extra tap-sm" onClick={() => void showRelated()} data-bible-related-button>Related verses</button>}
             {!memory && <button type="button" className="sr-bible-button sr-bible-extra tap-sm" onClick={() => { setSaid(null); setMemory(true); page.current?.scrollTo({ top: 0 }); }}>From memory</button>}
           </div>
         )}
@@ -486,6 +521,43 @@ function VerseWords({ verse, number }: { verse: string; number: number }) {
     numbered = true;
     return <Fragment key={i}>{first && <sup className="sr-verse-n">{number}</sup>}{part}</Fragment>;
   });
+}
+
+/** The places come at once; each one's words when its book has been read. */
+function RelatedList({ related, version, onOpen, onBack }: { related: Related; version: Version; onOpen: (p: Required<Place>) => void; onBack: () => void }) {
+  const [words, setWords] = useState<Record<number, string>>({});
+  useEffect(() => {
+    let current = true;
+    setWords({});
+    related.places.forEach((p, i) => {
+      readBook(version, p.book).then((book) => {
+        const said = (book.c[p.chapter - 1] ?? []).slice(p.from, p.to + 1).filter(Boolean).map(flat).join(' ');
+        // A long passage is cut at a word; the whole of it is one tap away.
+        return said.length > 220 ? `${said.slice(0, 220).replace(/\s+\S*$/, '')}…` : said || 'Not in this translation.';
+      }, () => 'Not on this device yet. Open it once with a signal.').then((said) => { if (current) setWords((was) => ({ ...was, [i]: said })); });
+    });
+    return () => { current = false; };
+  }, [related, version]);
+  return (
+    <div data-bible-related>
+      <button type="button" className="sr-bible-link sr-bible-back tap-sm" onClick={onBack}><ChevronLeftGlyph size={18} /> Back to the chapter</button>
+      <h2 className="sr-bible-title">Related to {related.of}</h2>
+      <p className="sr-bible-above">Read a few beside it. What does each one add?</p>
+      <ul className="sr-bible-results">
+        {related.places.map((p, i) => (
+          <li key={`${p.book}${p.chapter}:${p.from}-${p.to}`}>
+            <button type="button" onClick={() => onOpen(p)}>
+              <span className="sr-bible-ref">{nameOf(p.book, p.chapter, Array.from({ length: p.to - p.from + 1 }, (_, n) => p.from + n))}</span>
+              <span className="sr-bible-snip">{words[i] ?? '…'}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="sr-bible-foot-note">
+        Readers voted these the closest. From OpenBible.info, CC BY 4.0, shortened.
+      </p>
+    </div>
+  );
 }
 
 function FoundList({ results, onOpen, onBack }: { results: Results; onOpen: (f: Found) => void; onBack: () => void }) {

@@ -77,6 +77,15 @@ board's old "Helvetica" style uses the device's own sans-serif instead.
 
 ---
 
+## Related verses — OpenBible.info
+
+**Upstream:** [OpenBible.info cross references](https://www.openbible.info/labs/cross-references/),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+`public/bible/related/` is their list, shortened: the eight places with the most
+votes for a verse, none with fewer than two, and none that run into another
+chapter. [docs/BIBLE-TEXTS.md](docs/BIBLE-TEXTS.md) says how it is made.
+
 ## BlockSuite — the study room's editor
 
 `components/study/StudyRoomEditor.tsx` assembles BlockSuite's editor following
