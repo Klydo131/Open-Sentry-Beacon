@@ -94,6 +94,18 @@ export function beginDraft(key: string, text: string): void {
 }
 
 /**
+ * Put words under whatever is already in the box, for somebody who has just
+ * asked for them to go there. The same words are never put in twice.
+ */
+export function addToDraft(key: string, text: string): void {
+  const next = under(read(key), text);
+  write(key, next);
+  window.dispatchEvent(new CustomEvent(BEGUN, { detail: { key, text, add: true } }));
+}
+
+const under = (had: string, text: string) => (!had.trim() ? text : had.includes(text) ? had : `${had.trimEnd()}\n\n${text}`);
+
+/**
  * A text value that remembers itself, per conversation.
  *
  * Drop-in for `useState('')` in a composer: `useDraft(draftKey(pairingId, me))` returns the
@@ -128,8 +140,8 @@ export function useDraft(key: string | null): readonly [string, (next: string) =
 
   useEffect(() => {
     const begun = (e: Event) => {
-      const d = (e as CustomEvent<{ key: string; text: string }>).detail;
-      if (d.key === key) setEntry((was) => (was.key === key && was.text.trim() ? was : { key, text: d.text }));
+      const d = (e as CustomEvent<{ key: string; text: string; add?: boolean }>).detail;
+      if (d.key === key) setEntry((was) => (was.key === key && was.text.trim() ? (d.add ? { key, text: under(was.text, d.text) } : was) : { key, text: d.text }));
     };
     window.addEventListener(BEGUN, begun);
     return () => window.removeEventListener(BEGUN, begun);

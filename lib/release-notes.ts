@@ -18,6 +18,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-24-one-thing',
+    date: '2026-12-24',
+    title: 'Meet Jesus: tell somebody your one thing',
+    items: [
+      'When you finish a study, one tap puts the thing you chose to do this week in a message to the person you walk with, and asks them to ask you how it went. Your question can go the same way.',
+      'You can change the words, and nothing is sent until you press Send. Back takes you to your study again.',
+      'Writing a longer message on a phone now has a wider box.',
+    ],
+  },
+  {
     id: '2026-12-24-say-hello',
     date: '2026-12-24',
     title: 'Staying in touch',

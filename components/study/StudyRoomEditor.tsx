@@ -54,6 +54,8 @@ import { BibleGlyph, Ribbon } from '@/components/study/StudyFurniture';
 import type { StudyBible } from '@/components/study/StudyBible';
 import { StudyReading } from '@/components/study/StudyReading';
 import { StudyReview } from '@/components/study/StudyReview';
+import { talkCovers } from '@/lib/talk-open';
+import type { Companion } from '@/lib/one-thing';
 import type { StudyGuided } from '@/components/study/StudyGuided';
 import { NO_ANSWERS, type Answers, type Meeting } from '@/lib/study/guided';
 import { answersOn, writeAnswers } from '@/lib/study/guided-page';
@@ -85,7 +87,9 @@ export type StudySources = {
 
 const wait = (ms: number) => new Promise<false>((resolve) => setTimeout(() => resolve(false), ms));
 
-export function StudyRoomEditor({ makeSources, ownerId, role, demo = false, onExit, onMakeLesson }: {
+export function StudyRoomEditor({ makeSources, companions, ownerId, role, demo = false, onExit, onMakeLesson }: {
+  /** The people this reader already has a conversation with. */
+  companions: () => Promise<Companion[]>;
   makeSources: () => Promise<StudySources>;
   ownerId: string;
   role: Role;
@@ -1104,7 +1108,7 @@ export function StudyRoomEditor({ makeSources, ownerId, role, demo = false, onEx
   bibleIsOver.current = bibleOpen && Boolean(openPage);
   useEffect(() => {
     const onBack = () => {
-      if (!pageStep.current) return;
+      if (!pageStep.current || talkCovers()) return;
       // On a phone the Bible lies over the page, so Back puts it away first.
       if (bibleIsOver.current && !window.matchMedia('(min-width: 1100px)').matches) {
         window.history.pushState(window.history.state, '');
@@ -1195,6 +1199,8 @@ export function StudyRoomEditor({ makeSources, ownerId, role, demo = false, onEx
         <Guided
           role={role}
           begun={entries.filter((e) => !e.trashed && e.guidedId).map((e) => e.guidedId)}
+          me={ownerId}
+          companions={companions}
           load={loadGuided}
           onKeep={keepGuided}
           onOpenPage={(m) => { const page = guidedPage(m); if (page) open(page.id); }}

@@ -92,6 +92,10 @@ export function Composer({
   const [offersVoice, setOffersVoice] = useState(false);
   useEffect(() => { setOffersVoice(!!onVoice && canRecordVoice()); }, [onVoice]);
   const typed = value.trim().length > 0;
+  // A LONGER MESSAGE GETS THE WIDTH. The paperclip and the face stand one above
+  // the other beside it, so a phone, or the panel beside a page, shows a few words more on every line and the
+  // box is no taller for it.
+  const roomy = value.length > 60 || value.includes('\n');
   const editing = mode.kind === 'edit';
   const recording = voice.state === 'recording' || voice.state === 'asking' || voice.state === 'ready';
 
@@ -205,6 +209,7 @@ export function Composer({
         </div>
       ) : (
         <div className="flex items-end gap-1">
+          {(onAttach || onExpression) && <div className={`flex shrink-0 gap-1 ${roomy ? 'flex-col sm:flex-row xl:flex-col' : ''}`} data-composer-side={roomy ? 'stacked' : 'row'}>
           {onAttach && (
             <>
               <input
@@ -252,6 +257,7 @@ export function Composer({
               <span className="sr-only">Emoji, stickers and more</span>
             </button>
           )}
+          </div>}
           <form
             ref={formRef}
             data-quest="chat-send"

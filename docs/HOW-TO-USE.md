@@ -324,8 +324,12 @@ of seven people who met Jesus and press **Play**: a person reads the passage to
 you, and each verse lights up as it is read. Tap a verse to
 hear it again, or press **Slower**. Then come four short questions, one at a time. Your answers are
 kept on a page only you can read, and you can stop and come back. The last one is
-what you want to ask your Guide: **Copy my question** puts it ready to paste in a
-message.
+what you want to ask your Guide.
+
+When you finish, **Tell Maria my one thing** (with your own Guide's name) puts what
+you chose in a message, and asks them to ask you how it went. **Ask Maria my
+question** does the same for your question. Change the words as you like. Nothing
+is sent until you press Send, and Back takes you to your study again.
 
 **The Study Room** is for your own notes. On a page, tap **Bible** to read beside
 what you are writing: the King James Version. Type a

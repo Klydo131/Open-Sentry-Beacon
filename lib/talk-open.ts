@@ -18,15 +18,23 @@ export const TALK_OPEN_EVENT = 'beacon:open-talk';
 export interface TalkOpenDetail {
   /** The conversation to open. Empty means "the list", or the only thread. */
   pairingId?: string;
+  /** Above a room that takes the whole screen, which is still there when it closes. */
+  over?: boolean;
 }
 
 /** Open the bubble, at this conversation when one is named. */
-export function openTalk(pairingId?: string): void {
+export function openTalk(pairingId?: string, over = false): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(
-    new CustomEvent<TalkOpenDetail>(TALK_OPEN_EVENT, { detail: { pairingId } }),
+    new CustomEvent<TalkOpenDetail>(TALK_OPEN_EVENT, { detail: { pairingId, over } }),
   );
 }
+
+/**
+ * Whether the chat is covering a room that takes the screen, so the room leaves
+ * a Back to it. Asked, because the order two listeners hear a Back is not ours.
+ */
+export const talkCovers = (): boolean => document.documentElement.dataset.talkOver === 'all';
 
 export const TALK_CLOSE_EVENT = 'beacon:close-talk';
 

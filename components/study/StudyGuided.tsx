@@ -6,9 +6,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { CheckGlyph, ChevronLeftGlyph, ChevronGlyph, CopyGlyph, PauseGlyph, PlayGlyph } from '@/components/Glyph';
 import { usePlayer } from '@/lib/player';
+import { addToDraft, draftKey } from '@/lib/drafts';
+import { firstName, oneQuestion, oneThing, type Companion } from '@/lib/one-thing';
 import { copyText } from '@/lib/share';
 import { VERSIONS, flat, readBook } from '@/lib/study/bible';
 import { ANSWER_KEYS, ANSWER_MAX, BOOK, MEETINGS, READER, headings, placeOf, readingKept, readingOf, verseAt, type AnswerKey, type Answers, type Meeting } from '@/lib/study/guided';
+import { openTalk } from '@/lib/talk-open';
 import type { Role } from '@/lib/types';
 
 const SLOW = 'beacon-reading-slow';
@@ -127,9 +130,29 @@ function Passage({ meeting, verses, hidden }: { meeting: Meeting; verses: string
   );
 }
 
+/** Tell somebody you already talk with. One person is one press; several are named. */
+function Tell({ what, verb, people, onPick }: { what: string; verb: 'Tell' | 'Ask'; people: Companion[]; onPick: (p: Companion) => void }) {
+  const [open, setOpen] = useState(false);
+  const one = people.length === 1 ? people[0] : null;
+  return (
+    <div data-guided-tell={verb}>
+      <button type="button" className="sr-bible-button tap" aria-expanded={one ? undefined : open} onClick={() => (one ? onPick(one) : setOpen(!open))}>
+        {verb} {one ? firstName(one.name) : 'somebody'} {what}
+      </button>
+      {!one && open && (
+        <ul className="sr-guided-who" aria-label="Who">
+          {people.map((p) => <li key={p.pairingId}><button type="button" className="sr-bible-button tap-sm" onClick={() => onPick(p)}>{p.name}</button></li>)}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 const STEPS = ['Listen', 'Look', 'Say it', 'Live it', 'Ask'] as const;
 
-function Steps({ meeting, role, load, onKeep, onOpenPage, onBack }: {
+function Steps({ me, meeting, role, companions, load, onKeep, onOpenPage, onBack }: {
+  me: string;
+  companions: () => Promise<Companion[]>;
   meeting: Meeting;
   role: Role;
   load: (m: Meeting) => Promise<Answers>;
@@ -145,6 +168,7 @@ function Steps({ meeting, role, load, onKeep, onOpenPage, onBack }: {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState('');
   const [again, setAgain] = useState(0);
+  const [people, setPeople] = useState<Companion[]>([]);
   const head = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const saved = useRef('');
@@ -197,6 +221,22 @@ function Steps({ meeting, role, load, onKeep, onOpenPage, onBack }: {
     head.current?.focus({ preventScroll: true });
   }, [step]);
 
+  // Who they could tell, asked for only at the end. With no signal there is
+  // nobody to name, and the question can still be copied.
+  const finished = step === STEPS.length;
+  useEffect(() => {
+    if (!finished) return undefined;
+    let here = true;
+    companions().then((all) => { if (here) setPeople(all); }, () => undefined);
+    return () => { here = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished]);
+  const tell = (p: Companion, words: string) => {
+    const key = draftKey(p.pairingId, me);
+    if (key) addToDraft(key, words);
+    openTalk(p.pairingId, true);
+  };
+
   const go = async (to: number) => {
     if (busy) return;
     setBusy(true);
@@ -223,7 +263,6 @@ function Steps({ meeting, role, load, onKeep, onOpenPage, onBack }: {
     <textarea id={`${id}-${key}`} className="sr-guided-box" data-guided-answer={key} rows={4} maxLength={ANSWER_MAX} value={answers[key]}
       aria-describedby={`${id}-hint`} placeholder={hint} onChange={(e) => setAnswers({ ...answers, [key]: e.target.value })} onBlur={() => void keep()} />
   );
-  const last = step === STEPS.length;
   const guide = role === 'ds';
   const asks: Record<number, { key: AnswerKey; title: string; hint: string; box: string }> = {
     1: { key: 'look', title: meeting.look, hint: 'There is no wrong thing to notice.', box: 'I noticed…' },
@@ -234,9 +273,9 @@ function Steps({ meeting, role, load, onKeep, onOpenPage, onBack }: {
   const ask = asks[step];
 
   return (
-    <div className="sr-review sr-guided" data-study-guided={meeting.id} data-guided-step={last ? 'done' : STEPS[step]}>
+    <div className="sr-review sr-guided" data-study-guided={meeting.id} data-guided-step={finished ? 'done' : STEPS[step]}>
       <button type="button" className="sr-bible-link sr-bible-back tap-sm" onClick={() => { void keep(); onBack(); }}><ChevronLeftGlyph size={18} />All seven</button>
-      {!last && (
+      {!finished && (
         <ol className="sr-guided-steps" aria-label="Steps">
           {STEPS.map((name, n) => (
             <li key={name} aria-current={n === step ? 'step' : undefined} data-past={n < step || undefined}><span>{name}</span></li>
@@ -244,7 +283,7 @@ function Steps({ meeting, role, load, onKeep, onOpenPage, onBack }: {
         </ol>
       )}
 
-      <h1 ref={head} tabIndex={-1} className="sr-title sr-guided-title">{last ? 'It is on your page.' : step === 0 ? meeting.who : ask.title}</h1>
+      <h1 ref={head} tabIndex={-1} className="sr-title sr-guided-title">{finished ? 'It is on your page.' : step === 0 ? meeting.who : ask.title}</h1>
       {step === 0 && <p className="sr-subtitle mt-1">{placeOf(meeting)}. Listen first, the way you would listen to a friend.</p>}
 
       {ask && (
@@ -260,7 +299,7 @@ function Steps({ meeting, role, load, onKeep, onOpenPage, onBack }: {
         </>
       )}
 
-      {last && (
+      {finished && (
         <section className="sr-guided-done" data-guided-done>
           <p className="sr-bible-above">Only you can read it. You can change it whenever you like.</p>
           <dl>
@@ -269,7 +308,14 @@ function Steps({ meeting, role, load, onKeep, onOpenPage, onBack }: {
             ))}
           </dl>
           {ANSWER_KEYS.every((k) => !answers[k].trim()) && <p className="sr-bible-quiet">You listened, and that is a good beginning. Nothing was written down.</p>}
-          {answers.ask.trim() && (
+          {people.length > 0 && (answers.live.trim() || answers.ask.trim()) && (
+            <div className="sr-guided-tell" data-guided-share>
+              {answers.live.trim() && <Tell verb="Tell" what="my one thing" people={people} onPick={(p) => tell(p, oneThing(meeting, answers.live, role))} />}
+              {answers.ask.trim() && <Tell verb="Ask" what="my question" people={people} onPick={(p) => tell(p, oneQuestion(meeting, answers.ask))} />}
+              <p>It goes in your message box first, to change as you like. Nothing is sent until you press Send.</p>
+            </div>
+          )}
+          {!people.length && answers.ask.trim() && (
             <p className="sr-guided-take">
               <button type="button" className="sr-bible-button tap" onClick={async () => {
                 setCopied(await copyText(answers.ask.trim()) ? (guide ? 'Copied. Paste it in a message to your Guide, or ask it when you meet.' : 'Copied. Paste it where you need it.')
@@ -282,20 +328,23 @@ function Steps({ meeting, role, load, onKeep, onOpenPage, onBack }: {
       )}
 
       {/* ONE READER FOR THE WHOLE MEETING: put away, never unmounted, so its place is kept. */}
-      <Passage meeting={meeting} verses={verses} hidden={last || (step > 1 && !peek)} />
+      <Passage meeting={meeting} verses={verses} hidden={finished || (step > 1 && !peek)} />
 
       {trouble && <p role="alert" className="sr-note sr-note--trouble mt-4">{trouble}</p>}
       <div className="sr-guided-foot">
         {step > 0 && <button type="button" className="sr-bible-button tap" disabled={busy} onClick={() => void go(step - 1)}>Back</button>}
-        {!last && <button type="button" className="sr-bible-button sr-bible-button--main tap" data-guided-next disabled={busy} onClick={() => void go(step + 1)}>{step === STEPS.length - 1 ? 'Finish' : 'Next'}<ChevronGlyph size={18} className="ml-1" /></button>}
-        {last && ANSWER_KEYS.some((k) => answers[k].trim()) && <button type="button" className="sr-bible-button sr-bible-button--main tap" data-guided-page onClick={() => onOpenPage(meeting)}>Open my page</button>}
+        {!finished && <button type="button" className="sr-bible-button sr-bible-button--main tap" data-guided-next disabled={busy} onClick={() => void go(step + 1)}>{step === STEPS.length - 1 ? 'Finish' : 'Next'}<ChevronGlyph size={18} className="ml-1" /></button>}
+        {finished && ANSWER_KEYS.some((k) => answers[k].trim()) && <button type="button" className="sr-bible-button sr-bible-button--main tap" data-guided-page onClick={() => onOpenPage(meeting)}>Open my page</button>}
       </div>
     </div>
   );
 }
 
-export function StudyGuided({ role, begun, load, onKeep, onOpenPage }: {
+export function StudyGuided({ me, companions, role, begun, load, onKeep, onOpenPage }: {
   role: Role;
+  me: string;
+  /** The people this reader already has a conversation with. */
+  companions: () => Promise<Companion[]>;
   /** The meetings that have a page. */
   begun: string[];
   load: (m: Meeting) => Promise<Answers>;
@@ -304,7 +353,7 @@ export function StudyGuided({ role, begun, load, onKeep, onOpenPage }: {
   onOpenPage: (m: Meeting) => void;
 }) {
   const [open, setOpen] = useState<Meeting | null>(null);
-  if (open) return <Steps key={open.id} meeting={open} role={role} load={load} onKeep={onKeep} onOpenPage={onOpenPage} onBack={() => setOpen(null)} />;
+  if (open) return <Steps key={open.id} me={me} companions={companions} meeting={open} role={role} load={load} onKeep={onKeep} onOpenPage={onOpenPage} onBack={() => setOpen(null)} />;
   return (
     <div className="sr-review sr-guided" data-study-guided="">
       <h1 className="sr-title">Meet Jesus</h1>

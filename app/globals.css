@@ -638,6 +638,13 @@ html {
   height: 100%;
 }
 
+/* THE CHAT OPENED FROM A ROOM THAT TAKES THE SCREEN (components/talk/Dock.tsx).
+   The Study Room stands at 100; the sheet, and a picture opened from it, stand
+   above that until the chat is closed. */
+[data-talk-over] [data-talk-sheet] { z-index: 110; }
+[data-talk-over='all'] div[data-talk-sheet][data-talk-sheet] { top: 0; }
+[data-talk-over] .viewer-in { z-index: 120; }
+
 /* WHILE THE CHAT (OR THE DESK DRAWER) COVERS A PHONE OR A PAD, WHAT FLOATS
    ABOVE IT STEPS ASIDE.
    Below 1280px the Talk bubble opens to the whole screen, and several small
