@@ -2198,8 +2198,9 @@ export async function listMeetingTimes(): Promise<Pick<Meeting, 'pairing_id' | '
 export async function listRosterMeetings(): Promise<Pick<Meeting, 'pairing_id' | 'starts_at' | 'status' | 'created_by'>[]> {
   const { data, error } = await db().from('meetings')
     .select('pairing_id, starts_at, status, created_by')
-    .in('status', ['proposed', 'confirmed'])
-    .gte('starts_at', new Date(Date.now() - 21 * 86_400_000).toISOString());
+    .in('status', ['proposed', 'confirmed', 'done'])
+    // Far enough back to know when two people last met (lib/turn-first.ts).
+    .gte('starts_at', new Date(Date.now() - 100 * 86_400_000).toISOString());
   if (error) throw new Error(error.message);
   return (data ?? []) as Pick<Meeting, 'pairing_id' | 'starts_at' | 'status' | 'created_by'>[];
 }

@@ -1,6 +1,14 @@
 # What changed, release by release
 
-The app's own release notes (`lib/release-notes.ts`), newest first: 101 releases, as members read them in Settings, What's new.
+The app's own release notes (`lib/release-notes.ts`), newest first: 102 releases, as members read them in Settings, What's new.
+
+### Staying in touch
+
+*2026-12-24*
+
+- Guides: when you and an Explorer have not written or met for two weeks, My Explorers says so. Open them and tap a first sentence. You can change it, and nothing is sent until you press Send.
+- Phoned them, or met them at church? Tap Already in touch. Only you see any of this.
+- For everyone: a message you began and did not send is now removed from the device when you sign out, so nobody else on a shared phone can come across it.
 
 ### Study Room: Meet Jesus
 

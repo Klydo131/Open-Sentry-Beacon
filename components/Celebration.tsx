@@ -34,11 +34,13 @@ export function Celebration() {
     let clear = 0;
     const on = (event: Event) => {
       const now = Date.now();
-      if (now - at.current < QUIET_MS) return;
-      at.current = now;
       const detail = (event as CustomEvent<{ message?: string; kind?: string }>).detail;
       // A chat effect names its kind; everything else takes the next in turn.
+      // One a person chose is always drawn: a tutorial step finishing in the
+      // same breath used to swallow it.
       const asked = CELEBRATIONS.find((k) => k === detail?.kind);
+      if (!asked && now - at.current < QUIET_MS) return;
+      at.current = now;
       const kind = asked ?? nextKind(last.current);
       last.current = kind;
       const message = String(detail?.message ?? 'Well done!').slice(0, 80);

@@ -8,7 +8,8 @@ import { RoomTabs, useRoom, type Room } from '@/components/Rooms';
 import { Avatar, Badge, Button, Card, EmptyState } from '@/components/ui';
 import { STAGES, stageInfo, trackInk } from '@/lib/brand';
 import { emitQuest } from '@/lib/quest';
-import { TURN_MARK, turnFirst, whyTurnTo } from '@/lib/turn-first';
+import { readTouch } from '@/lib/in-touch';
+import { TURN_MARK, lastWrote, turnFirst, whyTurnTo } from '@/lib/turn-first';
 import {
   seekerEngagement,
   seekerUrgency,
@@ -70,6 +71,9 @@ function Dashboard() {
             unread: db.messages.filter((m) => m.pairing_id === p.id && m.sender_id === p.ds_id && !m.read_at).length,
             meetings: db.meetings.filter((m) => m.pairing_id === p.id).map((m) => ({ startsAt: m.when, status: m.status === 'scheduled' ? 'confirmed' : m.status, theirs: m.created_by === p.ds_id })),
             due: db.follow_ups.filter((f) => f.pairing_id === p.id && f.owner_id === me.id && !f.done_at).map((f) => f.due_on ?? null),
+            since: p.created_at,
+            wrote: lastWrote(db.messages, p.id),
+            touched: readTouch(me.id, p.id),
           }, Date.now()),
           urgency: seekerUrgency(db, p, me.id),
           engagement: seekerEngagement(db, p.ds_id, p.id),

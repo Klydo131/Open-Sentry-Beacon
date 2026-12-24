@@ -404,6 +404,12 @@ in a few words: they asked for prayer, they would like to meet on Saturday, they
 wrote to you, you meet today, or you said you would follow up. Only you see it.
 Nobody is given a score, and it never says how often somebody opens the app.
 
+**When it has been quiet.** If neither of you has written for two weeks and
+nothing is arranged, you are told so, after anybody who is waiting on you. Open
+them and tap **How are you?**, **Ask to pray** or **Offer a hand**. The words go
+in the message box for you to change, and nothing is sent until you press Send.
+If you phoned them or met them at church, tap **Already in touch**.
+
 ### Meeting again
 
 When a time you agreed has passed, **Appointments** asks **Did you meet?** Tap

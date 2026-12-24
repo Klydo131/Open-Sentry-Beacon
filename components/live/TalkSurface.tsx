@@ -32,7 +32,7 @@ import type { Message } from '@/lib/types';
 import type { Reaction, ReactionTarget } from '@/lib/talk/reactions';
 import { useLiveSession } from '@/lib/live/session';
 import { useKeepUp, KEEP_UP_MY_PAIRING, KEEP_UP_REACTIONS, KEEP_UP_TALK } from '@/lib/live/keep-up';
-import { useDraft, clearDraft } from '@/lib/drafts';
+import { useDraft, clearDraft, draftKey } from '@/lib/drafts';
 import { Conversation, Notice, errorText } from '@/components/live/shared';
 import { LiveReportForm } from '@/components/LiveSafeguarding';
 import { BeaconSpinner } from '@/components/BeaconLoader';
@@ -81,7 +81,7 @@ export function TalkSurface({
   // a list of one.
   const [active, setActive] = useState<string>(openWith ?? '');
   const activeRef = useRef<string>('');
-  const [body, setBody] = useDraft(active || null);
+  const [body, setBody] = useDraft(draftKey(active, profile?.id));
 
   const loadThreads = useCallback(async () => {
     try {
@@ -149,7 +149,7 @@ export function TalkSurface({
     setError('');
     try {
       await live.sendMessage(active, text, replyTo, effect);
-      clearDraft(active);
+      clearDraft(draftKey(active, profile?.id));
       setBody('');
       await loadThread();
       await loadThreads();

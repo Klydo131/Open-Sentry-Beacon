@@ -1144,6 +1144,14 @@ ONE COMPONENT, THREE PLACES. The Office's Sabbath program folder, and the This S
 
 The sample's Feedback inbox: the live inbox's screen, reading the feedback sent from this device (lib/feedback/on-this-device.ts), so the walkthrough shows a Director exactly what they will do with real feedback.
 
+#### `components/SayHello.tsx`
+
+A first sentence for a Guide, when nothing has passed between the two of them for a while (lib/turn-first.ts, silence). The same in the live app and the sample church.
+
+THE HARD PART IS THE FIRST LINE. Three in four people who left had been through something hard that year, and one in four "just drifted away" (docs/STAYING-IN-TOUCH.md). So these ask how somebody is. None of them says "we have missed you" or "where have you been": nobody is told they were counted.
+
+NOTHING IS SENT. A tap writes the words in the box of their conversation, for the Guide to change, and only the Guide presses Send.
+
 #### `components/SeekerNotes.tsx`
 
 *No header comment.*
@@ -2097,6 +2105,12 @@ Sharing a plan posts it on the blog, because the blog is how it reaches each Exp
 #### `lib/i18n.tsx`
 
 *No header comment.*
+
+#### `lib/in-touch.ts`
+
+"Already in touch": a Guide's own word that they phoned, or met after church, so the app stops saying it has been quiet (lib/turn-first.ts).
+
+Only a time, on this device, under the Guide's own account. It says nothing about what was talked of, nobody else can see it, and signing out removes it (lib/reading-place.ts, forgetEveryPlace).
 
 #### `lib/legal.ts`
 
@@ -3318,7 +3332,7 @@ Who a Guide could turn to first today, and why, in one plain line.
 
 A REASON, NEVER A SCORE (23 December 2026). Somebody walking with five people opens the app with ten minutes to spare. The list was in the order they were paired, so the person who wrote last night could be at the bottom.
 
-ONLY WHAT IS WAITING ON THE GUIDE moves anybody up: something an Explorer asked, or something the two of them agreed. How often a person opens the app is not here and never decides anything. ONE REASON EACH, in a fixed order that anybody can read below. No number, no colour for "at risk", nothing kept, and nobody else sees it. NOTHING TO SAY IS SAID BY SAYING NOTHING. The rest stay in their own order.
+ONLY WHAT IS WAITING ON THE GUIDE moves anybody up: something an Explorer asked, or something the two of them agreed. How often a person opens the app is not here and never decides anything. ONE REASON EACH, in a fixed order that anybody can read below. No number, no colour for "at risk", nothing kept, and nobody else sees it. SILENCE BETWEEN THE TWO OF THEM comes last (24 December 2026). In a survey of 925 people who had left the church, four in ten said nobody contacted them (docs/STAYING-IN-TOUCH.md). So a Guide is told when nothing has passed between them here. It counts what BOTH did, never what one person opened, and says "here", because they may well have met or phoned. NOTHING TO SAY IS SAID BY SAYING NOTHING. The rest stay in their own order.
 
 #### `lib/tutorial.tsx`
 

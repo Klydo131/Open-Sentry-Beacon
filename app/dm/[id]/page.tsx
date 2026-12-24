@@ -20,6 +20,9 @@ import {
   activeShort,
 } from '@/lib/engagement';
 import { Meetings } from '@/components/Meetings';
+import { SayHello } from '@/components/SayHello';
+import { readTouch } from '@/lib/in-touch';
+import { lastWrote, silence } from '@/lib/turn-first';
 import { useIsLive } from '@/lib/tutorial';
 import { ReportDialog } from '@/components/ReportDialog';
 import { prayerAuthor } from '@/lib/types';
@@ -83,6 +86,12 @@ function Detail() {
   const next = nextStage(pairing.journey_stage);
   const eng = seekerEngagement(db, ds.id, pairingId);
   const urg = seekerUrgency(db, pairing, me.id);
+  const hello = silence({
+    since: pairing.created_at,
+    wrote: lastWrote(db.messages, pairingId),
+    touched: readTouch(me.id, pairingId),
+    meetings: db.meetings.filter((m) => m.pairing_id === pairingId).map((m) => ({ startsAt: m.when, status: m.status === 'scheduled' ? 'confirmed' : m.status, theirs: m.created_by === ds.id })),
+  }, Date.now());
   const first = ds.full_name.split(' ')[0];
 
   const sharedIds = new Set(
@@ -214,15 +223,7 @@ function Detail() {
           </div>
         )}
 
-        {eng.quiet && (
-          <div className="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-amber-800 ring-1 ring-amber-200">
-            💛 {first}{' '}
-            {eng.daysSince === null
-              ? 'hasn’t been active yet'
-              : `has been quiet for ${eng.daysSince} days`}{' '}
-            A message might help.
-          </div>
-        )}
+        <SayHello me={me.id} pairingId={pairingId} name={ds.full_name} why={hello} />
       </Card>
 
       <Tabs<TabKey>
