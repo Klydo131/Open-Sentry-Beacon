@@ -10,6 +10,20 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 24 December 2026: one thing, told to somebody
+
+- **Nothing to do for a copy** beyond taking the update. No database update, no
+  new package, no new outside service.
+- **Security:** nothing is sent by itself. What waits in the message box stays on
+  the device under its writer and is removed at sign-out, and a chosen person is
+  always one the reader already has a conversation with.
+- The end of a guided study can put the reader's one thing, or their question, in
+  a message to the person they walk with (`lib/one-thing.ts`). A copy must not
+  turn this into a tick, a count or a reminder: `docs/ONE-THING.md` says why.
+- `openTalk(id, true)` opens the chat above a room that takes the whole screen,
+  and Back puts away the chat before the room.
+- A longer message now has the width of a phone to be written in.
+
 ## 24 December 2026: nobody drifts away unnoticed
 
 - **Nothing to do for a copy** beyond taking the update. No database update, no

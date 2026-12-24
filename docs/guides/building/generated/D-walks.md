@@ -1,6 +1,6 @@
 # Appendix D. Every browser walk
 
-114 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
+115 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
 
 #### `a-book-opens-in-the-library.js`
 
@@ -415,6 +415,12 @@ A database saved by yesterday's build must still open in today's.
 This suite exists because of an outage, and the gap it fills is the reason the outage reached a phone. Every other suite starts in a clean browser context with empty storage, so every other suite is testing a FIRST run. Nobody's second run was ever tested — and the demo database lives in localStorage, so the second run is the one where the data on the device and the code in the bundle can disagree.
 
 They disagreed. `lesson_series` was added to the database shape without being added to the hand-written list that filled newer collections into older saves. On any device with saved demo data `db.lesson_series` was undefined, the first .filter() on it threw during render, and the app fell to the "Beacon needs a fresh copy" screen — which could not help, because that screen clears caches and service workers and deliberately never touches storage. The person could refresh forever and nothing would change.
+
+#### `one-thing.js`
+
+One thing, told to the person you walk with: from the end of a guided study into the message box, with the chat above the room and the room still there.
+
+npm run build && node scripts/run-next.mjs start -p 4416 node tests/e2e/one-thing.js 4416 [folder for pictures]
 
 #### `panels-fit-portrait.js`
 

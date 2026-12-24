@@ -67,6 +67,11 @@ export function useTalkDock() {
   const [leaving, setLeaving] = useState(false);
   const [target, setTarget] = useState<string | undefined>(undefined);
   const timer = useRef<number | undefined>(undefined);
+  // OPENED FROM A ROOM THAT TAKES THE SCREEN (the Study Room). The sheet comes
+  // up above it, and closing it leaves the person where they were reading.
+  const [over, setOver] = useState(false);
+  // Whether this sheet put a step in the history, for a phone's own Back.
+  const step = useRef<'none' | 'in' | 'leaving'>('none');
 
   const remember = (next: boolean) => {
     try { localStorage.setItem(OPEN_KEY, next ? '1' : '0'); } catch { /* private mode */ }
@@ -84,18 +89,21 @@ export function useTalkDock() {
     return () => window.clearTimeout(timer.current);
   }, []);
 
-  const show = useCallback((pairingId?: string) => {
+  const show = useCallback((pairingId?: string, above = false) => {
     window.clearTimeout(timer.current);
     setLeaving(false);
     setTarget(pairingId || undefined);
     setOpen(true);
-    remember(true);
+    setOver(above);
+    // Beside a page it is found again on the next one. Above a room it was for now.
+    if (!above) remember(true);
   }, []);
 
   // A Message button on a page, or anything else that names a conversation.
   useEffect(() => {
     const onOpen = (event: Event) => {
-      show((event as CustomEvent<TalkOpenDetail>).detail?.pairingId);
+      const asked = (event as CustomEvent<TalkOpenDetail>).detail;
+      show(asked?.pairingId, asked?.over);
     };
     window.addEventListener(TALK_OPEN_EVENT, onOpen);
     return () => window.removeEventListener(TALK_OPEN_EVENT, onOpen);
@@ -110,11 +118,12 @@ export function useTalkDock() {
    * ever for exactly the people who asked for less movement. The timer is the
    * authority, and it is zero for them.
    */
-  const close = useCallback(() => {
+  const putDown = useCallback(() => {
     const finish = () => {
       setLeaving(false);
       setOpen(false);
       setTarget(undefined);
+      setOver(false);
       remember(false);
     };
     if (prefersStill()) { finish(); return; }
@@ -122,6 +131,31 @@ export function useTalkDock() {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(finish, LEAVE_MS);
   }, []);
+
+  // ABOVE A ROOM, BACK PUTS AWAY THE CHAT AND NOT THE ROOM, and Close is the same
+  // step taken by hand, so nothing is left in the history. Only where the sheet
+  // covers the screen: beside a page, the page can still be used and Back is its own.
+  const close = useCallback(() => {
+    if (step.current === 'none') putDown();
+    else if (step.current === 'in') { step.current = 'leaving'; window.history.back(); }
+  }, [putDown]);
+  useEffect(() => {
+    if (!over) return undefined;
+    const covers = !window.matchMedia('(min-width: 1280px)').matches;
+    document.documentElement.dataset.talkOver = covers ? 'all' : 'beside';
+    if (covers) { window.history.pushState(window.history.state, ''); step.current = 'in'; }
+    const onBack = () => {
+      if (step.current === 'none') return;
+      step.current = 'none';
+      putDown();
+    };
+    window.addEventListener('popstate', onBack);
+    return () => {
+      delete document.documentElement.dataset.talkOver;
+      step.current = 'none';
+      window.removeEventListener('popstate', onBack);
+    };
+  }, [over, putDown]);
 
   // Anything that needs the page back (the tutorial, pointing past the chat).
   useEffect(() => {

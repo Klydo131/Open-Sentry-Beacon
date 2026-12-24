@@ -30,26 +30,33 @@ import { LiveAppShell } from '@/components/LiveAppShell';
 import { StudyRoom } from '@/components/study/StudyRoom';
 import { BeaconSpinner } from '@/components/BeaconLoader';
 import { useIsLive } from '@/lib/tutorial';
+import { listMyThreads } from '@/lib/live/data';
 import { useLiveSession } from '@/lib/live/session';
 import { useDemo } from '@/lib/demo/store';
+
+/** Only the two people who have conversations: the same list as the chat bubble. */
+const myCompanions = async () => (await listMyThreads()).map((t) => ({ pairingId: t.pairing_id, name: t.other_name }));
 
 function LiveStudyRoom() {
   const { profile } = useLiveSession();
   return (
     <LiveAppShell allow={['ds', 'dm', 'admin', 'executive']}>
       {profile
-        ? <StudyRoom me={profile} />
+        ? <StudyRoom me={profile} companions={myCompanions} />
         : <BeaconSpinner inline label="Opening your study room" />}
     </LiveAppShell>
   );
 }
 
 function DemoStudyRoom() {
-  const { currentUser } = useDemo();
+  const { currentUser, db } = useDemo();
+  const companions = db.pairings
+    .filter((p) => p.status === 'active' && currentUser && (p.ds_id === currentUser.id || p.dm_id === currentUser.id))
+    .map((p) => ({ pairingId: p.id, name: db.profiles.find((x) => x.id === (p.ds_id === currentUser?.id ? p.dm_id : p.ds_id))?.full_name ?? 'Unknown' }));
   return (
     <AppShell allow={['ds', 'dm', 'admin', 'executive']}>
       {currentUser
-        ? <StudyRoom me={currentUser} demo />
+        ? <StudyRoom me={currentUser} companions={async () => companions} demo />
         : <BeaconSpinner inline label="Opening your study room" />}
     </AppShell>
   );

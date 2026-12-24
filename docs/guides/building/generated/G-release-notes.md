@@ -1,6 +1,14 @@
 # What changed, release by release
 
-The app's own release notes (`lib/release-notes.ts`), newest first: 102 releases, as members read them in Settings, What's new.
+The app's own release notes (`lib/release-notes.ts`), newest first: 103 releases, as members read them in Settings, What's new.
+
+### Meet Jesus: tell somebody your one thing
+
+*2026-12-24*
+
+- When you finish a study, one tap puts the thing you chose to do this week in a message to the person you walk with, and asks them to ask you how it went. Your question can go the same way.
+- You can change the words, and nothing is sent until you press Send. Back takes you to your study again.
+- Writing a longer message on a phone now has a wider box.
 
 ### Staying in touch
 

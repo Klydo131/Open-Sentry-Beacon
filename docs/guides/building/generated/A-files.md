@@ -2770,6 +2770,14 @@ WHAT WAS WRONG WITH IT, reported by the people using it: (a bug report) Three th
 
 *No header comment.*
 
+#### `lib/one-thing.ts`
+
+One thing I will do this week, told to the person you walk with, and an invitation to ask about it next time (docs/ONE-THING.md).
+
+THE WORDS ASK TO BE ASKED. Being asked how it went helps people do what they meant to; being watched does the opposite. The difference is who chose it. So the person who made the promise invites the question, and a Guide makes one too.
+
+NOTHING IS SENT AND NOTHING IS COUNTED. The words go in the message box, as a draft on this device, for their writer to change, send or delete.
+
 #### `lib/online.ts`
 
 *No header comment.*

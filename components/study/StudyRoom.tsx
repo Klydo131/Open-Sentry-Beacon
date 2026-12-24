@@ -35,6 +35,7 @@ import { forgetOtherPeoplesRooms } from '@/lib/study/local-names';
 import { MemoryDocSource } from '@/lib/study/memory-source';
 import { db } from '@/lib/live/data';
 import { BeaconSpinner } from '@/components/BeaconLoader';
+import type { Companion } from '@/lib/one-thing';
 import type { Profile, Role } from '@/lib/types';
 import type { StudySources } from '@/components/study/StudyRoomEditor';
 
@@ -56,7 +57,9 @@ const StudyRoomEditor = dynamic(
 /** Out of the room: back to each person's own home in the app. */
 const HOME: Record<Role, string> = { ds: '/ds', dm: '/dm', admin: '/admin', executive: '/admin' };
 
-export function StudyRoom({ me, demo = false }: {
+export function StudyRoom({ me, companions, demo = false }: {
+  /** The people this reader already has a conversation with. */
+  companions: () => Promise<Companion[]>;
   me: Profile;
   demo?: boolean;
 }) {
@@ -96,6 +99,7 @@ export function StudyRoom({ me, demo = false }: {
   return (
     <StudyRoomEditor
       makeSources={makeSources}
+      companions={companions}
       ownerId={me.id}
       role={me.role}
       demo={demo}

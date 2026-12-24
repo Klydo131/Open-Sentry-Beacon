@@ -233,6 +233,7 @@ export const BUILDING = {
         { src: { file: 'docs/STUDY-RESEARCH.md' }, title: 'Research record: the Study Room' },
         { src: { file: 'docs/MUSIC-RESEARCH.md' }, title: 'Research record: the Music room' },
         { src: { file: 'docs/STAYING-IN-TOUCH.md' }, title: 'Research record: staying in touch' },
+        { src: { file: 'docs/ONE-THING.md' }, title: 'Research record: one thing, told to somebody' },
       ],
     },
     {

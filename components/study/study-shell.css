@@ -1539,4 +1539,8 @@
 .sr-guided-done dt { font-size: 13px; font-weight: 700; color: var(--sr-tint); }
 .sr-guided-done dd { margin-top: 2px; font-size: 18px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .sr-guided-take { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; font-size: 15px; font-weight: 600; }
+/* Telling somebody what was written: one row where there is room, one under the other on a phone. */
+.sr-guided-tell { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-top: 18px; }
+.sr-guided-tell > p { flex-basis: 100%; font-size: 15px; line-height: 1.45; color: var(--sr-ink-2); }
+.sr-guided-who { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .sr-guided-verse { transition: none; } }

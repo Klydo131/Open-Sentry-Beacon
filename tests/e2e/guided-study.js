@@ -89,9 +89,7 @@ async function walk(browser, label, options) {
   await shot('4-ask');
   await next(page);
   ok(await page.locator('[data-guided-done] dd').count() === 4, `${label}: the end shows all four`);
-  await page.getByRole('button', { name: 'Copy my question' }).click();
-  await page.waitForTimeout(300);
-  ok(/^Copied\./.test(await page.locator('.sr-guided-take [role="status"]').innerText()), `${label}: the question can be copied for a message`);
+  ok(await page.locator('[data-guided-share]').count() === 1, `${label}: and offers to tell their Guide (tests/e2e/one-thing.js walks that)`);
   await shot('5-done');
   await page.locator('[data-guided-page]').click();
   await page.waitForSelector('affine-paragraph', { timeout: 60_000 });
