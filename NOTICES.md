@@ -86,12 +86,11 @@ board's old "Helvetica" style uses the device's own sans-serif instead.
 votes for a verse, none with fewer than two, and none that run into another
 chapter. [docs/BIBLE-TEXTS.md](docs/BIBLE-TEXTS.md) says how it is made.
 
-## Bibles, and passages read aloud
+## The Bible, and passages read aloud
 
-The **Berean Standard Bible** (`public/bible/bsb/`) is in the [public
-domain](https://berean.bible/licensing.htm), and so are its recordings by Barry
-Hays ([CC0 1.0](https://bereanbible.com/audio/)). The **King James Version**
-passages are read by Michael Armenta for
+The **King James Version** (`public/bible/kjv/`) is in the public domain, except
+that printing it in the United Kingdom needs permission. Its seven passages are
+read by Michael Armenta for
 [LibriVox](https://archive.org/details/bible_kjv_complete_2001_librivox), public
 domain in the United States. `public/bible/aloud/CREDITS.txt` says what was
 changed.

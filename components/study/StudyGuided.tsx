@@ -7,16 +7,15 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { CheckGlyph, ChevronLeftGlyph, ChevronGlyph, CopyGlyph, PauseGlyph, PlayGlyph } from '@/components/Glyph';
 import { usePlayer } from '@/lib/player';
 import { copyText } from '@/lib/share';
-import { VERSIONS, flat, readBook, type Version } from '@/lib/study/bible';
-import { ANSWER_KEYS, ANSWER_MAX, BOOK, MEETINGS, READERS, headings, placeOf, readingKept, readingOf, verseAt, type AnswerKey, type Answers, type Meeting } from '@/lib/study/guided';
+import { VERSIONS, flat, readBook } from '@/lib/study/bible';
+import { ANSWER_KEYS, ANSWER_MAX, BOOK, MEETINGS, READER, headings, placeOf, readingKept, readingOf, verseAt, type AnswerKey, type Answers, type Meeting } from '@/lib/study/guided';
 import type { Role } from '@/lib/types';
 
 const SLOW = 'beacon-reading-slow';
-const BIBLE = 'beacon-reading-bible';
 const clockOf = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** The passage, with its reader. Mounted once a meeting, so moving between steps keeps the place. */
-function Passage({ meeting, version, verses, hidden }: { meeting: Meeting; version: Version; verses: string[]; hidden: boolean }) {
+function Passage({ meeting, verses, hidden }: { meeting: Meeting; verses: string[]; hidden: boolean }) {
   const [state, setState] = useState<'still' | 'fetching' | 'playing'>('still');
   const [now, setNow] = useState(0);
   const [long, setLong] = useState(0);
@@ -32,7 +31,7 @@ function Passage({ meeting, version, verses, hidden }: { meeting: Meeting; versi
   useEffect(() => {
     gone.current = false;
     try { setSlow(localStorage.getItem(SLOW) === '1'); } catch { /* the usual pace */ }
-    readingKept(meeting, version).then((k) => { if (!gone.current) setKept(k); }, () => setKept(false));
+    readingKept(meeting).then((k) => { if (!gone.current) setKept(k); }, () => setKept(false));
     return () => {
       gone.current = true;
       sound.current?.pause();
@@ -40,12 +39,12 @@ function Passage({ meeting, version, verses, hidden }: { meeting: Meeting; versi
       if (address.current) URL.revokeObjectURL(address.current);
       address.current = '';
     };
-  }, [meeting, version]);
+  }, [meeting]);
 
   // Put away with the passage: a voice reading what is meant to be remembered gives it away.
   useEffect(() => { if (hidden) sound.current?.pause(); }, [hidden]);
 
-  const speaking = state === 'playing' || now > 0 ? verseAt(meeting, version, now) : 0;
+  const speaking = state === 'playing' || now > 0 ? verseAt(meeting, now) : 0;
   useEffect(() => {
     if (state !== 'playing' || !lit.current) return;
     const box = lit.current.closest('[data-study-scroll]');
@@ -61,7 +60,7 @@ function Passage({ meeting, version, verses, hidden }: { meeting: Meeting; versi
     try {
       if (!sound.current) {
         setState('fetching');
-        const blob = await readingOf(meeting, version);
+        const blob = await readingOf(meeting);
         if (gone.current) return;
         setKept(true);
         address.current = URL.createObjectURL(blob);
@@ -103,7 +102,7 @@ function Passage({ meeting, version, verses, hidden }: { meeting: Meeting; versi
         </button>
         <span className="min-w-0 flex-1">
           <span className="sr-guided-said">{state === 'fetching' ? 'Getting the reading…' : playing || now > 0 ? `Verse ${speaking || meeting.from}` : 'Listen'}</span>
-          <span className="sr-guided-time">{long ? `${clockOf(now)} of ${clockOf(long)}` : `Read by ${READERS[version].by}${kept ? '' : '. 1 to 2 MB'}`}</span>
+          <span className="sr-guided-time">{long ? `${clockOf(now)} of ${clockOf(long)}` : `Read by ${READER}${kept ? '' : '. 1 to 2 MB'}`}</span>
           <span aria-hidden className="sr-guided-bar"><span style={{ transform: `scaleX(${long ? Math.min(1, now / long) : 0})` }} /></span>
         </span>
         <button type="button" className="sr-bible-button tap-sm" aria-pressed={slow} data-guided-slow onClick={pace}>{slow ? 'Usual pace' : 'Slower'}</button>
@@ -115,14 +114,14 @@ function Passage({ meeting, version, verses, hidden }: { meeting: Meeting; versi
           const on = speaking === n;
           return (
             <button key={n} type="button" ref={on ? lit : undefined} className="sr-verse sr-guided-verse" data-guided-verse={n} data-lit={on || undefined}
-              aria-current={on ? 'true' : undefined} onClick={() => void play(meeting.at[version][i])}>
+              aria-current={on ? 'true' : undefined} onClick={() => void play(meeting.at[i])}>
               <span className="sr-verse-n">{n}</span>{flat(words)}
             </button>
           );
         })}
       </div>
       <p className="sr-bible-foot-note">
-        Tap a verse to hear it from there. The words are the {VERSIONS[version].name}.
+        Tap a verse to hear it from there. The words are the {VERSIONS.kjv.name}.
       </p>
     </div>
   );
@@ -139,8 +138,7 @@ function Steps({ meeting, role, load, onKeep, onOpenPage, onBack }: {
   onBack: () => void;
 }) {
   const [step, setStep] = useState(0);
-  const [version, setVersion] = useState<Version>(() => { try { return localStorage.getItem(BIBLE) === 'bsb' ? 'bsb' : 'kjv'; } catch { return 'kjv'; } });
-  const [verses, setVerses] = useState<{ version: Version; words: string[] } | null>(null);
+  const [verses, setVerses] = useState<string[] | null>(null);
   const [answers, setAnswers] = useState<Answers | null>(null);
   const [trouble, setTrouble] = useState('');
   const [peek, setPeek] = useState(false);
@@ -167,15 +165,10 @@ function Steps({ meeting, role, load, onKeep, onOpenPage, onBack }: {
 
   useEffect(() => {
     let here = true;
-    readBook(version, BOOK).then((b) => { if (here) setVerses({ version, words: b.c[meeting.chapter - 1].slice(meeting.from, meeting.to + 1) }); },
+    readBook('kjv', BOOK).then((b) => { if (here) setVerses(b.c[meeting.chapter - 1].slice(meeting.from, meeting.to + 1)); },
       () => { if (here) setTrouble('This passage needs a connection the first time. Try again when you have a signal.'); });
     return () => { here = false; };
-  }, [meeting, version, again]);
-  const choose = (v: Version) => {
-    setTrouble('');
-    setVersion(v);
-    try { localStorage.setItem(BIBLE, v); } catch { /* this visit only */ }
-  };
+  }, [meeting, again]);
 
   /** Kept on the page, if anything has changed since the last time. */
   const keep = async (): Promise<boolean> => {
@@ -289,15 +282,7 @@ function Steps({ meeting, role, load, onKeep, onOpenPage, onBack }: {
       )}
 
       {/* ONE READER FOR THE WHOLE MEETING: put away, never unmounted, so its place is kept. */}
-      {!last && (step < 2 || peek) && (
-        <div role="group" aria-label="Which Bible" className="sr-seg sr-guided-bibles">
-          {(Object.keys(READERS) as Version[]).map((v) => (
-            <button key={v} type="button" className="tap-sm" aria-pressed={version === v} data-guided-bible={v}
-              aria-label={`${READERS[v].bible}, ${VERSIONS[v].name}`} onClick={() => choose(v)}>{READERS[v].bible}</button>
-          ))}
-        </div>
-      )}
-      <Passage key={verses.version} meeting={meeting} version={verses.version} verses={verses.words} hidden={last || (step > 1 && !peek)} />
+      <Passage meeting={meeting} verses={verses} hidden={last || (step > 1 && !peek)} />
 
       {trouble && <p role="alert" className="sr-note sr-note--trouble mt-4">{trouble}</p>}
       <div className="sr-guided-foot">

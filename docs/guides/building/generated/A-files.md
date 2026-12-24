@@ -3028,7 +3028,7 @@ Pure functions only, so tests/the-plan-sets-the-allowance.mjs can hold every sen
 
 The Bible, beside the notes in the Study Room.
 
-THE WORDS ARE IN THE APP. public/bible holds two whole translations as plain files, one a book, so reading asks no other company for anything and nobody outside learns what somebody reads. Both are in the public domain (docs/BIBLE-TEXTS.md says where they come from and what their owners ask). Nothing about what is read leaves the device, or is kept anywhere but on it.
+THE WORDS ARE IN THE APP. public/bible holds the King James Version as plain files, one a book, so reading asks no other company for anything and nobody outside learns what somebody reads. It is in the public domain (docs/BIBLE-TEXTS.md says where it comes from, and what another would have to pass). Nothing about what is read leaves the device, or is kept anywhere but on it.
 
 A chapter is its verses in order: chapter[0] the words above verse 1 (a psalm's title), chapter[16] verse 16. In a verse "\n" starts a paragraph and "\t" a line of poetry. A verse this translation does not have is ''.
 
@@ -3128,7 +3128,7 @@ Guided study: seven people who met Jesus, one meeting at a time.
 
 24 December 2026. A page of headings leaves a new reader alone with it. Here the passage is read aloud by a person, then four short questions, one to a screen: look, say it in your own words with the passage put away, choose one thing to do, and write a question for whoever walks with you. The answers become an ordinary page of the reader's own.
 
-A PERSON'S VOICE, NEVER A MACHINE'S. Scripture does not change, so one good reading serves everybody: no voice is made on the device and no words are sent away to be spoken. Two whole Bibles were read by one man each and given away (public/bible/aloud/CREDITS.txt), so the reader chooses the words as well.
+A PERSON'S VOICE, NEVER A MACHINE'S. Scripture does not change, so one good reading serves everybody: no voice is made on the device and no words are sent away to be spoken. One man read the whole King James Version and gave it away (public/bible/aloud/CREDITS.txt).
 
 NOTHING IS MARKED. No score, no right answer, no count of days, and nobody else is told that a study was begun.
 
@@ -3464,11 +3464,11 @@ Every package also ships a complete, compiled `dist` with .js and .d.ts. So both
 
 Makes public/bible/ from the USFM files eBible.org publishes.
 
-node scripts/build-bible.mjs bsb=<folder of .usfm> kjv=<folder of .usfm>
+node scripts/build-bible.mjs kjv=<folder of .usfm>
 
 Run by hand when a text is updated, never in a build: the files it writes are in the repository, so a church's copy needs nobody's server to open one.
 
-THE WORDS ARE NOT TOUCHED. Both texts are in the public domain, and Scripture is not ours to edit. So this keeps every word and mark, and leaves out only what is not the text: footnotes, cross-references, Strong's numbers, printed paragraph signs, and the headings editors add. tests/the-bible-beside-the-notes.mjs pins a digest of what it writes.
+THE WORDS ARE NOT TOUCHED. Scripture is not ours to edit. So this keeps every word and mark, and leaves out only what is not the text: footnotes, cross-references, Strong's numbers, printed paragraph signs, and the headings editors add. tests/the-bible-beside-the-notes.mjs pins a digest of what it writes.
 
 One file a book: { n: name, c: [chapter, ...] }, a chapter being its verses in order, chapter[0] the words above verse 1 (a psalm's title). Inside a verse "\n" starts a new paragraph and "\t" a new line of poetry. `h`, where there is one, is the words above a later verse: { "119:9": "BETH" }.
 

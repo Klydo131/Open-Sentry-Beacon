@@ -1,19 +1,18 @@
 // The Bible, beside the notes in the Study Room.
 //
-// THE WORDS ARE IN THE APP. public/bible holds two whole translations as plain
+// THE WORDS ARE IN THE APP. public/bible holds the King James Version as plain
 // files, one a book, so reading asks no other company for anything and nobody
-// outside learns what somebody reads. Both are in the public domain
-// (docs/BIBLE-TEXTS.md says where they come from and what their owners ask).
+// outside learns what somebody reads. It is in the public domain
+// (docs/BIBLE-TEXTS.md says where it comes from, and what another would have to pass).
 // Nothing about what is read leaves the device, or is kept anywhere but on it.
 //
 // A chapter is its verses in order: chapter[0] the words above verse 1 (a
 // psalm's title), chapter[16] verse 16. In a verse "\n" starts a paragraph and
 // "\t" a line of poetry. A verse this translation does not have is ''.
 
-export type Version = 'kjv' | 'bsb';
+export type Version = 'kjv';
 export const VERSIONS: Record<Version, { name: string; short: string; about: string }> = {
   kjv: { name: 'King James Version', short: 'KJV', about: 'The English of 1769' },
-  bsb: { name: 'Berean Standard Bible', short: 'BSB', about: 'Today’s English' },
 };
 
 export interface Book { code: string; name: string; chapters: number; also: string[] }

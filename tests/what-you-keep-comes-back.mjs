@@ -31,8 +31,8 @@ ok(R.dayAfter('2026-12-31', 1) === '2027-01-01' && R.dayAfter('2028-02-28', 1) =
 ok(R.dayAfter('2026-03-07', 1) === '2026-03-08' && R.dayAfter('2026-03-08', 1) === '2026-03-09' && R.dayAfter('2026-10-31', 2) === '2026-11-02', 'and over the nights the clocks change');
 
 const noon = new Date(2026, 5, 1, 12).getTime();
-const card = R.newCard('a', 'verse', '  John 3:16   (BSB) ', 'For God so loved the world', noon);
-ok(card.front === 'John 3:16 (BSB)' && card.due === '2026-06-02' && card.step === 0, 'something kept today is ready tomorrow');
+const card = R.newCard('a', 'verse', '  John 3:16   (KJV) ', 'For God so loved the world', noon);
+ok(card.front === 'John 3:16 (KJV)' && card.due === '2026-06-02' && card.step === 0, 'something kept today is ready tomorrow');
 ok(R.newCard('b', 'question', ' ', 'x') === null && R.newCard('b', 'question', 'x', '') === null, 'a card with nothing on one side is not made');
 ok(R.newCard('b', 'question', 'x'.repeat(9999), 'y'.repeat(9999)).front.length === R.FRONT_MAX, 'and one cannot grow without end');
 

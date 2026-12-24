@@ -1,6 +1,6 @@
 // The Bible beside the notes in the Study Room.
 //
-// WHAT CAN GO WRONG HERE. Two whole translations are in the repository as
+// WHAT CAN GO WRONG HERE. A whole Bible is in the repository as
 // files nobody will ever read through in a review. Scripture is not
 // ours to edit, not even by accident. So the words are pinned by a digest, and this reads the arithmetic
 // around them: every book and chapter is there, a place somebody types is the
@@ -51,13 +51,10 @@ const B = await import(pathToFileURL(file).href);
 // newer release (docs/BIBLE-TEXTS.md): read what changed, then write the new
 // one here and raise KEPT in lib/study/bible.ts in the same commit.
 const DIGEST = {
-  bsb: '5448854689b36d350e86f7df9bcb9618b47f4805bf34d6cf2c1228205b197362',
   kjv: 'e3b51a327440dd3ff5bc294458e8d84e009984858307472aac17f06f8aca7da5',
 };
-const VERSES = { bsb: 31102, kjv: 31102 };
+const VERSES = { kjv: 31102 };
 const MISSING = {
-  bsb: ['MAT 17:21', 'MAT 18:11', 'MAT 23:14', 'MRK 7:16', 'MRK 9:44', 'MRK 9:46', 'MRK 11:26', 'MRK 15:28', 'LUK 17:36', 'LUK 23:17',
-    'JHN 5:4', 'ACT 8:37', 'ACT 15:34', 'ACT 24:7', 'ACT 28:29', 'ROM 16:24'],
   kjv: [],
 };
 for (const id of Object.keys(B.VERSIONS)) {
@@ -89,15 +86,13 @@ for (const id of Object.keys(B.VERSIONS)) {
   ok(got === DIGEST[id], `${id}: the words are the ones that were checked${got === DIGEST[id] ? '' : ` (they are now ${got})`}`);
 }
 {
-  const john = (await B.readBook('bsb', 'JHN')).c;
+  const john = (await B.readBook('kjv', 'JHN')).c;
   const psalm = (await B.readBook('kjv', 'PSA')).c;
   ok(B.flat(john[2][16]).startsWith('For God so loved the world') && B.flat(john[10][35]) === 'Jesus wept.',
      'John 3:16 and 11:35 are where they should be');
   ok(psalm[22][0] === 'A Psalm of David.' && psalm[118].length === 177, 'a psalm keeps its title above verse 1, and Psalm 119 its 176 verses');
-  const psalms = await B.readBook('bsb', 'PSA');
-  ok(Object.keys(psalms.h).length === 22 && psalms.h['119:9'] === 'BETH' && !/BETH/.test(psalms.c[118][8]), 'and the letter over each part of Psalm 119 stands above it, not in the verse before');
   let refused = false;
-  await B.readBook('bsb', 'XXX').catch(() => { refused = true; });
+  await B.readBook('kjv', 'XXX').catch(() => { refused = true; });
   ok(refused, 'a book that is not there is an error, not an empty page');
 
   // A wifi sign-in page answers 200 to anything. It is not kept as a book, and
@@ -118,6 +113,16 @@ for (const id of Object.keys(B.VERSIONS)) {
   ok(mark?.c.length === 16 && (await shelf.get('/bible/kjv/MRK.json').json()).n === mark.n, 'and one kept by mistake is replaced');
   globalThis.fetch = real;
   Object.defineProperty(globalThis, 'caches', { value: had, configurable: true });
+}
+
+// The verses this church's teaching rests on, where translations part ways. A
+// Bible added later has to pass here first (docs/BIBLE-TEXTS.md).
+for (const id of Object.keys(B.VERSIONS)) {
+  const at = async (code, chapter, verse) => B.flat((await B.readBook(id, code)).c[chapter - 1][verse]);
+  ok(/sanctuary be cleansed/.test(await at('DAN', 8, 14)) && /do his commandments/i.test(await at('REV', 22, 14))
+    && /keep the commandments of God/.test(await at('REV', 14, 12)) && !/foods? (are )?clean/i.test(await at('MRK', 7, 19))
+    && /dead know not/.test(await at('ECC', 9, 5)) && /transgression of the law/.test(await at('1JN', 3, 4))
+    && /I love/.test(await at('JHN', 21, 15)), `${id}: the verses a teacher will look up first read as they should`);
 }
 
 // ---------------------------------------------------------------------------
@@ -208,35 +213,34 @@ for (const id of Object.keys(B.VERSIONS)) {
 // ---------------------------------------------------------------------------
 {
   ok(B.nameOf('PSA', 23, [4, 1, 2, 2]) === 'Psalm 23:1-2, 4' && B.nameOf('JHN', 3) === 'John 3', 'verses are named in runs, once each, in order');
-  const psalm = (await B.readBook('bsb', 'PSA')).c[22];
-  const q = B.quoteOf(psalm, 'PSA', 23, [1, 3], 'bsb');
-  ok(q === 'The LORD is my shepherd; I shall not want. … He restores my soul; He guides me in the paths of righteousness for the sake of His name.\nPsalm 23:1, 3 (BSB)',
+  const psalm = (await B.readBook('kjv', 'PSA')).c[22];
+  const q = B.quoteOf(psalm, 'PSA', 23, [1, 3], 'kjv');
+  ok(q === 'The LORD is my shepherd; I shall not want. … He restoreth my soul: he leadeth me in the paths of righteousness for his name’s sake.\nPsalm 23:1, 3 (KJV)',
      'a quote is the words on one line, a mark where a verse was skipped, then the place and the translation');
-  const acts = (await B.readBook('bsb', 'ACT')).c[7];
-  ok(B.quoteOf(acts, 'ACT', 8, [36, 37], 'bsb').endsWith('Acts 8:36 (BSB)'), 'a verse the translation does not have is never quoted');
+  ok(B.quoteOf(['', 'First.', ''], 'ACT', 8, [1, 2], 'kjv').endsWith('Acts 8:1 (KJV)'), 'a verse the translation does not have is never quoted');
 }
 
 // ---------------------------------------------------------------------------
 // 4. FINDING WORDS
 // ---------------------------------------------------------------------------
 {
-  const wept = await B.search('bsb', 'Jesus wept');
+  const wept = await B.search('kjv', 'Jesus wept');
   ok(wept.found.some((f) => f.book === 'JHN' && f.chapter === 11 && f.verse === 35), `"Jesus wept" finds John 11:35 (${wept.total} found)`);
-  const beloved = await B.search('bsb', 'eloved');
+  const beloved = await B.search('kjv', 'eloved');
   ok(beloved.total === 0, 'a word is found by how it begins, not by its middle');
-  const love = await B.search('bsb', 'LOVE');
+  const love = await B.search('kjv', 'LOVE');
   ok(love.total > B.FOUND_MAX && love.found.length === B.FOUND_MAX, `a common word is counted in full and listed to ${B.FOUND_MAX} (${love.total})`);
-  const marks = await B.search('bsb', '“shepherd’s”');
-  const plain = await B.search('bsb', "shepherd's");
+  const marks = await B.search('kjv', '“God’s”');
+  const plain = await B.search('kjv', "God's");
   ok(marks.total > 0 && marks.total === plain.total, 'curly marks and straight ones find the same');
-  ok((await B.search('bsb', ' ,. ')).total === 0, 'nothing typed finds nothing');
+  ok((await B.search('kjv', ' ,. ')).total === 0, 'nothing typed finds nothing');
 }
 
 // ---------------------------------------------------------------------------
 // 5. FROM MEMORY: each step hides more
 // ---------------------------------------------------------------------------
 {
-  const verse = B.flat((await B.readBook('bsb', 'JHN')).c[2][16]);
+  const verse = B.flat((await B.readBook('kjv', 'JHN')).c[2][16]);
   const hidden = B.MEMORY_STEPS.map((_, i) => B.hideWords(verse, i));
   const count = hidden.map((words) => words.filter((w) => w.hidden).length);
   ok(count[0] > 0 && count[0] < count[1] && count[1] === count[2], `more is hidden at each step (${count.join(', ')} of ${hidden[0].length} words)`);
@@ -271,7 +275,7 @@ for (const id of Object.keys(B.VERSIONS)) {
   ok(/pathname\.startsWith\('\/bible\/'\)\) return;/.test(read('app/sw.js/route.ts')), 'and the worker does not keep a second copy of what the app keeps');
   ok(!/beacon-/.test(code('lib/study/bible.ts').match(/const KEPT = '([^']*)'/)?.[1] ?? 'beacon-'), 'the kept books are not in a cache an update throws away');
 
-  ok(asked.length > 0 && asked.every((u) => /^\/bible\/(bsb|kjv|related)\/[A-Z0-9]{3}\.json$/.test(u)), 'every address asked for is this app\'s own');
+  ok(asked.length > 0 && asked.every((u) => /^\/bible\/(kjv|related)\/[A-Z0-9]{3}\.json$/.test(u)), 'every address asked for is this app\'s own');
   for (const f of [`${PANEL}.tsx`, 'lib/study/bible.ts']) {
     const src = code(f);
     ok(!/https?:\/\/|dangerouslySetInnerHTML|innerHTML|\beval\(|new Function|lib\/live\/|supabase/i.test(src), `${f} reaches no other site, no database, and writes no raw HTML`);
@@ -285,7 +289,7 @@ for (const id of Object.keys(B.VERSIONS)) {
 {
   const doc = read('docs/BIBLE-TEXTS.md');
   ok(Object.values(B.VERSIONS).every((v) => doc.includes(v.name)) && /United Kingdom/.test(doc) && /build-bible\.mjs/.test(doc),
-     'docs/BIBLE-TEXTS.md names both, what their owners ask, and how to make them again');
+     'docs/BIBLE-TEXTS.md names it, what it asks of a copy, and how to make it again');
 }
 
 fs.rmSync(out, { recursive: true, force: true });

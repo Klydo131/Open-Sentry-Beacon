@@ -1056,8 +1056,6 @@
   border-bottom: 0.5px solid var(--sr-sep);
 }
 .sr-bible-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.sr-bible-versions { flex: 0 0 auto; }
-.sr-bible-versions > button { padding-inline: 12px; }
 .sr-bible-find { flex: 1 1 auto; min-width: 0; height: 48px; }
 .sr-bible-find input::-webkit-search-cancel-button { display: none; }
 .sr-bible-select {
@@ -1204,7 +1202,6 @@
 /* The smallest phones: more of the screen, and the three buttons on one line. */
 @media (max-width: 1099.98px) and (max-height: 700px) { .sr-bible { height: 76vh; height: 76dvh; } }
 @media (max-width: 380px) {
-  .sr-bible-versions > button { padding-inline: 8px; }
   .sr-bible-actions { gap: 6px; }
   .sr-bible-actions .sr-bible-button { padding-inline: 8px; font-size: 14px; }
   .sr-bible-find { padding-inline: 8px; gap: 6px; }
@@ -1506,7 +1503,6 @@
 [dir='rtl'] .sr-guided-bar > span { transform-origin: 100% 50%; }
 .sr-guided-trouble { margin-top: 10px; font-size: 15px; font-weight: 600; }
 .sr-guided-text { margin-top: 18px; }
-.sr-guided-bibles { max-width: 420px; margin-bottom: 12px; }
 .sr-guided-verse { display: block; width: calc(100% + 16px); margin: 4px -8px; padding: 4px 8px; border-radius: 10px; font: inherit; text-align: start; color: inherit; transition: background 160ms ease; }
 /* Lit by more than a colour: a line under it as well. */
 .sr-guided-verse[data-lit], .sr-guided-verse[data-lit]:hover:not([aria-pressed='true']) {

@@ -15,12 +15,13 @@ the part that goes wrong when nobody reads past the headline.
 - **Nothing to do for a copy** beyond taking the update. No database update, no
   new package, no new outside service.
 - **Meet Jesus** in the Study Room (`lib/study/guided.ts`). Seven passages in
-  two Bibles, in `public/bible/aloud/`, add 15 MB to the repository; a member's device fetches one
+  `public/bible/aloud/` add 9 MB to the repository; a member's device fetches one
   only when Play is pressed. A page it makes carries `guidedId` in the room's own
   list of pages.
-- **The Study Room's Bibles are now the King James Version, which opens first,
-  and the Berean Standard Bible.** The World English Bible is gone, because of how it
-  words John 21. Verses somebody already put on a page stay as they are.
+- **The Study Room's Bible is now the King James Version alone.** The World English
+  Bible is gone: its wording at John 21 and other places is not what these
+  churches teach from. `docs/BIBLE-TEXTS.md` says why, and what another would have to pass.
+  Verses somebody already put on a page stay as they are.
 - The voices are recordings of people. A copy must not swap in a voice service:
   the words would leave the device.
 

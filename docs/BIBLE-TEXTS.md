@@ -1,4 +1,4 @@
-# The Bible texts in the Study Room
+# The Bible in the Study Room
 
 The Study Room can open the Bible beside a page of notes. The words are in this
 repository, as plain files in `public/bible/`, so reading asks no other company
@@ -10,22 +10,25 @@ been opened.
 | Text | Name to print | Rights | What that asks of a copy |
 |---|---|---|---|
 | `public/bible/kjv/` | King James Version (KJV) | Public domain, except in the United Kingdom. | In the United Kingdom, printing it needs permission from the holders of the royal patent. |
-| `public/bible/bsb/` | Berean Standard Bible (BSB) | [Public domain since 30 April 2023](https://berean.bible/licensing.htm). | Nothing. |
 
-Both are the 66 books. The KJV is the standard text of 1769, and it opens first.
-The BSB is in today's English and reads much like the modern Bibles sold in
-shops, which belong to publishers and cannot be given away here.
+It is the 66 books, in the standard text of 1769.
 
-**Why not the World English Bible?** It was here for two days. In John 21 it has
-Peter answer Jesus with "I have affection for you", where the familiar English
-Bibles say "I love you". It was taken out on 24 December 2026.
+**Why only this one?** Whoever opens the Bible here should find the words their
+church teaches from. Two free modern translations were tried, and taken out on 24
+December 2026:
 
-**Words a teacher should know about.** The two follow different Greek copies in
-places, so they differ at Revelation 22:14 (KJV "do his commandments", BSB "wash
-their robes") and in the sixteen verses listed below. At Daniel 8:14 the KJV has
-"cleansed" and the BSB "properly restored". At Hebrews 9:12 the KJV has "the holy
-place" and the BSB "the Most Holy Place". For a study that rests on the exact words of
-one of these, open the King James Version, or read both.
+| | King James Version | What the others had |
+|---|---|---|
+| Mark 7:19 | "purging all meats" | One adds "(Thus all foods are clean.)", which can be read as ending the difference between clean and unclean food. |
+| Daniel 8:14 | "then shall the sanctuary be cleansed" | "properly restored" |
+| Revelation 22:14 | "they that do his commandments" | "those who wash their robes" |
+| John 21:15 | "I love thee" | "I have affection for you" |
+
+These are choices scholars make for reasons, and the same teaching can be shown
+from other verses. But a new member reading alone has nobody beside them to say so.
+
+**Adding another** has to pass the verses in `tests/the-bible-beside-the-notes.mjs`,
+be read at those places by a pastor or elder, and be free to give away.
 
 **Related verses** (`public/bible/related/`) are places, not words: which verses
 speak of the same thing. They are [OpenBible.info's cross
@@ -37,15 +40,12 @@ for a verse, none with fewer than two votes, and the 632 that run into another
 chapter are left out, as is one at a verse number our texts do not have. They are readers' votes on an old public list, not a
 church's teaching, and the app shows them as places to read, never as an answer.
 
-**Read aloud** (`public/bible/aloud/`) are seven passages of John read by people,
-for the guided study (`lib/study/guided.ts`), once in each Bible:
-
-- **KJV:** Michael Armenta, [for LibriVox](https://archive.org/details/bible_kjv_complete_2001_librivox),
-  whose recordings are [in the public domain in the United
-  States](https://librivox.org/pages/public-domain/). In another country, check
-  its own law.
-- **BSB:** Barry Hays. The recordings are [dedicated to the public
-  domain](https://bereanbible.com/audio/) (CC0 1.0).
+**Read aloud** (`public/bible/aloud/`) are seven passages of John from the King
+James Version, for the guided study (`lib/study/guided.ts`), read by Michael
+Armenta [for LibriVox](https://archive.org/details/bible_kjv_complete_2001_librivox).
+LibriVox recordings are [in the public domain in the United
+States](https://librivox.org/pages/public-domain/). In another country, check its
+own law.
 
 **What was changed:** cut, made equally loud and saved smaller, with no word
 removed, added or moved.
@@ -67,14 +67,8 @@ worship does not cover that.
 The files these are made from hold more than the text: footnotes,
 cross-references, word numbers, paragraph signs and headings added by editors.
 Those are left out, and so are the italics the King James Version prints on
-words its translators supplied, and the marks the Berean puts round them. Every
+words its translators supplied. Every
 word and every mark of the text stays.
-
-Sixteen verses of the King James Version are not in the Berean, as in most modern
-translations, because the oldest copies do not have them: Matthew 17:21, 18:11
-and 23:14; Mark 7:16, 9:44, 9:46, 11:26 and 15:28; Luke 17:36 and 23:17; John
-5:4; Acts 8:37, 15:34, 24:7 and 28:29; Romans 16:24. The app shows those numbers with
-**not in this translation**, so nobody thinks a verse was lost.
 
 ## The files
 
@@ -87,24 +81,22 @@ One file a book, named by its three letter code:
 `c` is the chapters in order. In a chapter, item 0 is the words above verse 1 (a
 psalm's title) and item 16 is verse 16. Inside a verse, `\n` starts a new
 paragraph and `\t` a new line of poetry. An empty verse is one this translation
-does not have. The BSB's Psalms also have `h`, the Hebrew letter above each part
-of Psalm 119: `{ "119:9": "BETH" }`.
+does not have. A book can also have `h`,
+words that stand above a later verse: `{ "119:9": "BETH" }`.
 
-Together they are about 8 MB, or 2.5 MB as sent. Nobody downloads them by
+It is about 4 MB, or 1.3 MB as sent. Nobody downloads them by
 opening the app: a book is fetched when it is first read and then stays on the
 device, and all 66 come when somebody presses **Keep the whole Bible on this
 device** or looks for a word.
 
 ## Making them again
 
-1. Download the USFM zips: `eng-kjv2006` (King James Version) from
-   [ebible.org](https://ebible.org), and `bsb_usfm.zip` (Berean Standard Bible)
-   from [bereanbible.com](https://bereanbible.com). Unpack each into a folder of
-   its own.
+1. Download the USFM zip `eng-kjv2006` (King James Version) from
+   [ebible.org](https://ebible.org) and unpack it into a folder of its own.
 2. Run:
 
    ```sh
-   node scripts/build-bible.mjs kjv=<folder> bsb=<folder>
+   node scripts/build-bible.mjs kjv=<folder>
    ```
 
    It stops at any mark it does not know, rather than guess.
@@ -118,7 +110,6 @@ The related places are made by `node scripts/build-related.mjs
 way.
 
 The KJV files were made on 22 December 2026 from eBible.org's files dated 15
-November 2026. The BSB files were made on 24 December 2026 from files dated 19
-November 2026, and compared word for word with the plain text on the same site.
-The related places were made the same day from OpenBible.info's file dated 21
+November 2026.
+The related places were made on 24 December 2026 from OpenBible.info's file dated 21
 December 2026.

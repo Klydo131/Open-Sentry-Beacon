@@ -202,15 +202,11 @@ async function walk(browser, label, options) {
   await shot('5-memory-hidden');
   await memory.getByRole('button', { name: 'Back to the chapter' }).click();
 
-  // --- The other translation, and a verse this one does not have ----------------------
-  await bible.getByRole('button', { name: /Berean/ }).click();
+  // --- A verse most modern Bibles leave out ------------------------------------------
   await bible.getByLabel('Find a place').fill('Acts 8:37');
   await page.keyboard.press('Enter');
-  await bible.locator('[data-verse-none="37"]').waitFor({ timeout: 10_000 });
-  ok(/not in this translation/.test(await bible.locator('[data-verse-none="37"]').innerText()), `${label}: a verse this translation does not have says so`);
-  await bible.getByRole('button', { name: /King James/ }).click();
   await verse(37).waitFor({ timeout: 10_000 });
-  ok(/If thou believest/.test(await verse(37).innerText()), `${label}: and the King James Version shows it, at the same place`);
+  ok(/If thou believest/.test(await verse(37).innerText()), `${label}: Acts 8:37 is there`);
 
   // --- Poetry, and the ends of a book ---------------------------------------------------
   await bible.getByLabel('Book', { exact: true }).selectOption('PSA');
@@ -241,11 +237,7 @@ async function walk(browser, label, options) {
   await verse(21).waitFor({ timeout: 10_000 }).catch(() => {});
   ok(await verse(21).count() === 1, `${label}: with no signal, a book it has kept still opens`);
   ok(await bible.locator('[data-bible-kept]').count() === 1, `${label}: and it says the whole translation is on this device`);
-  await bible.getByRole('button', { name: /Berean/ }).click();
-  await page.waitForTimeout(600);
-  ok(/not on this device yet/.test(await bible.locator('[data-bible-page]').innerText()), `${label}: one it has not says so, in words`);
   await shot('8-no-signal');
-  await bible.getByRole('button', { name: /King James/ }).click();
   await context.setOffline(false);
 
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

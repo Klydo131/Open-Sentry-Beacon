@@ -27,7 +27,7 @@ type Related = { of: string; back: Open; verses: number[]; places: Required<Plac
 type Results = { typed: string; found: Found[]; total: number };
 
 const START: Open = { version: 'kjv', book: 'JHN', chapter: 1 };
-const isVersion = (v: unknown): v is Version => v === 'kjv' || v === 'bsb';
+const isVersion = (v: unknown): v is Version => v === 'kjv';
 const NO_SIGNAL = 'This book is not on this device yet. Open it once with a signal and it stays here.';
 
 function whereLeftOff(key: string): Open {
@@ -35,8 +35,8 @@ function whereLeftOff(key: string): Open {
     const kept = JSON.parse(sessionStorage.getItem(key) ?? 'null') as Partial<Open> | null;
     const book = BOOKS.find((b) => b.code === kept?.book);
     const chapter = Number(kept?.chapter);
-    if (kept && book && isVersion(kept.version) && chapter >= 1 && chapter <= book.chapters) {
-      return { version: kept.version, book: book.code, chapter };
+    if (kept && book && chapter >= 1 && chapter <= book.chapters) {
+      return { version: isVersion(kept.version) ? kept.version : START.version, book: book.code, chapter };
     }
   } catch { /* storage refused: start at the start */ }
   return START;
@@ -336,21 +336,6 @@ export function StudyBible({ who, onAdd, onLater, onClose }: {
       />
       <div className="sr-bible-head">
         <div className="sr-bible-row sr-bible-row--find">
-          <div role="group" aria-label="Which translation" className="sr-seg sr-bible-versions">
-            {(Object.keys(VERSIONS) as Version[]).map((v) => (
-              <button
-                key={v}
-                type="button"
-                className="tap-sm"
-                aria-pressed={version === v}
-                aria-label={`${VERSIONS[v].short}, ${VERSIONS[v].name}`}
-                title={`${VERSIONS[v].name}. ${VERSIONS[v].about}.`}
-                onClick={() => { setResults(null); setRelated(null); setAt({ ...at, version: v }); }}
-              >
-                {VERSIONS[v].short}
-              </button>
-            ))}
-          </div>
           <form role="search" className="sr-search sr-bible-find" onSubmit={find}>
             <SearchGlyph size={18} />
             <input

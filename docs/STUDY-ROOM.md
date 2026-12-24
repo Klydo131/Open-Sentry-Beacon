@@ -194,9 +194,7 @@ phone's own Back, to put it away.
 
 On a computer, the arrow keys move from verse to verse and the space bar chooses.
 
-**KJV** is the King James Version. **BSB** is the Berean Standard Bible, in today's
-English. Where a verse is in one and not the other, the app says **not in this
-translation**.
+The Bible here is the King James Version.
 
 **With no signal**, any book you have opened before still opens. To have all of
 it, scroll to the end of a chapter and tap **Keep the whole Bible on this

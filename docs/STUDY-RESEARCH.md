@@ -98,12 +98,12 @@ can serve everybody, and nothing has to make a voice at all. The passage is put
 away for the question that asks for it in one's own words. No study was found of
 lighting each verse as it is read; that is a judgement, not a finding.
 
-**Which recording.** Free recordings of two free Bibles were compared for rights,
-a named reader, pace and noise. For the King James Version one reader was
-chosen out of four: 116 to 142 words a minute, almost no hiss, and in the
-public domain. For the Berean Standard Bible one of three was chosen: 139 to 153
-words a minute, with the widest rise and fall in the voice of the three.
-Measurements do not say whether a voice is pleasant; people have to. **Slower** plays at 85 hundredths of
+**Which recording.** Free recordings of the King James Version were compared for
+rights, a named reader, pace and noise. The one chosen is read at 116 to 146
+words a minute with almost no hiss, and is in the public domain in the United
+States. Others were set aside: some may only be copied whole or for no profit,
+some name no reader, and some are read by a machine. Measurements do not say
+whether a voice is pleasant; people have to. **Slower** plays at 85 hundredths of
 the pace.
 
 ## Left out, and why
