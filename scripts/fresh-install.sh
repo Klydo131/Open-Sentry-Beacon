@@ -189,6 +189,13 @@ psql -U "$su" -d postgres -v ON_ERROR_STOP=1 -q \
 psql -U "$su" -d postgres -v ON_ERROR_STOP=1 -q \
   -f "$here/supabase/tests/a-call-stays-inside-the-lines.sql"
 
+# ONLINE IS BETWEEN TWO PEOPLE: typing and last online reach the other person in
+# an active conversation when both show theirs, and nobody else, a leader
+# included; only the latest time is kept; hiding deletes it; anybody not known
+# to be an adult is hidden until they choose. Invented people, rolled back.
+psql -U "$su" -d postgres -v ON_ERROR_STOP=1 -q \
+  -f "$here/supabase/tests/online-is-between-two-people.sql"
+
 # A POST CARRIES ITS OWN PHOTOS: a writer's photos and clip reach exactly the
 # people who may read the post, and nobody adds to somebody else's.
 psql -U "$su" -d postgres -v ON_ERROR_STOP=1 -q \

@@ -1,6 +1,6 @@
 # Appendix B. Every database migration, in order
 
-177 files in `supabase/migrations/`, applied in name order. Each entry is the migration's own opening comment. A migration is never edited once applied; a change is a new file.
+178 files in `supabase/migrations/`, applied in name order. Each entry is the migration's own opening comment. A migration is never edited once applied; a change is a new file.
 
 #### `0001_core_schema.sql`
 
@@ -1567,3 +1567,13 @@ A call stays inside the lines: video and voice calls in the chat.
 The full description is docs/VIDEO-CALLS.md. In short:
 
 WHO: a Guide and their own Explorer (an ACTIVE pairing) call each other. A leader who manages the church (manages_church) calls a Guide in it. A Guide does not call a leader; they send a request and the leaders are told. Leaders never call Explorers. Nobody else calls anybody.
+
+#### `20261224120000_online_is_between_two_people.sql`
+
+*2026-12-24*
+
+Online is between two people: "typing", "Online" and "Last online" in a chat.
+
+WHO SEES IT. The other person in an ACTIVE conversation, and nobody else: no leader, no list, no count. The table has no read rule at all, so the only way to it is talk_pulse(), which answers about one person: the one across from you in the conversation you name.
+
+BOTH, OR NEITHER. Somebody who hides theirs does not see the other's. The answer does not say which of the two is hiding.

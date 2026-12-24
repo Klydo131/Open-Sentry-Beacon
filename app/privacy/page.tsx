@@ -367,6 +367,13 @@ export default function PrivacyPage() {
               and lets go of it when you stop. Recordings are at most two minutes.</li>
             <li><strong>A reaction</strong> to a message (🙏, a heart and four others) is
               seen by the two of you, like the conversation itself.</li>
+            <li><strong>When you are typing, and when you were last online</strong>, can be
+              seen by the person you have a conversation with, and by nobody else: not
+              another member, and not the church&rsquo;s leaders. Only the latest time is
+              kept, written over each time, and it is shown to the nearest five minutes. You
+              can turn it off in Settings; what was kept is then deleted, and you do not see
+              theirs either. It is off until you choose it if you are under 18 or have not
+              given a birthday.</li>
             <li><strong>Each file can be up to 10 MB</strong>, and each person can keep up
               to 300 files or 200 MB of resources and handouts. Apart from one short clip
               on a post, video is not kept; share a link to it instead.</li>

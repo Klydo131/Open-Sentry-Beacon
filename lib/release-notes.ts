@@ -18,6 +18,18 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-24-what-comes-next',
+    date: '2026-12-24',
+    title: 'Typing, last online, and what comes next',
+    items: [
+      'In a conversation you can see when the other person is typing, online, or when they were last online. Only the two of you see it. To hide yours, go to Settings, General. You then do not see theirs either.',
+      'Appointments open on the next one, with its day in words. Tap Plan a time to add another, or Same time a week on.',
+      'Used before is now a list you open when you want it. Delete one place, or all of them. Your appointments stay.',
+      'Prayer: when God answers something you asked prayer for, you can say so. It is kept in a list to come back to, and you can tell the person who prayed.',
+      'Lessons open on the next one you have not read. The others are one tap away.',
+    ],
+  },
+  {
     id: '2026-12-24-one-thing',
     date: '2026-12-24',
     title: 'Meet Jesus: tell somebody your one thing',

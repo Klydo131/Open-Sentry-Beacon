@@ -17,8 +17,8 @@
 // a count on the way in — are older than any of those products, and everything
 // here is built out of this app's own pieces: the same `Conversation` the two
 // pages already used, the same pairing rules, the same report control that must
-// travel with a conversation wherever it goes. There is no presence, no typing
-// indicator, no receipts beyond the one this app already had, and no channel
+// travel with a conversation wherever it goes. "Typing" and "Last online" are
+// between the two people, and either may hide them. There are no receipts beyond the one this app already had, and no channel
 // that is not a pairing two people are already in.
 //
 // A ROOM, AND A ROUTE. It is reached at /talk rather than only as a panel, so
@@ -37,6 +37,8 @@ import { Conversation, Notice, errorText } from '@/components/live/shared';
 import { LiveReportForm } from '@/components/LiveSafeguarding';
 import { BeaconSpinner } from '@/components/BeaconLoader';
 import { TalkHeader, TalkView, ThreadList } from '@/components/talk/Dock';
+import { showWhenOnline, useWhereabouts } from '@/lib/live/last-online';
+import { AskToShow } from '@/components/LastOnline';
 import { askToCall, useCallsOn } from '@/lib/live/call-bus';
 
 // The list, the header and the sliding between them are drawn by
@@ -82,6 +84,8 @@ export function TalkSurface({
   const [active, setActive] = useState<string>(openWith ?? '');
   const activeRef = useRef<string>('');
   const [body, setBody] = useDraft(draftKey(active, profile?.id));
+
+  const [them, refreshThem] = useWhereabouts(active, body);
 
   const loadThreads = useCallback(async () => {
     try {
@@ -231,7 +235,13 @@ export function TalkSurface({
           : undefined}
         onFull={onFull}
         onClose={onExit}
+        them={active ? them : null}
       />
+      {active && !reporting && them?.ask && (
+        <AskToShow onAnswer={async (on) => {
+          try { await showWhenOnline(on); refreshThem(); } catch (cause) { setError(errorText(cause)); }
+        }} />
+      )}
 
       {error && <div className="px-3 pt-2"><Notice tone="error">{error}</Notice></div>}
 

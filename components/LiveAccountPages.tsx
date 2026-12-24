@@ -28,6 +28,7 @@ import { humanError } from '@/lib/live/errors';
 import { PASSWORD_MIN, passwordProblem } from '@/lib/live/password';
 import { GENDER_OPTIONS, LIFE_STATUS_OPTIONS, optionsFor, selectedValue } from '@/lib/about-you';
 import { appleKind, addChip, type AppleKind } from '@/lib/apple-install';
+import { LiveLastOnline } from '@/components/live/LastOnlineSetting';
 import { ReadingSettings } from '@/components/ReadingSettings';
 import { LiveAdminReports } from '@/components/LiveAdminReports';
 import { TwoStepCard } from '@/components/live/TwoStep';
@@ -296,6 +297,8 @@ export function LiveSettingsPage() {
       )}
 
       {room === 'general' && <NotificationCard />}
+
+      {room === 'general' && <LiveLastOnline />}
 
       {room === 'general' && <ReadingSettings />}
 

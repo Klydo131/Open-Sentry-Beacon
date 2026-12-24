@@ -1,5 +1,6 @@
 'use client';
 
+import { AnsweredLine, AnsweredPrayers, GodAnswered } from '@/components/AnsweredPrayer';
 import { useState } from 'react';
 import { useDemo } from '@/lib/demo/store';
 import { emitQuest } from '@/lib/quest';
@@ -239,9 +240,8 @@ function MyLessons() {
 // Classes, not inline colours, so a look can repaint them (6 October 2026:
 // the inline blue read at 3.7:1 on white).
 const PRAYER_STATUS: Record<string, { label: string; className: string }> = {
-  open: { label: 'Shared', className: 'text-gray-600' },
+  open: { label: 'Sent', className: 'text-gray-600' },
   praying: { label: 'Being prayed for', className: 'text-blue-700' },
-  answered: { label: 'Answered 🙌', className: 'text-green-800' },
 };
 
 // A seeker's prayer corner: send a request to their missionary, optionally to
@@ -250,7 +250,7 @@ function PrayerCorner() {
   const { db, currentUser, addPrayerRequest, setPrayerStatus, reportPrayerRequest } = useDemo();
   const me = currentUser!;
   const [body, setBody] = useState('');
-  const [shareBoard, setShareBoard] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [reporting, setReporting] = useState('');
 
   // Split by who wrote it: a request from their Guide lives with them too, and
@@ -266,17 +266,40 @@ function PrayerCorner() {
 
   const send = () => {
     if (!body.trim()) return;
-    addPrayerRequest(body, shareBoard);
+    addPrayerRequest(body, false);
     setBody('');
-    setShareBoard(false);
+    setAsking(false);
+  };
+
+  const pairing = db.pairings.find((p) => p.ds_id === me.id && p.status === 'active');
+  const row = (r: (typeof mine)[number]) => {
+    const st = PRAYER_STATUS[r.status];
+    return (
+      <div key={r.id} data-my-prayer={r.id} className="rounded-xl bg-gray-50 px-4 py-3">
+        <p className="text-navy">{r.body}</p>
+        {r.status === 'answered' ? (
+          <AnsweredLine
+            body={r.body}
+            who={pairing && nameOf(pairing.dm_id).split(' ')[0]}
+            pairingId={pairing?.id}
+            me={me.id}
+            onUndo={() => setPrayerStatus(r.id, 'praying')}
+          />
+        ) : (
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <span className={`text-sm font-semibold ${st.className}`}>{st.label}</span>
+            <GodAnswered onAnswered={() => setPrayerStatus(r.id, 'answered')} />
+          </div>
+        )}
+      </div>
+    );
   };
 
   return (
     <Card className="p-5">
       <h2 className="text-xl font-bold text-navy">🙏 Prayer</h2>
       <p className="mb-4 text-sm text-gray-500">
-        Share a request with your Guide. You can also let the whole church
-        pray for it. Your name is never shown when they do.
+        Your request goes only to the Guide walking with you.
       </p>
 
       {/* What their Guide has asked them to pray for, first: it is the one
@@ -324,24 +347,19 @@ function PrayerCorner() {
         </div>
       )}
 
-      <div className="rounded-xl bg-gray-50 p-3">
+      {/* Open when there is nothing else here; behind one button once there is. */}
+      {mine.length > 0 && !asking ? (
+        <Button variant="gold" data-quest="ds-prayer" onClick={() => setAsking(true)}>Ask for prayer</Button>
+      ) : (
+      <div className="rounded-xl bg-gray-50 p-3" data-ask-for-prayer>
+        <label className="block text-base font-bold text-navy">What would you like to pray for?
         <textarea
+          autoFocus={asking}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="What can we pray with you about?"
-          aria-label="What can we pray with you about?"
           rows={3}
-          className="w-full rounded-xl bg-white px-4 py-3 text-lg outline-none ring-1 ring-black/5 focus:ring-2 focus:ring-gold"
-        />
-        <label className="mt-2 flex items-center gap-2 text-gray-600">
-          <input
-            type="checkbox"
-            checked={shareBoard}
-            onChange={(e) => setShareBoard(e.target.checked)}
-            className="h-5 w-5"
-          />
-          Share with the whole church, anonymously
-        </label>
+          className="mt-2 w-full rounded-xl bg-white px-4 py-3 text-lg font-normal outline-none ring-1 ring-black/5 focus:ring-2 focus:ring-gold"
+        /></label>
         <div className="mt-3">
           <Button
             variant="gold"
@@ -352,33 +370,25 @@ function PrayerCorner() {
               emitQuest('beacon:ds-prayer');
             }}
           >
-            Send prayer request
+            Ask for prayer
           </Button>
+          {mine.length > 0 && (
+            <button type="button" onClick={() => setAsking(false)} className="tap-sm ml-3 px-2 text-sm font-semibold text-gray-600 underline">
+              Not now
+            </button>
+          )}
         </div>
       </div>
+      )}
 
       <div className="mt-4 space-y-2">
-        {mine.length === 0 ? (
-          <p className="text-gray-500">Your requests will appear here.</p>
-        ) : (
-          mine.map((r) => {
-            const st = PRAYER_STATUS[r.status];
-            return (
-              <div key={r.id} data-my-prayer={r.id} className="rounded-xl bg-gray-50 px-4 py-3">
-                <p className="text-navy">{r.body}</p>
-                <div className="mt-1 flex items-center gap-2 text-sm">
-                  <span className={`font-semibold ${st.className}`}>
-                    {st.label}
-                  </span>
-                  {r.share_with_board && (
-                    <span className="text-gray-500">· on the church prayer wall</span>
-                  )}
-                </div>
-              </div>
-            );
-          })
-        )}
+        {mine.length === 0
+          ? <p className="text-gray-500">Your requests will appear here.</p>
+          : mine.filter((r) => r.status !== 'answered').map(row)}
       </div>
+      <AnsweredPrayers count={mine.filter((r) => r.status === 'answered').length}>
+        {mine.filter((r) => r.status === 'answered').map(row)}
+      </AnsweredPrayers>
     </Card>
   );
 }

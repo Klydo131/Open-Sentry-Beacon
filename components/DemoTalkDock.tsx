@@ -19,6 +19,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useDemo } from '@/lib/demo/store';
+import { useSampleWhereabouts } from '@/components/DemoLastOnline';
 import { Chat } from '@/components/Chat';
 import { ReportDialog } from '@/components/ReportDialog';
 import {
@@ -60,6 +61,8 @@ export function DemoTalkDock() {
     }).sort((a, b) => (Number(b.unread > 0) - Number(a.unread > 0))
       || (b.last_at ?? '').localeCompare(a.last_at ?? ''));
   }, [db.pairings, db.messages, db.profiles, userId, role]);
+
+  const them = useSampleWhereabouts(open ? active : '');
 
   const total = threads.reduce((sum, t) => sum + t.unread, 0);
   const several = threads.length > 1;
@@ -109,6 +112,7 @@ export function DemoTalkDock() {
           reporting={reporting}
           onCall={current ? (video) => setCalling({ name: current.other_name, video }) : undefined}
           onClose={close}
+          them={them}
         />
         {calling && <LazyDemoCall otherName={calling.name} video={calling.video} onClose={() => setCalling(null)} />}
         {!active || !current ? (

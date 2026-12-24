@@ -10,6 +10,22 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 24 December 2026: what comes next, and who is there
+
+- **Database update:** `20261224120000_online_is_between_two_people.sql`. Without
+  it everything else works and nothing about typing or last online is shown.
+- **Security:** only the other person in an active conversation is told, by one
+  function, when both show theirs. Leaders cannot read it. Only the latest time is
+  kept. It is off until chosen for anybody not known to be an adult. A copy must
+  not feed it into a count, a list or a reminder.
+- **The privacy notice says so.** A church decides whether to tell its members
+  and whether to ask them to agree again.
+- Appointments, Prayer and Lessons open on what comes next, and the forms open
+  when asked for. "Used before" is a history each person can delete from, kept on
+  the device as a code and never as the address.
+- An asker can say God answered a prayer. No database update: the rule already
+  let the author, and nobody else, set it.
+
 ## 24 December 2026: one thing, told to somebody
 
 - **Nothing to do for a copy** beyond taking the update. No database update, no

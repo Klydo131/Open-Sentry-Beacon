@@ -1,6 +1,6 @@
 # Appendix C. Every check in the gate
 
-`npm run verify` runs these 237 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
+`npm run verify` runs these 238 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
 
 #### no secrets
 
@@ -2033,6 +2033,14 @@ node tests/a-lesson-can-be-heard.mjs
 Guided study (lib/study/guided.ts): the readings are whole, they are where the app says they are, and no voice is made by a machine.
 
 node tests/a-guided-study-is-read-by-a-person.mjs
+
+#### online is between two people
+
+`tests/online-is-between-two-people.mjs`
+
+"Typing" and "Last online": the app half. Who may see them is the database's, and is proved by supabase/tests/online-is-between-two-people.sql.
+
+node tests/online-is-between-two-people.mjs
 
 #### one thing is told to somebody
 

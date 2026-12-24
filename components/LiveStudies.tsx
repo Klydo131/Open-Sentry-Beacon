@@ -275,6 +275,10 @@ function SeriesBody({ series, mine, ownSeries }: {
   const [newFiles, setNewFiles] = useState<File[]>([]);
   // My own reads only; the database refuses a read row for anyone else.
   const [reads, setReads] = useState<Set<string>>(new Set());
+  // Opened or closed by hand; otherwise only the first unread one is open.
+  const [turned, setTurned] = useState<Record<string, boolean>>({});
+  const nextUp = lessons?.find((l) => !reads.has(l.id))?.id;
+  const shown = (id: string) => turned[id] ?? id === nextUp;
   const { profile } = useLiveSession();
 
   // Files over the limit are refused by name when dropped.
@@ -331,7 +335,21 @@ function SeriesBody({ series, mine, ownSeries }: {
           <li key={lesson.id} className="rounded-xl bg-white p-3 ring-1 ring-black/5">
             {editing !== lesson.id ? (
               <>
-                <p className="font-semibold text-navy">{i + 1}. {lesson.title}</p>
+                {/* THE NEXT ONE IS OPEN, the rest are their titles. Every lesson
+                    used to be drawn in full, so the one somebody had reached
+                    was somewhere down a very long page. */}
+                <button
+                  type="button"
+                  aria-expanded={shown(lesson.id)}
+                  onClick={() => setTurned((was) => ({ ...was, [lesson.id]: !shown(lesson.id) }))}
+                  className="tap flex w-full items-center gap-2 text-left font-semibold text-navy"
+                >
+                  <span className="min-w-0 flex-1 break-words">{i + 1}. {lesson.title}</span>
+                  {lesson.id === nextUp && <span className="shrink-0 rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold text-navy">Next</span>}
+                  {reads.has(lesson.id) && !shown(lesson.id) && <span className="shrink-0 text-sm font-semibold text-green-800">✓ Read</span>}
+                  <span aria-hidden className={`shrink-0 text-gray-500 transition-transform motion-reduce:transition-none ${shown(lesson.id) ? 'rotate-90' : ''}`}>›</span>
+                </button>
+                {shown(lesson.id) && <>
                 {lesson.body && (
                   <p className="mt-1 whitespace-pre-wrap text-sm text-gray-700">
                     <Rich text={lesson.body} />
@@ -355,7 +373,6 @@ function SeriesBody({ series, mine, ownSeries }: {
                     ))}
                   </ul>
                 )}
-                {lesson.body && <Listen title={lesson.title} body={lesson.body} />}
                 <div className="mt-2 flex flex-wrap items-center gap-3">
                   {profile && (
                     <StudyThis
@@ -379,6 +396,7 @@ function SeriesBody({ series, mine, ownSeries }: {
                   >
                     {reads.has(lesson.id) ? '✓ Read' : 'Mark as read'}
                   </button>
+                  {lesson.body && <Listen title={lesson.title} body={lesson.body} />}
                   {/* One Edit control per study; everything else, including delete, is inside it. */}
                   {mine && (
                     <button
@@ -396,6 +414,7 @@ function SeriesBody({ series, mine, ownSeries }: {
                     </button>
                   )}
                 </div>
+                </>}
               </>
             ) : (
               /* Edit in place with the handouts visible. The whole card accepts dropped files. */

@@ -77,6 +77,10 @@ export default function YoungPrivacyPage() {
             app can, not even the church&rsquo;s leaders.
           </p>
           <p>
+            Your Guide is not shown when you are online or typing, unless you turn that on
+            in Settings. You can turn it off again at any time.
+          </p>
+          <p>
             The one exception: if somebody reports a problem, the leaders who handle the
             report can read what the report is about. That is how they keep you safe.
           </p>
