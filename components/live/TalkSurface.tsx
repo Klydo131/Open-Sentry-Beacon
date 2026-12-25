@@ -39,6 +39,7 @@ import { BeaconSpinner } from '@/components/BeaconLoader';
 import { TalkHeader, TalkView, ThreadList } from '@/components/talk/Dock';
 import { showWhenOnline, useWhereabouts } from '@/lib/live/last-online';
 import { AskToShow } from '@/components/LastOnline';
+import { arrived, noSignal, useUnsent } from '@/lib/unsent';
 import { askToCall, useCallsOn } from '@/lib/live/call-bus';
 
 // The list, the header and the sliding between them are drawn by
@@ -84,6 +85,8 @@ export function TalkSurface({
   const [active, setActive] = useState<string>(openWith ?? '');
   const activeRef = useRef<string>('');
   const [body, setBody] = useDraft(draftKey(active, profile?.id));
+
+  const { unsent, keep, drop } = useUnsent(draftKey(active, profile?.id));
 
   const [them, refreshThem] = useWhereabouts(active, body);
 
@@ -149,6 +152,10 @@ export function TalkSurface({
   // Throws on failure, so the chat keeps the words and what they answered.
   const send = async (text: string, replyTo: string | null, effect?: string | null) => {
     if (!active || !text.trim() || busy) return;
+    const key = draftKey(active, profile?.id);
+    // The newest thing known in THIS conversation, from the thread or the list:
+    // a thread that never loaded must not look like one with nothing in it.
+    const seen = [...messages.filter((m) => m.pairing_id === active).map((m) => m.created_at), threads?.find((t) => t.pairing_id === active)?.last_at ?? ''].sort().pop() ?? '';
     setBusy(true);
     setError('');
     try {
@@ -158,8 +165,34 @@ export function TalkSurface({
       await loadThread();
       await loadThreads();
     } catch (cause) {
+      // No signal: the words stay in the thread, marked, and leave the box. A
+      // refusal by the database is not that, and keeps them in the box.
+      if (key && noSignal(cause) && keep(key, { body: text, replyTo, effect: effect ?? null, after: seen })) {
+        clearDraft(draftKey(active, profile?.id));
+        setBody('');
+        return;
+      }
       setError(errorText(cause));
       throw cause;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Look before sending: it may have arrived and only the answer been lost.
+  const retry = async (id: string) => {
+    const key = draftKey(active, profile?.id);
+    const u = unsent.find((x) => x.id === id);
+    if (!key || !u || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      if (!arrived(u, profile?.id ?? '', await live.listMessages(active))) await live.sendMessage(active, u.body, u.replyTo, u.effect);
+      drop(key, id);
+      await loadThread();
+      await loadThreads();
+    } catch (cause) {
+      setError(noSignal(cause) ? 'Still no signal. It is kept here until you try again.' : errorText(cause));
     } finally {
       setBusy(false);
     }
@@ -295,6 +328,9 @@ export function TalkSurface({
               onAttach={(chosen) => void attach(chosen)}
               onRemoveFile={(file) => void dropFile(file)}
               attachError={attachError}
+              unsent={unsent}
+              onRetry={retry}
+              onForget={(id) => { const key = draftKey(active, profile?.id); if (key) drop(key, id); }}
               reactions={reactions}
               // Offered once this database is known to have them; until then
               // the conversation is the words and the files, as it was.

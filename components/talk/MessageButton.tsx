@@ -35,7 +35,7 @@ export function MessageButton({
         openTalk(pairingId);
         emitQuest('beacon:open-chat');
       }}
-      className={`tap flex items-center justify-center gap-2 rounded-2xl bg-navy px-4 font-bold text-white transition-transform active:scale-[0.98] sm:px-5 ${className}`}
+      className={`tap flex items-center justify-center gap-2 rounded-2xl bg-navy px-3 max-[380px]:px-2 font-bold text-white transition-transform active:scale-[0.98] sm:px-5 ${className}`}
       aria-label={waiting > 0 ? `Message ${first}, ${waiting} waiting` : `Message ${first}`}
     >
       <ChatGlyph size={20} />
@@ -77,7 +77,7 @@ export function ProfileButton({
       data-profile-button
       // ONE WORD, OPEN OR SHUT. "Hide profile" ran off a 390px card; the
       // pressed look (and aria-expanded) says it is open.
-      className={`tap flex shrink-0 items-center justify-center gap-2 rounded-2xl px-4 font-bold text-navy transition-transform active:scale-[0.98] sm:px-5 ${
+      className={`tap flex shrink-0 items-center justify-center gap-2 rounded-2xl px-3 max-[380px]:px-2 font-bold text-navy transition-transform active:scale-[0.98] sm:px-5 ${
         open ? 'bg-navy/[0.08] ring-2 ring-navy/40' : 'bg-white ring-1 ring-navy/20 hover:bg-gray-50'} ${className}`}
     >
       <PersonGlyph size={20} />

@@ -360,6 +360,14 @@ The first version kept a depth counter in component state, incremented on every 
 
 The switch for Beacon's notification sound (lib/alert-sound.ts), both halves.
 
+#### `components/BeforeYouMeet.tsx`
+
+The one line on an Explorer's page that opens "Before you meet" (lib/before-you-meet.ts). What is inside is fetched when it is opened, by each half of the app from its own store.
+
+#### `components/BeforeYouMeetPanel.tsx`
+
+Inside "Before you meet": Remember, Ask, Open together, Pray; and afterwards the two questions whose answers are next time's Remember and Ask. The same in the live app and the sample church.
+
 #### `components/Blog.tsx`
 
 The Guide's blog, and the Explorer's reading of it.
@@ -393,6 +401,12 @@ Asked for on 23 December 2026, as part of the side panel and not a room of its o
 #### `components/CalendarChoice.tsx`
 
 "Where should your appointments go?" This app always has them; a phone's own calendar and Google Calendar are ticks, so it can be either, both or neither.
+
+#### `components/CallInstead.tsx`
+
+"Call instead?": beside an appointment whose time has come, and after a silence. Voice, because it asks less of somebody than their face does; the chat's own menu still offers video.
+
+IT IS DRAWN ONLY WHERE A CALL COULD GO THROUGH: calls on for the church, and for an Explorer who is under 18 (or has given no birthday, which counts the same) the second switch and a recorded guardian's consent. The database decides again when it is pressed (docs/VIDEO-CALLS.md).
 
 #### `components/Celebration.tsx`
 
@@ -447,6 +461,10 @@ The tutorial's analytics, and the two views under it.
 WHY THIS FILE EXISTS. All of this lived inside app/admin/page.tsx, which was fine while the Admin tab was the only place that showed it. The Office room shows the same screen, and a page file in the App Router may not export anything but the page, so the choice was to duplicate it or to move it. A second copy of an analytics screen is two screens that disagree the first time one of them is changed.
 
 Nothing here is altered from what the Admin tab already rendered. It is the same code in a file both callers can import.
+
+#### `components/DemoBeforeYouMeet.tsx`
+
+"Before you meet", from the sample church's own store.
 
 #### `components/DemoLastOnline.tsx`
 
@@ -1428,6 +1446,10 @@ NO "3 of 6", because the screen this sits on says "Your journey is a relationshi
 
 The switch for "typing" and "Last online" in a live church's Settings.
 
+#### `components/live/LiveBeforeYouMeet.tsx`
+
+"Before you meet", from the live database. Everything here is something this Guide may already read; nothing is asked for that another screen of theirs does not ask for.
+
 #### `components/live/LiveCalls.tsx`
 
 Where calls live: above the routes, beside the music player, so a call survives moving between pages. The host is fetched only for a signed-in member whose church has calls on; nobody else downloads it or opens a realtime channel for it. Once loaded it stays for the session, so a call is never cut off by a settings check; switching calls off stops new ones at the database at once.
@@ -1965,6 +1987,16 @@ But a real deployment needs somewhere for a member's message to actually go. Rat
 Data export / backup for a church.
 
 The whole point: the church owns its data. It can take a full copy out whenever it wants (a real safety net), and put a copy back (restore). Kept dependency-free — a backup is just JSON, a roster is just CSV, both readable with tools every church already has (Notepad, Excel, Google Sheets).
+
+#### `lib/before-you-meet.ts`
+
+"Before you meet": what a Guide reads in the minute before sitting down with one Explorer, and the two things kept afterwards.
+
+REMEMBER the Guide's own last note, and what this person asked prayer for ASK one question about what they said they would try OPEN the next lesson they have not finished PRAY one line of Scripture (King James Version)
+
+NOTHING NEW IS STORED. What to remember is one of the Guide's private notes; what they will try is one of the Guide's own follow-ups. Both are readable by their author alone, by database rule. No score, no count, nothing for a leader, and the Explorer is never shown that it exists.
+
+A NOTE NEVER BECOMES A MESSAGE. The question is made from what they said they would try, never from a private note or the words of a prayer request.
 
 #### `lib/brand.ts`
 
@@ -3447,6 +3479,14 @@ ASKED FOR on 3 October 2026.
 CLASSIC IS THE APP AS IT IS. It has no stylesheet of its own and it never will: it is what every component already draws, so choosing it changes nothing and nothing has to be maintained to keep it. The page always carries which look is chosen, as data-ui-theme on <html>, and Classic's value, "classic", is matched by no rule anywhere.
 
 ON A COMPUTER, CLASSIC IS THE DESKTOP DESIGN. For a few hours on 3 October 2026 that was a second look called Desktop, beside a Classic that still put the phone's bar and navy band on a computer. The owner, the same day, with a screenshot of Desktop: . So the rooms down the left and the light top bar are now the app's own computer layout (components/DesktopNav.tsx, app/desktop-layout.css), under every look, and a device that had chosen Desktop is simply on Classic again.
+
+#### `lib/unsent.ts`
+
+"Not sent. Try again": a message that met no signal, kept where it was said.
+
+ON THIS DEVICE ONLY, under the conversation and the writer, like a draft (lib/drafts.ts), and under the same prefix, so signing out removes it too.
+
+A RETRY MUST NOT SAY IT TWICE. The signal can drop after the message arrived and before the phone heard so. The database gives every message its own id, so the phone cannot name one; instead it remembers the newest message it had seen, and before trying again it looks for its own words after that. Both times are the server's, so a phone with a wrong clock makes no difference.
 
 #### `lib/updates/feed.ts`
 

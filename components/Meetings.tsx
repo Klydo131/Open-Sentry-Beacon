@@ -6,6 +6,7 @@ import { useDemo } from '@/lib/demo/store';
 import { Card, Button } from '@/components/ui';
 import type { Meeting } from '@/lib/types';
 import dynamic from 'next/dynamic';
+import { CallInstead, callTime } from '@/components/CallInstead';
 import { AfterMeeting } from '@/components/AfterMeeting';
 import { AddToCalendar } from '@/components/AddToCalendar';
 import { PlanTime } from '@/components/PlanTime';
@@ -38,7 +39,9 @@ function mapsUrl(place: string | undefined): string | null {
 }
 
 export function Meetings({ pairingId }: { pairingId: string }) {
-  const { db, scheduleMeeting, cancelMeeting, markMeeting } = useDemo();
+  const { db, userId, scheduleMeeting, cancelMeeting, markMeeting } = useDemo();
+  const pair = db.pairings.find((p) => p.id === pairingId);
+  const other = db.profiles.find((p) => p.id === (pair?.dm_id === userId ? pair?.ds_id : pair?.dm_id));
   const [title, setTitle] = useState('');
   const [when, setWhen] = useState('');
   const [mode, setMode] = useState<Meeting['mode']>('online');
@@ -212,7 +215,12 @@ export function Meetings({ pairingId }: { pairingId: string }) {
                 <div className="-mt-1 w-full">
                   <AddToCalendar on appointment={{ id: m.id, title: m.title, startsAt: m.when, mode: m.mode, location: m.location }} />
                 </div>
-                <div className="flex w-full items-center gap-5">
+                <div className="flex w-full flex-wrap items-center gap-x-5">
+                  {callTime(m.when) && (
+                    <CallInstead otherId={other?.id ?? ''} name={other?.full_name ?? 'them'} pairingId={pairingId} explorer="sample"
+                      label={m.mode === 'online' && !joinUrl('online', m.location) ? 'Call now' : 'Call instead?'}
+                      className="tap-sm rounded-xl bg-white px-4 text-sm font-bold text-navy ring-1 ring-navy/20" />
+                  )}
                   <button
                     onClick={() => startChange(m)}
                     data-meeting-change

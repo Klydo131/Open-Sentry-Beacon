@@ -217,7 +217,7 @@ export function LiveExplorerPage() {
                 <MessageButton className="w-full" pairingId={pairing.id} name={pairing.dm_name} waiting={waiting} />
                 {/* ARRANGING A TIME IS PART OF THE RELATIONSHIP, and nothing
                     stands between it and the top of the screen now. */}
-                <LiveMeetings pairingId={pairing.id} withName={pairing.dm_name} />
+                <LiveMeetings pairingId={pairing.id} withName={pairing.dm_name} otherId={pairing.dm_id} explorer={profile ?? undefined} />
               </>
             )}
           </>

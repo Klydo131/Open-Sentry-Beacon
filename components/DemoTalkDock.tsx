@@ -20,6 +20,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useDemo } from '@/lib/demo/store';
 import { useSampleWhereabouts } from '@/components/DemoLastOnline';
+import { onAskToCall } from '@/lib/live/call-bus';
 import { Chat } from '@/components/Chat';
 import { ReportDialog } from '@/components/ReportDialog';
 import {
@@ -34,6 +35,9 @@ export function DemoTalkDock() {
   const [reporting, setReporting] = useState(false);
   // The tutorial's call: nothing rings, no camera is asked for.
   const [calling, setCalling] = useState<{ name: string; video: boolean } | null>(null);
+
+  // Asked from a page (components/CallInstead.tsx), as the live app's host is.
+  useEffect(() => onAskToCall((ask) => setCalling({ name: ask.otherName, video: ask.video })), []);
 
   const me = db.profiles.find((p) => p.id === userId);
   const role = me?.role;
@@ -87,7 +91,8 @@ export function DemoTalkDock() {
   // Only the two people who have conversations.
   if (!me || (role !== 'dm' && role !== 'ds')) return null;
 
-  if (!open) return <TalkBubble total={total} onOpen={() => show()} />;
+  const call = calling && <LazyDemoCall otherName={calling.name} video={calling.video} onClose={() => setCalling(null)} />;
+  if (!open) return <>{call}<TalkBubble total={total} onOpen={() => show()} /></>;
 
   const current = threads.find((t) => t.pairing_id === active);
   const pairing = db.pairings.find((p) => p.id === active);
@@ -114,7 +119,7 @@ export function DemoTalkDock() {
           onClose={close}
           them={them}
         />
-        {calling && <LazyDemoCall otherName={calling.name} video={calling.video} onClose={() => setCalling(null)} />}
+        {call}
         {!active || !current ? (
           <TalkView view="list" direction={direction} scroll>
             <ThreadList threads={threads} onOpen={openThread} compact />

@@ -164,7 +164,7 @@ export function ChatAttachment({
 
   if ((shape === 'voice' || shape === 'audio') && !broken) {
     return (
-      <div className={`rounded-[20px] px-3 py-2.5 ${mine ? 'bubble-file-mine' : 'bubble-file-theirs'}`}>
+      <div className={`min-w-0 rounded-[20px] px-3 py-2.5 ${mine ? 'bubble-file-mine' : 'bubble-file-theirs'}`}>
         <VoicePlayer file={file} onBroken={() => setBroken(true)} />
         {meta && <p className="mt-1 text-right text-[0.722rem] leading-none text-slate-600">{meta}</p>}
       </div>
@@ -209,6 +209,8 @@ function FileCard({ file, mine, meta, missing }: { file: ChatFile; mine: boolean
   );
 }
 
+const SPEEDS = [1, 1.5, 2, 0.75];
+
 /**
  * Play, a bar to move through it, and how long it runs.
  *
@@ -224,6 +226,9 @@ function VoicePlayer({ file, onBroken }: { file: ChatFile; onBroken: () => void 
   const [at, setAt] = useState(0);
   const [length, setLength] = useState(0);
   const [loading, setLoading] = useState(false);
+  // Slower for a hard accent or a noisy room, faster for a long story. Chosen
+  // by the listener, for this recording, and the speaker is not told.
+  const [speed, setSpeed] = useState(1);
   const voice = shapeOf(file) === 'voice';
   const made = useRef('');
   const releaser = useRef(file.release);
@@ -257,7 +262,7 @@ function VoicePlayer({ file, onBroken }: { file: ChatFile; onBroken: () => void 
   };
 
   return (
-    <div className="flex min-w-[13rem] max-w-full items-center gap-2.5">
+    <div className="flex w-[13rem] max-w-full items-center gap-2.5">
       <button
         type="button"
         onClick={() => void toggle()}
@@ -290,10 +295,24 @@ function VoicePlayer({ file, onBroken }: { file: ChatFile; onBroken: () => void 
           {loading ? 'Loading…' : length ? `${clockDuration(at)} / ${clockDuration(length)}` : readableSize(file.size)}
         </p>
       </div>
+      <button
+        type="button"
+        onClick={() => {
+          const next = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
+          setSpeed(next);
+          if (audio.current) audio.current.playbackRate = next;
+        }}
+        aria-label={`Speed ${speed} times. Change it`}
+        className="grid h-11 min-h-0 w-11 shrink-0 place-items-center rounded-full bg-white/80 text-[0.778rem] font-bold tabular-nums text-navy ring-1 ring-black/10"
+        data-voice-speed={speed}
+      >
+        {speed}×
+      </button>
       <audio
         ref={audio}
         preload="none"
-        onPlay={() => { setPlaying(true); setLoading(false); }}
+        // Setting a source puts the speed back to one, so it is said again here.
+        onPlay={(event) => { event.currentTarget.playbackRate = speed; setPlaying(true); setLoading(false); }}
         onPause={() => setPlaying(false)}
         onEnded={() => { setPlaying(false); setAt(0); }}
         onTimeUpdate={(event) => setAt(event.currentTarget.currentTime)}

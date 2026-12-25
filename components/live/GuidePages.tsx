@@ -16,6 +16,7 @@ import { LivePrayerForGuide } from '@/components/LivePrayer';
 import { LiveMeetings } from '@/components/LiveMeetings';
 import { MemberReading } from '@/components/live/ReadingProgress';
 import { LiveLibraryForGuide, LiveSharedWithMe } from '@/components/LiveLibrary';
+import { BeforeYouMeet, MEET } from '@/components/BeforeYouMeet';
 import { LiveFollowUps, LiveNotes } from '@/components/LiveMinistry';
 import { NewBadge } from '@/components/NewBadge';
 import { Avatar, Button, Card, Tabs } from '@/components/ui';
@@ -244,7 +245,7 @@ export function LiveGuidePage() {
           const stage = stageInfo(row.journey_stage);
           const why = reasons[row.id];
           return (
-            <Link key={row.id} href={`/dm/${row.id}`} className="block">
+            <Link key={row.id} href={`/dm/${row.id}${why?.kind === 'meeting' || why?.kind === 'did-you-meet' ? MEET : ''}`} className="block">
               <Card className="p-4 transition hover:-translate-y-0.5 hover:shadow-md sm:p-5">
                 <div className="flex items-center gap-3 sm:gap-4">
                   {/* THEIR FACE, when they chose one. Initials otherwise. */}
@@ -408,6 +409,11 @@ function DetailChanges({ personId, firstName }: { personId: string; firstName: s
  * carries a count, because a prayer request waiting is the one thing here that
  * is asking something of them and a silent tab is how it got missed before.
  */
+
+// Fetched when it is opened, not with the page.
+const LiveBeforeYouMeet = dynamic(() => import('@/components/live/LiveBeforeYouMeet').then((m) => m.LiveBeforeYouMeet), {
+  ssr: false, loading: () => <p role="status" className="text-sm text-gray-600">Loading…</p>,
+});
 
 type GuideTab = 'appointments' | 'journey' | 'care' | 'lessons' | 'resources';
 
@@ -593,7 +599,11 @@ export function LiveConversationPage() {
               <MessageButton className="flex-1 sm:flex-none" pairingId={pairing.id} name={pairing.ds_name} waiting={waiting} />
               <ProfileButton open={openProfile} onToggle={() => setOpenProfile((was) => !was)} />
             </div>
-            <SayHello me={me ?? ''} pairingId={pairing.id} name={pairing.ds_name} why={hello} />
+            <SayHello me={me ?? ''} pairingId={pairing.id} name={pairing.ds_name} why={hello} otherId={pairing.ds_id}
+              explorer={{ birthday: pairing.ds_birthday, guardian_consent_at: pairing.ds_guardian_consent_at }} />
+            <BeforeYouMeet name={pairing.ds_name}>
+              {(close) => <LiveBeforeYouMeet me={me ?? ''} pairingId={pairing.id} explorerId={pairing.ds_id} name={pairing.ds_name} onLessons={() => { setTab('lessons'); close(); }} />}
+            </BeforeYouMeet>
           </Card>
 
           {/* UNDER THE HEADER, NOT OVER THE CONVERSATION. A Guide opens this to
@@ -636,7 +646,8 @@ export function LiveConversationPage() {
             // to be. Journey is still the wrong home for it -- it is the one
             // tab the Explorer never sees, and this is a thing the two of them
             // do together.
-            <LiveMeetings pairingId={pairing.id} withName={pairing.ds_name} />
+            <LiveMeetings pairingId={pairing.id} withName={pairing.ds_name} otherId={pairing.ds_id}
+              explorer={{ birthday: pairing.ds_birthday, guardian_consent_at: pairing.ds_guardian_consent_at }} />
           )}
 
           {tab === 'journey' && (

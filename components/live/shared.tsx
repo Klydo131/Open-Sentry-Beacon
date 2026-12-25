@@ -62,6 +62,9 @@ export function Conversation({
   onDeleteMessage,
   onReact,
   extras = true,
+  unsent,
+  onRetry,
+  onForget,
 }: {
   emptyLine?: string;
   messages: Message[];
@@ -94,6 +97,10 @@ export function Conversation({
    * database would refuse. See NotOnThisDatabaseYet in lib/live/data.ts.
    */
   extras?: boolean;
+  /** Messages that met no signal, and what to do with one (lib/unsent.ts). */
+  unsent?: readonly { id: string; body: string }[];
+  onRetry?: (id: string) => Promise<void>;
+  onForget?: (id: string) => void;
 }) {
   const entries: ChatEntry[] = [
     ...messages.map((m): ChatEntry => ({
@@ -151,6 +158,9 @@ export function Conversation({
       // reactions are offered, because both would be refused.
       expressive={extras && messages.some((m) => 'effect' in m)}
       attachError={attachError}
+      unsent={unsent}
+      onRetry={onRetry}
+      onForget={onForget}
     />
   );
 }

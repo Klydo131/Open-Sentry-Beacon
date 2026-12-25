@@ -131,11 +131,11 @@ Each has been traced to the code it would change; none needs a new service.
 | Idea | From | Size |
 |---|---|---|
 | A "New messages" line on opening, at the first unread | Element, Signal, Mattermost | Medium |
-| "Sending…" and "Not sent — Try again" on the bubble itself | Zulip, Signal, Chatwoot | Medium; needs a client-made id so a retry cannot send twice |
+| "Not sent. Try again" on the bubble itself | Zulip, Signal, Chatwoot | **Built 25 December 2026**, without a client-made id: `docs/BEFORE-YOU-MEET.md` |
 | "You're offline; your message will wait here" inside the chat | Tinode, FluffyChat | Small |
 | One announcement per new message for screen readers, instead of the whole thread | Signal Desktop, Delta Chat | Small to medium; must be tried on VoiceOver and TalkBack |
 | One-time tips for hold and swipe | Signal | Small |
-| Voice playback speed, and listening back before sending | Signal | Small / medium |
+| Listening back to a voice message before sending | Signal | Medium. Playback speed was built 25 December 2026 |
 | Pinch to zoom a photo | Delta Chat, via `react-zoom-pan-pinch` (MIT) | Small to medium |
 | Right-to-left layout: tails, time, quote bar and swipe mirrored | Signal, Element | Small to medium |
 | A warmer empty conversation, per role | chatscope | Small |

@@ -65,6 +65,10 @@ Since 1 October 2026 a conversation does what the messaging apps people already 
 
 All three need the database update that came with them (migration `20261001120000`). On a database without it the conversation is exactly what it was, the words, the photos and the live refresh, and the three are simply not offered. Part 9 says why that matters.
 
+**A voice message plays slower or faster.** The round button beside it goes from 1 to 1.5, 2 and 0.75. It changes what the listener hears and nothing else.
+
+**A message that meets no signal stays where it was said**, marked **Not sent**, with **Try again** and **Delete**. It is kept on that device only and goes at sign-out. Trying again first looks whether the message arrived after all, so it is not said twice. A photo or a voice message that does not go is not kept this way; it says so and has to be chosen again.
+
 ### Nobody can flood a room
 
 **One account can send forty messages a minute and no more**, across the conversation, the Guild wall and the Guides' room. That is two a second held for a full minute, which nobody types; it is set to stop a script rather than a person, and somebody who somehow reaches it is told plainly to wait a moment rather than shown an error code.
@@ -305,6 +309,12 @@ A Guide and an Explorer arrange a time together on the same card, and both see i
 **A Guide's list says who to turn to first, and why.** In **My Explorers**, anybody waiting on the Guide is at the top with one plain reason: a prayer request, a time they suggested, a message, a meeting today or tomorrow, a follow-up that is due, or a time that passed. It is worked out on the Guide's own screen from what they can already read. There is no score, nothing is stored, leaders do not see it, and how often somebody opens the app plays no part in it.
 
 **When nothing has passed between them for a while, the Guide is told, last of all.** After two weeks with no message and no time together, and nothing arranged, the line reads *No word between you here for 2 weeks*; a new pair who have not begun get three days first. The Explorer's page then offers three first sentences. Tapping one writes it in the box for the Guide to change, and nothing is sent. **Already in touch** puts it away for two weeks, for a Guide who phoned or met them; that is kept on that device only and goes at sign-out. The Explorer and the leaders see none of it. The reasons are in [STAYING-IN-TOUCH.md](STAYING-IN-TOUCH.md).
+
+**Before you meet: a minute to read.** On an Explorer's page, under their name, **Before you meet** opens four things for the Guide: **Remember**, their own last private note and what this Explorer asked prayer for; **Ask**, one question about what the Explorer said they would try; **Open together**, the next lesson they have not finished; and **Pray**, a line of Scripture from the King James Version. From **My Explorers** it is already open when the reason beside a name is a meeting. **Put it in the message box** writes the question for the Guide to change, and nothing is sent.
+
+**After you meet, two things are kept.** *What should you remember?* becomes a private note, and *What will they try, and when?* becomes one of the Guide's own follow-ups; next time they are the Remember and the Ask. **We have talked about it** finishes the follow-up. Nothing new is stored: both could already be read by the Guide alone, and the Explorer and the leaders see neither. The page asks Guides to leave out anything the person would not want written down, and to tell a leader the same day if somebody is not safe. Why it is made this way, and what a copy must not add, is in `docs/BEFORE-YOU-MEET.md`.
+
+**When the time comes, a call is one tap.** While the church has calls on, an agreed appointment offers a voice call from an hour before until an hour after: **Call now** for an online one with no link, **Call instead?** for the rest. The same phone button stands beside a Guide's first sentences after a long silence. It is not drawn where the call would be refused, such as an Explorer with no birthday recorded.
 
 **The card is the first thing you reach, on both sides.** A Guide's page for one Explorer opens on **Appointments**, and an Explorer's own screen has the card right after their Guide and the church's notices. Until 30 September 2026 the card sat under the conversation, so arranging a time meant scrolling past the whole thread; the conversation now lives in the **Talk** bubble, and **Message** on either screen opens it. The card has never lived under **Journey**, the one tab the Explorer never sees, and must not: it is a thing the two of them do *together*, not something the Guide does *about* them.
 
@@ -1933,7 +1943,7 @@ Stated plainly, because a plan that hides its gaps is worse than no plan.
 | Publishing a post, from a real sign-in | The rules were proved against the live database as a real account in every role, including that a draft never reaches anybody else. It has not been done through the app by a person with a password. |
 | "Active" as a count of visits | Not built and deliberately so. Beacon does not record when somebody opens the app, and the screen says what the number does mean instead of implying otherwise. |
 | The new conversation on a real iPhone, and with a screen reader | Not tried. Checked in Chromium at phone and computer sizes, with a pretend microphone. |
-| What else other open-source chats do well | A "New messages" line, "Not sent: try again", an offline line and more, each traced to the file it would change, in `docs/CHAT-RESEARCH.md`. |
+| What else other open-source chats do well | A "New messages" line, an offline line and more, each traced to the file it would change, in `docs/CHAT-RESEARCH.md`. |
 
 ### Bulk invitations, as built
 

@@ -423,6 +423,25 @@ them and tap **How are you?**, **Ask to pray** or **Offer a hand**. The words go
 in the message box for you to change, and nothing is sent until you press Send.
 If you phoned them or met them at church, tap **Already in touch**.
 
+### Before you meet
+
+Open an Explorer and tap **Before you meet**. In a minute you can read:
+
+- **Remember:** your last private note, and what they asked prayer for
+- **Ask:** one question about what they said they would try
+- **Open together:** the next lesson
+- **Pray:** a line of Scripture
+
+Tap **Put it in the message box** if you would rather write the question than
+say it. Change it as you like. Nothing is sent until you press Send.
+
+After you meet, tap **After you meet: two things to keep**. Write what you should
+remember, and what they will try and when. Next time, both are waiting for you.
+Only you can read them. Leave out anything they would not want written down.
+
+**When it is time.** If your church has calls on, the appointment shows a phone
+button from an hour before. It starts a voice call.
+
 ### Meeting again
 
 When a time you agreed has passed, **Appointments** asks **Did you meet?** Tap
