@@ -1,6 +1,7 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { useDemo } from '@/lib/demo/store';
 import { AppShell } from '@/components/AppShell';
@@ -20,6 +21,7 @@ import {
   activeShort,
 } from '@/lib/engagement';
 import { Meetings } from '@/components/Meetings';
+import { BeforeYouMeet } from '@/components/BeforeYouMeet';
 import { SayHello } from '@/components/SayHello';
 import { readTouch } from '@/lib/in-touch';
 import { lastWrote, silence } from '@/lib/turn-first';
@@ -27,6 +29,8 @@ import { useIsLive } from '@/lib/tutorial';
 import { ReportDialog } from '@/components/ReportDialog';
 import { prayerAuthor } from '@/lib/types';
 import { LiveConversationPage } from '@/components/live/GuidePages';
+
+const DemoBeforeYouMeet = dynamic(() => import('@/components/DemoBeforeYouMeet').then((m) => m.DemoBeforeYouMeet), { ssr: false });
 
 type TabKey = 'appointments' | 'journey' | 'care' | 'resources';
 
@@ -223,7 +227,10 @@ function Detail() {
           </div>
         )}
 
-        <SayHello me={me.id} pairingId={pairingId} name={ds.full_name} why={hello} />
+        <SayHello me={me.id} pairingId={pairingId} name={ds.full_name} why={hello} otherId={ds.id} explorer="sample" />
+        <BeforeYouMeet name={ds.full_name}>
+          {(close) => <DemoBeforeYouMeet pairing={pairing} name={ds.full_name} onLessons={() => { setTab('journey'); close(); }} />}
+        </BeforeYouMeet>
       </Card>
 
       <Tabs<TabKey>

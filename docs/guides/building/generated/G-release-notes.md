@@ -1,6 +1,16 @@
 # What changed, release by release
 
-The app's own release notes (`lib/release-notes.ts`), newest first: 106 releases, as members read them in Settings, What's new.
+The app's own release notes (`lib/release-notes.ts`), newest first: 107 releases, as members read them in Settings, What's new.
+
+### Before you meet, and easier talking
+
+*2026-12-25*
+
+- Guides: open an Explorer and tap Before you meet. In a minute you see what to remember, one question to ask, the next lesson and a verse to pray with. Only you see it.
+- After you meet, keep two things: what to remember, and what they will try. They are waiting for you next time.
+- A message that finds no signal stays in the conversation, marked Not sent. Tap Try again when the signal is back.
+- Voice messages can be played slower or faster.
+- If your church has calls on, an appointment offers a voice call when it is time.
 
 ### Quicker to open, easier to install
 

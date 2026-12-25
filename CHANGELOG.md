@@ -10,6 +10,24 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 25 December 2026: before you meet
+
+- **Nothing to do for a copy** beyond taking the update. No database update, no
+  new package, no new outside service.
+- **Before you meet** on an Explorer's page, for their Guide alone
+  (`lib/before-you-meet.ts`). New rule: no score, nothing for leaders, and a
+  private note or a prayer never becomes words in a message.
+- **Security:** nothing new is stored in the database. What to remember is a
+  private note and what they will try is a follow-up, both already readable by
+  their author alone.
+- **Not sent. Try again** in the conversation (`lib/unsent.ts`). Kept on the
+  device under the drafts, so signing out removes it, and a second try looks
+  first whether the message arrived.
+- **Call instead?** beside an appointment and after a silence, only where the
+  church's settings would allow the call. The database still decides.
+- Voice messages play at 0.75, 1, 1.5 or 2 times.
+- What was read and why: `docs/BEFORE-YOU-MEET.md`.
+
 ## 24 December 2026: lighter, and easier to install
 
 - **For a copy:** run `npm ci --ignore-scripts` when you take the update. On

@@ -235,6 +235,7 @@ export const BUILDING = {
         { src: { file: 'docs/STAYING-IN-TOUCH.md' }, title: 'Research record: staying in touch' },
         { src: { file: 'docs/ONE-THING.md' }, title: 'Research record: one thing, told to somebody' },
         { src: { file: 'docs/TEN-MINUTES-AT-HOME.md' }, title: 'Research record: ten minutes at home' },
+        { src: { file: 'docs/BEFORE-YOU-MEET.md' }, title: 'Research record: before you meet' },
         { src: { file: 'docs/LIGHT-AND-QUICK.md' }, title: 'Research record: light, quick and safe to install' },
       ],
     },

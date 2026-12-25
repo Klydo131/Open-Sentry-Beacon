@@ -18,6 +18,7 @@
 // the policies already allowed. Somebody who can only ever be summoned is not
 // walking alongside anyone.
 
+import { CallInstead, callTime, type CallExplorer } from '@/components/CallInstead';
 import { AfterMeeting } from '@/components/AfterMeeting';
 import { AddToCalendar } from '@/components/AddToCalendar';
 import { PlanTime } from '@/components/PlanTime';
@@ -57,7 +58,11 @@ function soon(iso: string): boolean {
   return t > now && t - now < 24 * 60 * 60 * 1000;
 }
 
-export function LiveMeetings({ pairingId, withName }: { pairingId: string; withName?: string }) {
+export function LiveMeetings({ pairingId, withName, otherId, explorer }: {
+  pairingId: string; withName?: string;
+  /** The other of the two, and what decides whether a call may be offered (components/CallInstead.tsx). */
+  otherId?: string; explorer?: CallExplorer;
+}) {
   const { profile, session } = useLiveSession();
   const me = profile?.id ?? '';
   const [rows, setRows] = useState<live.Meeting[] | null>(null);
@@ -435,6 +440,12 @@ export function LiveMeetings({ pairingId, withName }: { pairingId: string; withN
               </div>
 
               <div className="mt-2 flex flex-wrap items-center gap-3">
+                {/* Their time has come. With no link of their own, this is the way to meet. */}
+                {otherId && explorer && m.status === 'confirmed' && callTime(m.starts_at) && (
+                  <CallInstead otherId={otherId} name={withName ?? 'them'} pairingId={pairingId} explorer={explorer}
+                    label={m.mode === 'online' && !join ? 'Call now' : 'Call instead?'}
+                    className="tap-sm rounded-xl bg-white px-4 text-sm font-bold text-navy ring-1 ring-navy/20" />
+                )}
                 {/* Kept as a quiet link rather than a second big button. Both
                     of these matter far less often than confirming or finding
                     the place, and two heavy buttons per row is what made the

@@ -37,6 +37,15 @@ Admins, and the Executive Directors who oversee it.
 - A minor in a call is told, on the call screen, that the call is logged.
 - A suspended account cannot call or be called.
 
+## Where a call is offered
+
+The phone button in the conversation is always there while calls are on. Since
+25 December 2026 a voice call is also offered in two other places: beside an
+agreed appointment, from an hour before it to an hour after, and beside the
+first sentences a Guide is given after a long silence. Neither is drawn where
+the rules above would refuse the call, so nobody is offered one that cannot go
+through. The database still decides when it is pressed.
+
 ## What is kept, and what is not
 
 | Kept | Not kept |

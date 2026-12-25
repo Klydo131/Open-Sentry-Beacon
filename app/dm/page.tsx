@@ -8,6 +8,7 @@ import { RoomTabs, useRoom, type Room } from '@/components/Rooms';
 import { Avatar, Badge, Button, Card, EmptyState } from '@/components/ui';
 import { STAGES, stageInfo, trackInk } from '@/lib/brand';
 import { emitQuest } from '@/lib/quest';
+import { MEET } from '@/components/BeforeYouMeet';
 import { readTouch } from '@/lib/in-touch';
 import { TURN_MARK, lastWrote, turnFirst, whyTurnTo } from '@/lib/turn-first';
 import {
@@ -224,7 +225,7 @@ function Dashboard() {
               return (
                 <Link
                   key={m.id}
-                  href={`/dm/${m.pairing_id}`}
+                  href={`/dm/${m.pairing_id}${MEET}`}
                   className="flex items-center gap-3 rounded-xl bg-gray-50 px-4 py-3 hover:bg-gray-100"
                 >
                   <span className="text-2xl" aria-hidden>
@@ -287,7 +288,7 @@ function Dashboard() {
               return (
                 <Card key={p.id}>
                   <Link
-                    href={`/dm/${p.id}`}
+                    href={`/dm/${p.id}${why?.kind === 'meeting' || why?.kind === 'did-you-meet' ? MEET : ''}`}
                     data-quest="seeker-card"
                     onClick={() => emitQuest('beacon:open-seeker')}
                     className="tap flex items-center gap-4 px-4 py-3"

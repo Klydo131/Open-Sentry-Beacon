@@ -2973,13 +2973,13 @@ export interface Reading {
   total: number;
 }
 
-/** Every lesson as an id and its series, in one query. */
-export async function listLessonIndex(): Promise<{ id: string; series_id: string }[]> {
+/** Every lesson's id, series and title, in one query. */
+export async function listLessonIndex(): Promise<{ id: string; series_id: string; title: string }[]> {
   const { data, error } = await db().from('lessons')
-    .select('id, series_id')
+    .select('id, series_id, title')
     .order('position', { ascending: true });
   if (error) throw new Error(error.message);
-  return (data ?? []) as { id: string; series_id: string }[];
+  return (data ?? []) as { id: string; series_id: string; title: string }[];
 }
 
 /** Lessons a member has marked as read; empty when the caller may not see them. */

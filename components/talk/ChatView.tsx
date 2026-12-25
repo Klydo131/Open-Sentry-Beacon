@@ -115,6 +115,9 @@ export function ChatView({
   voice = false,
   expressive = true,
   attachError,
+  unsent = [],
+  onRetry,
+  onForget,
 }: {
   entries: ChatEntry[];
   /** The signed-in person's id. */
@@ -145,6 +148,10 @@ export function ChatView({
    */
   expressive?: boolean;
   attachError?: string;
+  /** Messages that met no signal (lib/unsent.ts), drawn after the last one said. */
+  unsent?: readonly { id: string; body: string }[];
+  onRetry?: (id: string) => Promise<void> | void;
+  onForget?: (id: string) => void;
 }) {
   const [showPrivacy, hidePrivacy] = useKeepable('hb-note-private');
   const [showPhotoNote, hidePhotoNote] = useKeepable('hb-note-photos');
@@ -333,6 +340,12 @@ export function ChatView({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per new message, by its key
   }, [newestKey, newestIsMine]);
+
+  // One that did not go is put in front of whoever wrote it.
+  useEffect(() => {
+    const el = box.current;
+    if (el && unsent.length) el.scrollTop = el.scrollHeight;
+  }, [unsent.length]);
 
   const toNewest = () => {
     const el = box.current;
@@ -542,7 +555,7 @@ export function ChatView({
         aria-live="polite"
         aria-label="Conversation messages"
       >
-        {timeline.length === 0 && (
+        {timeline.length === 0 && unsent.length === 0 && (
           <p className="py-16 text-center text-slate-600">
             {emptyLine ?? 'Start with a welcome.'}
           </p>
@@ -740,6 +753,21 @@ export function ChatView({
             </div>
           );
         })}
+
+        {unsent.map((u) => (
+          <div key={u.id} className="mt-3 flex justify-end" data-unsent>
+            <div className="max-w-[84%] sm:max-w-[78%]">
+              <div className="rounded-[20px] rounded-br-[6px] border border-dashed border-slate-400 bg-white px-3.5 py-2">
+                <p dir="auto" className="whitespace-pre-wrap break-words text-[0.861rem] leading-[1.42] text-navy">{stickerOf(u.body) ? 'A sticker' : u.body}</p>
+              </div>
+              <div className="flex flex-wrap items-center justify-end gap-x-4">
+                <span className="text-[0.778rem] font-semibold text-slate-700"><span aria-hidden>⚠️</span> Not sent.</span>
+                <button type="button" disabled={busy} onClick={() => void onRetry?.(u.id)} className="tap-sm text-[0.778rem] font-bold text-navy underline underline-offset-4 disabled:opacity-40">Try again</button>
+                <button type="button" disabled={busy} onClick={() => onForget?.(u.id)} className="tap-sm text-[0.778rem] font-semibold text-red-700 underline underline-offset-4 disabled:opacity-40">Delete</button>
+              </div>
+            </div>
+          </div>
+        ))}
 
         {/* Back to the newest message; zero height, so it never covers anything. */}
         {(awayFromNewest || unseen > 0) && (

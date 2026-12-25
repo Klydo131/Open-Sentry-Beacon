@@ -18,6 +18,18 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-25-before-you-meet',
+    date: '2026-12-25',
+    title: 'Before you meet, and easier talking',
+    items: [
+      'Guides: open an Explorer and tap Before you meet. In a minute you see what to remember, one question to ask, the next lesson and a verse to pray with. Only you see it.',
+      'After you meet, keep two things: what to remember, and what they will try. They are waiting for you next time.',
+      'A message that finds no signal stays in the conversation, marked Not sent. Tap Try again when the signal is back.',
+      'Voice messages can be played slower or faster.',
+      'If your church has calls on, an appointment offers a voice call when it is time.',
+    ],
+  },
+  {
     id: '2026-12-24-lighter',
     date: '2026-12-24',
     title: 'Quicker to open, easier to install',

@@ -1,6 +1,6 @@
 # Appendix D. Every browser walk
 
-117 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
+118 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
 
 #### `a-book-opens-in-the-library.js`
 
@@ -169,6 +169,12 @@ WHAT WAS WRONG. An open page was only the room's own state, so the browser's Bac
 Beacon's own sound in the real app: the Settings switch and Hear it at three sizes, and (Chromium only, via DevTools) a push to the real service worker. The Node half is tests/beacon-has-its-own-sound.mjs.
 
 node tests/e2e/beacon-has-its-own-sound.js <port>
+
+#### `before-you-meet.js`
+
+"Before you meet", the two questions afterwards, "Call instead?", a voice message at another speed and "Not sent. Try again", on every shape of device and in every look.
+
+npm run build && node scripts/run-next.mjs start -p 4412 node tests/e2e/before-you-meet.js 4412 [folder for pictures]
 
 #### `blog.js`
 

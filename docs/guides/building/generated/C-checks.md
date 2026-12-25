@@ -1,6 +1,6 @@
 # Appendix C. Every check in the gate
 
-`npm run verify` runs these 239 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
+`npm run verify` runs these 240 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
 
 #### no secrets
 
@@ -2261,6 +2261,14 @@ node tests/the-church-tools-place-is-empty.mjs
 "Did you meet?", "Same time next week?", and the one reason beside a name on a Guide's list (lib/after-meeting.ts, lib/turn-first.ts).
 
 node tests/meeting-again-is-easy.mjs
+
+#### before you meet
+
+`tests/before-you-meet.mjs`
+
+"Before you meet", "Call instead?", and a message that met no signal (lib/before-you-meet.ts, components/CallInstead.tsx, lib/unsent.ts).
+
+node tests/before-you-meet.mjs
 
 #### an appointment goes on your calendar
 

@@ -37,7 +37,8 @@ async function walk(browser, [name, width, height]) {
     await page.goto(`${B}/dm/pair-grace`, { waitUntil: 'networkidle' });
     const card = page.locator('[data-say-hello]');
     await card.waitFor();
-    const starts = card.locator('button');
+    const starts = card.locator('button:not([data-call-instead])');
+    ok((await card.locator('[data-call-instead]').boundingBox()).height >= 43.5, `${name}: or a call instead, big enough for a thumb`);
     ok(await starts.count() === 4 && await starts.evaluateAll((all) => all.every((b) => b.getBoundingClientRect().height >= 43.5)), `${name}: three ways to begin and one to say they were in touch, big enough for a thumb`);
     if (width === 390) ok((await card.boundingBox()).height < 270, `${name}: and short enough to leave room for the page (${Math.round((await card.boundingBox()).height)}px)`);
     await fits('the card'); await shot('card');

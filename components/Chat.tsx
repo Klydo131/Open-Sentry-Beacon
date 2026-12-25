@@ -25,6 +25,7 @@ import { useEffect } from 'react';
 import { useDemo } from '@/lib/demo/store';
 import { emitQuest } from '@/lib/quest';
 import { useDraft, clearDraft, draftKey } from '@/lib/drafts';
+import { useUnsent } from '@/lib/unsent';
 import { getBlob } from '@/lib/localMedia';
 import type { ChatEntry } from '@/components/talk/ChatView';
 
@@ -40,6 +41,11 @@ export function Chat({ pairingId }: { pairingId: string }) {
     markMessagesRead, attachMedia, removeMedia, mediaFor,
   } = useDemo();
   const [text, setText] = useDraft(draftKey(pairingId, userId));
+
+  // The sample needs no signal, so nothing is ever kept here by sending. What is
+  // drawn and what the two buttons do is the live chat's.
+  const { unsent, drop } = useUnsent(draftKey(pairingId, userId));
+  const forget = (id: string) => { const key = draftKey(pairingId, userId); if (key) drop(key, id); };
 
   const messages = db.messages.filter((m) => m.pairing_id === pairingId);
   const media = mediaFor(pairingId);
@@ -110,6 +116,9 @@ export function Chat({ pairingId }: { pairingId: string }) {
         onAttach={(file) => { attachMedia(pairingId, file); }}
         onRemoveFile={(id) => removeMedia(id)}
         voice
+        unsent={unsent}
+        onRetry={(id) => { const u = unsent.find((x) => x.id === id); if (u) { sendMessage(pairingId, u.body, u.replyTo, u.effect); forget(id); } }}
+        onForget={forget}
       />
     </div>
   );
