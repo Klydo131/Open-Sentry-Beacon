@@ -1,6 +1,6 @@
 # Appendix C. Every check in the gate
 
-`npm run verify` runs these 240 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
+`npm run verify` runs these 241 checks after the typecheck and the production build, in this order. Each entry is the check's label in `scripts/verify.mjs` and the opening comment of its file: what it holds and why it exists.
 
 #### no secrets
 
@@ -2041,6 +2041,16 @@ node tests/a-guided-study-is-read-by-a-person.mjs
 "Typing" and "Last online": the app half. Who may see them is the database's, and is proved by supabase/tests/online-is-between-two-people.sql.
 
 node tests/online-is-between-two-people.mjs
+
+#### the small things hold
+
+`tests/the-small-things-hold.mjs`
+
+The small things a person notices without knowing why, and one large one.
+
+node tests/the-small-things-hold.mjs
+
+The pictures of it are tests/e2e/small-things-line-up.js (every size of screen); who may write to a pairing is the database's, and is proved by supabase/tests/an-ended-pairing-is-read-only.sql. This is the part a source file can hold, so it cannot slip between full runs.
 
 #### one thing is told to somebody
 

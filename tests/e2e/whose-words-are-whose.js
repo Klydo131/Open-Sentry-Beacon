@@ -38,7 +38,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
     // A conversation with both sides in it: the sample thread has John's
     // words, and one of Maria's is added.
     await page.goto(`${BASE}/dm`, { waitUntil: 'networkidle' });
-    await page.locator('[data-quest="seeker-card"]').first().click();
+    await page.locator('[data-quest="seeker-card"]').filter({ hasText: 'John Reyes' }).first().click();
     await page.waitForURL(/\/dm\/.+/);
     await openChat(page);
     await page.locator('[data-quest="chat-send"] textarea[aria-label="Message"]').fill('See you on Sabbath.');

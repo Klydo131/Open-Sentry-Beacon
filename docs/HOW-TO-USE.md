@@ -480,6 +480,9 @@ Explorer (Part 2).
 
 ![A conversation. The line at the top says it: only the two people walking together can read it.](screenshots/walkthrough/09-conversation.png)
 
+When a pairing ends, its conversation stays for the two of you to read. Nothing
+new can be added to it, and each of you can still take back your own words.
+
 Prayer runs both ways. On a person's **Care** tab you can read what they asked
 and tell them you are praying, and ask them to pray for you. Only they see what
 you ask, and you see when they are praying for it.

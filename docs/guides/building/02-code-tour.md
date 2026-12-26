@@ -14,7 +14,7 @@ says where to put your finger.
 | `components/` | The screens and their parts. `Live*.tsx` and `components/live/` are the live half; the rest serve the sample half or both. Feature folders: `talk/` (the conversation), `music/`, `study/`, `draw/` | about 130 files |
 | `lib/` | Everything that is not drawing: data, rules, formats, storage. `lib/demo/` is the sample church, `lib/live/` the live half's data, `lib/music/` the Music room's arithmetic | about 120 files |
 | `supabase/` | The database: `migrations/` (every table and every rule, in order), `functions/` (the six edge functions), `seed/`, and SQL `tests/` | more than a hundred migrations |
-| `tests/` | The gate's static checks, one file each, named as the sentence they hold true; `tests/e2e/` holds the browser walks | 178 checks, 74 walks |
+| `tests/` | The gate's static checks, one file each, named as the sentence they hold true; `tests/e2e/` holds the browser walks | 244 checks, 118 walks |
 | `scripts/` | The gate itself (`verify.mjs`), the Next.js launcher, build stamping, screenshots, icons | |
 | `docs/` | Every guide, including this one, and the screenshots they use | |
 | `public/` | Icons, the offline page, the looks' pictures, third-party notices | |

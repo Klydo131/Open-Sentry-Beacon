@@ -1326,7 +1326,7 @@
 @media (max-width: 639.98px) {
   .sr-strips { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .sr-strips > .sr-review-strip { position: relative; align-items: flex-start; padding: 8px 12px; }
-  .sr-strips .sr-review-mark, .sr-strips .sr-reading-mark { position: absolute; top: 8px; right: 8px; transform: scale(0.72); transform-origin: top right; }
+  .sr-strips .sr-review-mark, .sr-strips .sr-reading-mark { position: absolute; top: 6px; right: 8px; transform: scale(0.58); transform-origin: top right; }
   .sr-strips .sr-review-about { margin-top: 4px; font-size: 13px; }
 }
 /* Read: as many books across as there is room for, and a place to drop one

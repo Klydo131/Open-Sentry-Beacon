@@ -55,7 +55,7 @@ const frameEval = (page, fn, arg) => page.evaluate(([src, a]) => {
 
 const showing = (page, words) => page.waitForFunction((w) => {
   const f = document.querySelector('[data-epub-frame]');
-  return f && f.style.opacity === '1' && f.contentDocument && f.contentDocument.body.textContent.includes(w);
+  return f && f.style.opacity === '1' && f.contentDocument && f.contentDocument.body?.textContent.includes(w);
 }, words, { timeout: 15000 });
 const place = (page) => page.locator('[data-epub-place]').innerText();
 const ready = (page) => page.waitForFunction(() => {

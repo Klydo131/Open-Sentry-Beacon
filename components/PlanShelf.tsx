@@ -148,7 +148,7 @@ export function PlanShelf<T>({ items, idOf, folderOf, title, detail, sharedTo, o
         </button>
         {here !== null && (
           <>
-            <span aria-hidden className="text-gray-400">›</span>
+            <span aria-hidden className="text-gray-500">›</span>
             <span className="px-2 text-navy" aria-current="page">📁 {here}</span>
           </>
         )}

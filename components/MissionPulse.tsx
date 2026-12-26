@@ -310,7 +310,7 @@ export function MissionPulse({ load, live, actions }: { load: () => Promise<Puls
             <h2 id="pulse-title" className="text-xl font-extrabold tracking-tight sm:text-2xl">Mission pulse</h2>
             <p className="mt-0.5 text-sm text-white/90">
               What to act on, how journeys move, and what goes with progress.
-              {input && <> <span className="inline-flex items-center gap-1 align-middle font-semibold text-white"><span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300 motion-reduce:animate-none" />Live</span> · updated {ago === 0 ? 'just now' : `${ago} min ago`}.</>}
+              {input && <span className="mt-1 block"><span className="inline-flex items-center gap-1 align-middle font-semibold text-white"><span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300 motion-reduce:animate-none" />Live</span> · updated {ago === 0 ? 'just now' : `${ago} min ago`}.</span>}
             </p>
           </div>
           <button type="button" onClick={toggleAdvanced} aria-pressed={advanced}
@@ -329,9 +329,9 @@ export function MissionPulse({ load, live, actions }: { load: () => Promise<Puls
               { n: pulse.activeJourneys, label: 'Active journeys' },
               { n: acts, label: 'Warnings' },
             ].map((h) => (
-              <div key={h.label} className="rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/15">
+              <div key={h.label} className="min-w-0 rounded-2xl bg-white/10 px-2.5 py-2 ring-1 ring-white/15 sm:px-3">
                 <p className="text-2xl font-extrabold tabular-nums">{h.n}</p>
-                <p className="text-xs font-semibold uppercase leading-tight tracking-wide text-white/90">{h.label}</p>
+                <p className="text-[13px] font-semibold leading-tight text-white/90">{h.label}</p>
               </div>
             ))}
           </div>

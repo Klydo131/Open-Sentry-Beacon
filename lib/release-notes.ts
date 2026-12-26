@@ -18,6 +18,17 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-12-25-polished',
+    date: '2026-12-25',
+    title: 'Easier to read and to press',
+    items: [
+      'Small grey words, dates and hints are darker, so they are easier to read in every look.',
+      'Links that stand on their own are taller, so a thumb finds them.',
+      'On a phone, the little desk tab on the right edge no longer covers any words.',
+      'When a pairing ends, its conversation can be read but nothing new can be added to it.',
+    ],
+  },
+  {
     id: '2026-12-25-before-you-meet',
     date: '2026-12-25',
     title: 'Before you meet, and easier talking',

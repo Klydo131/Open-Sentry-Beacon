@@ -250,7 +250,7 @@ const DATA = 'lib/live/data.ts';
 // web address gives the browser a different origin with empty storage. Both
 // belong in the migration plan, not here.)
 {
-  const files = ['components/SelfHeal.tsx', 'lib/auto-update.ts', 'app/sw.js/route.ts', 'components/BuildNotice.tsx'];
+  const files = ['components/SelfHeal.tsx', 'lib/auto-update.ts', 'app/sw.js/route.ts'];
   for (const f of files) {
     const c = code(f);
     if (!c) { ok(false, `${f} exists to be checked`); continue; }

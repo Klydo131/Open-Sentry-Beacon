@@ -1,6 +1,6 @@
 # Appendix B. Every database migration, in order
 
-178 files in `supabase/migrations/`, applied in name order. Each entry is the migration's own opening comment. A migration is never edited once applied; a change is a new file.
+179 files in `supabase/migrations/`, applied in name order. Each entry is the migration's own opening comment. A migration is never edited once applied; a change is a new file.
 
 #### `0001_core_schema.sql`
 
@@ -1577,3 +1577,13 @@ Online is between two people: "typing", "Online" and "Last online" in a chat.
 WHO SEES IT. The other person in an ACTIVE conversation, and nobody else: no leader, no list, no count. The table has no read rule at all, so the only way to it is talk_pulse(), which answers about one person: the one across from you in the conversation you name.
 
 BOTH, OR NEITHER. Somebody who hides theirs does not see the other's. The answer does not say which of the two is hiding.
+
+#### `20261225120000_an_ended_pairing_is_read_only.sql`
+
+*2026-12-25*
+
+An ended pairing can be read, and nothing new can be put in it.
+
+A pairing ends for a reason, and sometimes the reason is that these two should no longer be in touch. The screens keep to that; from here the database keeps to it as well. Both can still read what was said, and take back their own words.
+
+Three smaller rules go with it, each about files: * a study's file row names a file of its own author's, as a library row already must; * a post's files are removed by its author, or by the leaders of its own church; * one person has a day's worth of room in the store.

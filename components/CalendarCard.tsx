@@ -151,7 +151,7 @@ export function CalendarCard({ rows, email, error, theme, plan, inkOn }: {
       )}
 
       <details className="mt-2" data-calendar-where onToggle={() => setChoice(calendarChoice() ?? { device: false, google: false })}>
-        <summary className="cursor-pointer py-2 text-sm font-semibold" style={{ color: theme.ink }}>Save them somewhere else too</summary>
+        <summary className="cursor-pointer py-2.5 text-sm font-semibold" style={{ color: theme.ink }}>Save them somewhere else too</summary>
         <div className="mt-1 rounded-xl bg-white p-3 ring-1 ring-navy/15">
           <CalendarChoice value={choice} email={email} onChange={(next) => { setChoice(next); keepCalendarChoice(next); }} />
           <p className="mt-2 text-xs text-gray-600">

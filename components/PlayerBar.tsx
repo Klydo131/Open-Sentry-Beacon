@@ -214,7 +214,7 @@ export function Transport({ accent, compact = false, stage = false }: { accent: 
   const live = Boolean(current);
   const seekable = Boolean(current && !current.noise);
 
-  const round = compact ? 'h-9 w-9 text-sm' : 'h-11 w-11 text-base';
+  const round = compact ? 'h-10 w-10 text-sm' : 'h-[56px] w-[56px] text-base';
   const big = compact ? 'h-11 w-11 text-lg' : 'h-14 w-14 text-xl';
   const ghost = stage
     ? 'grid place-items-center rounded-full bg-white/15 text-white hover:bg-white/25 disabled:opacity-50'
@@ -280,7 +280,7 @@ export function Volume({ accent, compact = false }: { accent: string; compact?: 
         onClick={toggleMute}
         aria-label={muted ? 'Unmute' : 'Mute'}
         title={muted ? 'Unmute' : 'Mute'}
-        className="shrink-0 text-gray-500 hover:text-navy"
+        className="grid w-11 shrink-0 place-items-center text-gray-500 hover:text-navy"
       >
         <span aria-hidden>{muted || volume === 0 ? '🔇' : volume < 0.5 ? '🔉' : '🔊'}</span>
       </button>

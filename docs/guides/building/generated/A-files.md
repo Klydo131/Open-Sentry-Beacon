@@ -388,10 +388,6 @@ THE PAGE FOLLOWS THE FINGER. Turning starts where the page is touched, bends to 
 
 STILL PAGES ARE ELEMENTS, A MOVING ONE IS A DRAWING. Each page is drawn once to a canvas of its own and kept while it is near; only during a turn does one canvas over the book draw the sheet from those pictures. Nothing is drawn while somebody is reading.
 
-#### `components/BuildNotice.tsx`
-
-*No header comment.*
-
 #### `components/CalendarCard.tsx`
 
 My calendar: a person's own appointments, at the top of the side panel, so it is one glance away on a computer and one tap away on a phone, on every page.
@@ -469,10 +465,6 @@ Nothing here is altered from what the Admin tab already rendered. It is the same
 #### `components/DemoLastOnline.tsx`
 
 "Typing" and "Last online" in the tutorial: sample answers about sample people, and the same switch. Nothing is asked of anybody and nothing is sent.
-
-#### `components/DemoRibbon.tsx`
-
-*No header comment.*
 
 #### `components/DemoTalkDock.tsx`
 
@@ -1290,15 +1282,15 @@ TWO SEPARATE FAILURES MADE THIS NECESSARY, both found by the owner opening the a
 
 2. IT LOOKED IDENTICAL TO THE LIVE APP. Same navy, same mark, same title, same gold button. Somebody who pressed the button and landed here concluded nothing had happened.
 
-A timed notice was already in the layout (DemoRibbon) and could not fix either: it appears on a schedule, it can be missed, and it deliberately hides while the guided walk is running — which is exactly when somebody is most deeply inside sample data. What was missing is something that is simply always there.
+A notice on a timer could not fix either: it can be missed, and while it shows it covers something. This is simply always there.
 
 #### `components/TutorialExtras.tsx`
 
-The four things that only belong to the offline tutorial.
+The things that only belong to the offline tutorial.
 
 These used to be gated on IS_DEMO in app/layout.tsx, which is a server component and so can only read a build-time constant. On a church's deployed app that constant is permanently false, so the guided walk — the entire point of having a tutorial — could never appear there no matter what the visitor chose. Wrapping them in a client component is what lets the decision be made per visitor instead of per build.
 
-The ribbon is the one that must not slip. A screen full of invented people with nothing saying so is how somebody types a real prayer request into sample data.
+The bar is the one that must not slip: it is on every screen of the sample church and never leaves. (A second notice used to float over the page saying the same thing, on top of whatever was under it.) A screen full of invented people with nothing saying so is how somebody types a real prayer request into sample data.
 
 #### `components/TutorialHost.tsx`
 

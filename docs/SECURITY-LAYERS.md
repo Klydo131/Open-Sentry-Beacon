@@ -436,6 +436,23 @@ What October 2026 looked like, as a procedure:
 
 ---
 
+## An ended pairing is read-only (25 December 2026)
+
+A pairing that is not active takes nothing new: no message, edit, reaction, file,
+appointment or study, from either person. Reading it, and taking back one's own
+words, stay possible. The rule is a trigger (`private.only_while_walking`), so
+the functions that write with more rights keep it too.
+
+Beside it: a study's file row names its own author's file; a post's files are
+removed by its author or its own church's leaders; one person can add 100 MB in a
+day (500 MB where the church pays for storage); and ten appointments a minute is
+the most one person can suggest.
+
+Proved by `supabase/tests/an-ended-pairing-is-read-only.sql` on every fresh
+install.
+
+---
+
 ## Adding something new: the questions
 
 Answer the ones that apply in the same pull request. Each has a check that

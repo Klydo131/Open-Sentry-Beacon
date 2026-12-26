@@ -212,13 +212,13 @@ export default function TermsPage() {
         </Card>
 
         <div className="flex flex-col items-center gap-3 pb-10 text-center">
-          <Link href={`/privacy${churchQuery}`} className="font-semibold text-navy underline underline-offset-4">
+          <Link href={`/privacy${churchQuery}`} className="tap-link font-semibold text-navy underline underline-offset-4">
             Privacy Notice
           </Link>
-          <Link href="/policy" className="font-semibold text-navy underline underline-offset-4">
+          <Link href="/policy" className="tap-link font-semibold text-navy underline underline-offset-4">
             Safeguarding policy
           </Link>
-          <Link href="/" className="font-semibold text-navy underline underline-offset-4">
+          <Link href="/" className="tap-link font-semibold text-navy underline underline-offset-4">
             ← Back to {APP_SHORT_NAME}
           </Link>
         </div>

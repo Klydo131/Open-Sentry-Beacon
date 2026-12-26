@@ -204,7 +204,7 @@ export function LiveBillboard({ churchName, between }: {
           heading="✍️ From the blog"
           items={postItems}
           more={postItems.length > 0 && (
-            <Link href="/church?room=blogs" className="text-sm font-semibold text-room underline underline-offset-2">
+            <Link href="/church?room=blogs" className="tap-link text-sm font-semibold text-room underline underline-offset-2">
               All posts
             </Link>
           )}

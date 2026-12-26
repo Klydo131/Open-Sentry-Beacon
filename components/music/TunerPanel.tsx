@@ -399,7 +399,7 @@ function RoundButton({ label, onClick, disabled, children }: { label: string; on
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="tap grid h-11 w-11 place-items-center rounded-full bg-white text-2xl font-bold text-navy ring-1 ring-navy/20 hover:ring-navy/40 disabled:opacity-40"
+      className="tap grid h-[56px] w-[56px] place-items-center rounded-full bg-white text-2xl font-bold text-navy ring-1 ring-navy/20 hover:ring-navy/40 disabled:opacity-40"
     >
       {children}
     </button>
@@ -568,7 +568,7 @@ function PitchPipe({ a4 }: { a4: number }) {
             type="button"
             onClick={() => (sounding ? quiet() : sound())}
             aria-label={sounding ? 'Stop' : `Play ${midiName(midi)}`}
-            className="tap ml-1 grid h-11 w-11 place-items-center rounded-full bg-navy text-white shadow-sm"
+            className="tap ml-1 grid h-[56px] w-[56px] place-items-center rounded-full bg-navy text-white shadow-sm"
             data-pipe-play
           >
             {sounding

@@ -950,7 +950,7 @@ export function LiveFacePicker() {
             aria-label={`Use ${face} as your icon`}
             aria-pressed={profile.avatar === face}
             onClick={() => void act(() => live.updateMyProfile({ avatar: face }))}
-            className={`grid h-11 w-11 place-items-center rounded-full text-xl ring-1 transition ${
+            className={`grid h-[56px] w-[56px] place-items-center rounded-full text-2xl ring-1 transition ${
               profile.avatar === face
                 ? 'bg-navy/10 ring-navy'
                 : 'bg-gray-50 ring-black/10 hover:bg-gray-100'

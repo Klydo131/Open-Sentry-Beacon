@@ -137,13 +137,13 @@ export default function YoungPrivacyPage() {
         </Part>
 
         <div className="flex flex-col items-center gap-3 pb-10 text-center">
-          <Link href="/privacy" className="font-semibold text-navy underline underline-offset-4" data-full-notice-link>
+          <Link href="/privacy" className="tap-link font-semibold text-navy underline underline-offset-4" data-full-notice-link>
             The full Privacy Notice, for adults
           </Link>
-          <Link href="/policy" className="font-semibold text-navy underline underline-offset-4">
+          <Link href="/policy" className="tap-link font-semibold text-navy underline underline-offset-4">
             How we keep people safe
           </Link>
-          <Link href="/" className="font-semibold text-navy underline underline-offset-4">
+          <Link href="/" className="tap-link font-semibold text-navy underline underline-offset-4">
             ← Back to {APP_SHORT_NAME}
           </Link>
         </div>

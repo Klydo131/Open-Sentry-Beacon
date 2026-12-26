@@ -371,3 +371,13 @@
 @media (prefers-reduced-motion: reduce) {
   :root[data-ui-theme="focus"] .page-in { animation: none; }
 }
+
+/* Three things that keep their own ink here: a red count is white on red, and a
+   notice's title and tag lie over a photograph, not over the look's accent. */
+:root[data-ui-theme="focus"] .bg-red-600.text-white,
+:root[data-ui-theme="focus"] [data-good-news-slide] .text-white {
+  color: #ffffff !important;
+}
+:root[data-ui-theme="focus"] [data-good-news-slide] .text-navy {
+  color: var(--look-ink) !important;
+}

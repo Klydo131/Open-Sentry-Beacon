@@ -23,7 +23,7 @@ export default function MailPage() {
       <div className="space-y-5">
         <div>
           <h1 className="text-3xl font-extrabold text-navy">Mail</h1>
-          <p className="text-gray-500">
+          <p className="text-gray-600">
             What Beacon sends, and what it would send you.
           </p>
         </div>

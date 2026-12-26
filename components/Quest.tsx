@@ -425,7 +425,7 @@ export function Quest() {
         <div className="flex items-center gap-2">
           <span className="text-sm font-extrabold text-navy">
             ✦ Tutorial{' '}
-            <span className="font-semibold text-gray-400">
+            <span className="font-semibold text-gray-500">
               {done}/{total}
             </span>
           </span>
@@ -486,7 +486,7 @@ export function Quest() {
               <>
                 {/* Where this happens, before what to do. */}
                 {step.where && (
-                  <p className="mb-1 flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-gray-400">
+                  <p className="mb-1 flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-gray-500">
                     <span aria-hidden>📍</span>
                     <span className="min-w-0 truncate">{step.where}</span>
                   </p>
@@ -501,7 +501,7 @@ export function Quest() {
                     className="mt-2 rounded-lg border-l-4 bg-gray-50 px-3 py-2"
                     style={{ borderColor: GOLD }}
                   >
-                    <p className="text-xs font-bold uppercase tracking-wide text-gray-400">
+                    <p className="text-xs font-bold uppercase tracking-wide text-gray-500">
                       What this is
                     </p>
                     <p className="mt-0.5 text-sm leading-snug text-gray-600">
@@ -611,7 +611,7 @@ export function Quest() {
                   <li
                     key={s.id}
                     className={`flex items-center gap-2 text-sm ${
-                      isDone ? 'text-gray-400 line-through' : 'text-navy'
+                      isDone ? 'text-gray-500 line-through' : 'text-navy'
                     } ${isCurrent ? 'font-bold' : ''}`}
                   >
                     <span style={{ color: isDone ? '#7FB03A' : GOLD }}>

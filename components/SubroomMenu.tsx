@@ -137,13 +137,13 @@ export function SubroomMenu({
         className="tap flex w-full items-center gap-2 rounded-2xl bg-navy px-4 text-left font-bold text-white shadow transition-transform active:scale-[0.99] sm:w-auto sm:min-w-[18rem]"
       >
         {current.icon && <span aria-hidden className="text-lg">{current.icon}</span>}
-        <span className="min-w-0 flex-1 truncate">{current.label}</span>
+        <span className="min-w-0 truncate">{current.label}</span>
         {typeof current.badge === 'number' && current.badge > 0 && (
           <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${badgeTone(current.tone, true)}`}>
             {current.badge}
           </span>
         )}
-        <span className="shrink-0 text-xs font-semibold text-white/70">
+        <span className="ml-auto shrink-0 pl-1 text-xs font-semibold text-white/70">
           {index + 1} of {items.length}
         </span>
         {waitingElsewhere > 0 && (
@@ -152,7 +152,7 @@ export function SubroomMenu({
               urgentElsewhere ? 'bg-red-600 text-white' : 'bg-gold text-navy'}`}
             title={`${waitingElsewhere} waiting in another room`}
           >
-            {waitingElsewhere}
+            +{waitingElsewhere}
           </span>
         )}
         <ChevronGlyph open size={18} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />

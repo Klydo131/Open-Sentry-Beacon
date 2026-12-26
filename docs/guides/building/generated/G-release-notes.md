@@ -1,6 +1,15 @@
 # What changed, release by release
 
-The app's own release notes (`lib/release-notes.ts`), newest first: 107 releases, as members read them in Settings, What's new.
+The app's own release notes (`lib/release-notes.ts`), newest first: 108 releases, as members read them in Settings, What's new.
+
+### Easier to read and to press
+
+*2026-12-25*
+
+- Small grey words, dates and hints are darker, so they are easier to read in every look.
+- Links that stand on their own are taller, so a thumb finds them.
+- On a phone, the little desk tab on the right edge no longer covers any words.
+- When a pairing ends, its conversation can be read but nothing new can be added to it.
 
 ### Before you meet, and easier talking
 

@@ -25,7 +25,7 @@ function Header({ subtitle }: { subtitle: string }) {
   return (
     <div className="px-4 py-8 text-center text-white" style={{ backgroundColor: NAVY }}>
       <div className="mx-auto flex max-w-md flex-col items-center">
-        <Link href="/" className="text-sm text-white/50 underline">
+        <Link href="/" className="tap-link px-2 text-sm text-white/80 underline underline-offset-4">
           ← Home
         </Link>
         <SentryBeaconMark size={56} className="mt-3" />
@@ -67,10 +67,10 @@ function DemoLogin() {
             invitation link, open it to complete your sign-up. There is no public
             registration.
           </p>
-          <Link href="/faq" className="mt-3 inline-block font-semibold text-navy underline underline-offset-4" data-faq-link>
+          <Link href="/faq" className="tap-link mt-1 font-semibold text-navy underline underline-offset-4" data-faq-link>
             Questions people ask
           </Link>
-          <Link href="/safety" className="mt-3 inline-block font-semibold text-navy underline underline-offset-4" data-safety-link>
+          <Link href="/safety" className="tap-link mt-1 font-semibold text-navy underline underline-offset-4" data-safety-link>
             How you are kept safe
           </Link>
         </Card>

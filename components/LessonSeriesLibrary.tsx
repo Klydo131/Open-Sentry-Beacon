@@ -293,7 +293,7 @@ export function LessonSeriesLibrary() {
                     className="min-w-0 grow basis-48 text-left"
                   >
                     <span className="block font-bold text-navy">
-                      <span aria-hidden className="mr-1 text-xs text-gray-400">{opened ? '▾' : '▸'}</span>
+                      <span aria-hidden className="mr-1 text-xs text-gray-500">{opened ? '▾' : '▸'}</span>
                       {s.title}
                     </span>
                     <span className="block text-sm font-semibold text-amber-800">

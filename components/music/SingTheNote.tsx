@@ -242,7 +242,7 @@ export function SingTheNote({ tuner, a4 }: { tuner: Tuner; a4: number }) {
               disabled={octave <= LOWEST_OCTAVE}
               aria-label="Lower octave"
               aria-keyshortcuts="Z"
-              className="tap grid h-10 w-10 place-items-center rounded-full text-2xl font-bold text-navy hover:bg-navy/5 disabled:opacity-30"
+              className="tap grid h-[56px] w-[56px] place-items-center rounded-full text-2xl font-bold text-navy hover:bg-navy/5 disabled:opacity-30"
             >
               ‹
             </button>
@@ -255,7 +255,7 @@ export function SingTheNote({ tuner, a4 }: { tuner: Tuner; a4: number }) {
               disabled={octave >= HIGHEST_OCTAVE - (octaves - 1)}
               aria-label="Higher octave"
               aria-keyshortcuts="X"
-              className="tap grid h-10 w-10 place-items-center rounded-full text-2xl font-bold text-navy hover:bg-navy/5 disabled:opacity-30"
+              className="tap grid h-[56px] w-[56px] place-items-center rounded-full text-2xl font-bold text-navy hover:bg-navy/5 disabled:opacity-30"
             >
               ›
             </button>
@@ -299,7 +299,7 @@ export function SingTheNote({ tuner, a4 }: { tuner: Tuner; a4: number }) {
                 type="button"
                 onClick={() => play(target)}
                 aria-label={`Hear ${midiName(target)}`}
-                className="tap grid h-12 w-12 place-items-center rounded-full bg-gray-50 text-navy ring-1 ring-navy/15"
+                className="tap grid h-[56px] w-[56px] place-items-center rounded-full bg-gray-50 text-navy ring-1 ring-navy/15"
               >
                 <SpeakerIcon />
               </button>
@@ -307,7 +307,7 @@ export function SingTheNote({ tuner, a4 }: { tuner: Tuner; a4: number }) {
                 type="button"
                 onClick={stop}
                 aria-label="Stop"
-                className="tap grid h-12 w-12 place-items-center rounded-full bg-gray-50 text-navy ring-1 ring-navy/15"
+                className="tap grid h-[56px] w-[56px] place-items-center rounded-full bg-gray-50 text-navy ring-1 ring-navy/15"
               >
                 <span aria-hidden="true" className="block h-3.5 w-3.5 rounded-sm bg-current" />
               </button>

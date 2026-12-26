@@ -15,11 +15,8 @@
 //      same gold button. Somebody who pressed the button and landed here
 //      concluded nothing had happened.
 //
-// A timed notice was already in the layout (DemoRibbon) and could not fix
-// either: it appears on a schedule, it can be missed, and it deliberately hides
-// while the guided walk is running — which is exactly when somebody is most
-// deeply inside sample data. What was missing is something that is simply
-// always there.
+// A notice on a timer could not fix either: it can be missed, and while it
+// shows it covers something. This is simply always there.
 //
 // Fixed rather than sticky, with matching body padding injected alongside it,
 // because the screens underneath build their own layouts and several of them
@@ -98,8 +95,8 @@ export function TutorialBar() {
           // A copy with no database configured has nowhere to go, and a button
           // that promised otherwise would be the worst kind: the kind that
           // looks like it worked.
-          <span className="shrink-0 text-[11px] text-white/70">
-            No database connected
+          <span className="shrink-0 text-xs text-white/85">
+            <span className="sm:hidden">Sample people only</span><span className="hidden sm:inline">No database connected</span>
           </span>
         )}
       </div>
