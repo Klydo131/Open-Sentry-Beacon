@@ -21,6 +21,8 @@ was wrong and what changed, never how to do it again.
 | A panel 90 per cent of the "viewport" tall was taller than the screen on a phone held upright. | Every panel is measured against the screen the phone actually has, in one component. | `tests/e2e/panels-fit-portrait.js` |
 | The app worked offline only along the exact path somebody had walked online, because only `/` was cached. | Every room is in the service worker's `SHELL`, cached at install. | `app/sw.js/route.ts` |
 | A walk on WebKit failed because the walk moved on just as the app checked for an update, and WebKit reported the cancelled request as an error. | `pageErrors()` forgives exactly that, and nothing else. | `tests/a-walk-forgives-only-what-it-cut-short.mjs` |
+| Icon buttons came out as eggs, 50 by 44: a rem is 18px here, so `w-11` is not 44px. | Give both sides in the same unit, or use `.tap-sm w-11`, which is made to match. | `tests/e2e/small-things-line-up.js` |
+| A script that set a look's name on the page by hand reported faults nobody had, because it skipped the colours worked out in code. | Choose a look in Settings, the way a person does, then measure. | `choose` in `tests/e2e/_looks.js` |
 
 ## Sign-in and email
 
@@ -42,6 +44,7 @@ was wrong and what changed, never how to do it again.
 | A comment claimed the realtime feed would apply the read rule to a deletion. It did not, and a taken-back reaction would have been announced to every church. | Check how a platform behaves before writing it down; a reaction is taken back by emptying the row. | Invariant 14 in the AI chapter |
 | A report could point at a post its author then deleted, leaving a Director with a report about nothing. | Copy the reported content into the report at the moment it is made; reports have no delete policy. | `AGENTS.md` section 2 |
 | `select('*')` let a column reach a browser that had no business holding it. | Name the columns; the return type has no field for what was not asked for. | Invariant 7 in the AI chapter |
+| A rule was kept by the screens alone once a pairing had ended. | When a state ends, the database says so itself, and a test proves it in that state and not only in the working one. | `supabase/tests/an-ended-pairing-is-read-only.sql` |
 
 ## Checks and the gate
 

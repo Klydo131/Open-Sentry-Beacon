@@ -35,16 +35,16 @@ export default function FaqPage() {
         <Faq />
 
         <div className="flex flex-col items-center gap-3 pb-10 text-center">
-          <Link href="/safety" className="font-semibold text-navy underline underline-offset-4">
+          <Link href="/safety" className="tap-link font-semibold text-navy underline underline-offset-4">
             How you are kept safe, on one page
           </Link>
-          <Link href="/privacy" className="font-semibold text-navy underline underline-offset-4">
+          <Link href="/privacy" className="tap-link font-semibold text-navy underline underline-offset-4">
             The full privacy notice
           </Link>
-          <Link href="/terms" className="font-semibold text-navy underline underline-offset-4">
+          <Link href="/terms" className="tap-link font-semibold text-navy underline underline-offset-4">
             Terms of Use
           </Link>
-          <Link href="/" className="font-semibold text-navy underline underline-offset-4">
+          <Link href="/" className="tap-link font-semibold text-navy underline underline-offset-4">
             ← Back to {APP_SHORT_NAME}
           </Link>
         </div>

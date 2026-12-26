@@ -54,7 +54,7 @@ function DemoSignupPage() {
     <div className="min-h-screen">
       <div className="px-4 py-8 text-center text-white" style={{ backgroundColor: NAVY }}>
         <div className="mx-auto flex max-w-md flex-col items-center">
-          <Link href="/" className="text-sm text-white/50 underline">
+          <Link href="/" className="tap-link px-2 text-sm text-white/80 underline underline-offset-4">
             ← Home
           </Link>
           <SentryBeaconMark size={56} className="rise rise-1 mt-3" />

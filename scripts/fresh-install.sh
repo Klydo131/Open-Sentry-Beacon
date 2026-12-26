@@ -300,6 +300,13 @@ psql -U "$su" -d postgres -v ON_ERROR_STOP=1 -q \
 psql -U "$su" -d postgres -v ON_ERROR_STOP=1 -q \
   -f "$here/supabase/tests/the-plan-sets-the-allowance.sql"
 
+# AN ENDED PAIRING IS READ-ONLY: no message, edit, reaction, photo, appointment
+# or study goes into it; both can still read it. A file row names its own
+# author's file; a leader removes a post's files in their own church only; one
+# person has a day's worth of room. Rolled back.
+psql -U "$su" -d postgres -v ON_ERROR_STOP=1 -q \
+  -f "$here/supabase/tests/an-ended-pairing-is-read-only.sql"
+
 echo
 echo "Fingerprint (compare with the same file run against a live project):"
 psql -U postgres -d postgres -tA -F ' ' -f "$here/supabase/tests/fingerprint.sql"

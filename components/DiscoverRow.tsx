@@ -147,7 +147,7 @@ export function DiscoverRow({ addToPocket = async (u, l) => addToLocalPocket(u, 
               <Cover card={c} />
               <button type="button" onClick={() => setSkipped(skip(c.key))} data-discover-skip
                 aria-label={`Skip ${c.title}`}
-                className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-xl leading-none text-gray-700 shadow">
+                className="absolute right-2 top-2 grid h-10 w-10 !min-h-0 place-items-center rounded-full bg-white/90 text-xl leading-none text-gray-700 shadow">
                 {'×'}
               </button>
               <span className="flex flex-1 flex-col p-4">

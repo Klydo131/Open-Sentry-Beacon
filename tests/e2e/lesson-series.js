@@ -101,7 +101,7 @@ const bodyText = (page) => page.locator('body').innerText();
   ok(await signInAs(page, 'Maria Santos'), 'a missionary can sign in');
   await page.goto(`${BASE}/dm`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1200);
-  await page.locator('[data-quest="seeker-card"]').first().click();
+  await page.locator('[data-quest="seeker-card"]').filter({ hasText: 'John Reyes' }).first().click();
   await page.waitForTimeout(1400);
 
   // The sections of this page are a drop-down (30 September 2026).

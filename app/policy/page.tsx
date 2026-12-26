@@ -189,7 +189,7 @@ export default function PolicyPage() {
         </Card>
 
         <div className="pb-10 text-center">
-          <Link href="/" className="font-semibold text-navy underline underline-offset-4">
+          <Link href="/" className="tap-link font-semibold text-navy underline underline-offset-4">
             ← Back to {APP_SHORT_NAME}
           </Link>
         </div>

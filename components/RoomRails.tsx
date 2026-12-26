@@ -281,7 +281,7 @@ function RoomCard({
                   update({ motto: draft.trim() });
                   setEditing(false);
                 }}
-                className="rounded-lg px-3 py-1.5 text-xs font-bold text-white"
+                className="h-10 rounded-lg px-4 text-sm font-bold text-white"
                 style={{ backgroundColor: theme.accent }}
               >
                 Save
@@ -291,7 +291,7 @@ function RoomCard({
                   setDraft(prefs.motto);
                   setEditing(false);
                 }}
-                className="rounded-lg px-3 py-1.5 text-xs font-semibold"
+                className="h-10 rounded-lg px-4 text-sm font-semibold"
                 style={{ color: theme.inkSoft }}
               >
                 Cancel
@@ -301,7 +301,7 @@ function RoomCard({
         ) : (
           <button
             onClick={() => setEditing(true)}
-            className="w-full rounded-lg px-2 py-1.5 text-left text-sm italic"
+            className="w-full rounded-lg px-2 py-2.5 text-left text-sm italic"
             style={{
               color: prefs.motto ? theme.ink : theme.inkSoft,
               border: `1px dashed ${theme.line}`,
@@ -336,7 +336,7 @@ function RoomCard({
               aria-label={t.label}
               aria-pressed={on}
               data-room-palette={t.key}
-              className="h-8 rounded-lg"
+              className="h-10 rounded-lg"
               style={{
                 background: t.swatch ?? t.bg,
                 border: on ? `2px solid ${theme.accent}` : `1px solid ${theme.line}`,
@@ -351,7 +351,7 @@ function RoomCard({
       </p>
 
       <QuickText theme={theme} />
-      <Link href="/settings" className="mt-3 inline-block text-xs font-semibold underline" style={{ color: theme.inkSoft }}>
+      <Link href="/settings" className="tap-link mt-1 text-xs font-semibold underline underline-offset-4" style={{ color: theme.inkSoft }}>
         More in Settings
       </Link>
     </div>
@@ -370,7 +370,7 @@ function QuickLook({ theme }: { theme: RoomTheme }) {
           return (
             <button key={t.id} type="button" role="radio" aria-checked={on} onClick={() => saveUiTheme(t.id)}
               data-quick-look-choice={t.id}
-              className="h-9 truncate rounded-lg px-2 text-left text-xs font-semibold"
+              className="h-10 truncate rounded-lg px-2 text-left text-xs font-semibold"
               style={{
                 backgroundColor: on ? theme.accent : 'transparent',
                 color: on ? inkOn(theme.accent) : theme.ink,

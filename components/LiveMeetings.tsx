@@ -461,7 +461,7 @@ export function LiveMeetings({ pairingId, withName, otherId, explorer }: {
                     target="_blank"
                     rel="noopener noreferrer"
                     data-meeting-join
-                    className="text-sm font-semibold text-navy underline underline-offset-2"
+                    className="tap-link text-sm font-semibold text-navy underline underline-offset-2"
                   >
                     {joinLabel(join)}
                   </a>
@@ -471,7 +471,7 @@ export function LiveMeetings({ pairingId, withName, otherId, explorer }: {
                     href={map}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm font-semibold text-navy underline underline-offset-2"
+                    className="tap-link text-sm font-semibold text-navy underline underline-offset-2"
                   >
                     {placeLabel(map)}
                   </a>

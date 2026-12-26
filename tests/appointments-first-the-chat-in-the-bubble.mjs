@@ -109,7 +109,7 @@ ok(/<LiveMeetings\s+pairingId=\{pairing\.id\}/.test(liveGuide) && /<LiveMeetings
   const css = read('app/globals.css');
   ok(/body:has\(\[data-talk-sheet\]\) \[data-steps-aside-for-chat\]/.test(css),
      'the floaters layered above the chat step aside while it covers a phone');
-  for (const f of ['components/InstallPrompt.tsx', 'components/BuildNotice.tsx', 'components/FeedbackNudge.tsx',
+  for (const f of ['components/InstallPrompt.tsx', 'components/FeedbackNudge.tsx',
     'components/Quest.tsx', 'components/AutoUpdate.tsx']) {
     ok(/data-steps-aside-for-chat/.test(read(f)), `${f} is one of them`);
   }

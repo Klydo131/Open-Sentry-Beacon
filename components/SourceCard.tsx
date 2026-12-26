@@ -22,8 +22,8 @@ import { COMMITMENTS } from '@/lib/guide-commitments';
  */
 function GuideCommitmentsToRead() {
   return (
-    <details className="mt-4 rounded-xl bg-slate-50 p-3 ring-1 ring-navy/5" data-guide-commitments-read>
-      <summary className="cursor-pointer text-sm font-bold text-navy">Your Guide commitments</summary>
+    <details className="mt-4 rounded-xl bg-slate-50 px-3 py-1 ring-1 ring-navy/5" data-guide-commitments-read>
+      <summary className="cursor-pointer py-2.5 text-sm font-bold text-navy">Your Guide commitments</summary>
       <p className="mt-2 text-sm text-gray-600">What you agreed to when you accepted your invitation.</p>
       <ol className="mt-2 space-y-1.5 text-sm text-gray-700">
         {COMMITMENTS.map((c, i) => (
@@ -46,7 +46,7 @@ export function SourceCard({ guide = false }: { guide?: boolean }) {
           Somebody deciding whether to report needs to read it BEFORE they are
           upset, and the only place they will find it then is Settings. */}
       <div className="mt-4 rounded-xl bg-gray-50 p-3 ring-1 ring-gray-200">
-        <Link href="/policy" className="font-semibold text-navy underline underline-offset-4">
+        <Link href="/policy" className="tap-link font-semibold text-navy underline underline-offset-4">
           How we treat each other →
         </Link>
         <p className="mt-1 text-sm text-gray-600">
@@ -59,14 +59,14 @@ export function SourceCard({ guide = false }: { guide?: boolean }) {
           asking when they open this card, and a privacy notice nobody can find
           is the same as not having one. */}
       <div className="mt-3 rounded-xl bg-gray-50 p-3 ring-1 ring-gray-200">
-        <Link href="/privacy" className="font-semibold text-navy underline underline-offset-4">
+        <Link href="/privacy" className="tap-link font-semibold text-navy underline underline-offset-4">
           What we do with what you tell us →
         </Link>
         <p className="mt-1 text-sm text-gray-600">
           What is collected, who can see it, how long it is kept, and how to ask
           for a copy or ask for it to be deleted.
         </p>
-        <Link href="/terms" className="mt-2 inline-block font-semibold text-navy underline underline-offset-4">
+        <Link href="/terms" className="tap-link mt-1 font-semibold text-navy underline underline-offset-4">
           Terms of Use →
         </Link>
         <p className="mt-1 text-sm text-gray-600">

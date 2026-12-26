@@ -206,7 +206,7 @@ export function Meetings({ pairingId }: { pairingId: string }) {
                       href={mapsUrl(m.location)!}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-1 inline-flex items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-navy ring-1 ring-black/5 hover:bg-gray-100"
+                      className="tap-link mt-1 gap-1 rounded-lg bg-white px-3 text-sm font-semibold text-navy ring-1 ring-black/5 hover:bg-gray-100"
                     >
                       <span aria-hidden>🗺️</span> {placeLabel(mapsUrl(m.location)!)}
                     </a>

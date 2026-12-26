@@ -163,7 +163,7 @@ function Editor() {
             )}
           </div>
           <p className="mb-2 mt-4 text-sm text-gray-500">…or choose an avatar</p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {AVATARS.map((a) => (
               <button
                 key={a}
@@ -172,7 +172,7 @@ function Editor() {
                   setPhoto(undefined);
                   setSaved(false);
                 }}
-                className="grid h-11 w-11 place-items-center rounded-full text-2xl ring-2"
+                className="grid h-[56px] w-[56px] place-items-center rounded-full text-2xl ring-2"
                 // Its ink beside its ground: a phone that draws an emoji in
                 // plain ink drew it pale on this pale circle in a dark look.
                 style={{

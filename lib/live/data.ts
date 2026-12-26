@@ -1593,7 +1593,7 @@ function uploadRefused(raw: string, name: string): string {
   }
   if (/row-level security|policy|unauthorized|403/i.test(raw)) {
     return `The church could not keep \u201c${name}\u201d. Each person can keep up to 300 files `
-      + 'or 200 MB of resources and handouts: delete some you no longer need and try again. '
+      + 'or 200 MB of resources and handouts, and add up to 100 MB in a day: delete some you no longer need, or try again tomorrow. '
       + 'If you are well under that, your Director may have paused your sharing.';
   }
   return raw;

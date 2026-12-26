@@ -539,14 +539,14 @@ export default function LibraryPage() {
 
           <label className="relative block">
             <span className="sr-only">Search library resources</span>
-            <SearchGlyph size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+            <SearchGlyph size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               type="search"
               placeholder="Search resources, subjects, or topics"
               aria-label="Search library resources"
-              className="tap w-full rounded-2xl bg-white py-3 pl-11 pr-4 text-base text-navy shadow-sm ring-1 ring-navy/10 outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-teal-600"
+              className="tap w-full rounded-2xl bg-white py-3 pl-11 pr-4 text-base text-navy shadow-sm ring-1 ring-navy/10 outline-none placeholder:text-gray-500 focus:ring-2 focus:ring-teal-600"
             />
           </label>
 
@@ -711,7 +711,7 @@ export default function LibraryPage() {
                 {/* The link form is three boxes and a button: on a phone it
                     waits behind this until somebody wants it. */}
                 <Button variant="ghost" className="max-sm:w-full max-xl:px-4 max-xl:text-base xl:hidden" aria-expanded={linkOpen} onClick={() => setLinkOpen((o) => !o)}>
-                  🔗 {linkOpen ? 'Close' : 'Add a link'}
+                  {linkOpen ? 'Close the link form' : '🔗 Add a link'}
                 </Button>
               </div>
               <div className={`mt-4 gap-2 rounded-2xl bg-slate-50 p-3 ${linkOpen ? 'grid' : 'hidden xl:grid'}`} data-link-form>

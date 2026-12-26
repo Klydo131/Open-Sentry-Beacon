@@ -410,16 +410,16 @@ export default function PrivacyPage() {
         </Card>
 
         <div className="flex flex-col items-center gap-3 pb-10 text-center">
-          <Link href="/terms" className="font-semibold text-navy underline underline-offset-4" data-terms-link>
+          <Link href="/terms" className="tap-link font-semibold text-navy underline underline-offset-4" data-terms-link>
             Terms of Use
           </Link>
-          <Link href="/faq" className="font-semibold text-navy underline underline-offset-4" data-faq-link>
+          <Link href="/faq" className="tap-link font-semibold text-navy underline underline-offset-4" data-faq-link>
             Questions people ask
           </Link>
-          <Link href="/safety" className="font-semibold text-navy underline underline-offset-4" data-safety-link>
+          <Link href="/safety" className="tap-link font-semibold text-navy underline underline-offset-4" data-safety-link>
             How you are kept safe
           </Link>
-          <Link href="/" className="font-semibold text-navy underline underline-offset-4">
+          <Link href="/" className="tap-link font-semibold text-navy underline underline-offset-4">
             ← Back to {APP_SHORT_NAME}
           </Link>
         </div>

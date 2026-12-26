@@ -144,3 +144,24 @@ button. `tests/e2e/` holds the rest, which is why a layout bug that made a
 button unclickable was caught at all.
 
 A rule with no test is a preference. Add the test.
+
+---
+
+## What is good on the eye, and how it is kept here (25 December 2026)
+
+A pass over every screen, at seven sizes and in ten looks. What was read, what it
+says, and the rule it became:
+
+| What is known | The rule here |
+| --- | --- |
+| A first impression forms in well under a second, and a page that is simple and looks like its kind is liked more ([Google Research](https://research.google/blog/users-love-simple-and-familiar-designs-why-websites-need-to-make-a-great-first-impression/)) | One thing is said once. The sample church had three marks saying so; it has one |
+| Size, contrast, closeness and balance tell the eye what matters; a good page rarely needs more than three sizes ([Nielsen Norman Group](https://www.nngroup.com/articles/principles-visual-design/)) | A number sits beside the name it counts. What waits in another room is `+1`, not a second bare number |
+| A good look makes people forgive small faults, never large ones ([Nielsen Norman Group](https://www.nngroup.com/articles/aesthetic-usability-effect/)) | Nothing floats over words. The desk's tab on a phone is as wide as the margin |
+| 44 by 44 is the size to give anything pressed; a link inside a sentence is excused ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html)) | `.tap-link` for a link on its own line, `.tap-sm` for the top bar, 56 elsewhere |
+| Words need 4.5 to 1 against what is behind them, and shapes that carry meaning 3 to 1 ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)) | No `text-gray-400` for words; hints in empty boxes are `#6b7280`; ink on a stage's colour comes from `inkOn` |
+
+**Round means round.** A rem here is 18px, so `w-11` beside a height of `44px`
+is an egg. `.tap-sm.w-11` and `h-[56px] w-[56px]` are circles.
+
+Two of these were found by measuring and not by looking, which is why they are
+measured on every full run: `tests/e2e/small-things-line-up.js`.

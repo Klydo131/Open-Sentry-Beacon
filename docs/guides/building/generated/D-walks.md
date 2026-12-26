@@ -1,6 +1,6 @@
 # Appendix D. Every browser walk
 
-118 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
+119 walks in `tests/e2e/`. `npm run verify:all` runs every `.js` walk against a production build, four at a time; the Safari workflow runs the same walks on WebKit. `.mjs` walks are run by hand.
 
 #### `a-book-opens-in-the-library.js`
 
@@ -521,6 +521,12 @@ Every other role has had one since the beginning. A seeker had to go looking to 
 #### `seeker-no-stage.js`
 
 Phase 2 verification: walk every screen a seeker can reach and prove no stage label appears anywhere in the rendered text.
+
+#### `small-things-line-up.js`
+
+The small things, measured: a round button is round, a link on its own line is a thumb high, the desk's tab covers no words, and nothing says "sample church" twice. On every shape of device, for each kind of member.
+
+npm run build && node scripts/run-next.mjs start -p 4412 node tests/e2e/small-things-line-up.js 4412 [phone|tablet|laptop]
 
 #### `study-bible.js`
 

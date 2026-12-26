@@ -324,7 +324,7 @@ function BackHome({ note }: { note: string }) {
   return (
     <div className="mt-4">
       <p className="text-sm text-white/60">{note}</p>
-      <Link href="/" className="mt-2 inline-block text-sm text-white underline">
+      <Link href="/" className="tap-link mt-2 text-sm text-white underline underline-offset-4">
         ← Go to the home page
       </Link>
     </div>

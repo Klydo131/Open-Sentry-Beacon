@@ -507,7 +507,7 @@ Work through this. Every line is here because skipping it has hurt somebody.
       it.
 - [ ] `components/RoleSwitcher.tsx` and `setMyRole` are **deleted**. They let
       anybody become a Director, and they are safe only while there is no server.
-- [ ] The `DEMO · sample data` badge is removed from `app/layout.tsx`.
+- [ ] The purple `TUTORIAL` bar shows only to somebody who chose the sample church.
 
 ---
 

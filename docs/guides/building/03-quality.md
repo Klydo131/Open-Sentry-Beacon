@@ -16,10 +16,10 @@ npm run verify:all    # the same, then every browser walk against that build: se
 
 1. **The typecheck**, `tsc --noEmit`. A type error anywhere stops everything.
 2. **The production build**, `npm run build`, exactly as the host will build it.
-3. **Every static check**, in the order listed in `scripts/verify.mjs`: 178 of
+3. **Every static check**, in the order listed in `scripts/verify.mjs`: 244 of
    them in this edition. Each is a small Node script in `tests/` that exits
    non-zero on a failure. Part VIII lists every one, with what it holds.
-4. With `--all`: **every browser walk** in `tests/e2e/`, 74 in this edition,
+4. With `--all`: **every browser walk** in `tests/e2e/`, 118 in this edition,
    against the build it just made, on a free port it chose, four at a time.
 
 At the end it prints one line per stage, and the whole run fails if any did.

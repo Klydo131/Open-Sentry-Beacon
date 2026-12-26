@@ -105,7 +105,7 @@ export function ChurchBillboard() {
         name="posts"
         heading="✍️ From the blog"
         items={posts}
-        more={<Link href="/church?room=blogs" className="text-sm font-semibold text-room underline underline-offset-2">All posts</Link>}
+        more={<Link href="/church?room=blogs" className="tap-link text-sm font-semibold text-room underline underline-offset-2">All posts</Link>}
       />
 
       {/* Sample stories here: the tutorial never asks the network for anything. */}
@@ -128,7 +128,7 @@ export function ChurchBillboard() {
             {desk && (
               <Link
                 href={desk.href}
-                className="text-sm font-semibold text-navy underline"
+                className="tap-link text-sm font-semibold text-navy underline underline-offset-2"
               >
                 {desk.label} →
               </Link>
@@ -187,7 +187,7 @@ export function ChurchBillboard() {
       <div>
         <h2 className="mb-3 text-xl font-bold text-room">🔔 Latest across the church</h2>
         {feed.length === 0 ? (
-          <Card className="p-6 text-center text-gray-400">
+          <Card className="p-6 text-center text-gray-500">
             Nothing yet. As the church moves, it shows up here.
           </Card>
         ) : (
@@ -207,7 +207,7 @@ export function ChurchBillboard() {
                     <p className="text-sm text-gray-500">{item.detail}</p>
                   )}
                 </div>
-                <span className="shrink-0 text-xs text-gray-400">
+                <span className="shrink-0 text-xs text-gray-500">
                   {item.whenLabel}
                 </span>
               </div>

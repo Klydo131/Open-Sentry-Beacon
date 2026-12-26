@@ -335,7 +335,7 @@ export function LiveAskForPrayer({ guide, pairingId }: {
         value={body}
         onChange={(e) => setBody(e.target.value)}
         rows={3}
-        className="mt-2 w-full font-normal rounded-2xl bg-slate-50 px-4 py-3 text-base text-navy ring-1 ring-emerald-700/15 outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-emerald-500"
+        className="mt-2 w-full font-normal rounded-2xl bg-slate-50 px-4 py-3 text-base text-navy ring-1 ring-emerald-700/15 outline-none placeholder:text-gray-500 focus:ring-2 focus:ring-emerald-500"
       /></label>
       {/* THE CHOICE TO BROADCAST IS GONE, and the request now goes to one
           person: the Guide walking with them.
@@ -628,7 +628,7 @@ function AskThemToPray({
         maxLength={4000}
         placeholder="What would you like prayer for?"
         aria-label={fixed ? `What would you like ${who} to pray for?` : 'What would you like prayer for?'}
-        className="mt-3 w-full rounded-2xl bg-white px-4 py-3 text-base text-navy ring-1 ring-teal-700/15 outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-teal-600"
+        className="mt-3 w-full rounded-2xl bg-white px-4 py-3 text-base text-navy ring-1 ring-teal-700/15 outline-none placeholder:text-gray-500 focus:ring-2 focus:ring-teal-600"
       />
       <Err msg={error} />
       <div className="mt-3 flex flex-wrap items-center gap-3">

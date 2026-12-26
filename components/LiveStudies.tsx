@@ -1013,7 +1013,7 @@ export function LiveStudies({ openSeries = '', readOnly = false, note }: {
                       aria-expanded={opened}
                       className="flex w-full items-start gap-2 text-left"
                     >
-                      <span aria-hidden className="mt-1 text-xs text-gray-400">{opened ? '▾' : '▸'}</span>
+                      <span aria-hidden className="mt-1 text-xs text-gray-500">{opened ? '▾' : '▸'}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold text-navy">{s.title}</span>
                         {s.description && (

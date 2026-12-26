@@ -78,7 +78,7 @@ export function RoleSwitcher() {
         aria-expanded={open}
         aria-label="Try any account"
         title="Try any account"
-        className="tap-sm flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 text-sm font-semibold hover:bg-white/20 sm:px-3"
+        className="tap-sm flex items-center justify-center gap-1.5 rounded-full bg-white/10 text-sm font-semibold hover:bg-white/20 max-lg:w-[44px] lg:px-3"
       >
         <span aria-hidden>🎭</span>
         <span className="hidden lg:inline">Try an account</span>

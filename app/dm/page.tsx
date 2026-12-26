@@ -1,5 +1,6 @@
 'use client';
 
+import { inkOn } from '@/lib/room-theme';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useDemo } from '@/lib/demo/store';
@@ -328,7 +329,7 @@ function Dashboard() {
                         {openFollowUps.length > 0 &&
                           urgency.overdue === 0 &&
                           urgency.dueToday === 0 && (
-                            <span className="text-gray-400">
+                            <span className="text-gray-500">
                               {openFollowUps.length} follow-up
                               {openFollowUps.length === 1 ? '' : 's'}
                             </span>
@@ -356,6 +357,7 @@ function Dashboard() {
                         rarest thing done here, and it asks before it does it. */}
                     <button
                       type="button"
+                      data-danger=""
                       className="tap-sm px-2 text-sm font-semibold text-red-700 underline underline-offset-2"
                       onClick={() => {
                         if (
@@ -393,7 +395,7 @@ function Dashboard() {
                 className="grid h-12 place-items-center rounded-xl text-lg font-extrabold"
                 style={{
                   backgroundColor: s.count > 0 ? s.color : '#E5E7EB',
-                  color: s.count > 0 ? '#fff' : '#9CA3AF',
+                  color: s.count > 0 ? inkOn(s.color) : '#4B5563',
                 }}
               >
                 {s.count}

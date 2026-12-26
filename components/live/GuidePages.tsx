@@ -380,10 +380,10 @@ function DetailChanges({ personId, firstName }: { personId: string; firstName: s
             <span className="font-semibold text-navy">
               {live.PROFILE_FIELD_LABEL[row.field] ?? row.field}
             </span>{' '}
-            <span className="text-gray-400 line-through">{row.old_value || 'blank'}</span>
+            <span className="text-gray-500 line-through">{row.old_value || 'blank'}</span>
             {' \u2192 '}
             <span className="font-medium">{row.new_value || 'blank'}</span>
-            <span className="ml-2 text-xs text-gray-400">
+            <span className="ml-2 text-xs text-gray-500">
               {new Date(row.changed_at).toLocaleDateString()}
             </span>
           </li>
@@ -842,7 +842,7 @@ function MyExplorersAtAGlance({
               // is actually standing: an empty level should recede.
               style={n > 0 ? { backgroundColor: `${stage.color}22` } : undefined}
             >
-              <p className={`text-2xl font-extrabold ${n === 0 ? 'text-gray-400' : 'text-navy'}`}>{n}</p>
+              <p className={`text-2xl font-extrabold ${n === 0 ? 'text-gray-500' : 'text-navy'}`}>{n}</p>
               <p className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
                 {stage.label}
               </p>

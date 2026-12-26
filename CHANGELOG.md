@@ -10,6 +10,28 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 25 December 2026: polished, and an ended pairing is read-only
+
+- **Run the database update**
+  `20261225120000_an_ended_pairing_is_read_only.sql`. It is safe to run twice,
+  and the app works before and after it.
+- **Security:** a pairing that has ended or is paused takes nothing new, in the
+  database as on the screen. Both people can still read it and take back their
+  own words. File rows, a post's files, a day's uploads and the pace of
+  appointments each have a rule beside it (`docs/SECURITY-LAYERS.md`).
+- Next.js 15.5.31.
+- **Easier on the eye**, measured on seven sizes of screen: round buttons are
+  round, a link on its own line is a thumb high, the desk's tab on a phone sits
+  in the margin instead of over the words, faint grey words and hints are dark
+  enough to read, and a red count is white on red in the dark looks. What was
+  read and why: `docs/DESIGN.md`.
+- The sample church says so once, in the bar at the top. The second notice that
+  floated over the page is gone (`DemoRibbon`, `BuildNotice`).
+- On a phone, a person's own pages are on the Study Room's first screen again.
+- New walk: `tests/e2e/small-things-line-up.js`.
+  `lesson-series` and `whose-words-are-whose` name the person they open, now that
+  the list puts whoever needs a Guide first.
+
 ## 25 December 2026: before you meet
 
 - **Nothing to do for a copy** beyond taking the update. No database update, no

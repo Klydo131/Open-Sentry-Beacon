@@ -173,6 +173,29 @@ a[role='button'],
   min-width: 44px;
 }
 
+/* What a box is for has to be readable before anything is typed in it: the
+   default grey is 2.5:1 on white, this is 4.8:1. The dark looks set their own. */
+::placeholder {
+  color: #6b7280;
+  opacity: 1;
+}
+
+/* Round means round. `w-11` is 2.75rem, and a rem here is 18px, so beside the
+   44px above it drew every icon button 50 wide and 44 high: an egg. */
+.tap-sm.w-11 {
+  width: 44px;
+}
+
+/* A link that stands on its own line, a thumb high. The words keep their size
+   and place; only the room around them that answers a press grows. A link inside
+   a sentence does not need it (WCAG 2.5.5 leaves those out). */
+.tap-link,
+.compact-ui a.tap-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 /* The second exception: dense furniture that is not a primary action —
    a toggle switch, a colour swatch, a station button in the player. The 56px
    floor above is a rule about reachable page controls; applied to a 24px

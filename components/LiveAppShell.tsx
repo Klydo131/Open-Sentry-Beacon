@@ -240,7 +240,7 @@ export function LiveAppShell({
           <Link
             href={homeFor(profile.role)}
             data-header-brand
-            className="flex min-w-0 flex-1 items-center gap-3"
+            className="flex min-h-[44px] min-w-0 flex-1 items-center gap-3"
             aria-label={`${APP_SHORT_NAME} home`}
           >
             <SentryBeaconMark size={36} />

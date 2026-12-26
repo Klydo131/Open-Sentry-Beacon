@@ -181,7 +181,7 @@ function Thread({ report, me, canWrite, onChanged }: {
 
 function Joined({ report }: { report: live.AdminReport }) {
   return (
-    <p className="my-2 text-center text-xs font-bold uppercase tracking-wide text-gray-400" data-report-joined>
+    <p className="my-2 text-center text-xs font-bold uppercase tracking-wide text-gray-500" data-report-joined>
       {report.about_me ? 'You joined the conversation' : `${report.subject_name ?? 'The person it is about'} joined the conversation`}
     </p>
   );

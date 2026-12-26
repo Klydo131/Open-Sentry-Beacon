@@ -191,6 +191,9 @@ export function StudyShelf({
           <p className="sr-subtitle mt-1">
             {howMany === 0 ? 'Nothing here yet'
               : howMany === 1 ? '1 page' : `${howMany} pages`}
+            {/* On a phone the walkthrough's note is this line, so the pages
+                themselves are still on the first screen. */}
+            {walkthrough && <span className="sm:hidden"> · Nothing you write here is saved</span>}
           </p>
         </div>
         {view !== 'trash' && (
@@ -207,13 +210,15 @@ export function StudyShelf({
         )}
       </div>
 
-      <StudyModeSwitch className="mt-4" />
+      <StudyModeSwitch className="mt-3 sm:mt-4" />
       {!simple && view !== 'trash' && <StudyTemplates onUse={onTemplate} />}
 
       {walkthrough && (
-        <p className="sr-note mt-4">
-          Walkthrough: nothing you write here is saved.<span className="max-sm:hidden"> In the real app it is kept in your church&rsquo;s own database.</span>
-        </p>
+        <div className="max-sm:hidden">
+          <p className="sr-note mt-4">
+            Walkthrough: nothing you write here is saved. In the real app it is kept in your church&rsquo;s own database.
+          </p>
+        </div>
       )}
 
       {/* START STUDYING (StudyStart.tsx): four pages already laid out, on
@@ -466,7 +471,7 @@ export function StudyShelf({
       )}
 
       {groups.map((group) => (
-        <section key={group.name} className="mt-7">
+        <section key={group.name} className="mt-5 sm:mt-7">
           <h2 className="sr-group-head">
             {group.name} <span className="font-normal">· {group.entries.length}</span>
           </h2>
