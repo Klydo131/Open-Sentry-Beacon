@@ -11,8 +11,8 @@ Never use the tutorial as the sign-in path: on a configured live deployment,
 2. Keep the sample-data deployment in another tab as the offline fallback and
    feature tour. Its tutorial is intentionally not part of live sign-in.
 3. Prepare two inbox addresses you can open: one Guide and one Explorer. Gmail
-   plus aliases are useful, for example `yourname+guide@gmail.com` and
-   `yourname+explorer@gmail.com`.
+   plus aliases are useful, one ending in `+guide` and one
+   in `+explorer` before the `@`.
 4. Send the two invitations before the presentation as a safeguard against
    venue Wi-Fi or mail delays. You can also send one fresh invitation live.
 

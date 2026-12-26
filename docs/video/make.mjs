@@ -94,9 +94,15 @@ try {
   await snap('pick', maria);
   await maria.click();
   await page.waitForTimeout(1500);
-  await snap('desk', page.locator('[data-quest="seeker-card"]').first());
+  // By name: the list puts whoever needs their Guide first, so the first
+  // person on it is not always the one whose conversation is filmed.
+  const john = () => page.locator('[data-quest="seeker-card"]').filter({ hasText: 'John Reyes' }).first();
+  await john().waitFor();
+  // Just far enough that the card is clear of the bar at the bottom.
+  await john().evaluate((el) => { el.scrollIntoView({ block: 'end' }); window.scrollBy(0, 90); });
+  await snap('desk', john());
   await page.goto(`${base}/dm`, { waitUntil: 'networkidle' });
-  await page.locator('[data-quest="seeker-card"]').first().click();
+  await john().click();
   await page.waitForTimeout(1500);
   await page.getByRole('button', { name: /Message John/ }).first().click().catch(() => page.getByText(/Message John/).first().click());
   await page.waitForTimeout(1500);

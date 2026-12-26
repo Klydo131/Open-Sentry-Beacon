@@ -137,7 +137,7 @@ the owner's approval.
 
 ## Sources
 
-- Implementing a Mission Scorecard (Trans-European Division): https://ted.adventist.org/mission/wp-content/uploads/2023/12/Implementing-a-Mission-Scorecard-WagenerSmith-1.pdf
+- Implementing a Mission Scorecard (WagenerSmith, 2020; Andrews University): https://digitalcommons.andrews.edu/pubs/2323/
 - Inter-American Division on five-year follow-up after baptism: https://interamerica.org/?p=142822
 - North American Division secretary's report on nurture and retention: https://www.nadadventist.org/?p=7652
 - "I Will Go" strategic plan booklet (objectives and KPIs): https://executivecommittee.adventist.org/wp-content/uploads/2019/10/IWillGo-booklet-final-digital.pdf

@@ -169,7 +169,7 @@ Two differences from Brevo worth knowing before you choose:
 - **Resend has no authorized-IP feature**, so the trap that cost a day with
   Brevo does not exist here.
 - **Resend will not send from a shared address at all.** Brevo lets you verify
-  a single sender like `you@gmail.com` and start immediately; Resend requires a
+  a single sender, such as your own Gmail address, and start immediately; Resend requires a
   domain you control, verified with DNS records, before it sends anything to
   anybody but yourself. If you do not own a domain yet, that decides it.
 

@@ -10,6 +10,18 @@ the part that goes wrong when nobody reads past the headline.
 
 ---
 
+## 26 December 2026: the guides, films and pictures, made again
+
+- Both setup films, every picture and every printed guide are made again from
+  the app as it is now.
+- The film maker opens a person by name. It had opened whoever was first, and
+  the list now puts whoever needs a Guide first, so it could not finish. The
+  check on the films now asks for this of every picture script too.
+- On a tablet, the desk's tab is narrower and no longer covers the end of a
+  word.
+- Two sources that had moved are linked at their new address, and what one of
+  them says is put right.
+
 ## 25 December 2026: polished, and an ended pairing is read-only
 
 - **Run the database update**

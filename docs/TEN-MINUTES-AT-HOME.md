@@ -14,7 +14,7 @@ helps here has not been measured.
 | What was found | Source |
 |---|---|
 | In a world survey of Adventists in 2017 and 2018, 37 in 100 had morning or evening worship at home every day, and 52 in 100 had their own devotions daily | [Global Church Member Survey](https://stewardship.adventist.org/global-church-survey—vital-spiritual-practices) (A) |
-| Parents name three things in the way: not being sure what it is for, poor planning, and wanting to do it perfectly | [Barriers to family worship](https://crossway.org/articles/common-barriers-to-family-worship) (A) |
+| A pastor names four things in the way: not being sure what it is for, poor planning, wanting to do it perfectly, and expecting little to come of it | [Barriers to family worship](https://servantsofgrace.org/common-barriers-to-family-worship/) (A) |
 | Many parents say they lack the experience and the confidence to begin | [A denomination's toolkit for homes](https://www.crcna.org/FaithFormation/toolkits/family-faith-formation-toolkit/seven-family-faith-formation-challenges) (A) |
 | The old counsel is that worship at home be short and spirited, with a few verses, questions, a song and a short prayer | [The Adventist Home](https://media4.egwwritings.org/pdf/en_AH.pdf), [Child Guidance](https://media4.egwwritings.org/pdf/en_CG.pdf) (A) |
 

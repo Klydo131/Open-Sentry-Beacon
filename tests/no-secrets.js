@@ -396,9 +396,6 @@ if (foreignRefs.length) {
     ['invites@yourchurch.org', 'a placeholder in a guide'],
     ['hello@your-domain.org', 'a placeholder in a guide'],
     // The demo runbook's tip about Gmail's plus addresses needs Gmail's domain.
-    ['you@gmail.com', 'a placeholder for "your own Gmail address"'],
-    ['yourname+guide@gmail.com', 'a placeholder showing a Gmail plus address'],
-    ['yourname+explorer@gmail.com', 'a placeholder showing a Gmail plus address'],
     // Addresses a service defines, shown so a reader recognises them.
     ['onboarding@resend.dev', 'Resend\'s own shared test sender'],
     ['something@smtp-brevo.com', 'the shape of a Brevo SMTP login'],
