@@ -121,13 +121,13 @@ export function DeskDrawer({ label, children }: { label: string; children: React
         aria-expanded={open}
         aria-label={`Open ${label}`}
         data-desk-tab
-        className="desk-tab no-print fixed right-0 z-40 flex w-9 max-sm:w-4 flex-col items-center gap-1 rounded-l-xl bg-navy py-2.5 text-white lift-3 xl:hidden"
+        className="desk-tab no-print fixed right-0 z-40 flex w-7 max-sm:w-4 flex-col items-center gap-1 rounded-l-xl bg-navy py-2.5 text-white lift-3 xl:hidden"
       >
         <span className="grid max-sm:scale-75"><CabinetGlyph /></span>
         {/* On a phone the tab lives in the page's own margin, so it covers no
             words: no arrows, and a little more to press than is drawn. */}
         <span aria-hidden className="text-[11px] font-extrabold leading-none tracking-tighter max-sm:hidden">‹‹‹</span>
-        <span aria-hidden className="absolute inset-y-0 -left-2 w-2 sm:hidden" />
+        <span aria-hidden className="absolute inset-y-0 -left-2 w-2" />
       </button>
 
       {/* The page behind, dimmed; a tap on it puts the drawer away. */}

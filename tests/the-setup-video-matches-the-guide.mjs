@@ -54,5 +54,11 @@ for (const [name, scenes] of [['build-your-own', byHand], ['build-with-ai', with
   for (const f of ['mp4', 'jpg']) ok(fs.statSync(path.join(root, `docs/video/${name}.${f}`), { throwIfNoEntry: false })?.size > 10_000, `${name}.${f} is there`);
 }
 
+// Whoever needs their Guide comes first on the list, so a film or a picture
+// that opens "the first person" and then looks for one by name stops working.
+for (const f of ['docs/video/make.mjs', 'scripts/screenshots.mjs', 'scripts/guide-shots.mjs', 'scripts/walkthrough-shots.mjs', 'scripts/complete-guide-shots.mjs']) {
+  ok(!/seeker-card"\]['"`]\)\s*\.first\(\)/.test(read(f)), `${f}: opens a person by name, not whoever is first`);
+}
+
 if (bad) { console.error(`\n${bad} check(s) failed.`); process.exit(1); }
 console.log('\nThe setup videos match the guides.');

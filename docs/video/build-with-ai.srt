@@ -1,163 +1,163 @@
 1
-00:00:00,500 --> 00:00:07,814
+00:00:00,500 --> 00:00:07,838
 Welcome. This video shows you how to build your own church app with the help of an AI assistant.
 
 2
-00:00:08,414 --> 00:00:15,787
+00:00:08,438 --> 00:00:15,880
 You say what you want in plain words. The assistant reads the project, explains each step, and types for you.
 
 3
-00:00:16,387 --> 00:00:22,493
+00:00:16,480 --> 00:00:22,238
 If you would rather do each step yourself, watch the other video. Both lead to the same app.
 
 4
-00:00:23,900 --> 00:00:29,809
+00:00:23,667 --> 00:00:29,495
 The assistant reads the project, explains it, types the commands, and looks for mistakes.
 
 5
-00:00:30,409 --> 00:00:34,775
+00:00:30,095 --> 00:00:34,437
 You make the accounts. And you type every password and every key yourself.
 
 6
-00:00:35,375 --> 00:00:41,517
+00:00:35,037 --> 00:00:41,260
 You also check the result, and you decide when it is ready. That part always belongs to a person.
 
 7
-00:00:42,933 --> 00:00:52,337
+00:00:42,667 --> 00:00:51,989
 Step 1. Choose an assistant that can open the files on your computer. An ordinary chat window cannot see them, so it has to guess.
 
 8
-00:00:52,937 --> 00:00:57,245
+00:00:52,589 --> 00:00:56,955
 Install Node.js and Git. Both are normal installers.
 
 9
-00:00:57,845 --> 00:01:07,400
+00:00:57,555 --> 00:01:07,377
 Then make four free accounts: GitHub for the code, Supabase for the information, Vercel for the web address, and Brevo for the e-mails.
 
 10
-00:01:08,800 --> 00:01:15,778
+00:01:08,800 --> 00:01:15,812
 Step 2. Four rules. First: never put a password or a key in the chat. No assistant needs them.
 
 11
-00:01:16,378 --> 00:01:20,267
+00:01:16,412 --> 00:01:20,627
 Second: never give it information about the people in your church.
 
 12
-00:01:20,867 --> 00:01:27,636
+00:01:21,227 --> 00:01:27,903
 Third: ask for the plan before it does anything. Reading a plan is quick. Undoing a mistake is slow.
 
 13
-00:01:28,236 --> 00:01:34,714
+00:01:28,503 --> 00:01:34,958
 And fourth: ask it to show you, not just tell you. It can be wrong, and still sound very sure.
 
 14
-00:01:36,133 --> 00:01:43,459
+00:01:36,367 --> 00:01:43,913
 Step 3. On GitHub, open the project page and press the button called Fork. A fork is your own copy.
 
 15
-00:01:44,059 --> 00:01:50,085
+00:01:44,513 --> 00:01:50,527
 Now open your assistant and send this message. Put your own GitHub name where it says your account.
 
 16
-00:01:50,685 --> 00:01:57,477
+00:01:51,127 --> 00:01:57,954
 The last sentence matters most: do not change anything yet. You want to hear the plan first.
 
 17
-00:01:58,077 --> 00:02:05,159
+00:01:58,554 --> 00:02:05,508
 You will get an answer like this one. If something is not clear, ask. It never gets tired of questions.
 
 18
-00:02:06,567 --> 00:02:12,105
+00:02:06,933 --> 00:02:12,657
 Step 4. Ask it to start the app on your computer, and to tell you what you should see.
 
 19
-00:02:12,705 --> 00:02:20,820
+00:02:13,257 --> 00:02:21,442
 Then look for yourself. Open localhost:3000 in your browser. This is the real app, with sample people.
 
 20
-00:02:21,420 --> 00:02:26,935
+00:02:22,042 --> 00:02:27,383
 Choose a person and look around. If your screen is different from what it told you, say so.
 
 21
-00:02:28,367 --> 00:02:36,145
+00:02:28,800 --> 00:02:36,381
 Step 5. Make a new project at Supabase. This is where your church’s information will live. Then send this message.
 
 22
-00:02:36,745 --> 00:02:41,633
+00:02:36,981 --> 00:02:42,032
 It tells you what to type. You type it yourself, in a separate window called a terminal.
 
 23
-00:02:42,233 --> 00:02:48,491
+00:02:42,632 --> 00:02:48,808
 That way your password and your keys never enter the chat. If one ever does, replace it straight away.
 
 24
-00:02:49,091 --> 00:02:55,778
+00:02:49,408 --> 00:02:56,049
 It will also show you how to build the tables. Those are the shelves, and the rules about who may see what.
 
 25
-00:02:57,200 --> 00:03:03,934
+00:02:57,467 --> 00:03:04,584
 Step 6. People join by invitation, so the first person has to be added by hand. That is you.
 
 26
-00:03:04,534 --> 00:03:11,279
+00:03:05,184 --> 00:03:11,836
 Send this message. It points to the exact place in the guide, so the assistant does not have to guess.
 
 27
-00:03:11,879 --> 00:03:17,173
+00:03:12,436 --> 00:03:17,974
 Do each step yourself, and answer when you are done. Then sign in to your own app.
 
 28
-00:03:18,600 --> 00:03:25,670
+00:03:19,400 --> 00:03:26,203
 Step 7. This is the most important message in this video. Do not ask, is it safe? Ask it to prove it.
 
 29
-00:03:26,270 --> 00:03:32,087
+00:03:26,803 --> 00:03:32,574
 You want to see two results. One thing that works, and one thing that is refused.
 
 30
-00:03:32,687 --> 00:03:39,700
+00:03:33,174 --> 00:03:40,151
 And if it ever offers to loosen a security rule to make an error disappear, say no. That rule protects your people.
 
 31
-00:03:41,100 --> 00:03:46,545
+00:03:41,567 --> 00:03:47,070
 Step 8. Now give your app its own web address, and switch on the invitations.
 
 32
-00:03:47,145 --> 00:03:54,320
+00:03:47,670 --> 00:03:54,810
 Ask it to stop after each step and wait. That keeps you in control, and nothing goes by too fast.
 
 33
-00:03:54,920 --> 00:04:02,397
+00:03:55,410 --> 00:04:03,026
 Then ask for a list of things to try, and try them on your own phone. Send yourself an invitation, and open the link.
 
 34
-00:04:03,800 --> 00:04:10,627
+00:04:04,433 --> 00:04:11,515
 Step 9. Errors are normal. Copy the exact words of the error, and check that no password or key is in them.
 
 35
-00:04:11,227 --> 00:04:18,669
+00:04:12,115 --> 00:04:19,685
 If it keeps trying one thing after another, stop it with this message. It usually finds the real problem.
 
 36
-00:04:20,100 --> 00:04:26,091
+00:04:21,100 --> 00:04:27,009
 Before real people join, a person must decide that it is ready. Not the assistant.
 
 37
-00:04:26,691 --> 00:04:32,136
+00:04:27,609 --> 00:04:33,217
 Start a clean project for your real members, separate from your practice copy.
 
 38
-00:04:32,736 --> 00:04:36,451
+00:04:33,817 --> 00:04:37,579
 Choose two trusted people to look after the keys.
 
 39
-00:04:37,051 --> 00:04:44,261
+00:04:38,179 --> 00:04:45,656
 Then go through the checklist called Going Live yourself, one line at a time, and test that a backup can be restored.
 
 40
-00:04:45,667 --> 00:04:51,042
+00:04:47,067 --> 00:04:52,338
 Well done. You built your church’s own app, and you understand how it works.
 
 41
-00:04:51,642 --> 00:04:56,112
+00:04:52,938 --> 00:04:57,663
 Every message in this video is written down in the guide, ready to copy.

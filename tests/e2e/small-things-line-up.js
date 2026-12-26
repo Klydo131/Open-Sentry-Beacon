@@ -75,7 +75,7 @@ function measure() {
             ok(!m.ovals.length, `${where}: round buttons are round (${m.ovals.join(', ')})`);
             ok(!m.thin.length, `${where}: a link on its own is a thumb high (${m.thin.join(', ')})`);
             ok(!m.twice, `${where}: the sample church is named once`);
-            if (width < 640) ok(!m.covered.length, `${where}: the desk's tab covers no words (${m.covered.join(' | ')})`);
+            if (width < 1280) ok(!m.covered.length, `${where}: the desk's tab covers no words (${m.covered.join(' | ')})`);
           }
           await context.close();
         }
